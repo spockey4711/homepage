@@ -1,10 +1,13 @@
 // Loads Yannik's texts from content/ (MDX with YAML frontmatter) at build time.
 // Server-only: uses the file system. Pages that render these are statically generated.
+// Reads and compiles synchronously on purpose: with Cache Components, synchronous
+// work is part of the prerendered shell, while an async file read would count as
+// uncached request-time I/O (docs/adr/0006).
 
-import { evaluate } from "@mdx-js/mdx";
+import { evaluateSync } from "@mdx-js/mdx";
 import matter from "gray-matter";
 import type { MDXContent } from "mdx/types";
-import fs from "node:fs/promises";
+import fs from "node:fs";
 import path from "node:path";
 import { cache } from "react";
 import * as runtime from "react/jsx-runtime";
@@ -35,9 +38,24 @@ export interface CaseStudy {
 export const PAGES = ["intro", "ueber-mich", "kontakt"] as const;
 export type PageName = (typeof PAGES)[number];
 
-async function compile(source: string): Promise<MDXContent> {
-  const mod = await evaluate(source, { ...runtime, development: false });
-  return mod.default;
+function compile(source: string): MDXContent {
+  return evaluateSync(source, { ...runtime, development: false }).default;
+}
+
+/**
+ * The parsed file, built once per file content. The pages around the training
+ * numbers render per request (docs/adr/0006), and compiling every MDX text again
+ * each time would cost ~8 ms a visit. Keyed by the text itself, so `next dev`
+ * still picks up an edit.
+ */
+const built = new Map<string, { raw: string; value: unknown }>();
+function fromFile<T>(file: string, build: (raw: string) => T): T {
+  const raw = fs.readFileSync(file, "utf8");
+  const hit = built.get(file);
+  if (hit?.raw === raw) return hit.value as T;
+  const value = build(raw);
+  built.set(file, { raw, value });
+  return value;
 }
 
 export function caseStudyPath(slug: string): string {
@@ -65,9 +83,10 @@ export function parseCaseStudy(raw: string, file: string): { meta: CaseStudyMeta
 export const getCaseStudy = cache(async (slug: string): Promise<CaseStudy | null> => {
   if (!isFeaturedSlug(slug)) return null;
   const file = caseStudyPath(slug);
-  const raw = await fs.readFile(file, "utf8");
-  const { meta, body } = parseCaseStudy(raw, path.relative(process.cwd(), file));
-  return { slug, meta, Body: await compile(body) };
+  return fromFile(file, (raw) => {
+    const { meta, body } = parseCaseStudy(raw, path.relative(process.cwd(), file));
+    return { slug, meta, Body: compile(body) };
+  });
 });
 
 export const getAllCaseStudies = cache(async (): Promise<CaseStudy[]> => {
@@ -76,6 +95,5 @@ export const getAllCaseStudies = cache(async (): Promise<CaseStudy[]> => {
 });
 
 export const getPage = cache(async (name: PageName): Promise<MDXContent> => {
-  const raw = await fs.readFile(pagePath(name), "utf8");
-  return compile(matter(raw).content);
+  return fromFile(pagePath(name), (raw) => compile(matter(raw).content));
 });
