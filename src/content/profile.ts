@@ -7,7 +7,7 @@ export const chips: readonly { text: string; live?: boolean }[] = [
   { text: "Köln" },
   { text: "B.Sc. 10/2024 bis 2027" },
   { text: "IW seit 03/2025" },
-  { text: "baut gerade: Fuelivo", live: true },
+  { text: "baut gerade: micro-pad", live: true },
 ];
 
 export interface CvEntry {
