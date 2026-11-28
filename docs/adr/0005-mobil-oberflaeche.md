@@ -207,3 +207,16 @@ kurze Seite, Navigation im Daumenbereich, Zurück ohne Gesten.
   Case Study; Versionswechsel ersetzen den Verlaufseintrag. "Wohin?" führt per `page`-Aktion
   dorthin, ebenso die Browser-Kachel im Finder (statt `/2001`, das erreichbar bleibt). Der
   Papierkorb öffnet seine Einträge am Desktop im Fenster, mobil auf der Seite.
+- **Katze sitzt neben dem Reiter, nicht darauf** (Task 12). Über einem Reiter liegt mobil
+  nur die Abschnittsüberschrift (8 px) oder die Karte davor (16 px), die 40 px hohe Katze
+  würde sie verdecken. Sie sitzt deshalb auf der Oberkante der Karte direkt rechts neben
+  dem Reiter, in der sonst leeren Reiterzeile. Startplatz ist eine 72 px breite Kante
+  rechts neben dem Uhr-Chip, auf Höhe seiner Unterkante (per CSS-Anker an `.here`, ohne
+  Anker-Unterstützung an der geschätzten Chip-Breite). Kontakt hat keinen Reiter und
+  scheidet per `--perch: none` aus.
+- **Sitzplatz als Platzhalter** (Task 12). Jede Fensterleiste hat einen Sitz: die Katze
+  selbst oder ein leeres `.cat-seat` mit derselben Box. Ein Platz ist die Fläche (Leiste,
+  mobil der Reiter) vereinigt mit dem Sitz; so prüft `pickPerch` genau, ob die ganze Katze
+  sichtbar wäre, ohne Geometrie im Skript. `catPerchMinWidth` mobil 64 (Kante 72, Reiter
+  ab 66 plus Sitz), Desktop-Band oben jetzt die Menüleiste (44) statt 70, weil der Sitz
+  die Höhe der Katze schon enthält.

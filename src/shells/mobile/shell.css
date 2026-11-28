@@ -12,6 +12,8 @@
     --bar-h: 0px;
     /* Height of a card's tab (file name or project label). */
     --tab-h: 30px;
+    /* How deep the cat sinks into the ledge or tab it sits on. */
+    --perch-sink: 4px;
   }
   html.is-locked {
     overflow: hidden;
@@ -36,23 +38,46 @@
     backdrop-filter: none;
     box-shadow: none;
   }
-  /* The title bar only carries the cat, right of the status chip. */
+  /* The title bar only carries the cat: a ledge right next to the status chip, level
+   * with its bottom edge, the cat's starting place (docs/MOBIL-FEINPLANUNG.md, 6). The
+   * chip's width is fixed, the estimate only counts where anchors are missing. */
   .win-welcome .win-bar {
     position: absolute;
-    top: 0;
-    right: 0;
+    top: calc(36px - var(--perch-sink));
+    left: calc(10.75rem + var(--sp-1));
     width: 72px;
-    min-height: 40px;
+    height: var(--perch-sink);
+    min-height: 0;
     padding: 0;
     border: 0;
   }
-  .win-welcome .win-bar > :not(.cat) {
+  @supports (anchor-name: --a) {
+    .here {
+      anchor-name: --here;
+    }
+    .win-welcome .win-bar {
+      top: calc(anchor(--here bottom) - var(--perch-sink));
+      left: calc(anchor(--here right) + var(--sp-1));
+    }
+  }
+  .win-welcome .win-bar > :not(.cat, .cat-seat) {
     display: none;
   }
-  .win-welcome .cat {
-    top: -2px;
-    right: 0;
-    bottom: auto;
+  .win-welcome :is(.cat, .cat-seat) {
+    right: 6px;
+    bottom: calc(100% - var(--perch-sink));
+  }
+  /* On a card she sits on its top edge right beside the tab: above the tab there is
+   * only the heading or the card before, beside it the free tab row. */
+  .win-proj .win-meta :is(.cat, .cat-seat),
+  :is(.win-finder, .win-about) .win-bar :is(.cat, .cat-seat) {
+    right: auto;
+    left: calc(100% + var(--sp-4));
+    bottom: calc(-1 * var(--perch-sink));
+  }
+  /* Kontakt has no tab, only a heading on the wallpaper: no place for the cat. */
+  .win-contact .win-bar {
+    --perch: none;
   }
   .win-welcome .win-body {
     padding: 0;
@@ -396,10 +421,6 @@
   }
   .win-proj .explode {
     z-index: 2;
-  }
-  .win-proj .cat {
-    right: 22px;
-    bottom: calc(100% - 9px);
   }
 
   @media (width >= 600px) {

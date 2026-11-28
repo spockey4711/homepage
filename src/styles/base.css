@@ -915,8 +915,10 @@ span.ph {
   margin-left: auto;
 }
 
-/* Katze */
-.cat {
+/* Katze. Every window bar has a seat for her; where she is not, an empty stand-in
+ * (.cat-seat) with the same box tells her where she would land. */
+.cat,
+.cat-seat {
   position: absolute;
   right: 64px;
   bottom: calc(100% - 4px);
@@ -927,6 +929,10 @@ span.ph {
   background: none;
   cursor: pointer;
   z-index: 3;
+}
+.cat-seat {
+  visibility: hidden;
+  pointer-events: none;
 }
 .cat svg {
   width: 100%;

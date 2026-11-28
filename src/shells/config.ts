@@ -38,7 +38,8 @@ export const SHELL_CAPABILITIES: Record<ShellId, ShellCapabilities> = {
     stacking: false,
     modalWindows: true,
     historyLayers: true,
-    // Mobile perches are small (clock chip, card tabs); calibrated in task 12.
-    catPerchMinWidth: 120,
+    // Mobile perches are small: the ledge by the clock chip (72) and the card tabs
+    // (66 for "Kit" up to 192). The cat is 58 wide and sits 6 px from the right end.
+    catPerchMinWidth: 64,
   },
 };

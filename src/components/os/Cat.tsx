@@ -16,8 +16,8 @@ import { useOsTime, useShell } from "./os-context";
 
 const JUMP_DELAY_MS = 450;
 
-/** Desktop: the menu bar above, the dock below. */
-const DESKTOP_CHROME: Insets = { top: 70, right: 0, bottom: 90, left: 0 };
+/** Desktop: the menu bar (--bar-h) above, the dock below. */
+const DESKTOP_CHROME: Insets = { top: 44, right: 0, bottom: 90, left: 0 };
 
 /** Floating chrome the cat keeps clear of: the ywOS pill. */
 const OBSTACLES = ".pill-nav";
@@ -52,14 +52,54 @@ function perchViewport(shell: ShellId, minWidth: number): PerchViewport {
   };
 }
 
-/** Every title bar the cat could sit on, in document order. */
+/**
+ * The surface the cat sits on in a window: its title bar, or on the phone, where the
+ * bar of a work card dissolves into the card, the card's tab (the meta). The shell's CSS
+ * takes a window out of the running with `--perch: none` on its bar.
+ */
+function surfaceOf(win: HTMLElement): HTMLElement | null {
+  const bar = win.querySelector<HTMLElement>(":scope > .win-bar");
+  if (!bar) return null;
+  const style = getComputedStyle(bar);
+  if (style.getPropertyValue("--perch").trim() === "none") return null;
+  if (style.display !== "contents") return bar;
+  return bar.querySelector<HTMLElement>(":scope > .win-meta");
+}
+
+/**
+ * Every place the cat could sit on, in document order. A place is its surface plus the
+ * seat where the shell's CSS puts the cat (the cat itself, or the empty `.cat-seat`
+ * standing in for it), so it only counts when the whole cat would be visible.
+ */
 function perchCandidates(): PerchCandidate[] {
-  return Array.from(
-    document.querySelectorAll<HTMLElement>("[data-win] > .win-bar"),
-  ).map((bar) => ({
-    id: bar.parentElement!.dataset.win!,
-    rect: bar.getBoundingClientRect(),
-  }));
+  const candidates: PerchCandidate[] = [];
+  for (const win of document.querySelectorAll<HTMLElement>("[data-win]")) {
+    const surface = surfaceOf(win);
+    if (!surface) continue;
+    const s = surface.getBoundingClientRect();
+    const seat = win
+      .querySelector(":scope > .win-bar :is(.cat, .cat-seat)")
+      ?.getBoundingClientRect();
+    const top = Math.min(s.top, seat?.top ?? s.top);
+    const right = Math.max(s.right, seat?.right ?? s.right);
+    const bottom = Math.max(s.bottom, seat?.bottom ?? s.bottom);
+    const left = Math.min(s.left, seat?.left ?? s.left);
+    candidates.push({
+      id: win.dataset.win!,
+      rect:
+        s.width > 0 && s.height > 0
+          ? {
+              top,
+              right,
+              bottom,
+              left,
+              width: right - left,
+              height: bottom - top,
+            }
+          : s,
+    });
+  }
+  return candidates;
 }
 
 function reducedMotion() {
@@ -189,4 +229,9 @@ export function Cat() {
       </span>
     </button>
   );
+}
+
+/** Where the cat sits in a window's bar, or an empty stand-in the cat can be measured by. */
+export function CatSeat({ taken }: { taken: boolean }) {
+  return taken ? <Cat /> : <span className="cat-seat" aria-hidden="true" />;
 }

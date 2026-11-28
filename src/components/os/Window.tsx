@@ -4,7 +4,7 @@ import { useRef, type CSSProperties, type ReactNode } from "react";
 
 import type { DockGroup } from "@/lib/os/windows";
 
-import { Cat } from "./Cat";
+import { CatSeat } from "./Cat";
 import { useShell } from "./os-context";
 import { useWindow } from "./use-window";
 
@@ -107,8 +107,15 @@ export function Window({
           {title}
         </Title>
         <span className="grip" aria-hidden="true" />
-        {meta ? <span className="win-meta">{meta}</span> : null}
-        {catOn === id ? <Cat /> : null}
+        {/* With a meta the seat is in it: on the phone the meta is the card's tab. */}
+        {meta ? (
+          <span className="win-meta">
+            {meta}
+            <CatSeat taken={catOn === id} />
+          </span>
+        ) : (
+          <CatSeat taken={catOn === id} />
+        )}
       </div>
       <div
         className={["win-body", bodyClassName].filter(Boolean).join(" ")}

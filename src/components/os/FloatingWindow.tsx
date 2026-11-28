@@ -5,7 +5,7 @@ import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import type { DockGroup } from "@/lib/os/windows";
 import { useShellCapabilities } from "@/shells/active-shell";
 
-import { Cat } from "./Cat";
+import { CatSeat } from "./Cat";
 import { useShell } from "./os-context";
 import { useWindow } from "./use-window";
 
@@ -155,7 +155,7 @@ export function FloatingWindow({
         </h2>
         <span className="grip" aria-hidden="true" />
         {meta ? <span className="win-meta">{meta}</span> : null}
-        {catOn === id ? <Cat /> : null}
+        <CatSeat taken={catOn === id} />
       </div>
       <div className={["fwin-body", bodyClassName].filter(Boolean).join(" ")}>
         {children}
