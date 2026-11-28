@@ -63,9 +63,14 @@ Entscheidungen: [`docs/adr/`](docs/adr/). Offene Fragen und getroffene Annahmen:
 ## Trainingsdaten
 
 Systemmonitor und "Last" in der Menüleiste lesen `TrainingSource` aus `src/lib/training`.
-Heute liefert `demo.ts` feste Beispielwerte (in der Oberfläche als solche markiert).
-Strava dockt später an, indem eine zweite Quelle das Interface erfüllt und in
-`src/lib/training/index.ts` gesetzt wird (Bausteine: `docs/research/07-technik.md`).
+`index.ts` wählt pro Aufruf: Sind `STRAVA_CLIENT_ID` und `STRAVA_CLIENT_SECRET` gesetzt, liest
+`strava.ts` den Cache `DATA_DIR/activities.json` (Default `/data`), sonst liefert `demo.ts`
+feste Beispielwerte. Fehlt der Cache, zeigt auch die Strava-Quelle die Beispielwerte. Beide
+Fälle sind in der Oberfläche als Beispieldaten markiert.
+
+Sync, Token und Webhook sind aus der portfolio-garage portiert (`src/lib/strava`, Routen unter
+`src/app/api/strava`, CLI `node scripts/strava.mts`). Einrichtung, Sportarten, Datenschutz und
+die Übernahme von der Garage: [`docs/STRAVA.md`](docs/STRAVA.md).
 
 ## Phasen
 
