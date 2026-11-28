@@ -1,0 +1,12 @@
+pnpm-lock.yaml
+.next/
+coverage/
+playwright-report/
+test-results/
+prototypes/
+moodboard/
+docs/research/
+public/2001/
+assets/
+content/
+moodboard/
