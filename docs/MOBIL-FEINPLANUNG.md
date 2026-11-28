@@ -227,7 +227,7 @@ Abhängigkeiten: 1 und 2 zuerst; 3 und 4 parallel; 5 und 6 brauchen 2 und 4; 7 b
 
 ## 11. Offene Fragen an Yannik
 
-Annahme gilt, bis entschieden ist.
+**28.11.: Yannik hat alle Annahmen bestätigt.**
 
 1. Ladescreen auch am Desktop? Annahme: nur mobil.
 2. Startplatz der Katze: neben der Uhr im Hero oder auf dem ersten Kartenreiter? Annahme: Hero.
