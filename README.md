@@ -1,23 +1,75 @@
 # homepage
 
-Neue persönliche Homepage von Yannik Wünker (Nachfolger von Portfolio, Portfolio2, portfolio-garage).
+Neue persönliche Homepage von Yannik Wünker, gebaut als kleines Betriebssystem: **ywOS**.
+Frosted Glass auf Korn, Clay-Icons, Dock, Menüleiste mit Kölner Uhr und Trainingslast,
+Tageszeit nach Kölner Sonnenzeiten, eine Katze, ein Papierkorb und ein Browser von 2001.
+Design-Grundlage: `prototypes/yw-os/`.
 
-Ziel: clean, aber an vielen Stellen spielerisch, mit wenigen klickbaren Easter Eggs. Texte schreibt Yannik selbst.
+## Entwicklung
+
+Voraussetzungen: Node 24 (`.nvmrc`), pnpm.
+
+```bash
+pnpm install
+pnpm dev            # http://localhost:3000
+pnpm check          # alles: env, lint, typecheck, unit tests, build, E2E
+```
+
+Einzeln: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`, `pnpm test:e2e`
+(Playwright startet selbst `next start` auf Port 3100 gegen den Build; vorher `pnpm build`).
+
+Zum Zeigen und Testen: `?zeit=22:30` spult die Kölner Uhr vor (Nacht), `?zeit=07:30` Morgen.
+Im Browser geht das auch über die Uhr oben rechts.
+
+## Wo Yannik schreibt
+
+Alle Texte stehen in [`content/`](content/). Alles in eckigen Klammern ist ein Platzhalter
+und erscheint gelb gestrichelt, z.B. `[Intro, 1-2 Sätze, Yannik]`: einfach überschreiben.
+
+| Datei | Erscheint |
+|---|---|
+| `content/seiten/intro.mdx` | Willkommensfenster unter dem Namen |
+| `content/seiten/ueber-mich.mdx` | Fenster `ueber-mich.txt` |
+| `content/seiten/kontakt.mdx` | Satz im Kontaktfenster |
+| `content/projekte/<slug>.mdx` | Case Study unter `/projekte/<slug>`; `teaser` im Frontmatter steht im Arbeitsfenster |
+
+Fakten (Stack, Jahre, Links, Bilder, Ordner fertig/archiv) stehen in
+`src/content/projects.ts` und `src/content/profile.ts`, Impressum und Datenschutz in
+`src/content/legal.ts`. Der Name des OS steht nur in `src/config/site.ts`.
+Fragen und belegte Fakten zum Schreiben: `docs/case-studies/`.
+`pnpm test` meckert bei Gedankenstrichen (Halbgeviert, Geviert) und Emoji.
+
+## Struktur
+
+```
+content/              Yanniks Texte (MDX)
+public/2001/          yannikwuenker.de, Stand 2001 (statisch, unter /2001)
+src/app/              Routen: /, /projekte/[slug], @modal (Case Study als Fenster), Impressum, Datenschutz
+src/components/os/    OS: Fenster, schwebende Fenster, Menüleiste, Dock, Katze, Apps, Zustand
+src/components/desktop/  die Schreibtische: Start, Arbeit, Dateien (Finder), Über mich
+src/components/content/  Case Study, Rechtstexte, MDX-Platzhalter
+src/shells/           Desktop- und Mobil-Shell hinter einem Interface (docs/adr/0002)
+src/lib/              Kölner Uhr und Sonne, Fenster-Manager, Content-Loader, Trainingsdaten
+src/styles/           Tokens und Grundoptik (aus dem Prototyp)
+tests/unit, tests/e2e Vitest und Playwright
+assets/               Bild-Inventar, Quelle für next/image
+docs/                 Research, Struktur, ADRs, offene Punkte
+prototypes/           Design-Prototypen (nicht ändern)
+```
+
+Entscheidungen: [`docs/adr/`](docs/adr/). Offene Fragen und getroffene Annahmen:
+[`docs/OFFENE-PUNKTE.md`](docs/OFFENE-PUNKTE.md). Für Agenten: [`AGENTS.md`](AGENTS.md).
+
+## Trainingsdaten
+
+Systemmonitor und "Last" in der Menüleiste lesen `TrainingSource` aus `src/lib/training`.
+Heute liefert `demo.ts` feste Beispielwerte (in der Oberfläche als solche markiert).
+Strava dockt später an, indem eine zweite Quelle das Interface erfüllt und in
+`src/lib/training/index.ts` gesetzt wird (Bausteine: `docs/research/07-technik.md`).
 
 ## Phasen
 
-1. **Informationssammlung** (läuft) - `docs/research/`
-2. Seitenstruktur (One-Pager oder Mehr-Pager) - `docs/STRUKTUR.md`
-3. Design-Prototypen (mehrere Richtungen) - `prototypes/`
-4. Umsetzung
-
-## Research
-
-| Datei | Inhalt |
-|---|---|
-| `docs/research/01-profil.md` | Lebenslauf, Werdegang, Skills, Interessen |
-| `docs/research/02-bisherige-portfolios.md` | Alte Versionen: was es gab, was wiederverwendbar ist, was vermieden werden soll |
-| `docs/research/03-projekte-aktiv-pausiert.md` | Aktive und pausierte Projekte mit Eignung (Live-Link, Prototyp, Case Study) |
-| `docs/research/04-projekte-inaktiv-archiv-uni.md` | Ältere Projekte, Uni, Themen-Cluster |
-| `docs/research/05-github-und-server.md` | GitHub-Auftritt, Dienste auf dem VPS |
-| `docs/research/00-uebersicht.md` | Zusammenfassung und offene Fragen |
+1. Informationssammlung - `docs/research/`
+2. Seitenstruktur - `docs/STRUKTUR.md`
+3. Design-Prototypen - `prototypes/`
+4. Umsetzung - Next.js-App (dieser Stand)

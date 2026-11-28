@@ -1,0 +1,57 @@
+# homepage (ywOS)
+
+Guidance for AI coding agents (and humans) working in this repo. Applies to any agent.
+`CLAUDE.md` is a symlink to this file. Detail lives in [`docs/`](docs/) and [`README.md`](README.md).
+
+## What this is
+
+Yannik Wünker's personal homepage, built as a small desktop OS ("ywOS"): frosted glass on
+grain, clay icons, dock, menu bar with Cologne clock and training load, day phases from
+Cologne's sun times, a cat, a trash can, a 2001 browser. Next.js 16 App Router, TypeScript
+strict, plain CSS with custom properties, pnpm. Design source: `prototypes/yw-os/`.
+
+## Always
+
+- **Commit after every small fix or task.** One logical change per commit, Conventional
+  Commits, imperative summary. No co-author lines.
+- **Branch per task**, never commit to `main` directly. No remote yet: do not push.
+- **Yannik writes all prose.** Never write or "improve" visible copy in `content/`; keep
+  `[...]` placeholders. Facts go into `src/content/*.ts`.
+- **No en or em dashes, no emoji** in anything visible. `tests/unit/content.test.ts` enforces it.
+- **Never mention the NDA capstone project** by name, client or topic. At most "Capstone-Projekt".
+- **Projects:** no paused or abandoned projects, no status labels, no forks or projects on
+  someone else's base. Two Finder folders only: `fertig` and `archiv`.
+- **The OS name lives only in `src/config/site.ts`** (`osName`, `osVersion`, `osTagline`, kernel).
+- **Do not touch** `prototypes/`, `moodboard/`, `docs/research/`.
+- English in code, comments and commits; project docs in German.
+
+## Before pushing
+
+```bash
+pnpm check   # check-env, lint, typecheck, unit tests, build, Playwright E2E against the build
+```
+
+Playwright needs a real Chromium; in a sandboxed agent shell run it outside the sandbox.
+
+## Architecture in short
+
+- `src/app/layout.tsx`: the OS lives in the root layout and survives navigation.
+- `src/app/@modal/(.)projekte/[slug]`: case study as a window over the running OS;
+  `src/app/projekte/[slug]`: the same content as a server-rendered page (docs/adr/0001).
+- `src/shells/`: desktop and mobile shell behind one `ShellDefinition` (docs/adr/0002).
+  Shared OS state is `src/components/os/os-context.tsx`; windows ask
+  `useShellCapabilities()` instead of checking media queries.
+- `src/lib/os/windows.ts`: window manager reducer and dock cycling (pure, unit tested).
+- `src/lib/time/cologne-clock.ts`: one self-contained factory, also serialised into the
+  `<head>` boot script (`phase-boot.ts`). Keep it free of outside references.
+- `src/lib/training`: `TrainingSource` interface; demo data today, Strava later.
+- `public/2001/`: the early-web easter egg, static, served at `/2001` via a rewrite.
+
+## Engineering standards
+
+- Server Components by default; `"use client"` only at interactive leaves.
+- Per-frame updates (drag, cursor typography) write CSS variables via refs, not React state.
+- Accessibility: real landmarks and headings, everything reachable without dragging, visible
+  focus, `prefers-reduced-motion`, AA contrast in every day phase.
+- Read the bundled Next.js docs in `node_modules/next/dist/docs/` before using an API; this
+  version differs from older training data.
