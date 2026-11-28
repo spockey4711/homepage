@@ -1,10 +1,25 @@
 "use client";
 
+import Link from "next/link";
 import { useRef, useState } from "react";
 
+import {
+  ZeitAbout,
+  ZeitAction,
+  ZeitAddress,
+  ZeitScreen,
+} from "@/components/zeitmaschine/ZeitParts";
 import { kernelLabel, osLabel, site } from "@/config/site";
 import { trashItems } from "@/content/profile";
+import {
+  ZEIT_IDS,
+  zeitHref,
+  zeitLabel,
+  zeitVersions,
+  type ZeitId,
+} from "@/content/zeitmaschine";
 import { PHASE_NAME } from "@/lib/time/cologne-clock";
+import { useShellCapabilities } from "@/shells/active-shell";
 
 import { FloatingWindow } from "./FloatingWindow";
 import { useOsTime, useShell, useWm, type AppId } from "./os-context";
@@ -21,6 +36,8 @@ function restartClass(el: HTMLElement | null, cls: string) {
 function Trash({ onClose }: { onClose(): void }) {
   const [msg, setMsg] = useState("");
   const bodyRef = useRef<HTMLDivElement>(null);
+  const { openApp, setZeit } = useShell();
+  const { modalWindows } = useShellCapabilities();
   return (
     <FloatingWindow
       id="trash"
@@ -34,19 +51,25 @@ function Trash({ onClose }: { onClose(): void }) {
         <ul className="trash-list">
           {trashItems.map((item) => (
             <li key={item.name}>
-              <span
-                className={item.href ? "t-ico t-ico-live" : "t-ico"}
-                aria-hidden="true"
-              />
+              <span className="t-ico" aria-hidden="true" />
               <span className="t-name">{item.name}</span>
               <span className="t-meta">{item.meta}</span>
-              {item.href ? (
-                <a className="t-open" href={item.href}>
-                  Öffnen<span className="sr-only"> ({item.name})</span>
-                </a>
-              ) : (
-                <span className="t-act">{item.note}</span>
-              )}
+              {/* The desktop opens the time machine window, mobile its page. */}
+              <Link
+                className="t-open"
+                href={zeitHref(item.zeit)}
+                onClick={(e) => {
+                  if (modalWindows) {
+                    onClose();
+                    return;
+                  }
+                  e.preventDefault();
+                  setZeit(item.zeit);
+                  openApp("browser");
+                }}
+              >
+                Öffnen<span className="sr-only"> ({item.name})</span>
+              </Link>
             </li>
           ))}
         </ul>
@@ -71,97 +94,84 @@ function Trash({ onClose }: { onClose(): void }) {
   );
 }
 
-/* ------------------------------------------------------------------ Browser (2001) */
+/* ------------------------------------------------------------------ Zeitmaschine */
 
-const HOME = "/2001";
-
-function Browser({ onClose }: { onClose(): void }) {
-  const frame = useRef<HTMLIFrameElement>(null);
-  const [loading, setLoading] = useState(true);
-  const nav = (fn: (w: Window) => void) => {
-    const w = frame.current?.contentWindow;
-    if (w) fn(w);
+/** The old browser, now an archive of every homepage so far (src/content/zeitmaschine.ts). */
+function Zeitmaschine({ onClose }: { onClose(): void }) {
+  const { zeit, setZeit } = useShell();
+  const viewRef = useRef<HTMLDivElement>(null);
+  const at = Math.max(0, ZEIT_IDS.indexOf(zeit));
+  const v = zeitVersions[at]!;
+  const prev = zeitVersions[at - 1];
+  const next = zeitVersions[at + 1];
+  const go = (id: ZeitId) => {
+    setZeit(id);
+    viewRef.current?.scrollTo({ top: 0 });
   };
   return (
     <FloatingWindow
       id="browser"
       group={null}
-      title="Browser"
-      meta="Stand 2001"
+      title="Zeitmaschine"
+      meta={`${zeitVersions.length} Versionen`}
       width={1060}
       className="fwin-browser"
-      bodyClassName="browser"
+      bodyClassName="zm zm-window"
       onClose={onClose}
-      closeLabel="Browser schließen"
+      closeLabel="Zeitmaschine schließen"
     >
-      <div className="br-toolbar" role="toolbar" aria-label="Browser-Steuerung">
+      <div
+        className="zm-bar"
+        role="toolbar"
+        aria-label="Zeitmaschine-Steuerung"
+      >
         <button
           type="button"
-          className="br-btn"
-          onClick={() => nav((w) => w.history.back())}
+          className="zm-nav zm-prev"
+          disabled={!prev}
+          title={prev ? zeitLabel(prev) : undefined}
+          onClick={() => prev && go(prev.id)}
         >
-          <span className="br-ico br-back" aria-hidden="true" />
-          Zurück
+          <span className="sr-only">Zurück</span>
         </button>
         <button
           type="button"
-          className="br-btn"
-          onClick={() => nav((w) => w.history.forward())}
+          className="zm-nav zm-next"
+          disabled={!next}
+          title={next ? zeitLabel(next) : undefined}
+          onClick={() => next && go(next.id)}
         >
-          <span className="br-ico br-fwd" aria-hidden="true" />
-          Vor
+          <span className="sr-only">Vor</span>
         </button>
-        <button
-          type="button"
-          className="br-btn"
-          onClick={() => {
-            setLoading(true);
-            nav((w) => w.location.reload());
-          }}
-        >
-          <span className="br-ico br-reload" aria-hidden="true" />
-          Neu laden
-        </button>
-        <button
-          type="button"
-          className="br-btn"
-          onClick={() => {
-            setLoading(true);
-            nav((w) => w.location.assign(HOME));
-          }}
-        >
-          <span className="br-ico br-home" aria-hidden="true" />
-          Startseite
-        </button>
-        <span
-          className={loading ? "br-throbber is-loading" : "br-throbber"}
-          aria-hidden="true"
-        >
-          <i />
-        </span>
+        <ZeitAddress version={v} />
+        <ZeitAction version={v} newTab />
       </div>
-      <div className="br-location">
-        <span className="br-loc-l" aria-hidden="true">
-          Adresse:
-        </span>
-        <span className="br-loc-field">http://www.yannikwuenker.de/</span>
-        <a className="br-out" href={HOME} target="_blank" rel="noopener">
-          Im eigenen Tab öffnen
-        </a>
+      <nav className="zm-marks" aria-label="Versionen">
+        <ol>
+          {zeitVersions.map((b) => (
+            <li key={b.id}>
+              <button
+                type="button"
+                className="zm-mark"
+                aria-current={b.id === v.id ? "true" : undefined}
+                onClick={() => go(b.id)}
+              >
+                {zeitLabel(b)}
+              </button>
+            </li>
+          ))}
+        </ol>
+      </nav>
+      <div
+        className="zm-view"
+        ref={viewRef}
+        role="region"
+        aria-label={zeitLabel(v)}
+        tabIndex={0}
+      >
+        <ZeitScreen key={v.id} version={v} live2001 />
       </div>
-      <div className="br-view">
-        <iframe
-          ref={frame}
-          src={HOME}
-          title="yannikwuenker.de, Stand 2001"
-          onLoad={() => setLoading(false)}
-        />
-      </div>
-      <p className="br-status" role="status">
-        {loading
-          ? "Verbinde mit www.yannikwuenker.de ..."
-          : "Dokument: Übermittelt."}
-      </p>
+      <ZeitAbout version={v} />
     </FloatingWindow>
   );
 }
@@ -222,7 +232,7 @@ function About({ onClose }: { onClose(): void }) {
 
 const APPS: Record<AppId, (props: { onClose(): void }) => React.ReactNode> = {
   trash: Trash,
-  browser: Browser,
+  browser: Zeitmaschine,
   system: About,
 };
 

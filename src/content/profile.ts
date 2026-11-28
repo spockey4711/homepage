@@ -1,5 +1,7 @@
 // Facts about Yannik (from docs/research/01-profil.md). Prose lives in content/seiten/*.mdx.
 
+import type { ZeitId } from "./zeitmaschine";
+
 export const facts =
   "Wirtschaftsinformatik an der Uni Köln. Werkstudent am Institut der deutschen Wirtschaft.";
 
@@ -48,14 +50,14 @@ export const sports: readonly SportChip[] = [
 export interface TrashItem {
   name: string;
   meta: string;
-  /** Right column: a note, or an "Öffnen" link. */
-  note?: string;
-  href?: string;
+  /** The version in the time machine ("Öffnen"). */
+  zeit: ZeitId;
 }
 
-/** The trash can holds the earlier versions of this site. */
+/** The trash can holds the earlier versions of this site, oldest first. */
 export const trashItems: readonly TrashItem[] = [
-  { name: "Portfolio", meta: "Astro, 05/2026", note: "nicht mehr online" },
-  { name: "Portfolio2", meta: "Next.js, 07/2026, \"Pressroom\"", note: "bis zum Umzug live" },
-  { name: "portfolio-garage", meta: "three.js, 09/2026", href: "https://garage.yannikwuenker.de" },
+  { name: "Webpage", meta: "Vanilla JS, 2025", zeit: "webpage" },
+  { name: "Portfolio", meta: "Astro, 05/2026", zeit: "astro" },
+  { name: "Portfolio2", meta: 'Next.js, 07/2026, "Pressroom"', zeit: "pressroom" },
+  { name: "portfolio-garage", meta: "three.js, 09/2026", zeit: "garage" },
 ];

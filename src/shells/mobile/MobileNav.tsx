@@ -111,6 +111,8 @@ function RowIcon({ entry }: { entry: WohinEntry }) {
       ) : (
         <Glyph name={a.app} />
       );
+  } else if (entry.glyph) {
+    glyph = <Glyph name={entry.glyph} />;
   } else if (a.type === "section") {
     glyph = <Glyph name={a.anchor as "start"} />;
   } else if (a.type === "finder") {

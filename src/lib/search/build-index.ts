@@ -2,6 +2,7 @@ import { dockItems, legalLinks } from "@/config/navigation";
 import { contact, kernelLabel, site } from "@/config/site";
 import { trashItems } from "@/content/profile";
 import { FOLDERS, featuredProjects, finderEntries } from "@/content/projects";
+import { zeitVersions } from "@/content/zeitmaschine";
 
 import type { WohinEntry } from "./types";
 
@@ -95,10 +96,16 @@ export function buildWohinIndex(): WohinEntry[] {
     {
       id: "program:browser",
       kind: "program",
-      label: "Browser 2001",
-      keywords: ["Internet", "yannikwuenker.de"],
+      label: "Zeitmaschine",
+      keywords: [
+        "Browser",
+        "Internet",
+        "yannikwuenker.de",
+        ...zeitVersions.map((v) => v.title),
+      ],
       color: "lilac",
-      action: { type: "app", app: "browser" },
+      glyph: "browser",
+      action: { type: "page", href: "/zeitmaschine" },
     },
     {
       id: "program:system",

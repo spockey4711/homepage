@@ -14,6 +14,7 @@ import {
   type RefObject,
 } from "react";
 
+import { ZEIT_IDS, type ZeitId } from "@/content/zeitmaschine";
 import {
   initialWmState,
   nextDockTarget,
@@ -74,6 +75,9 @@ export interface OsShell {
   openApps: readonly AppId[];
   openApp(id: AppId, opener?: HTMLElement | null): void;
   closeApp(id: AppId): void;
+  /** Version shown in the time machine (the "browser" app). */
+  zeit: ZeitId;
+  setZeit(id: ZeitId): void;
   spaceLabel: string;
   setSpaceLabel(label: string): void;
   currentGroup: DockGroup | null;
@@ -211,6 +215,7 @@ export function OsProvider({ children }: { children: ReactNode }) {
     [],
   );
 
+  const [zeit, setZeit] = useState<ZeitId>(ZEIT_IDS[0]);
   const [spaceLabel, setSpaceLabel] = useState("Start");
   const [currentGroup, setCurrentGroup] = useState<DockGroup | null>(null);
 
@@ -222,12 +227,23 @@ export function OsProvider({ children }: { children: ReactNode }) {
       openApps,
       openApp,
       closeApp,
+      zeit,
+      setZeit,
       spaceLabel,
       setSpaceLabel,
       currentGroup,
       setCurrentGroup,
     }),
-    [catOn, moveCat, openApps, openApp, closeApp, spaceLabel, currentGroup],
+    [
+      catOn,
+      moveCat,
+      openApps,
+      openApp,
+      closeApp,
+      zeit,
+      spaceLabel,
+      currentGroup,
+    ],
   );
 
   return (

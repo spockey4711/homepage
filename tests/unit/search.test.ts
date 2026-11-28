@@ -41,8 +41,14 @@ describe("Wohin index", () => {
       index.filter((e) => e.kind === kind).map((e) => e.label);
     expect(of("section")).toEqual(dockItems.map((d) => d.label));
     expect(of("project")).toEqual(featuredProjects.map((p) => p.name));
-    expect(of("program")).toEqual(["Papierkorb", "Browser 2001", "Über ywOS"]);
+    expect(of("program")).toEqual(["Papierkorb", "Zeitmaschine", "Über ywOS"]);
     expect(of("legal")).toEqual(["Impressum", "Datenschutz"]);
+  });
+
+  it("leads to the time machine page, not a window", () => {
+    const zm = index.find((e) => e.label === "Zeitmaschine");
+    expect(zm?.action).toEqual({ type: "page", href: "/zeitmaschine" });
+    expect(zm?.glyph).toBe("browser");
   });
 
   it("covers all Finder entries; duplicates of main projects open the case study", () => {
@@ -67,6 +73,7 @@ describe("Wohin index", () => {
     expect(labels("kicad")).toEqual(["micro-pad"]);
     expect(labels("archiv")).toContain("dartsanalyser");
     expect(labels("portfolio-garage")).toEqual(["Papierkorb"]);
+    expect(labels("pressroom")).toEqual(["Zeitmaschine"]);
     expect(labels("wünkernel")).toEqual(["Über ywOS"]);
     expect(labels("linkedin")).toEqual(["Kontakt"]);
   });

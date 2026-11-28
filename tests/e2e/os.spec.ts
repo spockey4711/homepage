@@ -1,5 +1,7 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
+import { trashItems } from "@/content/profile";
+
 // Core flows of the OS. Runs against the production build (playwright.config.ts).
 
 const desktopOnly = () =>
@@ -266,7 +268,11 @@ test.describe("easter eggs", () => {
     page,
   }) => {
     await page.goto("/");
-    const btn = await openProgram(page, "Papierkorb, 3 Objekte", "Papierkorb");
+    const btn = await openProgram(
+      page,
+      `Papierkorb, ${trashItems.length} Objekte`,
+      "Papierkorb",
+    );
     const trash = page.getByRole("dialog", { name: "Papierkorb" });
     await expect(trash).toContainText("portfolio-garage");
     await trash.getByRole("button", { name: "Papierkorb leeren" }).click();
@@ -302,24 +308,6 @@ test.describe("easter eggs", () => {
     await expect(
       page.getByTestId("cat").locator("xpath=ancestor::*[@data-win][1]"),
     ).toHaveAttribute("data-win", "welcome");
-  });
-
-  test("the old browser opens yannikwuenker.de as of 2001", async ({
-    page,
-  }) => {
-    await page.goto("/");
-    await openProgram(page, /Browser/, "Browser 2001");
-    const browser = page.getByRole("dialog", { name: "Browser" });
-    await expect(browser).toBeVisible();
-    const frame = page.frameLocator(
-      'iframe[title="yannikwuenker.de, Stand 2001"]',
-    );
-    await expect(
-      frame.getByRole("heading", { level: 1, name: "Yannik Wünker" }),
-    ).toBeVisible();
-    await expect(browser.getByRole("status")).toHaveText(
-      "Dokument: Übermittelt.",
-    );
   });
 
   test("the 2001 page also works on its own URL", async ({ page }) => {

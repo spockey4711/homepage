@@ -5,6 +5,7 @@ import { Glyph, type IconName } from "@/components/os/icons";
 import { contact } from "@/config/site";
 import { trashItems } from "@/content/profile";
 import { fuelivoAppIcon } from "@/content/projects";
+import { zeitVersions } from "@/content/zeitmaschine";
 
 import { AppLauncher } from "./AppLauncher";
 
@@ -66,11 +67,11 @@ export function DesktopIcons() {
       <li>
         <AppLauncher
           app="browser"
-          label="Browser, yannikwuenker.de im Stand von 2001"
+          label={`Zeitmaschine, ${zeitVersions.length} Versionen dieser Seite`}
         >
           <Clay name="browser" color="lilac" />
           <span className="icon-l" aria-hidden="true">
-            Browser
+            Zeitmaschine
           </span>
         </AppLauncher>
       </li>
