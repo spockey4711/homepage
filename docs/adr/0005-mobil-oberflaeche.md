@@ -68,3 +68,11 @@ kurze Seite, Navigation im Daumenbereich, Zurück ohne Gesten.
   Zweispalten-Schalter `(width >= 600px)`.
 - **Kein Playwright-Projekt `mobile-webkit` in Task 1.** WebKit ist lokal nicht
   installiert; das Projekt kommt mit der Live-Suche (Task 6), wo das iOS-Verhalten zählt.
+- **Wohin-Index ohne Dubletten** (Task 4). Finder-Einträge mit Case Study erscheinen nicht
+  zusätzlich zum Hauptprojekt, sondern geben ihm ihre Stack-Begriffe als Schlagwörter; der
+  eine Treffer öffnet die Case Study. Schlagwörter kommen außer aus `stack` und `keywords`
+  auch aus `tags` und `windowMeta` (z.B. "Hardware", "fuelivo.de"). Finder-Einträge ohne
+  eigene Seite oder Link bekommen die Aktion "im Ordner zeigen". Der Index hat damit 24
+  statt ca. 40 Einträge.
+- **Zweigabdeckung als Gate** (Task 4). `pnpm test` läuft mit `--coverage`
+  (`@vitest/coverage-v8`), `vitest.config.ts` verlangt 100 % für `src/lib/search/match.ts`.

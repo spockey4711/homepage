@@ -1,5 +1,7 @@
 import Link from "next/link";
+import { Fragment } from "react";
 
+import { legalLinks } from "@/config/navigation";
 import { osLabel, site } from "@/config/site";
 
 export function Footer() {
@@ -10,8 +12,12 @@ export function Footer() {
         <span className="foot-sep">·</span> {site.city}
       </p>
       <p>
-        <Link href="/impressum">Impressum</Link>{" "}
-        <Link href="/datenschutz">Datenschutz</Link>
+        {legalLinks.map(({ label, href }, i) => (
+          <Fragment key={href}>
+            {i > 0 ? " " : null}
+            <Link href={href}>{label}</Link>
+          </Fragment>
+        ))}
       </p>
     </footer>
   );

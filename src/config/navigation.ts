@@ -17,3 +17,14 @@ export const dockItems: readonly DockItem[] = [
   { group: "ueber", label: "Über mich", anchor: "ueber", color: "blue" },
   { group: "kontakt", label: "Kontakt", anchor: "kontakt", color: "rose" },
 ];
+
+export interface LegalLink {
+  label: string;
+  href: "/impressum" | "/datenschutz";
+}
+
+/** Legal pages, linked from the footer, the system menu and "Wohin?". */
+export const legalLinks: readonly LegalLink[] = [
+  { label: "Impressum", href: "/impressum" },
+  { label: "Datenschutz", href: "/datenschutz" },
+];

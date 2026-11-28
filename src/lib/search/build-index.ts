@@ -1,0 +1,114 @@
+import { dockItems, legalLinks } from "@/config/navigation";
+import { contact, kernelLabel, site } from "@/config/site";
+import { trashItems } from "@/content/profile";
+import { FOLDERS, featuredProjects, finderEntries } from "@/content/projects";
+
+import type { WohinEntry } from "./types";
+
+/** Splits a stack line like "FastAPI, React (Hooks)" into single terms. */
+function terms(stack: string): string[] {
+  return stack
+    .split(/[,()+]/)
+    .map((t) => t.trim())
+    .filter(Boolean);
+}
+
+function slugify(name: string): string {
+  return name
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
+/**
+ * Everything "Wohin?" can go to: the five sections, the four main projects, every other
+ * Finder entry (entries with a case study are the main projects themselves, so they
+ * appear once and open the case study), the programs and the legal pages.
+ * Built on the server from the typed content; about 25 entries.
+ */
+export function buildWohinIndex(): WohinEntry[] {
+  const sectionKeywords: Record<string, string[]> = {
+    dateien: ["Finder", "Ordner", ...FOLDERS],
+    kontakt: Object.values(contact).map((c) => c.label),
+  };
+  const sections: WohinEntry[] = dockItems.map((d) => ({
+    id: `section:${d.anchor}`,
+    kind: "section",
+    label: d.label,
+    keywords: sectionKeywords[d.anchor] ?? [],
+    action: { type: "section", anchor: d.anchor },
+  }));
+
+  const projects: WohinEntry[] = featuredProjects.map((p) => {
+    const file = finderEntries.find((e) => e.caseStudy === p.slug);
+    return {
+      id: `project:${p.slug}`,
+      kind: "project",
+      label: p.name,
+      keywords: [
+        ...terms(p.stack),
+        ...(file ? terms(file.stack) : []),
+        ...p.tags,
+        p.windowMeta,
+        ...(p.keywords ?? []),
+      ],
+      action: { type: "caseStudy", slug: p.slug },
+    };
+  });
+
+  const files: WohinEntry[] = finderEntries
+    .filter((e) => !e.caseStudy)
+    .map((e) => {
+      const href = e.live ?? e.repo;
+      return {
+        id: `file:${slugify(e.name)}`,
+        kind: "file",
+        label: e.name,
+        keywords: [
+          ...terms(e.stack),
+          e.folder,
+          String(e.year),
+          ...(e.keywords ?? []),
+        ],
+        action: href
+          ? { type: "external", href }
+          : { type: "finder", folder: e.folder },
+      };
+    });
+
+  const programs: WohinEntry[] = [
+    {
+      id: "program:trash",
+      kind: "program",
+      label: "Papierkorb",
+      keywords: trashItems.map((t) => t.name),
+      action: { type: "app", app: "trash" },
+    },
+    {
+      id: "program:browser",
+      kind: "program",
+      label: "Browser 2001",
+      keywords: ["Internet", "yannikwuenker.de"],
+      action: { type: "app", app: "browser" },
+    },
+    {
+      id: "program:system",
+      kind: "program",
+      label: `Über ${site.osName}`,
+      keywords: [kernelLabel, site.osTagline, "System"],
+      action: { type: "app", app: "system" },
+    },
+  ];
+
+  const legal: WohinEntry[] = legalLinks.map((l) => ({
+    id: `legal:${l.href.slice(1)}`,
+    kind: "legal",
+    label: l.label,
+    keywords: [],
+    action: { type: "page", href: l.href },
+  }));
+
+  return [...sections, ...projects, ...files, ...programs, ...legal];
+}

@@ -44,6 +44,8 @@ export interface FeaturedProject {
   initialZ: number;
   /** CSS hook for the desktop layout of the window. */
   layout: "fuelivo" | "devbp" | "hockey" | "micropad";
+  /** Extra search terms for "Wohin?" beyond stack and tags. Never shown. */
+  keywords?: readonly string[];
 }
 
 export const featuredProjects: readonly FeaturedProject[] = [
@@ -127,6 +129,8 @@ export interface FinderEntry {
   caseStudy?: FeaturedSlug;
   /** Uni team project. */
   team?: boolean;
+  /** Extra search terms for "Wohin?" beyond the stack. Never shown. */
+  keywords?: readonly string[];
 }
 
 export const finderEntries: readonly FinderEntry[] = [

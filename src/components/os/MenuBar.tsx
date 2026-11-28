@@ -11,6 +11,7 @@ import {
   type CSSProperties,
 } from "react";
 
+import { legalLinks } from "@/config/navigation";
 import { site } from "@/config/site";
 import { cologneClock } from "@/lib/time/cologne-clock";
 import type { TrainingSummary } from "@/lib/training";
@@ -163,24 +164,17 @@ export function MenuBar({ training }: { training: TrainingSummary | null }) {
               Fenster anordnen
             </button>
           </li>
-          <li className="sep">
-            <Link
-              className="sm-item"
-              href="/impressum"
-              onClick={() => setOpen("none")}
-            >
-              Impressum
-            </Link>
-          </li>
-          <li>
-            <Link
-              className="sm-item"
-              href="/datenschutz"
-              onClick={() => setOpen("none")}
-            >
-              Datenschutz
-            </Link>
-          </li>
+          {legalLinks.map(({ label, href }, i) => (
+            <li key={href} className={i === 0 ? "sep" : undefined}>
+              <Link
+                className="sm-item"
+                href={href}
+                onClick={() => setOpen("none")}
+              >
+                {label}
+              </Link>
+            </li>
+          ))}
         </ul>
       </div>
 
