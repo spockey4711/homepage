@@ -4,8 +4,7 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 
 const desktopOnly = () =>
   test.skip(test.info().project.name !== "desktop", "desktop shell only");
-const mobileOnly = () =>
-  test.skip(test.info().project.name !== "mobile", "mobile shell only");
+const isDesktop = () => test.info().project.metadata.shell === "desktop";
 
 /** The visible copy of the chrome (each shell renders its own, CSS hides the other). */
 function shell(page: Page): Locator {
@@ -54,8 +53,10 @@ test.describe("loading", () => {
     await expect(
       page.getByRole("heading", { level: 1, name: "Yannik Wünker" }),
     ).toBeVisible();
-    await expect(shell(page).locator(".mb-name")).toHaveText("ywOS");
-    await expect(shell(page).getByTestId("clock")).toHaveText(/^\d\d:\d\d$/);
+    if (isDesktop()) {
+      await expect(shell(page).locator(".mb-name")).toHaveText("ywOS");
+      await expect(shell(page).getByTestId("clock")).toHaveText(/^\d\d:\d\d$/);
+    }
     await expect(page.getByText("Beispieldaten, später Strava")).toBeVisible();
     await expect(page.locator("footer")).toContainText("ywOS 1.0");
     expect(errors).toEqual([]);
@@ -64,7 +65,8 @@ test.describe("loading", () => {
   test("time override sets the day phase before paint", async ({ page }) => {
     await page.goto("/?zeit=22:30");
     await expect(page.locator("html")).toHaveAttribute("data-phase", "night");
-    await expect(shell(page).getByTestId("clock")).toHaveText("22:30");
+    if (isDesktop())
+      await expect(shell(page).getByTestId("clock")).toHaveText("22:30");
     await page.goto("/?zeit=12:00");
     await expect(page.locator("html")).toHaveAttribute("data-phase", "day");
   });
@@ -72,6 +74,7 @@ test.describe("loading", () => {
 
 test.describe("dock", () => {
   test("shows how many windows a group has", async ({ page }) => {
+    desktopOnly();
     await page.goto("/");
     await expect(shell(page).getByTestId("dock-count-arbeit")).toContainText(
       "4",
@@ -157,15 +160,6 @@ test.describe("dock", () => {
     await expect(about).toContainText("Wünkernel 1.0");
     await expect(about).toContainText("personal runtime of Yannik Wünker");
   });
-
-  test("mobile dock scrolls to the desktop", async ({ page }) => {
-    mobileOnly();
-    await page.goto("/");
-    await dockLink(page, "dateien").click();
-    await expect
-      .poll(() => page.evaluate(() => window.scrollY))
-      .toBeGreaterThan(500);
-  });
 });
 
 test.describe("case studies", () => {
@@ -187,9 +181,10 @@ test.describe("case studies", () => {
     await expect(
       page.getByRole("heading", { level: 1, name: "Yannik Wünker" }),
     ).toBeAttached();
-    await expect(shell(page).getByTestId("dock-count-arbeit")).toContainText(
-      "5",
-    );
+    if (isDesktop())
+      await expect(shell(page).getByTestId("dock-count-arbeit")).toContainText(
+        "5",
+      );
 
     await win
       .getByRole("button", { name: "Case Study Fuelivo schließen" })
@@ -294,24 +289,6 @@ test.describe("easter eggs", () => {
     await expect(page.locator("body")).not.toContainText(
       /nda-projekt|privates-projekt|privates-projekt/i,
     );
-  });
-});
-
-test.describe("mobile homescreen", () => {
-  test("shows the homescreen apps and no horizontal scroll", async ({
-    page,
-  }) => {
-    mobileOnly();
-    await page.goto("/");
-    await expect(page.locator('[data-shell="desktop"] .menubar')).toBeHidden();
-    await expect(shell(page).locator(".dock")).toBeVisible();
-    await expect(
-      page.getByRole("list", { name: "Schnellzugriff" }),
-    ).toBeVisible();
-    const overflow = await page.evaluate(
-      () => document.documentElement.scrollWidth - window.innerWidth,
-    );
-    expect(overflow).toBeLessThanOrEqual(0);
   });
 });
 

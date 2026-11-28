@@ -1666,6 +1666,10 @@ span.ph {
 .foot-sep {
   margin: 0 var(--sp-1);
 }
+/* Section links for the mobile shell (shown in mobile/shell.css). */
+.foot-nav {
+  display: none;
+}
 
 /* ---------------------------------------------------------------- Dock (Grundform, Anordnung je Shell) */
 .dock {

@@ -1,12 +1,15 @@
 import type { DockGroup } from "@/lib/os/windows";
 
+/** Clay colour token without the --clay- prefix (src/styles/tokens.css). */
+export type ClayColor =
+  "coral" | "yellow" | "mint" | "blue" | "rose" | "sand" | "lilac";
+
 export interface DockItem {
   group: DockGroup;
   label: string;
   /** Section or window id on the home page. */
   anchor: string;
-  /** Clay colour token without the --clay- prefix. */
-  color: "coral" | "yellow" | "mint" | "blue" | "rose";
+  color: ClayColor;
 }
 
 /** Main navigation. Shared by every shell; each shell decides how to present it. */

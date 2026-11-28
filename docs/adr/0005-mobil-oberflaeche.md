@@ -76,3 +76,14 @@ kurze Seite, Navigation im Daumenbereich, Zurück ohne Gesten.
   statt ca. 40 Einträge.
 - **Zweigabdeckung als Gate** (Task 4). `pnpm test` läuft mit `--coverage`
   (`@vitest/coverage-v8`), `vitest.config.ts` verlangt 100 % für `src/lib/search/match.ts`.
+- **Menüleiste und Dock mobil gar nicht gerendert** (Task 5). Jede Shell rendert ihr
+  eigenes Chrome; das Mobil-Chrome besteht nur noch aus Pille und "Wohin?". Menüleiste
+  und Dock sind damit mobil nicht im DOM, statt per CSS ausgeblendet zu werden.
+- **Programme aus "Wohin?" ohne `replaceState`** (Task 5). Papierkorb, Browser und
+  Über ywOS sind bis zu den Sheets (Task 13) noch Fenster ohne History-Layer. Das Panel
+  schließt sich deshalb erst (Zurück im Verlauf) und öffnet dann das Programm.
+- **Bereichsnavigation der Fußzeile immer mobil sichtbar** (Task 5), nicht nur ohne
+  JavaScript. Sie ist der Fallback ohne Skript (`<html data-js>` aus dem Head-Skript
+  blendet sonst die Pille aus) und am Seitenende auch mit Skript nützlich.
+- **Projektfarbe in `projects.ts`** (Task 5). `FeaturedProject.color` färbt die Zeile in
+  "Wohin?" und später den Kartenreiter; Wohin-Einträge tragen dazu `color` und `detail`.

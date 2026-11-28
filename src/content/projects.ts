@@ -7,6 +7,8 @@
 
 import type { StaticImageData } from "next/image";
 
+import type { ClayColor } from "@/config/navigation";
+
 import fuelivoDesktop from "../../assets/live/fuelivo.de-desktop.png";
 import devblueprintLanding from "../../assets/raw/devblueprint/landing-desktop.png";
 import fuelivoIcon from "../../assets/raw/fuelivo/icon-ios-appicon.png";
@@ -35,6 +37,8 @@ export interface FeaturedProject {
   name: string;
   /** Small text on the right of the window title bar. */
   windowMeta: string;
+  /** Clay colour of the project (card tab on mobile, "Wohin?" row). */
+  color: ClayColor;
   tags: string[];
   stack: string;
   links: ProjectLink[];
@@ -53,6 +57,7 @@ export const featuredProjects: readonly FeaturedProject[] = [
     slug: "fuelivo",
     name: "Fuelivo",
     windowMeta: "fuelivo.de",
+    color: "coral",
     tags: ["live", "Web + iOS", "seit 2026", "971 Commits"],
     stack: "FastAPI, PostgreSQL, React, SwiftUI, Stripe",
     links: [{ label: "fuelivo.de", href: "https://fuelivo.de" }],
@@ -68,6 +73,7 @@ export const featuredProjects: readonly FeaturedProject[] = [
     slug: "devblueprint",
     name: "DevBlueprint",
     windowMeta: "Kit",
+    color: "blue",
     tags: ["CLI + Templates", "2026", "18 Stack-Varianten"],
     stack: "Bash, Make, Markdown, Homebrew-Tap",
     links: [{ label: "GitHub", href: "https://github.com/spockey4711/DevBlueprint" }],
@@ -83,6 +89,7 @@ export const featuredProjects: readonly FeaturedProject[] = [
     slug: "hockey-videoanalyse",
     name: "Hockey-Videoanalyse",
     windowMeta: "Web + Mac",
+    color: "mint",
     tags: ["Web + macOS + Pipeline", "2026", "950 Commits, 16 ADRs"],
     stack: "Next.js, Postgres, ffmpeg, Swift, Python (Doppelpfiff-Erkennung)",
     links: [{ label: "GitHub", href: "https://github.com/spockey4711/hockey-video-analysis" }],
@@ -94,6 +101,7 @@ export const featuredProjects: readonly FeaturedProject[] = [
     slug: "micro-pad",
     name: "micro-pad",
     windowMeta: "Hardware",
+    color: "yellow",
     tags: ["Platine, Gehäuse, Firmware", "2026"],
     stack: "Python (KiCad-API), Freerouting, QMK/Vial, Gehäuse aus Code",
     links: [],

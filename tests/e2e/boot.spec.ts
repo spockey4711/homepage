@@ -44,15 +44,16 @@ test.describe("loading screen", { tag: "@mobile" }, () => {
     onShell("mobile");
     await page.goto("/?boot=1");
     await expect(page.locator(".boot-screen")).toBeVisible();
-    // Tap right onto a dock link under the screen.
-    const link = page.locator('[data-shell="mobile"] .dock a').first();
-    const box = (await link.boundingBox())!;
+    // Tap right onto the pill under the screen.
+    const pill = page.locator('[data-shell="mobile"] .pill');
+    const box = (await pill.boundingBox())!;
     const start = await page.evaluate(() => performance.now());
     await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
     const gone = await bootGoneAt(page);
     expect(gone - start).toBeLessThan(500);
     await expect(page.locator(".boot-screen")).toBeHidden();
     expect(new URL(page.url()).hash).toBe("");
+    await expect(pill).toHaveAttribute("aria-expanded", "false");
     expect(await page.evaluate(() => window.scrollY)).toBe(0);
   });
 

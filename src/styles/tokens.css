@@ -57,6 +57,7 @@
   --graph: oklch(60% 0.16 40);
   --live: oklch(52% 0.13 160);
   --bar-track: oklch(30% 0.03 275 / 0.1);
+  --scrim: oklch(25% 0.03 275 / 0.18);
   --render-bg: oklch(95.5% 0.003 100);
   --light-chip: oklch(99% 0 0 / 0.85);
   --light-chip-ink: oklch(23% 0.025 275);
@@ -86,11 +87,21 @@
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ease-in: cubic-bezier(0.5, 0, 0.75, 0);
   --ease-in-out: cubic-bezier(0.6, 0, 0.2, 1);
+  --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
   --dur-1: 140ms;
   --dur-2: 240ms;
   --dur-3: 600ms;
   --dur-wall: 2400ms;
   --bar-h: 44px;
+  /* Mobile: ywOS pill, safe areas, side gutter */
+  --pill-h: 56px;
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --gutter: max(
+    var(--sp-4),
+    env(safe-area-inset-left, 0px),
+    env(safe-area-inset-right, 0px)
+  );
   color-scheme: light;
 }
 
@@ -136,6 +147,7 @@
   --graph: oklch(78% 0.13 62);
   --live: oklch(80% 0.12 160);
   --bar-track: oklch(100% 0 0 / 0.1);
+  --scrim: oklch(5% 0.02 272 / 0.4);
 }
 
 /* Layers. The desk (all windows, including floating ones) is one isolated stacking

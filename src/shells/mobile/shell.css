@@ -7,6 +7,18 @@
     display: none;
   }
 
+  /* No menu bar on mobile. */
+  :root {
+    --bar-h: 0px;
+  }
+  html.is-locked {
+    overflow: hidden;
+  }
+  /* Room for the pill below the last content. */
+  .foot {
+    padding-bottom: calc(var(--pill-h) + var(--safe-b) + var(--sp-8));
+  }
+
   /* Start = homescreen */
   .space-start {
     display: flex;
@@ -73,25 +85,372 @@
     left: var(--sp-2);
     right: var(--sp-2);
     width: auto;
-    top: calc(var(--bar-h) + var(--sp-2));
+    top: calc(var(--safe-t) + var(--sp-2));
     max-height: calc(
-      100svh - var(--bar-h) - 108px - env(safe-area-inset-bottom)
+      100svh - var(--safe-t) - var(--pill-h) - var(--safe-b) - var(--sp-8)
     );
     translate: none;
   }
 
-  /* Dock: Leiste über die ganze Breite */
-  .dock {
-    left: var(--sp-3);
-    right: var(--sp-3);
-    bottom: calc(var(--sp-3) + env(safe-area-inset-bottom));
-  }
-  .d-count {
-    top: 0;
-    right: calc(50% - 30px);
+  .case-page {
+    padding: calc(var(--safe-t) + var(--sp-6)) var(--sp-3) var(--sp-10);
   }
 
-  .case-page {
-    padding: calc(var(--bar-h) + var(--sp-6)) var(--sp-3) var(--sp-10);
+  /* ---------------------------------------------------------------- Fußzeile */
+  .foot {
+    flex-direction: column;
+    align-items: center;
+    gap: var(--sp-1);
+    padding-top: var(--sp-6);
+    text-align: center;
+    background: none;
+  }
+  .foot a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin: 0;
+    padding: 0 var(--sp-2);
+  }
+  .foot-nav {
+    display: block;
+  }
+  .foot-nav ul {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    column-gap: var(--sp-1);
+  }
+  .foot-nav a {
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  /* ---------------------------------------------------------------- ywOS-Pille */
+  .pill-nav {
+    position: fixed;
+    z-index: var(--z-dock);
+    left: 50%;
+    bottom: calc(var(--sp-3) + var(--safe-b));
+    translate: -50% 0;
+  }
+  /* Without script the pill cannot open anything; the footer links take over. */
+  html:not([data-js]) .pill-nav {
+    display: none;
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-2);
+    height: var(--pill-h);
+    padding: 0 var(--sp-5) 0 var(--sp-3);
+    border: 1px solid var(--glass-edge);
+    border-radius: 99px;
+    background: var(--glass-strong);
+    color: var(--ink);
+    -webkit-backdrop-filter: blur(24px) saturate(1.6);
+    backdrop-filter: blur(24px) saturate(1.6);
+    box-shadow:
+      inset 0 1px 0 var(--glass-hi),
+      0 12px 30px -10px var(--shadow-c),
+      0 2px 6px -2px var(--shadow-c);
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition: scale var(--dur-1) var(--ease-out);
+  }
+  .pill:active {
+    scale: 0.96;
+  }
+  .pill .logo-blob {
+    width: 32px;
+    height: 28px;
+    font-family: var(--font-display);
+    font-size: 0.8125rem;
+    box-shadow:
+      inset 2px 2px 4px color-mix(in oklab, var(--c) 40%, var(--clay-hi)),
+      inset -3px -3px 5px color-mix(in oklab, var(--c) 72%, var(--clay-lo));
+  }
+  .pill-os {
+    font-family: var(--font-display);
+    font-size: 1rem;
+    font-weight: 750;
+    letter-spacing: -0.01em;
+  }
+  .pill-sep {
+    width: 1px;
+    height: 20px;
+    margin: 0 var(--sp-1);
+    background: var(--line);
+  }
+  .pill-where {
+    min-width: 4.6em;
+    overflow: hidden;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--ink-2);
+    text-align: left;
+    white-space: nowrap;
+  }
+  .pill-label {
+    display: inline-block;
+    animation: pill-label var(--dur-2) var(--ease-out);
+  }
+  @keyframes pill-label {
+    from {
+      opacity: 0;
+      translate: 0 8px;
+    }
+  }
+  .pill-chev {
+    width: 8px;
+    height: 8px;
+    margin: 4px 2px 0;
+    border: solid var(--ink-2);
+    border-width: 2px 0 0 2px;
+    rotate: 45deg;
+    transition:
+      rotate var(--dur-2) var(--ease-out),
+      margin var(--dur-2) var(--ease-out);
+  }
+  .pill[aria-expanded="true"] .pill-chev {
+    rotate: 225deg;
+    margin-top: -4px;
+  }
+
+  /* ---------------------------------------------------------------- Wohin? */
+  .wohin {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--ink);
+    overflow: clip;
+  }
+  .wohin::backdrop {
+    background: var(--scrim);
+    opacity: 0;
+    transition: opacity var(--dur-2) var(--ease-in);
+  }
+  .wohin.is-shown::backdrop {
+    opacity: 1;
+    transition: opacity var(--dur-3) var(--ease-out);
+  }
+  .wohin-panel {
+    position: absolute;
+    left: var(--sp-3);
+    right: var(--sp-3);
+    bottom: calc(var(--safe-b) + var(--sp-3) + var(--kb, 0px));
+    display: flex;
+    flex-direction: column;
+    max-width: 520px;
+    max-height: calc(
+      100dvh - var(--safe-t) - var(--safe-b) - var(--sp-6) - var(--kb, 0px)
+    );
+    margin: 0 auto;
+    border: 1px solid var(--glass-edge);
+    border-radius: var(--r-xl);
+    background: var(--glass-strong);
+    -webkit-backdrop-filter: blur(28px) saturate(1.7);
+    backdrop-filter: blur(28px) saturate(1.7);
+    box-shadow:
+      inset 0 1px 0 var(--glass-hi),
+      0 24px 60px -18px var(--shadow-c);
+    transform-origin: 50% 100%;
+    opacity: 0;
+    transform: translateY(24px) scale(0.96);
+    transition:
+      opacity 200ms var(--ease-in),
+      transform 200ms var(--ease-in);
+  }
+  .wohin.is-shown .wohin-panel {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity var(--dur-2) var(--ease-out),
+      transform 420ms var(--ease-sheet);
+  }
+  .wohin-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--sp-2) var(--sp-2) 0 var(--sp-5);
+  }
+  .wohin-h {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    font-variation-settings:
+      "opsz" 48,
+      "wdth" 92;
+  }
+  .wohin-h:focus {
+    outline: none;
+    box-shadow: none;
+  }
+  .wohin-x {
+    position: relative;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    cursor: pointer;
+  }
+  .wohin-x::before {
+    content: "";
+    position: absolute;
+    inset: 7px;
+    border-radius: 50%;
+    background: var(--bar-track);
+  }
+  .wohin-x::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 13px;
+    height: 13px;
+    background:
+      linear-gradient(var(--ink), var(--ink)) center / 100% 2px no-repeat,
+      linear-gradient(var(--ink), var(--ink)) center / 2px 100% no-repeat;
+    rotate: 45deg;
+  }
+  .wohin-list {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: var(--sp-2) var(--sp-2) var(--sp-3);
+  }
+  .w-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-2);
+    padding: 0 var(--sp-3) var(--sp-2);
+  }
+  .w-chip {
+    --c: var(--clay-sand);
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 0 var(--sp-4);
+    border-radius: 99px;
+    background: var(--c);
+    color: var(--clay-glyph);
+    font-size: 0.9375rem;
+    font-weight: 650;
+    text-decoration: none;
+    box-shadow:
+      inset 3px 3px 5px color-mix(in oklab, var(--c) 42%, var(--clay-hi)),
+      inset -3px -4px 6px color-mix(in oklab, var(--c) 72%, var(--clay-lo));
+  }
+  .w-chip[aria-current] {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+  }
+  .w-chip:active {
+    scale: 0.96;
+  }
+  .w-group {
+    padding: var(--sp-3) var(--sp-3) var(--sp-1);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+  }
+  .w-item {
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--sp-3);
+    width: 100%;
+    min-height: 48px;
+    padding: 6px var(--sp-3) 6px var(--sp-2);
+    border: 0;
+    border-radius: 14px;
+    background: none;
+    color: var(--ink);
+    font: inherit;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .w-item:active {
+    background: var(--card);
+  }
+  .w-ico {
+    width: 36px;
+    height: 36px;
+    border-radius: 11px;
+    box-shadow:
+      inset 2px 2px 4px color-mix(in oklab, var(--c) 42%, var(--clay-hi)),
+      inset -2px -3px 5px color-mix(in oklab, var(--c) 70%, var(--clay-lo));
+  }
+  .w-ico svg {
+    width: 20px;
+    height: 20px;
+  }
+  .w-mono {
+    font-family: var(--font-display);
+    font-size: 0.9375rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--clay-glyph);
+  }
+  .w-name {
+    overflow: hidden;
+    font-weight: 600;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .w-kind {
+    font-size: 0.8125rem;
+    color: var(--ink-2);
+    white-space: nowrap;
+  }
+  .w-go {
+    width: 8px;
+    height: 8px;
+    margin-right: var(--sp-1);
+    border: solid var(--ink-2);
+    border-width: 2px 2px 0 0;
+    rotate: 45deg;
+  }
+  .w-legal {
+    display: flex;
+    gap: var(--sp-2);
+    padding: var(--sp-2) var(--sp-2) 0;
+    margin-top: var(--sp-2);
+    border-top: 1px solid var(--line);
+  }
+  .w-legal a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 var(--sp-2);
+    font-size: 0.875rem;
+    color: var(--ink-2);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .wohin-panel,
+    .wohin.is-shown .wohin-panel {
+      transform: none;
+      transition: opacity 120ms linear;
+    }
+    .pill-label {
+      animation: none;
+    }
   }
 }

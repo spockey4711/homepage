@@ -1,12 +1,22 @@
 import Link from "next/link";
 import { Fragment } from "react";
 
-import { legalLinks } from "@/config/navigation";
+import { dockItems, legalLinks } from "@/config/navigation";
 import { osLabel, site } from "@/config/site";
 
 export function Footer() {
   return (
     <footer className="foot">
+      {/* Mobile only (CSS): the sections without the pill, e.g. without script. */}
+      <nav className="foot-nav" aria-label="Bereiche">
+        <ul>
+          {dockItems.map(({ anchor, label }) => (
+            <li key={anchor}>
+              <Link href={`/#${anchor}`}>{label}</Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
       <p>
         {osLabel} <span className="foot-sep">·</span> {site.osTagline}{" "}
         <span className="foot-sep">·</span> {site.city}

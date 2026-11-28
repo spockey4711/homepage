@@ -1,5 +1,5 @@
 import type { AppId } from "@/components/os/os-context";
-import type { LegalLink } from "@/config/navigation";
+import type { ClayColor, LegalLink } from "@/config/navigation";
 import type { FeaturedSlug, Folder } from "@/content/projects";
 
 // "Wohin?" (docs/MOBIL-FEINPLANUNG.md, section 4): one flat index of everything a
@@ -37,6 +37,10 @@ export interface WohinEntry {
   label: string;
   /** Extra search terms (stack, tags, folder), never shown. */
   keywords: readonly string[];
+  /** Short hint shown at the end of the row (e.g. "fuelivo.de", "archiv"). */
+  detail?: string;
+  /** Clay colour of the row's icon. */
+  color?: ClayColor;
   action: WohinAction;
 }
 

@@ -38,6 +38,7 @@ export function buildWohinIndex(): WohinEntry[] {
     kind: "section",
     label: d.label,
     keywords: sectionKeywords[d.anchor] ?? [],
+    color: d.color,
     action: { type: "section", anchor: d.anchor },
   }));
 
@@ -54,6 +55,8 @@ export function buildWohinIndex(): WohinEntry[] {
         p.windowMeta,
         ...(p.keywords ?? []),
       ],
+      detail: p.windowMeta,
+      color: p.color,
       action: { type: "caseStudy", slug: p.slug },
     };
   });
@@ -72,6 +75,8 @@ export function buildWohinIndex(): WohinEntry[] {
           String(e.year),
           ...(e.keywords ?? []),
         ],
+        detail: e.folder,
+        color: e.folder === "fertig" ? "mint" : "sand",
         action: href
           ? { type: "external", href }
           : { type: "finder", folder: e.folder },
@@ -84,6 +89,7 @@ export function buildWohinIndex(): WohinEntry[] {
       kind: "program",
       label: "Papierkorb",
       keywords: trashItems.map((t) => t.name),
+      color: "sand",
       action: { type: "app", app: "trash" },
     },
     {
@@ -91,6 +97,7 @@ export function buildWohinIndex(): WohinEntry[] {
       kind: "program",
       label: "Browser 2001",
       keywords: ["Internet", "yannikwuenker.de"],
+      color: "lilac",
       action: { type: "app", app: "browser" },
     },
     {
@@ -98,6 +105,7 @@ export function buildWohinIndex(): WohinEntry[] {
       kind: "program",
       label: `Über ${site.osName}`,
       keywords: [kernelLabel, site.osTagline, "System"],
+      color: "coral",
       action: { type: "app", app: "system" },
     },
   ];
