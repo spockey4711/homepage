@@ -1,6 +1,6 @@
 # ywOS mobil: Planung
 
-Stand 2026-11-28. Status: **Planung, noch nichts entschieden.**
+Stand 2026-11-28. Status: **Richtung entschieden (28.11.): Konzept A "Oberfläche"** (`prototypes/mobil/oberflaeche/`), ergänzt um zwei Ideen aus C. Feinplanung: `docs/MOBIL-FEINPLANUNG.md`.
 
 Die Desktop-Version wird gerade auf `feat/nextjs-app` umgesetzt. Mobil bekommt dort nur ein funktionierendes Minimum; die Architektur trennt Desktop- und Mobil-Shell, damit die hier geplante Mobil-Version später ohne Umbau eingesetzt werden kann.
 
@@ -67,3 +67,11 @@ Mischformen sind möglich, z.B. A mit einem großen Willkommens-Widget als erste
 3. Yannik testet am eigenen Telefon, wählt eine Richtung.
 4. Feinplanung: Screen-Liste, Navigation (Routen, Zurück-Verhalten), Gesten, Übergänge, Barrierefreiheit, Tablet-Verhalten.
 5. Umsetzung als `MobileShell` in der Next.js-App.
+
+## 6. Entscheidung (28.11.)
+
+Basis: **A "Oberfläche"**. Übernehmen aus C:
+1. "Wohin?"-Live-Suche über alle Projekte und Bereiche, erreichbar über die ywOS-Pille, Suchfeld im Daumenbereich.
+2. Ladescreen in Login-Optik: Monogramm YW + Name + "Wünkernel lädt", ohne Klick, ohne Passwort-Gag, verschwindet selbst.
+
+Zu verbessern an A: weniger leere Tapete über dem Namen, Seite deutlich kürzer (Finder kompakt/eingeklappt, Über mich knapper), Katze nur an sichtbaren Stellen.
