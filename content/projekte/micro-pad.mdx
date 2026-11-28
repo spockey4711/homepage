@@ -1,7 +1,7 @@
 ---
 titel: micro-pad
 beschreibung: Ein Macropad mit Platine, Gehäuse und Firmware komplett aus Code. Case Study von Yannik Wünker.
-teaser: "[2 Sätze zum Projekt, Yannik]"
+teaser: "Ein eigenes Macropad mit 14 Tasten, Drehregler und Joystick, mit dem ich zwischen meinen Agents wechsle. Platine und Gehäuse sind mit Claude aus Python generiert, bestellt ist es noch nicht."
 zeitraum: "2026"
 kennzahlen:
   - 14 Tasten, Drehencoder, Joystick
@@ -13,12 +13,14 @@ kennzahlen:
 
 ## Ausgangslage
 
-[Warum ein eigenes Macropad statt des Originals. 3-5 Sätze, Yannik]
+Das Creator Micro fand ich richtig geil, es sieht so clean aus. Aber 200 € für ein System, mit dem man Custom-Sachen nicht gut umsetzen kann, wollte ich nicht ausgeben. Außerdem gibt es das gerade nur als Pre-Order, verschickt wird erst im Januar, ich verliere also nicht mal Zeit, wenn ich meins selbst baue. Ich habe eine Tastatur ohne Numpad und schon viel auf den Hyperkey gelegt, also auf Caps Lock, und den benutze ich häufig. Dann dachte ich mir, das kann man erweitern. Meine Agents laufen in herdr, und die Bedienung mit Ctrl-B, dann Workspace wechseln oder ein neuer Pane mit V, ist immer ein bisschen umständlich.
 
 ## Umsetzung
 
-[Platine und Gehäuse aus Code, Firmware. 5-8 Sätze, Yannik]
+Beim Recherchieren habe ich gemerkt, dass es gar nicht so schwer ist, sowas selbst zu bauen, weil Custom-PCBs und die Teile nicht so teuer sind. Die Platine habe ich mit Claude erstellt, weil ich davon nicht so viel Ahnung habe. Sie ist in KiCad, aber nur aus Python generiert, weil die KI das am besten kann, und das Gehäuse genauso. Ich habe alles geprüft, soweit ich konnte.
+
+Am schwersten war es, die richtigen Teile zu finden, weil alle ein bisschen andere Standards haben, und dann passt das nicht. Die KI sucht auch gern amerikanische Produkte raus, die in Deutschland unfassbar teuer sind. Das war noch recht viel manuelle Arbeit. In Summe komme ich auf ca. 80 bis 120 €. Billiger wird es, wenn ich fünf mache und vier verkaufe oder mit Kollegen teile. Bis auf einen kleinen E-Ink-Reader aus einem ESP32 habe ich noch nichts gebaut, 3D-Druck und eigene Platine mache ich zum ersten Mal.
 
 ## Ergebnis
 
-[Stand und nächster Schritt. 3-5 Sätze, Yannik]
+Das Pad ist fertig geplant, die Teile sind rausgesucht. Mein Vater schaut noch drauf, dann bestelle ich und baue es selbst zusammen. Am wichtigsten ist mir, dass ich gut zwischen den Agents wechseln kann: Kommt eine Nachricht, leuchtet die Taste auf, ich drücke drauf und bin im richtigen Pane. Dazu Workspace- und Monitorwechsel, Spotify und ein Drehregler für alles. Diese Seite update ich, sobald es steht.
