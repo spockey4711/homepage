@@ -149,3 +149,9 @@ kurze Seite, Navigation im Daumenbereich, Zurück ohne Gesten.
 - **Bereichsname nach dem Schließen** (Task 9). Die Pille und am Desktop die Menüleiste
   blieben nach dem Schließen einer Case Study auf "Arbeit / Fuelivo" stehen, bis man
   scrollte. `SpaceLabel` stößt beim Abbauen den Scroll-Spy an.
+- **Arbeit 2.150 statt 1.800 px** (Integration mit den Texten). Das Budget nahm einen
+  Teaser-Satz pro Karte an (Feinplanung, Frage 8). Yanniks Teaser haben zwei bis drei
+  Sätze, damit misst "Arbeit" bei 390 x 844 2.116 px. Seine Texte bleiben unverändert und
+  ungekürzt sichtbar; ob die Karten mobil kürzer werden sollen (z.B. nur der erste Satz),
+  entscheidet Yannik (`docs/OFFENE-PUNKTE.md`). Das Seitenbudget von 4.200 px wird erst
+  nach Task 11 scharf und muss dann mit diesem Mehr von rund 320 px rechnen.

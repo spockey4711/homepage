@@ -67,7 +67,9 @@ test.describe("work cards", { tag: "@mobile" }, () => {
       const top = parseFloat(getComputedStyle(el).paddingTop);
       return el.getBoundingClientRect().height - top;
     });
-    expect(height).toBeLessThanOrEqual(1800);
+    // 1,800 px assumed one teaser sentence per card (docs/MOBIL-FEINPLANUNG.md, question
+    // 8); Yannik's teasers have two to three, measured 2,116 px (docs/adr/0005).
+    expect(height).toBeLessThanOrEqual(2150);
   });
 
   test("two columns from 600 px, one below", async ({ page }) => {
