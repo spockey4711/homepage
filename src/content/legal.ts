@@ -1,7 +1,8 @@
 // Impressum and Datenschutzerklärung. Source: Yannik's own texts from
 // portfolio-garage/content/legal.ts (September 2026), adapted to what this site does:
 // no 3D scene, self-hosted fonts, Cloudflare in front of the domain, the 2001 easter egg
-// stores a few things in the visitor's browser, training data is still demo data.
+// stores a few things in the visitor's browser, training data from Strava (section
+// still a placeholder, docs/STRAVA.md).
 // Open points (hosting target, Cloudflare mode) are in docs/OFFENE-PUNKTE.md.
 //
 // Impressum under § 5 DDG and § 18 Abs. 2 MStV: the full postal address is required.
@@ -144,9 +145,13 @@ export const privacy: LegalPage = {
       ],
     },
     {
-      heading: "Trainingsdaten",
+      // Placeholder until Yannik words it (docs/OFFENE-PUNKTE.md): adapted from
+      // portfolio-garage/content/legal.ts, "Trainingsdaten aus Strava". Not 1:1,
+      // because the garage text names the bike computer and fuelivo.de.
+      heading: "Trainingsdaten aus Strava",
       paragraphs: [
-        "Der Systemmonitor auf der Startseite zeigt derzeit Beispieldaten. Sobald dort meine eigenen Trainingsdaten aus Strava erscheinen, ergänze ich diesen Abschnitt.",
+        "[Platzhalter, Yannik formuliert. Vorlage aus der Garage, angepasst: Der Systemmonitor auf der Startseite und die Anzeige \"Last\" in der Menüleiste zeigen meine eigenen Trainingsdaten. Sie kommen über die Strava-API auf meinen Server und werden dort zwischengespeichert. Öffentlich sind nur Sportart, Trainingslast, Dauer und Distanz sowie der Tag und eine grobe Tageszeit; keine Herzfrequenz, keine Namen von Einheiten, keine Orte. Als privat markierte Einheiten bleiben außen vor. Solange keine Daten vorliegen, stehen dort Beispielwerte.]",
+        "[Platzhalter, aus der Garage übernommen ohne fuelivo.de: Dein Browser lädt diese Daten ausschließlich von dieser Website. Er baut keine Verbindung zu Strava auf, und es werden keine Daten über dich dorthin übertragen.]",
       ],
     },
     {
