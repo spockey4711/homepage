@@ -3,8 +3,11 @@
 import { useRouter } from "next/navigation";
 import {
   useEffect,
+  useMemo,
   useRef,
+  useState,
   type CSSProperties,
+  type KeyboardEvent,
   type MouseEvent,
   type ReactNode,
 } from "react";
@@ -13,9 +16,45 @@ import { Glyph } from "@/components/os/icons";
 import { useShell } from "@/components/os/os-context";
 import { useHistoryLayer } from "@/components/os/use-history-layer";
 import { site } from "@/config/site";
-import type { WohinEntry } from "@/lib/search/types";
+import { searchWohin } from "@/lib/search/match";
+import type { WohinEntry, WohinHit } from "@/lib/search/types";
+
+import { useKeyboardInset } from "./use-keyboard-inset";
 
 const CLOSE_MS = 200;
+const noop = () => {};
+/** The hit count is announced once typing pauses. */
+const ANNOUNCE_MS = 300;
+
+/** What a search hit is, shown at the end of its row. */
+function kindLabel(entry: WohinEntry): string {
+  switch (entry.kind) {
+    case "section":
+      return "Bereich";
+    case "project":
+      return "Case Study";
+    case "file":
+      return `Finder, ${entry.detail ?? ""}`;
+    case "program":
+      return "Programm";
+    case "legal":
+      return "Seite";
+  }
+}
+
+/** The label with the matched parts in <mark>. */
+function Marked({ hit }: { hit: WohinHit }) {
+  const { label } = hit.entry;
+  const parts: ReactNode[] = [];
+  let at = 0;
+  for (const [start, end] of hit.marks) {
+    if (start > at) parts.push(label.slice(at, start));
+    parts.push(<mark key={start}>{label.slice(start, end)}</mark>);
+    at = end;
+  }
+  if (at < label.length) parts.push(label.slice(at));
+  return <>{parts}</>;
+}
 
 function reducedMotion() {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -102,10 +141,30 @@ export function MobileNav({ index, finderCount }: MobileNavProps) {
   const pillRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
-  /** Runs once the dialog is really closed (the page is no longer inert). */
+  /**
+   * Runs once the dialog is really closed (the page is no longer inert), instead of
+   * returning focus to the pill.
+   */
   const after = useRef<(() => void) | null>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
   const layer = useHistoryLayer();
   const { isOpen } = layer;
+  const [query, setQuery] = useState("");
+  const hits = useMemo(() => searchWohin(index, query), [index, query]);
+  const searching = query.trim() !== "";
+  const [announced, setAnnounced] = useState("");
+  useKeyboardInset(dialogRef, isOpen);
+
+  useEffect(() => {
+    const text = !searching
+      ? ""
+      : hits.length === 0
+        ? "Keine Treffer"
+        : `${hits.length} Treffer`;
+    const timer = window.setTimeout(() => setAnnounced(text), ANNOUNCE_MS);
+    return () => window.clearTimeout(timer);
+  }, [searching, hits.length]);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -116,7 +175,10 @@ export function MobileNav({ index, finderCount }: MobileNavProps) {
         dialog.showModal();
         root.classList.add("is-locked");
         // Touch: focus the title, so the keyboard does not cover the panel at once.
-        titleRef.current?.focus();
+        // A fine pointer (with a real keyboard) can type right away.
+        if (window.matchMedia("(pointer: coarse)").matches)
+          titleRef.current?.focus();
+        else searchRef.current?.focus();
       }
       const frame = requestAnimationFrame(() =>
         dialog.classList.add("is-shown"),
@@ -127,9 +189,13 @@ export function MobileNav({ index, finderCount }: MobileNavProps) {
     const finish = () => {
       if (dialog.open) dialog.close();
       root.classList.remove("is-locked");
+      setQuery("");
       const run = after.current;
       after.current = null;
-      run?.();
+      // Back to the pill; Safari does not focus a tapped button, so the dialog alone
+      // would not restore it.
+      if (run) run();
+      else pillRef.current?.focus({ preventScroll: true });
     };
     if (!dialog.open || reducedMotion()) {
       finish();
@@ -139,9 +205,11 @@ export function MobileNav({ index, finderCount }: MobileNavProps) {
     return () => window.clearTimeout(timer);
   }, [isOpen]);
 
-  function go(entry: WohinEntry, e: MouseEvent) {
-    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    e.preventDefault();
+  function go(entry: WohinEntry, e?: MouseEvent) {
+    if (e) {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+    }
     const a = entry.action;
     switch (a.type) {
       case "section":
@@ -149,6 +217,7 @@ export function MobileNav({ index, finderCount }: MobileNavProps) {
         const anchor = a.type === "section" ? a.anchor : "dateien";
         const section = document.getElementById(anchor);
         if (!section) {
+          after.current = noop;
           layer.release();
           router.replace(`/#${anchor}`);
           return;
@@ -159,14 +228,17 @@ export function MobileNav({ index, finderCount }: MobileNavProps) {
       }
       case "caseStudy":
         // The case study takes over the panel's history entry: Back leads home.
+        after.current = noop;
         layer.release();
         router.replace(`/projekte/${a.slug}`, { scroll: false });
         return;
       case "page":
+        after.current = noop;
         layer.release();
         router.replace(a.href);
         return;
       case "external":
+        after.current = noop;
         layer.release();
         window.location.replace(a.href);
         return;
@@ -177,17 +249,52 @@ export function MobileNav({ index, finderCount }: MobileNavProps) {
     }
   }
 
+  /** Arrow keys move through the hits; past either end they return to the field. */
+  function onListKey(e: KeyboardEvent) {
+    if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+    const items = Array.from(
+      listRef.current?.querySelectorAll<HTMLElement>(".w-item") ?? [],
+    );
+    const at = items.indexOf(document.activeElement as HTMLElement);
+    if (at < 0) return;
+    e.preventDefault();
+    const next = items[at + (e.key === "ArrowDown" ? 1 : -1)];
+    (next ?? searchRef.current)?.focus();
+  }
+
+  function onSearchKey(e: KeyboardEvent<HTMLInputElement>) {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      const first = hits[0];
+      if (first) go(first.entry);
+      return;
+    }
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      const items = listRef.current?.querySelectorAll<HTMLElement>(".w-item");
+      if (!items?.length) return;
+      e.preventDefault();
+      items[e.key === "ArrowDown" ? 0 : items.length - 1]!.focus();
+    }
+  }
+
   const of = (kind: WohinEntry["kind"]) => index.filter((e) => e.kind === kind);
   const sections = of("section");
   const projects = of("project");
   const programs = of("program");
   const legal = of("legal");
 
-  function row(entry: WohinEntry, extra?: ReactNode) {
+  function row(
+    entry: WohinEntry,
+    extra?: ReactNode,
+    hit?: WohinHit,
+    first = false,
+  ) {
     const content = (
       <>
         <RowIcon entry={entry} />
-        <span className="w-name">{entry.label}</span>
+        <span className="w-name">
+          {hit ? <Marked hit={hit} /> : entry.label}
+        </span>
         {extra ??
           (entry.detail ? (
             <span className="w-kind">{entry.detail}</span>
@@ -199,14 +306,14 @@ export function MobileNav({ index, finderCount }: MobileNavProps) {
         {entry.action.type === "app" ? (
           <button
             type="button"
-            className="w-item"
+            className={first ? "w-item is-first" : "w-item"}
             onClick={(e) => go(entry, e)}
           >
             {content}
           </button>
         ) : (
           <a
-            className="w-item"
+            className={first ? "w-item is-first" : "w-item"}
             href={hrefOf(entry)}
             onClick={(e) => go(entry, e)}
           >
@@ -264,7 +371,11 @@ export function MobileNav({ index, finderCount }: MobileNavProps) {
         aria-labelledby="wohin-h"
         onCancel={(e) => {
           e.preventDefault();
-          layer.close();
+          // Escape clears the search first, then closes.
+          if (query) {
+            setQuery("");
+            searchRef.current?.focus();
+          } else layer.close();
         }}
         onClose={() => {
           // Closed by the browser itself (e.g. a repeated Escape): follow with the layer.
@@ -287,49 +398,104 @@ export function MobileNav({ index, finderCount }: MobileNavProps) {
               <span className="sr-only">Schließen</span>
             </button>
           </div>
-          <div className="wohin-list">
-            <ul className="w-chips" aria-label="Bereiche">
-              {sections.map((s) => {
-                const anchor =
-                  s.action.type === "section" ? s.action.anchor : "";
-                return (
-                  <li key={s.id}>
-                    <a
-                      className="w-chip"
-                      href={hrefOf(s)}
-                      style={clay(s.color)}
-                      aria-current={
-                        currentGroup === anchor ? "location" : undefined
-                      }
-                      onClick={(e) => go(s, e)}
-                    >
-                      {s.label}
-                    </a>
-                  </li>
-                );
-              })}
-            </ul>
-            <h3 className="w-group" id="w-projekte">
-              Projekte
-            </h3>
-            <ul aria-labelledby="w-projekte">
-              {projects.map((p) => row(p))}
-              {row(finder, <span className="w-go" aria-hidden="true" />)}
-            </ul>
-            <h3 className="w-group" id="w-programme">
-              Programme
-            </h3>
-            <ul aria-labelledby="w-programme">{programs.map((p) => row(p))}</ul>
-            <ul className="w-legal" aria-label="Rechtliches">
-              {legal.map((l) => (
-                <li key={l.id}>
-                  <a href={hrefOf(l)} onClick={(e) => go(l, e)}>
-                    {l.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
+          <div
+            className="wohin-list"
+            ref={listRef}
+            onKeyDown={onListKey}
+            onTouchMove={() => {
+              // Swiping through the list puts the keyboard away.
+              if (document.activeElement === searchRef.current)
+                searchRef.current?.blur();
+            }}
+          >
+            {searching ? (
+              hits.length > 0 ? (
+                <ul aria-label="Treffer">
+                  {hits.map((h, i) =>
+                    row(
+                      h.entry,
+                      <span className="w-kind">{kindLabel(h.entry)}</span>,
+                      h,
+                      i === 0,
+                    ),
+                  )}
+                </ul>
+              ) : (
+                <p className="w-empty">Nichts gefunden für „{query.trim()}“.</p>
+              )
+            ) : (
+              <>
+                <ul className="w-chips" aria-label="Bereiche">
+                  {sections.map((s) => {
+                    const anchor =
+                      s.action.type === "section" ? s.action.anchor : "";
+                    return (
+                      <li key={s.id}>
+                        <a
+                          className="w-chip"
+                          href={hrefOf(s)}
+                          style={clay(s.color)}
+                          aria-current={
+                            currentGroup === anchor ? "location" : undefined
+                          }
+                          onClick={(e) => go(s, e)}
+                        >
+                          {s.label}
+                        </a>
+                      </li>
+                    );
+                  })}
+                </ul>
+                <h3 className="w-group" id="w-projekte">
+                  Projekte
+                </h3>
+                <ul aria-labelledby="w-projekte">
+                  {projects.map((p) => row(p))}
+                  {row(finder, <span className="w-go" aria-hidden="true" />)}
+                </ul>
+                <h3 className="w-group" id="w-programme">
+                  Programme
+                </h3>
+                <ul aria-labelledby="w-programme">
+                  {programs.map((p) => row(p))}
+                </ul>
+                <ul className="w-legal" aria-label="Rechtliches">
+                  {legal.map((l) => (
+                    <li key={l.id}>
+                      <a href={hrefOf(l)} onClick={(e) => go(l, e)}>
+                        {l.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
           </div>
+          <p className="sr-only" role="status">
+            {announced}
+          </p>
+          <search className="wohin-search">
+            <label className="w-field">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <circle cx="11" cy="11" r="6" />
+                <path d="M15.5 15.5L20 20" />
+              </svg>
+              <span className="sr-only">Projekte und Bereiche durchsuchen</span>
+              <input
+                ref={searchRef}
+                type="search"
+                value={query}
+                placeholder="Suchen"
+                autoComplete="off"
+                autoCapitalize="off"
+                autoCorrect="off"
+                spellCheck={false}
+                enterKeyHint="go"
+                onChange={(e) => setQuery(e.target.value)}
+                onKeyDown={onSearchKey}
+              />
+            </label>
+          </search>
         </div>
       </dialog>
     </>

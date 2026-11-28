@@ -163,3 +163,79 @@ test.describe("Wohin panel", { tag: "@mobile" }, () => {
     await expect(panel(page)).toBeHidden();
   });
 });
+
+test.describe("Wohin search", { tag: "@mobile" }, () => {
+  async function search(page: Page, query: string) {
+    await openPanel(page);
+    const field = panel(page).getByRole("searchbox", {
+      name: "Projekte und Bereiche durchsuchen",
+    });
+    await field.tap();
+    await field.fill(query);
+    return field;
+  }
+
+  test("finds without diacritics and highlights the match", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await search(page, "uber");
+    const hits = panel(page).getByRole("list", { name: "Treffer" });
+    await expect(hits.getByRole("listitem")).toHaveCount(2);
+    await expect(hits.locator("mark").first()).toHaveText("Über");
+    await expect(panel(page).getByRole("status")).toHaveText("2 Treffer");
+  });
+
+  test("says when nothing matches", async ({ page }) => {
+    await page.goto("/");
+    await search(page, "qqq");
+    await expect(panel(page)).toContainText("Nichts gefunden für „qqq“.");
+    await expect(panel(page).getByRole("status")).toHaveText("Keine Treffer");
+  });
+
+  test("fuel and Enter open Fuelivo, Back leads home", async ({ page }) => {
+    await page.goto("/");
+    await search(page, "fuel");
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/\/projekte\/fuelivo$/);
+    await expect(page.getByRole("dialog", { name: "Fuelivo" })).toBeVisible();
+    await page.goBack();
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.getByRole("dialog", { name: "Fuelivo" })).toHaveCount(0);
+    await expect(panel(page)).toBeHidden();
+  });
+
+  test("arrow keys walk the hits, Escape clears before it closes", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const field = await search(page, "o");
+    await page.keyboard.press("ArrowDown");
+    const items = panel(page).locator(".w-item");
+    await expect(items.first()).toBeFocused();
+    await page.keyboard.press("ArrowDown");
+    await expect(items.nth(1)).toBeFocused();
+    await page.keyboard.press("ArrowUp");
+    await page.keyboard.press("ArrowUp");
+    await expect(field).toBeFocused();
+
+    await page.keyboard.press("Escape");
+    await expect(field).toHaveValue("");
+    await expect(panel(page)).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(panel(page)).toBeHidden();
+  });
+
+  test("the field does not zoom and stays in view", async ({ page }) => {
+    await page.goto("/");
+    const field = await search(page, "a");
+    const size = await field.evaluate((el) =>
+      parseFloat(getComputedStyle(el).fontSize),
+    );
+    expect(size).toBeGreaterThanOrEqual(16);
+    await expect(field).toBeInViewport({ ratio: 1 });
+    expect(await page.evaluate(() => window.visualViewport?.scale ?? 1)).toBe(
+      1,
+    );
+  });
+});

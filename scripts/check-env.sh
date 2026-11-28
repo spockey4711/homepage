@@ -4,7 +4,7 @@
 # the app actually reads. Wired into `make check` via the `validate-env` target,
 # so the contract is enforced on every PR, not just documented.
 #
-# It runs three checks:
+# It runs four checks:
 #   1. Every variable declared in .env.schema is documented in .env.example (as
 #      an active or commented `NAME=` line), and every variable in .env.example
 #      is declared in the schema - the example and the schema stay in lockstep.
@@ -12,14 +12,15 @@
 #      variable in the schema is set and non-empty there.
 #   3. Any schema variable with a `pattern=` that has a value in the real env
 #      file must match that pattern.
+#   4. The Playwright browsers of the E2E projects (Chromium, WebKit) are installed.
 #
 # Schema format (.env.schema), one variable per line:
 #   NAME  required|optional  [pattern=<ERE>]   # free-text description
 # Blank lines and `#`-comment lines are ignored. See .env.schema for details.
 #
 # Exit status: 0 when the environment is valid, 1 when any check fails (all
-# problems are reported, not just the first). Depends only on POSIX sh + sed +
-# grep, so it runs anywhere the quality gate does.
+# problems are reported, not just the first). Depends only on POSIX sh, sed,
+# grep and node (for the browser check), so it runs anywhere the quality gate does.
 
 set -eu
 
@@ -37,14 +38,29 @@ while [ $# -gt 0 ]; do
   esac
 done
 
-# No schema means nothing to enforce - a variant that has not opted in stays green.
+errors=0
+err() { echo "check-env: ERROR: $*" >&2; errors=$((errors + 1)); }
+
+# --- check 4: the browsers the E2E projects run in ---------------------------
+# Playwright downloads its own Chromium and WebKit (playwright.config.ts: the
+# "mobile-webkit" project is Safari on an iPhone). Missing ones fail late and
+# confusingly in `pnpm test:e2e`, so name them here.
+if [ -d node_modules/@playwright/test ]; then
+  for browser in chromium webkit; do
+    exe="$(node -e "import('@playwright/test').then((m) => console.log(m.$browser.executablePath()))" 2>/dev/null || true)"
+    if [ -z "$exe" ] || [ ! -e "$exe" ]; then
+      err "Playwright $browser is not installed - run: pnpm exec playwright install $browser"
+    fi
+  done
+fi
+
+# No schema means nothing more to enforce - a variant that has not opted in stays green.
 if [ ! -f "$SCHEMA" ]; then
   echo "check-env: no $SCHEMA - nothing to validate"
+  [ "$errors" -eq 0 ] || exit 1
   exit 0
 fi
 
-errors=0
-err() { echo "check-env: ERROR: $*" >&2; errors=$((errors + 1)); }
 
 work="$(mktemp -d "${TMPDIR:-/tmp}/check-env.XXXXXX")"
 trap 'rm -rf "$work"' EXIT

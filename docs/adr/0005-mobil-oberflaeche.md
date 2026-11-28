@@ -87,3 +87,16 @@ kurze Seite, Navigation im Daumenbereich, Zurück ohne Gesten.
   blendet sonst die Pille aus) und am Seitenende auch mit Skript nützlich.
 - **Projektfarbe in `projects.ts`** (Task 5). `FeaturedProject.color` färbt die Zeile in
   "Wohin?" und später den Kartenreiter; Wohin-Einträge tragen dazu `color` und `detail`.
+- **WebKit fand einen Fehler aus Task 3** (Task 6). Safari löst den Klick eines Taps erst
+  aus, wenn der Ladescreen schon ausgeblendet ist; der überspringende Tap öffnete so die
+  Pille darunter. `startBoot` verschluckt jetzt genau den einen Klick nach dem
+  `pointerdown`, der den Screen überspringt.
+- **Ladescreen-Tests lastunabhängig** (Task 6). Die Dauer zählt ab dem ersten Paint statt
+  ab Navigationsstart (Netz und Server gehören nicht zum Screen), der Tap-Test prüft,
+  dass die kurze Überspringen-Blende (`boot-skip`) ihn beendet, statt eine Zeitgrenze zu
+  messen, und hält dafür die reguläre Blende an. Das Projekt `mobile-webkit` läuft mit
+  einem Worker: Unter paralleler Last hinkt WebKit mit seinen Frames weit hinterher.
+- **`scripts/check-env.sh` prüft die Playwright-Browser** (Task 6), Chromium und WebKit,
+  und braucht dafür `node`.
+- **Trefferzeilen zeigen die Art** (Task 6): "Bereich", "Case Study", "Finder, archiv",
+  "Programm", "Seite", statt des Details der gruppierten Ansicht.

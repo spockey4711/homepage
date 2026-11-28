@@ -47,6 +47,16 @@ export default defineConfig({
       grep: /@layout|@mobile/,
       use: { ...device, viewport: { width, height } },
     })),
+    // Safari on an iPhone: search field, keyboard inset, no zoom (task 6). One worker:
+    // WebKit's frames lag far behind under parallel load, which breaks the loading
+    // screen's timing tests.
+    {
+      name: "mobile-webkit",
+      metadata: { shell: "mobile" },
+      workers: 1,
+      grep: /@layout|@mobile/,
+      use: { ...devices["iPhone 15"] },
+    },
   ],
   webServer: {
     command: `pnpm exec next start -p ${PORT} -H 127.0.0.1`,
