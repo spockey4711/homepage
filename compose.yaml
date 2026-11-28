@@ -1,0 +1,31 @@
+# The homepage on the VPS (docs/DEPLOY.md), after the garage's compose.yaml.
+# Lives in /opt/containers/homepage; Compose names the containers after that
+# directory, so the stack never collides with portfolio-prod.
+#
+# The image comes from GHCR, built by .github/workflows/ci.yml; nothing is
+# built on the server. IMAGE_TAG selects the immutable tag to run, HOST_PORT
+# the loopback port Nginx proxies to (3002 once the homepage owns the apex).
+# Both are set by deploy/deploy-remote.sh. The container binds to loopback
+# only: Nginx is the sole public entry point.
+
+services:
+  web:
+    image: ghcr.io/spockey4711/homepage:${IMAGE_TAG:?set by deploy-remote.sh}
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${HOST_PORT:?set by deploy-remote.sh}:3000"
+    environment:
+      - NODE_ENV=production
+    # Server-only keys (Strava, later) live on the server only, mode 600.
+    # Optional: the site runs without any variable today (.env.schema).
+    env_file:
+      - path: .env
+        required: false
+    # Strava token and activity cache, the only state the app will keep.
+    # Survives deploys, is never in the image.
+    volumes:
+      - data:/data
+    # The healthcheck is defined in the Dockerfile.
+
+volumes:
+  data:
