@@ -1160,15 +1160,22 @@ span.ph {
   font-weight: 600;
   border-bottom: 1px solid var(--line);
 }
+/* Name and status columns shrink to their widest content ("Schwimmen", the
+   "Fortsetzen" button), so the load column with the bar gets all the width that is
+   left. Fixed shares here starve the bar in a narrow window. */
 .procs tbody th {
   font-weight: 600;
-  width: 32%;
+  width: 1%;
+  white-space: nowrap;
   padding-right: var(--sp-3);
 }
 .procs .load {
   display: flex;
   align-items: center;
   gap: var(--sp-2);
+}
+.procs .bar {
+  min-width: 1.5em;
 }
 .bar {
   flex: 1;
@@ -1181,13 +1188,17 @@ span.ph {
   );
 }
 .pct {
-  width: 3.4em;
+  flex: none;
+  /* Exactly "100 %" in tabular figures, so the bars end in one line. */
+  width: 2.6em;
   text-align: right;
+  white-space: nowrap;
   font-variant-numeric: tabular-nums;
   color: var(--ink-2);
 }
 .st {
-  width: 6.5em;
+  width: 1%;
+  white-space: nowrap;
   text-align: right !important;
   color: var(--ink-2);
   padding-left: var(--sp-2) !important;
