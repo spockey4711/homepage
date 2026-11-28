@@ -44,7 +44,8 @@ Playwright needs a real Chromium; in a sandboxed agent shell run it outside the 
 - `src/lib/os/windows.ts`: window manager reducer and dock cycling (pure, unit tested).
 - `src/lib/time/cologne-clock.ts`: one self-contained factory, also serialised into the
   `<head>` boot script (`phase-boot.ts`). Keep it free of outside references.
-- `src/lib/training`: `TrainingSource` interface; demo data today, Strava later.
+- `src/lib/training`: `TrainingSource` interface; the Strava cache once its keys are set
+  (`docs/STRAVA.md`), demo data otherwise.
 - `public/2001/`: the early-web easter egg, static, served at `/2001` via a rewrite.
 
 ## Engineering standards
