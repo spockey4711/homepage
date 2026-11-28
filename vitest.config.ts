@@ -11,10 +11,16 @@ export default defineConfig({
     // Files that must stay fully covered (`pnpm test` runs with --coverage).
     coverage: {
       provider: "v8",
-      include: ["src/lib/search/match.ts"],
+      include: ["src/lib/search/match.ts", "src/lib/os/cat.ts"],
       reporter: ["text"],
       thresholds: {
         "src/lib/search/match.ts": {
+          branches: 100,
+          functions: 100,
+          lines: 100,
+          statements: 100,
+        },
+        "src/lib/os/cat.ts": {
           branches: 100,
           functions: 100,
           lines: 100,
