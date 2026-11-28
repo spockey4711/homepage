@@ -1,0 +1,22 @@
+# Only what the image build needs: sources, content, assets, lockfile, public.
+.git
+.github
+.claude
+.husky
+.next
+node_modules
+coverage
+test-results
+playwright-report
+screenshots
+docs
+moodboard
+prototypes
+tests
+deploy
+*.md
+.env*
+!.env.example
+!.env.schema
+Dockerfile
+compose.yaml
