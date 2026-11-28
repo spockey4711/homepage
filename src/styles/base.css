@@ -1674,6 +1674,17 @@ span.ph {
   font-weight: 600;
   overflow-wrap: anywhere;
 }
+/* A row with a second, smaller link (the English CV). */
+.c-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--sp-4);
+}
+.contact .c-extra {
+  font-size: 0.875rem;
+  font-weight: 500;
+}
 .win-contact p.ph {
   margin-top: var(--sp-4);
 }

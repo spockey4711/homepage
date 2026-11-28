@@ -24,7 +24,21 @@ const nextConfig: NextConfig = {
     return [{ source: "/2001", destination: "/2001/index.html" }];
   },
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      // The CV PDFs keep their names across updates (links elsewhere point at them):
+      // an hour in browsers and at Cloudflare, then revalidate. Next's default for
+      // public/ is max-age=0; nginx passes this through.
+      {
+        source: "/lebenslauf/:file*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=3600, must-revalidate",
+          },
+        ],
+      },
+    ];
   },
 };
 

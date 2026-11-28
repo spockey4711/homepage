@@ -32,6 +32,8 @@ function kindLabel(entry: WohinEntry): string {
   switch (entry.kind) {
     case "section":
       return "Bereich";
+    case "document":
+      return "PDF";
     case "project":
       return "Case Study";
     case "file":
@@ -86,6 +88,7 @@ export function hrefOf(entry: WohinEntry): string {
     case "caseStudy":
       return `/projekte/${a.slug}`;
     case "external":
+    case "document":
       return a.href;
     case "finder":
       return "/#dateien";
@@ -214,11 +217,19 @@ export function MobileNav({ index, finderCount }: MobileNavProps) {
   }, [isOpen]);
 
   function go(entry: WohinEntry, e?: MouseEvent) {
+    const a = entry.action;
+    if (a.type === "document") {
+      // The link opens the PDF in a new tab by itself; Enter in the search field
+      // has no link to follow. Either way the panel closes behind it.
+      if (!e) window.open(a.href, "_blank", "noopener");
+      after.current = noop;
+      layer.close();
+      return;
+    }
     if (e) {
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       e.preventDefault();
     }
-    const a = entry.action;
     switch (a.type) {
       case "section":
       case "finder": {
@@ -333,6 +344,9 @@ export function MobileNav({ index, finderCount }: MobileNavProps) {
           <a
             className={first ? "w-item is-first" : "w-item"}
             href={hrefOf(entry)}
+            {...(entry.action.type === "document"
+              ? { target: "_blank", rel: "noopener" }
+              : {})}
             onClick={(e) => go(entry, e)}
           >
             {content}

@@ -31,12 +31,35 @@ export const osSignature = `${osLabel} · ${site.osTagline} of ${site.owner}`;
 /** "Wünkernel 1.0" */
 export const kernelLabel = `${site.kernelName} ${site.kernelVersion}`;
 
+/**
+ * Public web versions of the CV, built in the Lebenslauf repository
+ * (`./scripts/build.sh web`) and copied here. Served with a short cache (next.config.ts).
+ */
+export const cvPdf = {
+  de: "/lebenslauf/Lebenslauf-Yannik-Wuenker.pdf",
+  en: "/lebenslauf/CV-Yannik-Wuenker.pdf",
+} as const;
+
+/** A second, smaller link in the same contact row (the English CV). */
+export interface ContactExtra {
+  readonly text: string;
+  readonly href: string;
+  readonly hreflang: string;
+  /** Accessible name; contains the visible text. */
+  readonly ariaLabel: string;
+}
+
 export interface ContactLink {
   readonly label: string;
   /** Visible text of the link. */
   readonly text: string;
   /** null = not available yet, rendered as a visible placeholder. */
   readonly href: string | null;
+  /** Accessible name when the visible text alone says too little; contains it. */
+  readonly ariaLabel?: string;
+  /** Documents open in a new tab. */
+  readonly newTab?: boolean;
+  readonly extra?: ContactExtra;
 }
 
 export const contact = {
@@ -55,7 +78,19 @@ export const contact = {
     text: "linkedin.com/in/yannik-wuenker",
     href: "https://www.linkedin.com/in/yannik-wuenker/",
   },
-  cv: { label: "Lebenslauf", text: "[PDF folgt]", href: null },
+  cv: {
+    label: "Lebenslauf",
+    text: "PDF",
+    href: cvPdf.de,
+    ariaLabel: "Lebenslauf, PDF",
+    newTab: true,
+    extra: {
+      text: "CV (English)",
+      href: cvPdf.en,
+      hreflang: "en",
+      ariaLabel: "CV (English), PDF",
+    },
+  },
 } as const satisfies Record<string, ContactLink>;
 
 /** Behind the trash can. */
