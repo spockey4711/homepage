@@ -1933,8 +1933,9 @@ span.ph {
 }
 
 /* ---------------------------------------------------------------- Glas ohne Blur
- * Without backdrop-filter, or when the visitor asks for less transparency, glass turns
- * into the denser --glass-strong, so text never sits on a busy, unblurred wallpaper. */
+ * Without backdrop-filter, glass turns into the denser --glass-strong, so text never sits
+ * on a busy, unblurred wallpaper. When the visitor asks for less transparency, every glass
+ * surface and card turns fully opaque in its phase's tint: nothing shows through at all. */
 @supports not (
   (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
 ) {
@@ -1947,8 +1948,10 @@ span.ph {
 @media (prefers-reduced-transparency: reduce) {
   :root,
   :root[data-phase] {
-    --glass: var(--glass-strong);
-    --glass-card: var(--glass-strong);
+    --glass: var(--glass-solid);
+    --glass-strong: var(--glass-solid);
+    --glass-card: var(--glass-solid);
+    --card: var(--card-solid);
   }
   *,
   *::before,

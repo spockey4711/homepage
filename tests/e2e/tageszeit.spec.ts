@@ -1,6 +1,8 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
+import { cologneClock, type Phase } from "@/lib/time/cologne-clock";
+
 // The time of day switch "Tageszeit: Köln · Hell · Dunkel" (src/lib/time/phase-mode.ts):
 // in the menu bar's clock popover on the desktop, in the sheet behind the hero's clock
 // chip on the phone. Only for this visit: nothing is stored, a reload is "Köln" again.
@@ -50,6 +52,22 @@ async function expectNothingStored(page: Page) {
 }
 
 const html = (page: Page) => page.locator("html");
+
+const PHASES = ["dawn", "day", "dusk", "night"] as const satisfies Phase[];
+
+/** A ?zeit= value that lies in the given day phase in Cologne today. */
+function zeitIn(phase: Phase): string {
+  const sun = cologneClock.sunTimes(cologneClock.cologneDay(new Date()));
+  const min = {
+    dawn: sun.rise + 10,
+    day: 12 * 60,
+    dusk: sun.set,
+    night: 23 * 60,
+  }[phase];
+  const hh = String(Math.floor(min / 60)).padStart(2, "0");
+  const mm = String(min % 60).padStart(2, "0");
+  return `${hh}:${mm}`;
+}
 
 test.describe("time of day switch", { tag: "@mobile" }, () => {
   test("Hell and Dunkel force the phase, a reload is Köln again", async ({
@@ -260,6 +278,49 @@ test.describe("contrast of the forced phases", { tag: "@mobile" }, () => {
         v.nodes.map((n) => `${n.target.join(" ")}: ${n.failureSummary}`),
       );
       expect(found).toEqual([]);
+    });
+  }
+});
+
+test.describe("less transparency", { tag: "@mobile" }, () => {
+  /** Alpha of a computed colour: lab(... / 0.86), rgba(..., 0.86) or opaque. */
+  const alphaOf = (color: string) => {
+    const slash = color.match(/\/\s*([\d.]+)\s*\)$/);
+    if (slash) return Number(slash[1]);
+    const rgba = color.match(/^rgba\(.*,\s*([\d.]+)\)$/);
+    return rgba ? Number(rgba[1]) : 1;
+  };
+  const background = (panel: Locator) =>
+    panel.evaluate((el) => getComputedStyle(el).backgroundColor);
+
+  for (const phase of PHASES) {
+    test(`opaque popover and sheets in the ${phase} phase`, async ({
+      page,
+      browserName,
+    }) => {
+      test.skip(browserName !== "chromium", "media emulation through CDP");
+      const cdp = await page.context().newCDPSession(page);
+      await cdp.send("Emulation.setEmulatedMedia", {
+        features: [{ name: "prefers-reduced-transparency", value: "reduce" }],
+      });
+      await page.goto(`/?zeit=${zeitIn(phase)}`);
+      await expect(html(page)).toHaveAttribute("data-phase", phase);
+
+      const panel = await openTime(page);
+      await expect(panel).toBeVisible();
+      expect(alphaOf(await background(panel))).toBe(1);
+      await page.keyboard.press("Escape");
+      await expect(panel).toBeHidden();
+
+      if (!isDesktop()) {
+        await page.getByRole("button", { name: /^ywOS, Wohin\?/ }).tap();
+        const wohin = page.getByRole("dialog", { name: "Wohin?" });
+        await expect(wohin).toBeVisible();
+        // The dialog is a full-screen layer; its glass is the panel inside.
+        expect(alphaOf(await background(wohin.locator(".wohin-panel")))).toBe(
+          1,
+        );
+      }
     });
   }
 });
