@@ -104,11 +104,13 @@ export function SystemMonitor({ summary }: { summary: TrainingSummary }) {
               >
                 <th scope="row">{SPORT_LABEL[s.sport]}</th>
                 <td>
-                  <span
-                    className="bar"
-                    style={{ "--v": s.load } as CSSProperties}
-                  />
-                  <span className="pct">{pct} %</span>
+                  <div className="load">
+                    <span
+                      className="bar"
+                      style={{ "--v": s.load } as CSSProperties}
+                    />
+                    <span className="pct">{pct} %</span>
+                  </div>
                 </td>
                 <td className="st">
                   {s.paused ? (

@@ -1162,8 +1162,9 @@ span.ph {
 .procs tbody th {
   font-weight: 600;
   width: 32%;
+  padding-right: var(--sp-3);
 }
-.procs td:nth-child(2) {
+.procs .load {
   display: flex;
   align-items: center;
   gap: var(--sp-2);
