@@ -1,7 +1,7 @@
 ---
 titel: DevBlueprint
 beschreibung: DevBlueprint ist ein Scaffolding-Kit mit Git-Flow, Worktrees, Quality Gate und Agenten-Anleitungen. Case Study von Yannik Wünker.
-teaser: "[2 Sätze zum Projekt, Yannik]"
+teaser: "Ein Scaffolding-Kit, das Git-Flow, Worktrees, Quality Gate und Agenten-Anleitungen in ein neues Projekt legt. Damit habe ich angefangen, in Worktrees und Branches zu denken."
 zeitraum: 05/2026 bis 07/2026
 kennzahlen:
   - 18 Stack-Varianten
@@ -13,12 +13,18 @@ kennzahlen:
 
 ## Ausgangslage
 
-[Warum du dir ein Scaffolding-Kit gebaut hast. 3-5 Sätze, Yannik]
+Projekt-Setup fand ich immer schwer. Gleichzeitig habe ich damals an Projekten mit vier bis sechs Agents gearbeitet, die unterschiedliche Aufgaben hatten, und das geht nur mit Worktrees und Branches. Also habe ich mir den Prozess selbst überlegt, mit ein paar YouTube-Tutorials und KI. Ich dachte auch, das wäre ein cooles Open-Source-Projekt für Leute, die nicht programmieren, aber mit KI arbeiten.
 
 ## Umsetzung
 
-[Wie das Kit aufgebaut ist und was es in ein Projekt legt. 5-8 Sätze, Yannik]
+Der Kern ist wirklich simpel und war schnell gebaut. Danach habe ich geschaut, was man noch alles braucht, und bin immer tiefer in ein großes CLI-Tool für Anfänger eingestiegen, das weit über die Worktrees hinausging. So kamen die 18 Stack-Varianten dazu. Die benutze ich nicht selbst, aber es sind die Best Practices, und für einen Anfänger reicht das.
+
+Ein Tool, das die ganze Zeit läuft, wollte ich nicht, weil man dann viel im Terminal beachten muss. Einfacher ist es, Claude die Beschreibung von DevBlueprint zu geben, und er führt die CLI-Befehle selbst aus. Wer das nicht möchte, tippt die paar Befehle selbst ein. Testen konnte ich alles direkt am selben Projekt, deswegen hat das sehr gut funktioniert.
 
 ## Ergebnis
 
-[Wofür du es nutzt und was danach kam. 3-5 Sätze, Yannik]
+Einen Monat später hat Claude Code Hooks und Worktrees selbst eingebaut, ohne dass man etwas einstellen muss. Damit war DevBlueprint schnell irrelevant, und Projekt-Setup kann KI inzwischen auch ziemlich gut. Benutzt hat es außer mir leider niemand. Geblieben ist der Worktree-Kern: Ich habe mir einen Claude-Hook eingerichtet, der bei jeder Codeänderung automatisch einen Worktree anlegt. Zum Lernen war DevBlueprint großartig.
+
+## Was ich heute anders machen würde
+
+Mir ist ein bisschen Scope Creep passiert, ich habe es zu breit gebaut. Geiler wäre gewesen, bei dem zu stoppen, womit ich mich am besten auskenne.

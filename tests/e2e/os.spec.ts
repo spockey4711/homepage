@@ -229,9 +229,7 @@ test.describe("case studies", () => {
       page.getByRole("heading", { level: 1, name: "Hockey-Videoanalyse" }),
     ).toBeVisible();
     await expect(
-      page.getByText(
-        "[Spiel taggen, Clips schneiden: wofür und für wen. 3-5 Sätze, Yannik]",
-      ),
+      page.getByRole("heading", { level: 2, name: "Ausgangslage" }),
     ).toBeVisible();
     await expect(page.locator('meta[name="description"]')).toHaveAttribute(
       "content",

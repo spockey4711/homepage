@@ -7,7 +7,7 @@ export const chips: readonly { text: string; live?: boolean }[] = [
   { text: "Köln" },
   { text: "B.Sc. 10/2024 bis 2027" },
   { text: "IW seit 03/2025" },
-  { text: "baut gerade: Fuelivo", live: true },
+  { text: "baut gerade: micro-pad", live: true },
 ];
 
 export interface CvEntry {
@@ -27,7 +27,6 @@ export const cv: readonly CvEntry[] = [
     what: "B.Sc. Wirtschaftsinformatik, Universität zu Köln",
     detail: "voraussichtlich bis 10/2027",
   },
-  { when: "2020 bis 2024", what: "Zusteller, Bergisches Handelsblatt" },
   { when: "2016 bis 2024", what: "Gymnasium Odenthal, Abitur" },
 ];
 

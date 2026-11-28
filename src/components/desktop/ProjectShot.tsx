@@ -2,6 +2,7 @@ import Image from "next/image";
 
 import type { FeaturedProject } from "@/content/projects";
 
+import { HockeyShot } from "./HockeyShot";
 import { MicroPadShot } from "./MicroPadShot";
 
 /** Picture of a project, or a drawn placeholder when there is none yet. */
@@ -15,6 +16,7 @@ export function ProjectShot({
   priority?: boolean;
 }) {
   const shot = project.shot;
+  if (!shot && project.slug === "hockey-videoanalyse") return <HockeyShot />;
   if (!shot) {
     return (
       <figure className="shot shot-ph">

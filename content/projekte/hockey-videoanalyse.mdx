@@ -1,7 +1,7 @@
 ---
 titel: Hockey-Videoanalyse
 beschreibung: Web-App für Feldhockey-Trainer mit Video-Tagging, Clip-Schnitt und Doppelpfiff-Erkennung. Case Study von Yannik Wünker.
-teaser: "[2 Sätze zum Projekt, Yannik]"
+teaser: "Eine Web-App, mit der wir in der Mannschaft unsere Spiele analysieren: Szenen per Shortcut taggen, Clips schneiden, Spielzüge aufs Taktikboard legen. Tore findet sie am Doppelpfiff."
 zeitraum: 07/2026 bis 09/2026
 kennzahlen:
   - 950 Commits
@@ -13,12 +13,14 @@ kennzahlen:
 
 ## Ausgangslage
 
-[Spiel taggen, Clips schneiden: wofür und für wen. 3-5 Sätze, Yannik]
+Ich spiele Feldhockey in einer Mannschaft ohne Trainer, also überlegen wir selbst, wie wir besser werden. Videoanalyse ist erstmal blöd aufzunehmen, einer muss eine GoPro mitnehmen. Viel schwerer ist aber, dass das Video auch analysiert wird, und darum muss sich einer kümmern. Ich dachte mir, vielleicht kann man das Analysieren einfach machen.
 
 ## Umsetzung
 
-[Zeitmodell über mehrere GoPro-Dateien, drei Maschinen, Pfiff-Erkennung. 5-8 Sätze, Yannik]
+Angefangen habe ich mit Tags, die man mit einfachen Shortcuts setzt: Tor, Ecke, blöde Situation, gute Situation. Weil das gut funktioniert hat, ist mehr daraus geworden, ein Tool für Taktikanalysen mit Markierungen und Slow-Mo. Dazu kam ein Taktikboard, auf dem man Spielzüge speichern kann, weil ich keins gefunden habe, das zu meinen Bedürfnissen passt. Szenen kann man in Libraries sammeln und an bestimmte oder alle Spieler schicken. Tore erkennt die App am Doppelpfiff. Sound von der GoPro auszuwerten ist schwer, aber ein Doppelpfiff ist recht prägnant, und das hat häufig funktioniert.
+
+Das Schwierigste waren die großen Videodateien. Die App läuft auf einem VPS, aber das Verarbeiten dauert dort ewig, deswegen habe ich das einmal auf meinem M4 gemacht. Übers Internet ist es dann langsam, man braucht echt eine gute Leitung, daran überlege ich noch. Die native Mac-App kam nur für Performance dazu, weil der Browser beim Speicher zu limitiert ist. Ich habe sehr viel über Video gelernt, das ist wirklich was ganz anderes als normale Webseiten.
 
 ## Ergebnis
 
-[Was im Einsatz ist und was du gelernt hast. 3-5 Sätze, Yannik]
+Für das, wofür ich es gebaut habe, ist es fertig. In der Mannschaft haben wir es noch nicht richtig benutzt, wir hatten bisher auch keine richtige Taktikbesprechung. Ich will es noch weiterentwickeln und dann vorstellen, vielleicht auch mit Aufnahme über zwei GoPros oder GoPro und Handy. Man muss irgendwie ein Ende finden, und das kam bei mir, als ich keine Zeit mehr hatte. Cooler wäre ein richtig definiertes Ende gewesen, aber es ist auf einem guten Stand. Ein sehr cooles Projekt.

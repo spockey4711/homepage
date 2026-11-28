@@ -58,7 +58,7 @@ export const featuredProjects: readonly FeaturedProject[] = [
     name: "Fuelivo",
     windowMeta: "fuelivo.de",
     color: "coral",
-    tags: ["live", "Web + iOS", "seit 2026", "971 Commits"],
+    tags: ["live", "Web + iOS", "2026", "971 Commits"],
     stack: "FastAPI, PostgreSQL, React, SwiftUI, Stripe",
     links: [{ label: "fuelivo.de", href: "https://fuelivo.de" }],
     shot: {
