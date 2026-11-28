@@ -1,4 +1,4 @@
-/* OS apps in floating windows: trash, the 2001 browser, "Über dieses System". */
+/* OS apps in floating windows: trash, the time machine, "Über dieses System". */
 
 /* Shake for floating windows: they position with translate, so shake with transform. */
 .fwin.is-denied {
@@ -23,190 +23,292 @@
   }
 }
 
-/* ---------------------------------------------------------------- Browser (Stand 2001) */
+/* ---------------------------------------------------------------- Zeitmaschine */
+/* The old browser, now an archive of every homepage so far: a window over the desktop
+   (.zm-window) and the page /zeitmaschine (.zm-paged) share these parts. */
 .fwin-browser {
   --fw: 1060px;
   height: calc(100svh - var(--bar-h) - 132px);
 }
-.browser {
+.zm {
   display: flex;
   flex-direction: column;
-  flex: 1;
   min-height: 0;
+}
+.zm-window {
+  flex: 1;
   overflow: hidden !important;
-  --br-face: oklch(88% 0.008 260);
-  --br-hi: oklch(99% 0 0);
-  --br-lo: oklch(58% 0.012 260);
-  --br-ink: oklch(22% 0.02 260);
-  background: var(--br-face);
-  color: var(--br-ink);
-  border-radius: 0 0 var(--r-l) var(--r-l);
-  font-family: Verdana, Geneva, "DejaVu Sans", sans-serif;
 }
-.br-toolbar {
+
+/* Toolbar: back, forward, address with the year, action */
+.zm-bar {
   display: flex;
-  align-items: stretch;
-  gap: 2px;
-  padding: 4px 6px;
-  border-bottom: 1px solid var(--br-lo);
-  box-shadow: inset 0 -1px 0 var(--br-hi);
-}
-.br-btn {
-  display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 2px;
-  min-width: 64px;
-  padding: 4px 6px 3px;
-  border: 1px solid transparent;
-  border-radius: 0;
-  background: transparent;
-  color: var(--br-ink);
-  font:
-    0.6875rem/1.2 Verdana,
-    Geneva,
-    sans-serif;
-  cursor: pointer;
+  gap: var(--sp-2);
 }
-.br-btn:hover {
-  border-color: var(--br-hi) var(--br-lo) var(--br-lo) var(--br-hi);
+.zm-window .zm-bar {
+  padding: var(--sp-3) var(--sp-4) var(--sp-2);
 }
-.br-btn:active {
-  border-color: var(--br-lo) var(--br-hi) var(--br-hi) var(--br-lo);
-  padding: 5px 5px 2px 7px;
-}
-.br-btn:focus-visible {
-  outline: 2px dotted var(--br-ink);
-  outline-offset: -4px;
-  box-shadow: none;
-  border-radius: 0;
-}
-.br-ico {
-  width: 20px;
-  height: 18px;
-  background: currentColor;
-}
-.br-back {
-  clip-path: polygon(
-    0 50%,
-    55% 0,
-    55% 30%,
-    100% 30%,
-    100% 70%,
-    55% 70%,
-    55% 100%
-  );
-  background: oklch(52% 0.12 150);
-}
-.br-fwd {
-  clip-path: polygon(100% 50%, 45% 0, 45% 30%, 0 30%, 0 70%, 45% 70%, 45% 100%);
-  background: oklch(52% 0.12 150);
-}
-.br-reload {
-  border-radius: 50%;
-  background: conic-gradient(oklch(55% 0.14 250) 0 300deg, transparent 300deg);
-  mask: radial-gradient(circle, transparent 4px, #000 5px);
-}
-.br-home {
-  clip-path: polygon(
-    50% 0,
-    100% 45%,
-    85% 45%,
-    85% 100%,
-    15% 100%,
-    15% 45%,
-    0 45%
-  );
-  background: oklch(60% 0.14 40);
-}
-.br-throbber {
-  margin-left: auto;
-  align-self: center;
+.zm-nav {
   position: relative;
-  width: 38px;
-  height: 38px;
-  border: 1px solid;
-  border-color: var(--br-lo) var(--br-hi) var(--br-hi) var(--br-lo);
-  background: oklch(30% 0.08 265);
-  overflow: hidden;
-}
-.br-throbber i {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 22px;
-  height: 22px;
-  margin: -11px 0 0 -11px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--line);
   border-radius: 50%;
-  background: radial-gradient(
-    circle at 35% 35%,
-    oklch(80% 0.1 230),
-    oklch(45% 0.14 250) 70%
-  );
-  box-shadow: 0 0 0 2px oklch(85% 0.12 90 / 0.5);
+  background: var(--card);
+  color: var(--ink);
+  cursor: pointer;
+  transition:
+    background-color var(--dur-1) var(--ease-out),
+    transform var(--dur-1) var(--ease-out);
 }
-.br-throbber i::after {
+.zm-nav::before {
   content: "";
-  position: absolute;
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  background: oklch(95% 0.1 95);
-  left: 50%;
-  top: -6px;
-  transform-origin: 2px 17px;
+  width: 8px;
+  height: 8px;
+  border: solid currentColor;
+  border-width: 0 0 2px 2px;
+  rotate: 45deg;
+  translate: 2px 0;
 }
-.br-throbber.is-loading i::after {
-  animation: orbit 900ms linear infinite;
+.zm-next::before {
+  rotate: -135deg;
+  translate: -2px 0;
 }
-@keyframes orbit {
-  to {
-    rotate: 360deg;
-  }
+.zm-nav:hover {
+  background: var(--glass-strong);
+  text-decoration: none;
 }
-.br-location {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 4px 8px;
-  font-size: 0.75rem;
-  border-bottom: 1px solid var(--br-lo);
-  box-shadow: inset 0 -1px 0 var(--br-hi);
+.zm-nav:active {
+  transform: scale(0.94);
 }
-.br-loc-field {
+.zm-nav:disabled,
+.zm-nav[aria-disabled="true"] {
+  opacity: 0.35;
+  cursor: default;
+  transform: none;
+  background: transparent;
+}
+.zm-address {
   flex: 1;
   min-width: 0;
-  padding: 3px 6px;
-  background: var(--br-hi);
-  border: 1px solid;
-  border-color: var(--br-lo) var(--br-hi) var(--br-hi) var(--br-lo);
-  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  height: 36px;
+  padding: 0 4px 0 var(--sp-4);
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  background: var(--card);
+  font-size: 0.875rem;
+}
+.zm-url {
+  flex: 1;
+  min-width: 0;
   overflow: hidden;
-  text-overflow: ellipsis;
-  font-family: "Courier New", monospace;
-}
-.br-out {
-  color: oklch(40% 0.2 264);
   white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--ink-2);
+  font-variant-ligatures: none;
 }
-.br-view {
+.zm-year {
+  flex: none;
+  padding: 3px 10px;
+  border-radius: 99px;
+  background: var(--clay-lilac);
+  color: var(--clay-glyph);
+  font-size: 0.75rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.zm-act {
+  flex: none;
+}
+
+/* Bookmarks: the versions, oldest first */
+.zm-marks ol {
+  position: relative;
+  display: flex;
+  gap: var(--sp-1);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.zm-marks ol::-webkit-scrollbar {
+  display: none;
+}
+.zm-window .zm-marks ol {
+  padding: 0 var(--sp-4) var(--sp-3);
+  border-bottom: 1px solid var(--line);
+}
+.zm-mark {
+  display: inline-flex;
+  align-items: center;
+  height: 30px;
+  padding: 0 var(--sp-3);
+  border: 1px solid transparent;
+  border-radius: 99px;
+  background: none;
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  word-spacing: 0.12em;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color var(--dur-1) var(--ease-out);
+}
+.zm-mark:hover {
+  background: var(--card);
+  color: var(--ink);
+  text-decoration: none;
+}
+.zm-mark[aria-current] {
+  border-color: var(--line);
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: 0 1px 3px -1px var(--shadow-c);
+}
+
+/* The screen */
+.zm-view {
+  position: relative;
+  border: 1px solid var(--line);
+  border-radius: var(--r-m);
+  background: var(--card);
+  overflow: hidden;
+}
+.zm-window .zm-view {
   flex: 1;
   min-height: 0;
-  margin: 4px;
-  border: 2px solid;
-  border-color: var(--br-lo) var(--br-hi) var(--br-hi) var(--br-lo);
-  background: #fff;
+  margin: var(--sp-3) var(--sp-4) 0;
+  overflow: auto;
+  overscroll-behavior: contain;
 }
-.br-view iframe {
+.zm-view:focus-visible {
+  outline-offset: 2px;
+}
+.zm-shot,
+.zm-shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.zm-frame {
   display: block;
   width: 100%;
   height: 100%;
   border: 0;
+  background: #fff;
 }
-.br-status {
-  padding: 3px 8px 5px;
-  font-size: 0.6875rem;
-  border-top: 1px solid var(--br-hi);
+.zm-here {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--sp-2);
+  min-height: 100%;
+  padding: var(--sp-16) var(--sp-6);
+  text-align: center;
+}
+.zm-here-logo {
+  width: 84px;
+  height: 72px;
+  margin-bottom: var(--sp-2);
+  font-size: 1.75rem;
+  box-shadow:
+    inset 4px 4px 8px color-mix(in oklab, var(--c) 42%, var(--clay-hi)),
+    inset -5px -6px 10px color-mix(in oklab, var(--c) 70%, var(--clay-lo)),
+    0 10px 16px -8px var(--shadow-c);
+}
+.zm-here-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+.zm-here-sub {
+  color: var(--ink-2);
+  font-weight: 600;
+}
+
+/* Facts and Yannik's line */
+.zm-about {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2) var(--sp-4);
+}
+.zm-window .zm-about {
+  flex: none;
+  justify-content: space-between;
+  padding: var(--sp-3) var(--sp-4) var(--sp-4);
+}
+.zm-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1) var(--sp-2);
+  font-size: 0.8125rem;
+  color: var(--ink-2);
+}
+.zm-facts li {
+  padding: 2px 10px;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+}
+.zm-line {
+  font-size: 0.875rem;
+}
+.zm-line.ph {
+  padding: var(--sp-1) var(--sp-3);
+  font-size: 0.8125rem;
+}
+
+/* The page /zeitmaschine */
+.zm-win {
+  max-width: 1120px;
+  margin: 0 auto;
+}
+.zm-paged {
+  --zm-pad: clamp(var(--sp-4), 3vw, var(--sp-8));
+  gap: var(--sp-4);
+  padding: var(--sp-4) var(--zm-pad) var(--zm-pad);
+}
+.zm-paged .zm-marks {
+  margin: 0 calc(-1 * var(--zm-pad));
+}
+.zm-paged .zm-marks ol {
+  padding: 0 var(--zm-pad);
+}
+.zm-paged .zm-mark {
+  height: 36px;
+  padding: 0 var(--sp-4);
+  font-size: 0.875rem;
+}
+.zm-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  margin-top: var(--sp-2);
+}
+.zm-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 5vw, 2.75rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  font-variation-settings:
+    "opsz" 96,
+    "wdth" 92;
+}
+.zm-paged .zm-here {
+  min-height: 360px;
 }
 
 /* ---------------------------------------------------------------- Über dieses System */
@@ -264,4 +366,30 @@
   margin: 0;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
+}
+
+/* The page in the mobile shell (the query is SHELL_MEDIA.mobile). */
+@media (width < 1024px), (height < 600px) {
+  /* Room for the status bar on top and the back pill below. */
+  .zm-page {
+    min-height: 100svh;
+    padding: calc(var(--safe-t) + var(--sp-3)) var(--sp-2)
+      calc(var(--pill-h) + var(--safe-b) + var(--sp-8));
+  }
+  /* The picker scrolls sideways; its edges fade instead of cutting a label. */
+  .zm-paged .zm-marks ol {
+    mask-image: linear-gradient(
+      90deg,
+      transparent,
+      #000 var(--zm-pad),
+      #000 calc(100% - var(--zm-pad)),
+      transparent
+    );
+  }
+  /* Mobile shots are 390 px wide: on wider mobile screens they stay phone-sized. */
+  .zm-paged .zm-view:has(.zm-shot) {
+    width: 100%;
+    max-width: 430px;
+    margin-inline: auto;
+  }
 }
