@@ -25,7 +25,8 @@ export type WohinAction =
   /** A Finder entry without a page of its own: show it in its folder. */
   | { type: "finder"; folder: Folder }
   /** Open an OS program (trash, 2001 browser, about). */
-  | { type: "app"; app: AppId }
+  // demo windows (src/content/demos.ts) are opened from the Finder, not from Wohin
+  | { type: "app"; app: Exclude<AppId, "zimmer"> }
   /** Another page of the site. */
   | { type: "page"; href: LegalLink["href"] };
 

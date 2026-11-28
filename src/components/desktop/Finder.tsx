@@ -5,6 +5,8 @@ import { useState } from "react";
 
 import { FOLDERS, type FinderEntry, type Folder } from "@/content/projects";
 
+import { DemoLink } from "./DemoLink";
+
 type Filter = Folder | "alle";
 
 function EntryName({ e }: { e: FinderEntry }) {
@@ -14,6 +16,7 @@ function EntryName({ e }: { e: FinderEntry }) {
         {e.name}
       </Link>
     );
+  if (e.demo) return <DemoLink id={e.demo}>{e.name}</DemoLink>;
   const href = e.live ?? e.repo;
   return href ? <a href={href}>{e.name}</a> : <>{e.name}</>;
 }

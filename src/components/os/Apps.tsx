@@ -6,6 +6,7 @@ import { kernelLabel, osLabel, site } from "@/config/site";
 import { trashItems } from "@/content/profile";
 import { PHASE_NAME } from "@/lib/time/cologne-clock";
 
+import { DemoWindow } from "./DemoWindow";
 import { FloatingWindow } from "./FloatingWindow";
 import { useOsTime, useShell, useWm, type AppId } from "./os-context";
 
@@ -224,6 +225,7 @@ const APPS: Record<AppId, (props: { onClose(): void }) => React.ReactNode> = {
   trash: Trash,
   browser: Browser,
   system: About,
+  zimmer: ({ onClose }) => <DemoWindow id="zimmer" onClose={onClose} />,
 };
 
 /** Renders the floating app windows that are currently open. */
