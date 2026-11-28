@@ -2,6 +2,8 @@
 
 import { useLayoutEffect, useRef, useState } from "react";
 
+import { useShellCapabilities } from "@/shells/active-shell";
+
 import { useOsTime, useShell } from "./os-context";
 
 const JUMP_DELAY_MS = 450;
@@ -18,6 +20,7 @@ export function Cat() {
   const ref = useRef<HTMLButtonElement>(null);
   const { catOn, moveCat, catFromRef } = useShell();
   const { phase } = useOsTime();
+  const { catPerchMinWidth } = useShellCapabilities();
   const asleep = phase === "night";
   const [mood, setMood] = useState<"idle" | "talking" | "stirring">("idle");
 
@@ -68,7 +71,11 @@ export function Cat() {
       const win = bar.parentElement;
       if (!win || win.dataset.win === catOn || bar.contains(el)) return false;
       const r = bar.getBoundingClientRect();
-      return r.top > 70 && r.bottom < window.innerHeight - 90 && r.width > 220;
+      return (
+        r.top > 70 &&
+        r.bottom < window.innerHeight - 90 &&
+        r.width > catPerchMinWidth
+      );
     });
     if (bars.length === 0) return;
     const target =

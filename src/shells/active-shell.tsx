@@ -41,7 +41,14 @@ export function useActiveShell(): ShellId | null {
   return useContext(ActiveShellContext);
 }
 
-const NONE: ShellCapabilities = { dragWindows: false, stacking: false };
+/** Before hydration: nothing shell-specific (plain links, no history entries). */
+const NONE: ShellCapabilities = {
+  dragWindows: false,
+  stacking: false,
+  modalWindows: false,
+  historyLayers: false,
+  catPerchMinWidth: SHELL_CAPABILITIES.desktop.catPerchMinWidth,
+};
 
 export function useShellCapabilities(): ShellCapabilities {
   const id = useActiveShell();

@@ -17,6 +17,12 @@ export interface ShellCapabilities {
   dragWindows: boolean;
   /** Windows overlap and are raised on click (z-order matters). */
   stacking: boolean;
+  /** Windows opened over the page (case study, apps) are modal: page inert, scroll locked. */
+  modalWindows: boolean;
+  /** Overlays (panel, sheets, case study) add a history entry, so Back closes them. */
+  historyLayers: boolean;
+  /** Minimum width in px of a place the cat may sit on. */
+  catPerchMinWidth: number;
 }
 
 export interface ShellDefinition {

@@ -26,6 +26,19 @@ export const IMAGE_SIZES = {
 } as const;
 
 export const SHELL_CAPABILITIES: Record<ShellId, ShellCapabilities> = {
-  desktop: { dragWindows: true, stacking: true },
-  mobile: { dragWindows: false, stacking: false },
+  desktop: {
+    dragWindows: true,
+    stacking: true,
+    modalWindows: false,
+    historyLayers: false,
+    catPerchMinWidth: 220,
+  },
+  mobile: {
+    dragWindows: false,
+    stacking: false,
+    modalWindows: true,
+    historyLayers: true,
+    // Mobile perches are small (clock chip, card tabs); calibrated in task 12.
+    catPerchMinWidth: 120,
+  },
 };
