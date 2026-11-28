@@ -2,11 +2,65 @@
 
 import { useLayoutEffect, useRef, useState } from "react";
 
-import { useShellCapabilities } from "@/shells/active-shell";
+import {
+  pickPerch,
+  settlePerch,
+  type Insets,
+  type PerchCandidate,
+  type PerchViewport,
+} from "@/lib/os/cat";
+import { useActiveShell, useShellCapabilities } from "@/shells/active-shell";
+import type { ShellId } from "@/shells/types";
 
 import { useOsTime, useShell } from "./os-context";
 
 const JUMP_DELAY_MS = 450;
+
+/** Desktop: the menu bar above, the dock below. */
+const DESKTOP_CHROME: Insets = { top: 70, right: 0, bottom: 90, left: 0 };
+
+/** Floating chrome the cat keeps clear of: the ywOS pill. */
+const OBSTACLES = ".pill-nav";
+
+function safeArea(): Insets {
+  const probe = document.createElement("div");
+  probe.style.cssText =
+    "position:fixed;inset:0 auto auto 0;visibility:hidden;pointer-events:none;" +
+    "padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) " +
+    "env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)";
+  document.body.appendChild(probe);
+  const s = getComputedStyle(probe);
+  const insets = {
+    top: parseFloat(s.paddingTop) || 0,
+    right: parseFloat(s.paddingRight) || 0,
+    bottom: parseFloat(s.paddingBottom) || 0,
+    left: parseFloat(s.paddingLeft) || 0,
+  };
+  probe.remove();
+  return insets;
+}
+
+function perchViewport(shell: ShellId, minWidth: number): PerchViewport {
+  return {
+    width: window.innerWidth,
+    height: window.innerHeight,
+    insets: shell === "desktop" ? DESKTOP_CHROME : safeArea(),
+    obstacles: Array.from(document.querySelectorAll(OBSTACLES))
+      .map((el) => el.getBoundingClientRect())
+      .filter((r) => r.width > 0 && r.height > 0),
+    minWidth,
+  };
+}
+
+/** Every title bar the cat could sit on, in document order. */
+function perchCandidates(): PerchCandidate[] {
+  return Array.from(
+    document.querySelectorAll<HTMLElement>("[data-win] > .win-bar"),
+  ).map((bar) => ({
+    id: bar.parentElement!.dataset.win!,
+    rect: bar.getBoundingClientRect(),
+  }));
+}
 
 function reducedMotion() {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -21,6 +75,7 @@ export function Cat() {
   const { catOn, moveCat, catFromRef } = useShell();
   const { phase } = useOsTime();
   const { catPerchMinWidth } = useShellCapabilities();
+  const shell = useActiveShell();
   const asleep = phase === "night";
   const [mood, setMood] = useState<"idle" | "talking" | "stirring">("idle");
 
@@ -52,6 +107,18 @@ export function Cat() {
     );
   }, [catFromRef]);
 
+  // Its place is not visible (not rendered, scrolled away): move to the first visible
+  // one without a jump. Waits for the shell, which is unknown during hydration.
+  useLayoutEffect(() => {
+    if (!shell) return;
+    const to = settlePerch(
+      perchCandidates(),
+      perchViewport(shell, catPerchMinWidth),
+      catOn,
+    );
+    if (to !== catOn) moveCat(to, null);
+  }, [shell, catPerchMinWidth, catOn, moveCat]);
+
   function restart(next: "talking" | "stirring") {
     setMood("idle");
     requestAnimationFrame(() => setMood(next));
@@ -65,22 +132,15 @@ export function Cat() {
       return;
     }
     restart("talking");
-    const bars = Array.from(
-      document.querySelectorAll<HTMLElement>("[data-win] > .win-bar"),
-    ).filter((bar) => {
-      const win = bar.parentElement;
-      if (!win || win.dataset.win === catOn || bar.contains(el)) return false;
-      const r = bar.getBoundingClientRect();
-      return (
-        r.top > 70 &&
-        r.bottom < window.innerHeight - 90 &&
-        r.width > catPerchMinWidth
-      );
-    });
-    if (bars.length === 0) return;
-    const target =
-      bars[Math.floor(Math.random() * bars.length)]!.parentElement!.dataset
-        .win!;
+    if (!shell) return;
+    const target = pickPerch(
+      perchCandidates(),
+      perchViewport(shell, catPerchMinWidth),
+      catOn,
+      Math.random,
+    );
+    // No place to go: it only says "miau" and never scrolls the page.
+    if (!target) return;
     const from = el.getBoundingClientRect();
     window.setTimeout(
       () => moveCat(target, from),
