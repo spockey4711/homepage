@@ -8,7 +8,7 @@ export const site = {
   osVersion: "1.0",
   /** Title, metadata, footer and the "Über dieses System" window. */
   osTagline: "personal runtime",
-  /** Easter egg, only in the "Über dieses System" window. */
+  /** Easter egg: the "Über dieses System" window and the mobile loading screen. */
   kernelName: "Wünkernel",
   kernelVersion: "1.0",
 

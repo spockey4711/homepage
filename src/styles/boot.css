@@ -1,0 +1,133 @@
+/* Mobile loading screen (src/components/os/BootScreen.tsx, src/lib/boot). Shown only
+ * while <html data-boot> is set by the <head> script. At most 1 s in total and pure CSS,
+ * so it also ends if hydration hangs: blob 520 ms, bar 600 ms from 100 ms, fade-out
+ * 180 ms from 750 ms. A pointer or key press switches to the short skip fade.
+ */
+.boot-screen {
+  display: none;
+}
+html[data-boot] .boot-screen {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-boot);
+  display: grid;
+  place-items: center;
+  padding: var(--sp-6);
+  background: var(--glass-strong);
+  -webkit-backdrop-filter: blur(30px) saturate(1.5);
+  backdrop-filter: blur(30px) saturate(1.5);
+  animation: boot-out 180ms var(--ease-in) 750ms forwards;
+}
+html[data-boot="done"] .boot-screen {
+  animation: boot-skip 180ms var(--ease-in) forwards;
+}
+@keyframes boot-out {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+@keyframes boot-skip {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+.boot-in {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-bottom: 4svh;
+  text-align: center;
+}
+.boot-blob {
+  --c: var(--clay-coral);
+  display: grid;
+  place-items: center;
+  width: 104px;
+  height: 96px;
+  border-radius: 46% 54% 50% 50% / 54% 48% 52% 46%;
+  background: var(--c);
+  color: var(--clay-glyph);
+  font-family: var(--font-display);
+  font-size: 2.5rem;
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  font-variation-settings:
+    "opsz" 96,
+    "wdth" 88;
+  text-shadow: 0 1px 0 color-mix(in oklab, var(--c) 55%, var(--clay-hi));
+  box-shadow:
+    inset 8px 8px 14px color-mix(in oklab, var(--c) 40%, var(--clay-hi)),
+    inset -10px -11px 18px color-mix(in oklab, var(--c) 70%, var(--clay-lo)),
+    0 20px 34px -16px var(--shadow-c);
+  animation: boot-blob 520ms var(--ease-out) both;
+}
+@keyframes boot-blob {
+  0% {
+    scale: 0.4;
+    opacity: 0;
+  }
+  45% {
+    scale: 1.12 0.86;
+    opacity: 1;
+  }
+  70% {
+    scale: 0.95 1.06;
+  }
+  100% {
+    scale: 1;
+  }
+}
+.boot-name {
+  margin-top: var(--sp-6);
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variation-settings:
+    "opsz" 96,
+    "wdth" 92;
+  animation: boot-rise 300ms var(--ease-out) 80ms both;
+}
+.boot-sub {
+  margin-top: var(--sp-2);
+  font-size: 0.9375rem;
+  color: var(--ink-2);
+  animation: boot-rise 300ms var(--ease-out) 160ms both;
+}
+@keyframes boot-rise {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+}
+.boot-track {
+  width: 112px;
+  height: 6px;
+  margin-top: var(--sp-5);
+  border-radius: 99px;
+  background: var(--bar-track);
+  overflow: hidden;
+}
+.boot-track i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--clay-coral);
+  transform-origin: left;
+  animation: boot-fill 600ms var(--ease-in-out) 100ms both;
+}
+@keyframes boot-fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* The <head> script never starts it under reduced motion; this is the safety net. */
+@media (prefers-reduced-motion: reduce) {
+  html[data-boot] .boot-screen {
+    display: none;
+  }
+}

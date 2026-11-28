@@ -3,10 +3,12 @@ import localFont from "next/font/local";
 import type { ReactNode } from "react";
 
 import { Apps } from "@/components/os/Apps";
+import { BootScreen } from "@/components/os/BootScreen";
 import { Footer } from "@/components/os/Footer";
 import { OsProvider } from "@/components/os/os-context";
 import { Wallpaper } from "@/components/os/Wallpaper";
 import { osLabel, osSignature, site } from "@/config/site";
+import { bootScript } from "@/lib/boot/boot-script";
 import { phaseBootScript } from "@/lib/time/phase-boot";
 import { getTrainingSummary } from "@/lib/training";
 import { ShellChrome } from "@/shells";
@@ -16,6 +18,7 @@ import "@/styles/tokens.css";
 import "@/styles/base.css";
 import "@/styles/apps.css";
 import "@/styles/pages.css";
+import "@/styles/boot.css";
 import "@/shells/desktop/shell.css";
 import "@/shells/mobile/shell.css";
 
@@ -79,8 +82,11 @@ export default async function RootLayout({
       <head>
         {/* Sets the time-of-day phase before the first paint. */}
         <script dangerouslySetInnerHTML={{ __html: phaseBootScript }} />
+        {/* Decides about the mobile loading screen before the first paint. */}
+        <script dangerouslySetInnerHTML={{ __html: bootScript }} />
       </head>
       <body>
+        <BootScreen />
         <a className="skip" href="#main">
           Zum Inhalt springen
         </a>
