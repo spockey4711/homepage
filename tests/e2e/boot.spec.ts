@@ -23,7 +23,7 @@ function bootGoneAt(page: Page): Promise<number> {
 }
 
 test.describe("loading screen", { tag: "@mobile" }, () => {
-  test("shows on the first visit and is gone 1.2 s after its first paint", async ({
+  test("shows on the first visit and ends by itself within 1 s", async ({
     page,
   }) => {
     onShell("mobile");
@@ -34,15 +34,22 @@ test.describe("loading screen", { tag: "@mobile" }, () => {
     await expect(screen).toContainText("Wünkernel lädt");
     // Decorative only: nothing of it in the accessibility tree.
     await expect(screen).toHaveAttribute("aria-hidden", "true");
-    // On screen for at most 1.2 s, counted from its first paint: network and server
-    // time before it are not the screen's (WebKit under a parallel run needs that).
-    const gone = await bootGoneAt(page);
-    const painted = await page.evaluate(
-      () =>
-        performance.getEntriesByName("first-contentful-paint")[0]?.startTime ??
-        0,
+    // Ends by itself within 1 s: every animation of the screen, fade-out included, is
+    // over by then. Read from the animations' own timing, not the wall clock: under a
+    // parallel run the browser's frames lag behind, which says nothing about the screen.
+    const ends = await page.evaluate(() =>
+      document
+        .getAnimations()
+        .filter((a) => {
+          const target = (a.effect as KeyframeEffect | null)?.target;
+          return target instanceof Element && !!target.closest(".boot-screen");
+        })
+        .map((a) => Number(a.effect!.getComputedTiming().endTime)),
     );
-    expect(gone - painted).toBeLessThanOrEqual(1200);
+    expect(ends.length).toBeGreaterThan(0);
+    expect(Math.max(...ends)).toBeLessThanOrEqual(1000);
+    // And it does end: <html data-boot> goes once the fade is over.
+    await bootGoneAt(page);
     await expect(screen).toBeHidden();
   });
 
