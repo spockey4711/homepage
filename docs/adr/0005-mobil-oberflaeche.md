@@ -128,7 +128,10 @@ kurze Seite, Navigation im Daumenbereich, Zurück ohne Gesten.
 - **Ladescreen-Dauer aus den Animationen** (Task 9). Auch ab dem ersten Paint gemessen
   riss die Wanduhr unter paralleler Last die 1,2 s (Chromium, `phone-landscape`). Der
   Test liest jetzt das Ende aller Animationen des Screens aus deren eigenem Timing
-  (höchstens 1 s) und wartet nur noch darauf, dass `data-boot` verschwindet.
+  (höchstens 1 s, per Init-Skript beim Start jeder Animation festgehalten) und wartet nur
+  noch darauf, dass `data-boot` verschwindet. Der Tap-Test hält die reguläre Blende per
+  Init-Skript ab dem ersten Frame an, statt erst nach dem Laden: WebKit war sonst
+  manchmal schon fertig, bevor der Tap ankam.
 - **Case Study mit Reiter "Case Study"** (Task 9). Die Reiterzeile zeigt Projektpunkt und
   "Case Study" (die Meta des Fensters), nicht die Fenster-Meta der Karte ("fuelivo.de"),
   damit der Desktop unverändert bleibt. Titelleiste, Körper und Inhalt lösen sich per
@@ -149,6 +152,38 @@ kurze Seite, Navigation im Daumenbereich, Zurück ohne Gesten.
 - **Bereichsname nach dem Schließen** (Task 9). Die Pille und am Desktop die Menüleiste
   blieben nach dem Schließen einer Case Study auf "Arbeit / Fuelivo" stehen, bis man
   scrollte. `SpaceLabel` stößt beim Abbauen den Scroll-Spy an.
+- **Finder-Kacheln als Mobil-Slot** (Task 10). Die Ordner-Knöpfe des Desktops sind Filter
+  (`aria-pressed`, "Alle"), mobil braucht es Aufklapper (`aria-expanded`). Statt einem
+  Knopf mit zwei Bedeutungen gibt es eine Kachelzeile `.f-tiles` (fertig, archiv,
+  Browser); eine Ordnerkachel setzt zusätzlich den Desktop-Filter, damit beide Ansichten
+  beim Drehen übereinstimmen. Zahlen kommen aus den Daten. Ohne Skript sind alle Listen
+  offen.
+- **Browser-Kachel öffnet `/2001` direkt als ganze Seite** (Task 10), wie für Task 13
+  geplant; der Eintrag in "Wohin?" öffnet bis dahin weiter das Fenster.
+- **Ganze Finder-Zeile ist der Link** (Task 10), mit Pfeil am Jahr; "live" bleibt ein
+  eigenes Ziel. Ein "Wohin?"-Treffer im Finder klappt seinen Ordner auf
+  (`yw:open-folder`, `src/lib/os/finder.ts`), bevor die Seite dorthin springt.
+- **Über-mich-Text mobil gekürzt** (Task 11). Mobil zeigt `ReadMore` nur den ersten
+  Absatz, höchstens 6 Zeilen, dahinter "Weiterlesen"; mit nur einem Absatz (heute der
+  Platzhalter) gibt es keinen Knopf, ohne Skript und am Desktop steht alles da. Grund:
+  Yanniks Text auf `docs/about-intro-contact-copy` hat fünf Absätze, voll wären das bei
+  390 px rund 1.000 px. Mit seinem Text gemessen: 4.017 px (noch mit der Zusteller-Zeile).
+- **Werdegang zweispaltig statt einzeilig** (Task 11). Datum links, Station rechts, das
+  Detail fällt weg; bei 390 px brechen lange Stationen trotzdem um.
+- **Monitor kompakt als `<details>`** (Task 11, `MonitorCompact`, Mobil-Slot in der
+  Über-mich-Karte): eine Zeile mit Name, Demo-Hinweis, Sparkline und Last, aufgeklappt
+  die Last je Sportart und das letzte Training. Ohne JavaScript, ohne tickende Kurve.
+  `AboutSpace` bekommt dafür die Trainingsdaten.
+- **Kontakt ohne Reiter** (Task 11). Der Fenstertitel (h2) wird mobil zur großen
+  Überschrift auf der Tapete, der Fensterkörper zur Karte mit 52 px hohen Zeilen. Ab 600 px
+  stehen Über mich und Kontakt nebeneinander.
+- **Seitenlänge** (Task 11, `?zeit=12:00`, Finder eingeklappt): 3.846 px bei 390 x 844
+  (Budget 4.200), 3.874 bei 360 x 640, 2.945 bei 820 x 1180 (Budget 3.600), 2.764 bei
+  844 x 390. Je Abschnitt bei 390: Start 492, Arbeit 1.838 (mit 40 px Abstand oben),
+  Dateien 241, Über mich und Kontakt 1.046, Fußzeile 229.
+- **Heller Ring um dunkle Projektbilder behoben**, am Desktop wie mobil (nach Task 11,
+  siehe Task 8): `.shot` hat `background-clip: padding-box`, `.shot-render` und `.shot-ph`
+  setzen nur noch `background-color`, damit die Kurzschreibweise das nicht zurücksetzt.
 - **Arbeit 2.150 statt 1.800 px** (Integration mit den Texten). Das Budget nahm einen
   Teaser-Satz pro Karte an (Feinplanung, Frage 8). Yanniks Teaser haben zwei bis drei
   Sätze, damit misst "Arbeit" bei 390 x 844 2.116 px. Seine Texte bleiben unverändert und

@@ -16,6 +16,7 @@ import { Glyph } from "@/components/os/icons";
 import { useShell } from "@/components/os/os-context";
 import { useHistoryLayer } from "@/components/os/use-history-layer";
 import { site } from "@/config/site";
+import { openFolder } from "@/lib/os/finder";
 import { searchWohin } from "@/lib/search/match";
 import type { WohinEntry, WohinHit } from "@/lib/search/types";
 
@@ -227,7 +228,11 @@ export function MobileNav({ index, finderCount }: MobileNavProps) {
           router.replace(`/#${anchor}`);
           return;
         }
-        after.current = () => jumpTo(section);
+        after.current = () => {
+          // A Finder entry: unfold its folder before the jump, so it is in view.
+          if (a.type === "finder") openFolder(a.folder);
+          jumpTo(section);
+        };
         layer.close();
         return;
       }

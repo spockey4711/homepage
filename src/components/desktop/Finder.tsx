@@ -1,9 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
+import { Glyph } from "@/components/os/icons";
 import { FOLDERS, type FinderEntry, type Folder } from "@/content/projects";
+import { OPEN_FOLDER_EVENT } from "@/lib/os/finder";
 
 type Filter = Folder | "alle";
 
@@ -21,13 +23,63 @@ function EntryName({ e }: { e: FinderEntry }) {
 /** The project folder: two folders, "fertig" and "archiv". */
 export function Finder({ entries }: { entries: readonly FinderEntry[] }) {
   const [filter, setFilter] = useState<Filter>("alle");
+  /** Mobile: the one folder that is unfolded; all folded at first. */
+  const [open, setOpen] = useState<Folder | null>(null);
   const count = (f: Filter) =>
     f === "alle"
       ? entries.length
       : entries.filter((e) => e.folder === f).length;
 
+  function toggle(folder: Folder) {
+    const next = open === folder ? null : folder;
+    setOpen(next);
+    if (next) setFilter(next);
+  }
+
+  useEffect(() => {
+    function onOpen(e: Event) {
+      const folder = (e as CustomEvent<Folder>).detail;
+      setOpen(folder);
+      setFilter(folder);
+    }
+    window.addEventListener(OPEN_FOLDER_EVENT, onOpen);
+    return () => window.removeEventListener(OPEN_FOLDER_EVENT, onOpen);
+  }, []);
+
   return (
-    <div className="finder">
+    <div className="finder" data-open={open ?? undefined}>
+      {/* Mobile slot: folders as tiles that unfold their list, and the 2001 browser. */}
+      <ul className="f-tiles only-mobile" aria-label="Ordner und Programme">
+        {FOLDERS.map((f) => (
+          <li key={f}>
+            <button
+              type="button"
+              className="f-tile"
+              aria-expanded={open === f}
+              aria-controls="finder-list"
+              onClick={() => toggle(f)}
+            >
+              <span className={`fold-ico fold-${f}`} aria-hidden="true" />
+              <span className="f-l">{f}</span>{" "}
+              <span className="f-n">
+                {count(f)}
+                <span className="sr-only"> Projekte</span>
+              </span>
+            </button>
+          </li>
+        ))}
+        <li>
+          {/* /2001 is a static site behind a rewrite, not a route: a full page load. */}
+          {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+          <a className="f-tile" href="/2001" aria-label="Browser, Stand 2001">
+            <span className="ico f-web" aria-hidden="true">
+              <Glyph name="browser" />
+            </span>
+            <span className="f-l">Browser</span>
+            <span className="f-n">2001</span>
+          </a>
+        </li>
+      </ul>
       <nav className="f-side" aria-label="Ordner filtern">
         {(["alle", ...FOLDERS] as const).map((f) => (
           <button
@@ -43,7 +95,7 @@ export function Finder({ entries }: { entries: readonly FinderEntry[] }) {
           </button>
         ))}
       </nav>
-      <div className="f-main">
+      <div className="f-main" id="finder-list">
         <div className="f-head" aria-hidden="true">
           <span>Name</span>
           <span>Stack</span>
