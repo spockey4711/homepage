@@ -1,0 +1,327 @@
+import { expect, test, type Locator, type Page } from "@playwright/test";
+
+// Core flows of the OS. Runs against the production build (playwright.config.ts).
+
+const desktopOnly = () =>
+  test.skip(test.info().project.name !== "desktop", "desktop shell only");
+const mobileOnly = () =>
+  test.skip(test.info().project.name !== "mobile", "mobile shell only");
+
+/** The visible copy of the chrome (each shell renders its own, CSS hides the other). */
+function shell(page: Page): Locator {
+  return page.locator(`[data-shell="${test.info().project.name}"]`);
+}
+
+function dockLink(page: Page, group: string): Locator {
+  return shell(page).locator(`.dock a[data-group="${group}"]`);
+}
+
+async function dragBy(page: Page, bar: Locator, dx: number, dy: number) {
+  const box = (await bar.boundingBox())!;
+  const x = box.x + box.width - 60;
+  const y = box.y + box.height / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + dx / 2, y + dy / 2, { steps: 4 });
+  await page.mouse.move(x + dx, y + dy, { steps: 4 });
+  await page.mouse.up();
+}
+
+async function frontWindow(page: Page) {
+  return page.evaluate(
+    () =>
+      document.querySelector(".win.is-front")?.getAttribute("data-win") ?? null,
+  );
+}
+
+async function inViewport(loc: Locator, page: Page) {
+  const box = (await loc.boundingBox())!;
+  const vh = page.viewportSize()!.height;
+  return box.y >= 0 && box.y < vh;
+}
+
+test.describe("loading", () => {
+  test("renders the OS with name, clock and no console errors", async ({
+    page,
+  }) => {
+    const errors: string[] = [];
+    page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+    page.on("pageerror", (e) => errors.push(e.message));
+    await page.goto("/");
+    await expect(page).toHaveTitle(/ywOS 1\.0/);
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Yannik Wünker" }),
+    ).toBeVisible();
+    await expect(shell(page).locator(".mb-name")).toHaveText("ywOS");
+    await expect(shell(page).getByTestId("clock")).toHaveText(/^\d\d:\d\d$/);
+    await expect(page.getByText("Beispieldaten, später Strava")).toBeVisible();
+    await expect(page.locator("footer")).toContainText("ywOS 1.0");
+    expect(errors).toEqual([]);
+  });
+
+  test("time override sets the day phase before paint", async ({ page }) => {
+    await page.goto("/?zeit=22:30");
+    await expect(page.locator("html")).toHaveAttribute("data-phase", "night");
+    await expect(shell(page).getByTestId("clock")).toHaveText("22:30");
+    await page.goto("/?zeit=12:00");
+    await expect(page.locator("html")).toHaveAttribute("data-phase", "day");
+  });
+});
+
+test.describe("dock", () => {
+  test("shows how many windows a group has", async ({ page }) => {
+    await page.goto("/");
+    await expect(shell(page).getByTestId("dock-count-arbeit")).toContainText(
+      "4",
+    );
+  });
+
+  test("raises and scrolls to the current position of a dragged window, then cycles", async ({
+    page,
+  }) => {
+    desktopOnly();
+    await page.goto("/?zeit=12:00");
+    const hockey = page.locator('[data-win="hockey-videoanalyse"]');
+    await hockey.scrollIntoViewIfNeeded();
+    await dragBy(page, hockey.locator(".win-bar"), 420, -260);
+    const dragged = await hockey.evaluate((el) =>
+      el.style.getPropertyValue("--dx"),
+    );
+    expect(parseFloat(dragged)).toBeGreaterThan(300);
+
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page
+      .locator('[data-win="welcome"]')
+      .click({ position: { x: 40, y: 120 } });
+
+    // First click: the last active work window (the dragged one), at its new place.
+    await dockLink(page, "arbeit").click();
+    await expect.poll(() => frontWindow(page)).toBe("hockey-videoanalyse");
+    await expect.poll(() => inViewport(hockey, page)).toBe(true);
+
+    // Further clicks cycle through the work windows in order.
+    await dockLink(page, "arbeit").click();
+    await expect.poll(() => frontWindow(page)).toBe("micro-pad");
+    await dockLink(page, "arbeit").click();
+    await expect.poll(() => frontWindow(page)).toBe("fuelivo");
+    await dockLink(page, "arbeit").click();
+    await expect.poll(() => frontWindow(page)).toBe("devblueprint");
+  });
+
+  test("stays above every window, even a dragged one", async ({ page }) => {
+    desktopOnly();
+    await page.goto("/");
+    const dock = shell(page).locator(".dock");
+    const box = (await dock.boundingBox())!;
+    const monitorBar = page.locator('[data-win="monitor"] .win-bar');
+    const bar = (await monitorBar.boundingBox())!;
+    await dragBy(
+      page,
+      monitorBar,
+      box.x + box.width / 2 - (bar.x + bar.width - 60),
+      box.y - bar.y - 20,
+    );
+    const hit = await page.evaluate(
+      ([x, y]) => document.elementFromPoint(x!, y!)?.closest(".dock") !== null,
+      [box.x + box.width / 2, box.y + box.height / 2],
+    );
+    expect(hit).toBe(true);
+  });
+
+  test("system menu arranges windows back and shows the system info", async ({
+    page,
+  }) => {
+    desktopOnly();
+    await page.goto("/");
+    const monitor = page.locator('[data-win="monitor"]');
+    await dragBy(page, monitor.locator(".win-bar"), -200, 150);
+    expect(
+      parseFloat(
+        await monitor.evaluate((el) => el.style.getPropertyValue("--dx")),
+      ),
+    ).toBeLessThan(-100);
+
+    await shell(page).getByRole("button", { name: "ywOS Systemmenü" }).click();
+    await shell(page).getByRole("button", { name: "Fenster anordnen" }).click();
+    await expect
+      .poll(() => monitor.evaluate((el) => el.style.getPropertyValue("--dx")))
+      .toBe("0px");
+
+    await shell(page).getByRole("button", { name: "ywOS Systemmenü" }).click();
+    await shell(page)
+      .getByRole("button", { name: "Über dieses System" })
+      .click();
+    const about = page.getByRole("dialog", { name: "Über dieses System" });
+    await expect(about).toContainText("Wünkernel 1.0");
+    await expect(about).toContainText("personal runtime of Yannik Wünker");
+  });
+
+  test("mobile dock scrolls to the desktop", async ({ page }) => {
+    mobileOnly();
+    await page.goto("/");
+    await dockLink(page, "dateien").click();
+    await expect
+      .poll(() => page.evaluate(() => window.scrollY))
+      .toBeGreaterThan(500);
+  });
+});
+
+test.describe("case studies", () => {
+  test("open as a window over the running OS and close back to it", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await page
+      .locator('[data-win="fuelivo"]')
+      .getByRole("link", { name: /Case Study/ })
+      .click();
+    await expect(page).toHaveURL(/\/projekte\/fuelivo$/);
+    const win = page.getByRole("dialog", { name: "Fuelivo" });
+    await expect(win).toBeVisible();
+    await expect(
+      win.getByRole("heading", { name: "Ausgangslage" }),
+    ).toBeVisible();
+    // The desktop is still there underneath.
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Yannik Wünker" }),
+    ).toBeAttached();
+    await expect(shell(page).getByTestId("dock-count-arbeit")).toContainText(
+      "5",
+    );
+
+    await win
+      .getByRole("button", { name: "Case Study Fuelivo schließen" })
+      .click();
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.getByRole("dialog", { name: "Fuelivo" })).toHaveCount(0);
+  });
+
+  test("work as a server-rendered page on direct visit", async ({ page }) => {
+    await page.goto("/projekte/hockey-videoanalyse");
+    await expect(page).toHaveTitle(
+      "Hockey-Videoanalyse, Case Study · ywOS 1.0",
+    );
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Hockey-Videoanalyse" }),
+    ).toBeVisible();
+    await expect(
+      page.getByText(
+        "[Spiel taggen, Clips schneiden: wofür und für wen. 3-5 Sätze, Yannik]",
+      ),
+    ).toBeVisible();
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+      "content",
+      /Feldhockey/,
+    );
+  });
+
+  test("unknown projects are a 404", async ({ page }) => {
+    const res = await page.goto("/projekte/gibt-es-nicht");
+    expect(res?.status()).toBe(404);
+  });
+});
+
+test.describe("easter eggs", () => {
+  test("trash holds the old sites and refuses to be emptied", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const btn = page.getByRole("button", { name: "Papierkorb, 3 Objekte" });
+    await btn.click();
+    const trash = page.getByRole("dialog", { name: "Papierkorb" });
+    await expect(trash).toContainText("portfolio-garage");
+    await trash.getByRole("button", { name: "Papierkorb leeren" }).click();
+    await expect(trash.getByRole("status")).toHaveText(
+      "Geht nicht: portfolio-garage ist noch geöffnet.",
+    );
+    await page.keyboard.press("Escape");
+    await expect(trash).toHaveCount(0);
+    await expect(btn).toBeFocused();
+  });
+
+  test("the cat says miau and jumps onto another window", async ({ page }) => {
+    desktopOnly();
+    await page.goto("/?zeit=12:00");
+    const cat = page.getByTestId("cat");
+    await expect(
+      cat.locator("xpath=ancestor::*[@data-win][1]"),
+    ).toHaveAttribute("data-win", "welcome");
+    await expect(cat.locator(".cat-say")).toHaveText("miau");
+    await cat.click();
+    await expect(
+      page.getByTestId("cat").locator("xpath=ancestor::*[@data-win][1]"),
+    ).not.toHaveAttribute("data-win", "welcome");
+  });
+
+  test("the cat sleeps at night", async ({ page }) => {
+    desktopOnly();
+    await page.goto("/?zeit=22:30");
+    const cat = page.getByTestId("cat");
+    await expect(cat).toHaveAccessibleName("Katze. Schläft gerade.");
+    await cat.click();
+    await page.waitForTimeout(700);
+    await expect(
+      page.getByTestId("cat").locator("xpath=ancestor::*[@data-win][1]"),
+    ).toHaveAttribute("data-win", "welcome");
+  });
+
+  test("the old browser opens yannikwuenker.de as of 2001", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: /Browser/ }).click();
+    const browser = page.getByRole("dialog", { name: "Browser" });
+    await expect(browser).toBeVisible();
+    const frame = page.frameLocator(
+      'iframe[title="yannikwuenker.de, Stand 2001"]',
+    );
+    await expect(
+      frame.getByRole("heading", { level: 1, name: "Yannik Wünker" }),
+    ).toBeVisible();
+    await expect(browser.getByRole("status")).toHaveText(
+      "Dokument: Übermittelt.",
+    );
+  });
+
+  test("the 2001 page also works on its own URL", async ({ page }) => {
+    await page.goto("/2001");
+    await expect(page).toHaveTitle("Yannik Wünker (Stand 2001)");
+    await expect(
+      page.getByRole("heading", { level: 2, name: "Verzeichnis" }),
+    ).toBeVisible();
+    await expect(page.locator("body")).not.toContainText(
+      /nda-projekt|privates-projekt|privates-projekt/i,
+    );
+  });
+});
+
+test.describe("mobile homescreen", () => {
+  test("shows the homescreen apps and no horizontal scroll", async ({
+    page,
+  }) => {
+    mobileOnly();
+    await page.goto("/");
+    await expect(page.locator('[data-shell="desktop"] .menubar')).toBeHidden();
+    await expect(shell(page).locator(".dock")).toBeVisible();
+    await expect(
+      page.getByRole("list", { name: "Schnellzugriff" }),
+    ).toBeVisible();
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+  });
+});
+
+test.describe("legal pages", () => {
+  test("impressum and datenschutz are reachable", async ({ page }) => {
+    await page.goto("/impressum");
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Impressum" }),
+    ).toBeVisible();
+    await page.goto("/datenschutz");
+    await expect(
+      page.getByRole("heading", { level: 2, name: "Cloudflare" }),
+    ).toBeVisible();
+  });
+});
