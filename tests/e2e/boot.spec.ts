@@ -7,7 +7,8 @@ const onShell = (id: "desktop" | "mobile") =>
   test.skip(test.info().project.metadata.shell !== id, `${id} shell only`);
 
 interface BootFrame {
-  visible: boolean;
+  /** Laid out over the whole viewport (not display: none). */
+  covers: boolean;
   text: string;
   ariaHidden: string | null;
   /** End time of every animation of the screen, fade-out included, in ms. */
@@ -17,53 +18,71 @@ interface BootFrame {
 interface BootProbe {
   /** <html data-boot> was set at some point in this document's life. */
   shown: boolean;
-  /** The screen as its first frame drew it. */
+  /** The screen as first seen with its animations. */
   frame: BootFrame | null;
+  /** Set if reading the frame threw, so a failure names the reason. */
+  error: string | null;
 }
 
 /**
  * Watches every document of the page from before its first script: whether the loading
- * screen ever shows, and how its first frame looks. Asserting on this record instead of
- * polling the live page keeps the tests independent of load. A screen that showed by
- * mistake and faded again still counts, and one that ended before a slow test runner
- * looked still has its first frame. `holdFade` pauses the regular fade from that frame on.
+ * screen ever shows, and how it looks once its animations exist. Asserting on this record
+ * instead of polling the live page keeps the tests independent of load. A screen that
+ * showed by mistake and faded again still counts, and one that ended before a slow test
+ * runner looked is still recorded: the first animation frame or the first animationstart
+ * of the screen, whichever comes first, reads it while data-boot is still set (WebKit
+ * under load may run no frame callback before the screen is over). `holdFade` pauses the
+ * regular fade from then on.
  */
 async function probeBoot(page: Page, { holdFade = false } = {}) {
   await page.addInitScript((hold: boolean) => {
-    const probe: BootProbe = { shown: false, frame: null };
+    const probe: BootProbe = { shown: false, frame: null, error: null };
     (window as Window & { bootProbe?: BootProbe }).bootProbe = probe;
     // <html> may not exist yet when this runs; read it on use.
     const booting = () =>
       document.documentElement?.hasAttribute("data-boot") ?? false;
-    const firstFrame = () => {
-      if (!booting()) return;
+    /** Records the screen once its animations exist; true when done. */
+    const record = (): boolean => {
+      if (probe.frame || !booting()) return true;
       const screen = document.querySelector(".boot-screen");
+      if (!screen) return false;
       const animations = document.getAnimations().filter((a) => {
         const target = (a.effect as KeyframeEffect | null)?.target;
-        return !!screen && target instanceof Element && screen.contains(target);
+        return target instanceof Element && screen.contains(target);
       });
-      if (!screen || animations.length === 0) {
-        requestAnimationFrame(firstFrame);
-        return;
+      if (animations.length === 0) return false;
+      try {
+        if (hold) {
+          for (const a of animations)
+            if ((a as CSSAnimation).animationName === "boot-out") a.pause();
+        }
+        const box = screen.getBoundingClientRect();
+        probe.frame = {
+          covers:
+            getComputedStyle(screen).display !== "none" &&
+            box.width >= innerWidth &&
+            box.height >= innerHeight,
+          text: screen.textContent ?? "",
+          ariaHidden: screen.getAttribute("aria-hidden"),
+          ends: animations.map((a) =>
+            Number(a.effect!.getComputedTiming().endTime),
+          ),
+        };
+      } catch (error) {
+        probe.error = String(error);
       }
-      if (hold) {
-        for (const a of animations)
-          if ((a as CSSAnimation).animationName === "boot-out") a.pause();
-      }
-      probe.frame = {
-        visible: screen.checkVisibility(),
-        text: screen.textContent ?? "",
-        ariaHidden: screen.getAttribute("aria-hidden"),
-        ends: animations.map((a) =>
-          Number(a.effect!.getComputedTiming().endTime),
-        ),
-      };
+      return true;
     };
+    const onFrame = () => {
+      if (!record()) requestAnimationFrame(onFrame);
+    };
+    // Capture on window runs before the page's own animationend handler.
+    addEventListener("animationstart", () => record(), { capture: true });
     new MutationObserver((_, observer) => {
       if (!booting()) return;
       observer.disconnect();
       probe.shown = true;
-      requestAnimationFrame(firstFrame);
+      requestAnimationFrame(onFrame);
     }).observe(document, {
       subtree: true,
       attributes: true,
@@ -82,10 +101,14 @@ function bootProbe(page: Page): Promise<BootProbe> {
 /** The probe's first frame of the screen, once drawn. */
 async function bootFrame(page: Page): Promise<BootFrame> {
   await expect
-    .poll(async () => (await bootProbe(page)).frame, {
-      message: "the loading screen draws a frame",
-    })
-    .not.toBeNull();
+    .poll(
+      async () => {
+        const { frame, error } = await bootProbe(page);
+        return frame ?? error;
+      },
+      { message: "the loading screen is recorded" },
+    )
+    .toMatchObject({ ends: expect.any(Array) });
   return (await bootProbe(page)).frame!;
 }
 
@@ -117,7 +140,7 @@ test.describe("loading screen", { tag: "@mobile" }, () => {
     await probeBoot(page);
     await page.goto("/?boot=1", { waitUntil: "commit" });
     const frame = await bootFrame(page);
-    expect(frame.visible).toBe(true);
+    expect(frame.covers).toBe(true);
     expect(frame.text).toContain("Yannik Wünker");
     expect(frame.text).toContain("Wünkernel lädt");
     // Decorative only: nothing of it in the accessibility tree.
@@ -140,7 +163,7 @@ test.describe("loading screen", { tag: "@mobile" }, () => {
     // held from the first frame, so a slow machine cannot let it run out before the tap.
     await probeBoot(page, { holdFade: true });
     await page.goto("/?boot=1", { waitUntil: "commit" });
-    expect((await bootFrame(page)).visible).toBe(true);
+    expect((await bootFrame(page)).covers).toBe(true);
     await expect(page.locator(".boot-screen")).toBeVisible();
     await page.evaluate(() => {
       const w = window as Window & { bootEnded?: Promise<string> };
