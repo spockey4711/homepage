@@ -1,10 +1,14 @@
 import type { CSSProperties } from "react";
 
 import { mdxComponents } from "@/components/content/mdx-components";
+import { ReadMore } from "@/components/content/ReadMore";
 import { Window } from "@/components/os/Window";
 import { contact, type ContactLink } from "@/config/site";
 import { cv, sports } from "@/content/profile";
 import { getPage } from "@/lib/content/mdx";
+import type { TrainingSummary } from "@/lib/training";
+
+import { MonitorCompact } from "./MonitorCompact";
 
 function ContactRow({ link }: { link: ContactLink }) {
   return (
@@ -19,7 +23,11 @@ function ContactRow({ link }: { link: ContactLink }) {
   );
 }
 
-export async function AboutSpace() {
+export async function AboutSpace({
+  training,
+}: {
+  training: TrainingSummary | null;
+}) {
   const [About, Kontakt] = await Promise.all([
     getPage("ueber-mich"),
     getPage("kontakt"),
@@ -44,9 +52,9 @@ export async function AboutSpace() {
         ariaLabel="Über mich"
         className="win-about"
       >
-        <div className="about-text">
+        <ReadMore className="about-text">
           <About components={mdxComponents} />
-        </div>
+        </ReadMore>
         <h3 className="sub-h">Werdegang</h3>
         <ol className="cv">
           {cv.map((e) => (
@@ -69,6 +77,7 @@ export async function AboutSpace() {
             </li>
           ))}
         </ul>
+        {training ? <MonitorCompact summary={training} /> : null}
       </Window>
       <Window
         id="contact"

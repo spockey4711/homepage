@@ -160,3 +160,21 @@ kurze Seite, Navigation im Daumenbereich, Zurück ohne Gesten.
 - **Ganze Finder-Zeile ist der Link** (Task 10), mit Pfeil am Jahr; "live" bleibt ein
   eigenes Ziel. Ein "Wohin?"-Treffer im Finder klappt seinen Ordner auf
   (`yw:open-folder`, `src/lib/os/finder.ts`), bevor die Seite dorthin springt.
+- **Über-mich-Text mobil gekürzt** (Task 11). Mobil zeigt `ReadMore` nur den ersten
+  Absatz, höchstens 6 Zeilen, dahinter "Weiterlesen"; mit nur einem Absatz (heute der
+  Platzhalter) gibt es keinen Knopf, ohne Skript und am Desktop steht alles da. Grund:
+  Yanniks Text auf `docs/about-intro-contact-copy` hat fünf Absätze, voll wären das bei
+  390 px rund 1.000 px. Mit seinem Text gemessen: 4.017 px (noch mit der Zusteller-Zeile).
+- **Werdegang zweispaltig statt einzeilig** (Task 11). Datum links, Station rechts, das
+  Detail fällt weg; bei 390 px brechen lange Stationen trotzdem um.
+- **Monitor kompakt als `<details>`** (Task 11, `MonitorCompact`, Mobil-Slot in der
+  Über-mich-Karte): eine Zeile mit Name, Demo-Hinweis, Sparkline und Last, aufgeklappt
+  die Last je Sportart und das letzte Training. Ohne JavaScript, ohne tickende Kurve.
+  `AboutSpace` bekommt dafür die Trainingsdaten.
+- **Kontakt ohne Reiter** (Task 11). Der Fenstertitel (h2) wird mobil zur großen
+  Überschrift auf der Tapete, der Fensterkörper zur Karte mit 52 px hohen Zeilen. Ab 600 px
+  stehen Über mich und Kontakt nebeneinander.
+- **Seitenlänge** (Task 11, `?zeit=12:00`, Finder eingeklappt): 3.846 px bei 390 x 844
+  (Budget 4.200), 3.874 bei 360 x 640, 2.945 bei 820 x 1180 (Budget 3.600), 2.764 bei
+  844 x 390. Je Abschnitt bei 390: Start 492, Arbeit 1.838 (mit 40 px Abstand oben),
+  Dateien 241, Über mich und Kontakt 1.046, Fußzeile 229.

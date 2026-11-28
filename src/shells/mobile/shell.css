@@ -231,7 +231,8 @@
     display: none;
   }
   .win-proj .win-meta,
-  .win-finder .win-bar {
+  .win-finder .win-bar,
+  .win-about .win-bar {
     position: absolute;
     left: -1px;
     bottom: 100%;
@@ -251,7 +252,8 @@
     color: var(--ink-2);
   }
   .win-proj .win-meta::before,
-  .win-finder .win-bar::before {
+  .win-finder .win-bar::before,
+  .win-about .win-bar::before {
     --c: var(--dot, var(--clay-coral));
     content: "";
     flex: none;
@@ -265,7 +267,8 @@
   }
   /* Concave corner where the tab meets the card. */
   .win-proj .win-meta::after,
-  .win-finder .win-bar::after {
+  .win-finder .win-bar::after,
+  .win-about .win-bar::after {
     content: "";
     position: absolute;
     left: 100%;
@@ -583,6 +586,274 @@
     border-width: 2px 2px 0 0;
     rotate: 45deg;
     vertical-align: 2px;
+  }
+
+  /* ---------------------------------------------------------------- Über mich und Kontakt
+   * "ueber-mich.txt" as a card with a tab: the text (first paragraph, "Weiterlesen" for
+   * the rest), the CV in short rows, the sports and the monitor as one line. Kontakt is a
+   * heading on the wallpaper and a card of 52 px rows. From 600 px side by side.
+   */
+  .win-about {
+    --dot: var(--clay-blue);
+    margin-top: var(--tab-h);
+    border-radius: 0 var(--r-l) var(--r-l) var(--r-l);
+  }
+  .win-about .win-bar {
+    min-height: 0;
+  }
+  :is(.win-about, .win-contact) :is(.shade, .grip) {
+    display: none;
+  }
+  .win-about .win-title {
+    font-family: var(--font-body);
+    font-size: inherit;
+    font-weight: inherit;
+  }
+  .win-about .win-body {
+    gap: var(--sp-3);
+    padding: var(--sp-4);
+  }
+  .read-more-text:has(> :nth-child(2)):not([data-open]) > :not(:first-child) {
+    display: none;
+  }
+  /* Shortened, the first paragraph also stops after six lines. */
+  .read-more-text:has(> :nth-child(2)):not([data-open]) > :first-child {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 6;
+    line-clamp: 6;
+    overflow: hidden;
+  }
+  .read-more {
+    justify-self: start;
+    display: none;
+    align-items: center;
+    gap: var(--sp-2);
+    min-height: 44px;
+    margin: calc(var(--sp-2) * -1) 0 calc(var(--sp-1) * -1);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--link);
+    font: inherit;
+    font-weight: 650;
+    cursor: pointer;
+  }
+  .read-more-text:has(> :nth-child(2)) + .read-more {
+    display: inline-flex;
+  }
+  .read-more::after {
+    content: "";
+    width: 7px;
+    height: 7px;
+    margin-top: -3px;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    rotate: 45deg;
+  }
+  .read-more[aria-expanded="true"]::after {
+    margin-top: 3px;
+    rotate: 225deg;
+  }
+  /* Without script the button cannot do anything: all text shows. */
+  html:not([data-js]) .read-more-text > * {
+    display: revert;
+    -webkit-line-clamp: none;
+    line-clamp: none;
+  }
+  html:not([data-js]) .read-more {
+    display: none !important;
+  }
+  .about-text .ph {
+    min-height: 0;
+  }
+  .win-about .sub-h {
+    margin-top: var(--sp-1);
+    font-size: 1rem;
+  }
+  /* CV: date and station side by side, the detail drops. */
+  .cv li {
+    grid-template-columns: 6.2em minmax(0, 1fr);
+    column-gap: var(--sp-3);
+    align-items: baseline;
+    padding: 6px 0;
+    font-size: 0.9375rem;
+  }
+  .cv li:last-child {
+    border-bottom: 0;
+  }
+  .cv-d {
+    display: none;
+  }
+  .cv-t {
+    font-size: 0.8125rem;
+  }
+  .clay-chip {
+    padding: 4px 14px;
+    font-size: 0.9375rem;
+  }
+
+  /* System monitor as one line that unfolds. */
+  .mon-mini {
+    margin-top: var(--sp-1);
+    border: 1px solid var(--line);
+    border-radius: var(--r-m);
+    background: var(--card);
+  }
+  .mon-mini summary {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 48px auto 12px;
+    align-items: center;
+    gap: var(--sp-2);
+    min-height: 56px;
+    padding: var(--sp-2) var(--sp-3) var(--sp-2) var(--sp-4);
+    list-style: none;
+    cursor: pointer;
+  }
+  .mon-mini summary::-webkit-details-marker {
+    display: none;
+  }
+  .mon-mini summary::after {
+    content: "";
+    width: 7px;
+    height: 7px;
+    margin-top: -3px;
+    border: solid var(--ink-2);
+    border-width: 0 2px 2px 0;
+    rotate: 45deg;
+    transition: rotate var(--dur-2) var(--ease-out);
+  }
+  .mon-mini[open] summary::after {
+    margin-top: 3px;
+    rotate: 225deg;
+  }
+  .mon-mini-k {
+    display: grid;
+    min-width: 0;
+    white-space: nowrap;
+  }
+  .mon-mini-k > * {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .mon-mini-name {
+    font-weight: 650;
+    font-size: 0.875rem;
+  }
+  .mon-mini-note {
+    font-size: 0.75rem;
+    color: var(--ink-2);
+  }
+  .mon-mini-graph {
+    width: 48px;
+    height: 24px;
+    overflow: visible;
+  }
+  .mon-mini-graph path {
+    fill: none;
+    stroke: var(--graph);
+    stroke-width: 2;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+  }
+  .mon-mini-v {
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .mon-mini-list {
+    display: grid;
+    gap: 6px;
+    padding: 0 var(--sp-4) var(--sp-3);
+    font-size: 0.875rem;
+  }
+  .mon-mini-list li {
+    display: grid;
+    grid-template-columns: 6.5em minmax(0, 1fr) 4.5em;
+    align-items: center;
+    gap: var(--sp-3);
+  }
+  .mon-mini-pct {
+    color: var(--ink-2);
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .mon-mini-last {
+    padding: 0 var(--sp-4) var(--sp-3);
+    font-size: 0.8125rem;
+    color: var(--ink-2);
+  }
+
+  /* Kontakt: heading on the wallpaper, the body is the card. */
+  .space:not(.space-start) .win-contact {
+    margin-top: var(--sp-10);
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .win-contact .win-bar {
+    display: block;
+    min-height: 0;
+    margin-bottom: var(--sp-2);
+    padding: 0;
+    border: 0;
+  }
+  .win-contact .win-title {
+    font-size: clamp(2.75rem, 13vw, 4.5rem);
+    font-weight: 700;
+    line-height: 0.95;
+    letter-spacing: -0.04em;
+    font-variation-settings:
+      "opsz" 96,
+      "wdth" 88;
+    white-space: normal;
+    overflow: visible;
+  }
+  .win-contact .win-body {
+    padding: var(--sp-1) var(--sp-4) var(--sp-4);
+    border: 1px solid var(--glass-edge);
+    border-radius: var(--r-l);
+    background: var(--glass-card);
+    box-shadow:
+      inset 0 1px 0 var(--glass-hi),
+      0 2px 6px -2px var(--shadow-c),
+      0 24px 48px -28px var(--shadow-c);
+  }
+  .contact li {
+    grid-template-columns: 6.5em minmax(0, 1fr);
+    align-items: center;
+    min-height: 52px;
+    padding: 0;
+  }
+  .contact a {
+    display: flex;
+    align-items: center;
+    min-height: 52px;
+  }
+  .win-contact p.ph,
+  .win-contact .win-body > p {
+    margin-top: var(--sp-3);
+  }
+
+  @media (width >= 600px) {
+    .space-about {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: var(--sp-5);
+      align-items: start;
+    }
+    .space-about .space-h {
+      grid-column: 1 / -1;
+    }
+    .space:not(.space-start) .win-contact {
+      margin-top: 0;
+    }
+    /* The contact heading sits level with the about card's tab. */
+    .win-contact .win-bar {
+      margin-bottom: var(--sp-3);
+    }
   }
 
   /* Fenster lassen sich mobil nicht ziehen */

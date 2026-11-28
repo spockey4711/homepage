@@ -72,9 +72,11 @@ test.describe("loading", () => {
     if (isDesktop()) {
       await expect(shell(page).locator(".mb-name")).toHaveText("ywOS");
       await expect(shell(page).getByTestId("clock")).toHaveText(/^\d\d:\d\d$/);
-      // Mobile shows the monitor in "Über mich" (task 11).
+      // Mobile shows the monitor as one line in "Über mich" (mobile-about.spec.ts).
       await expect(
-        page.getByText("Beispieldaten, später Strava"),
+        page
+          .locator('[data-win="monitor"]')
+          .getByText("Beispieldaten, später Strava"),
       ).toBeVisible();
     } else {
       await expect(page.getByTestId("here-clock")).toHaveText(/^\d\d:\d\d$/);

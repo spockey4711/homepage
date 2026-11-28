@@ -14,7 +14,7 @@ export default async function Home() {
       <StartSpace training={training} />
       <WorkSpace />
       <FilesSpace />
-      <AboutSpace />
+      <AboutSpace training={training} />
       <ScrollSpy />
       <AnchorLinks />
       <Squish />
