@@ -128,7 +128,10 @@ kurze Seite, Navigation im Daumenbereich, Zurück ohne Gesten.
 - **Ladescreen-Dauer aus den Animationen** (Task 9). Auch ab dem ersten Paint gemessen
   riss die Wanduhr unter paralleler Last die 1,2 s (Chromium, `phone-landscape`). Der
   Test liest jetzt das Ende aller Animationen des Screens aus deren eigenem Timing
-  (höchstens 1 s) und wartet nur noch darauf, dass `data-boot` verschwindet.
+  (höchstens 1 s, per Init-Skript beim Start jeder Animation festgehalten) und wartet nur
+  noch darauf, dass `data-boot` verschwindet. Der Tap-Test hält die reguläre Blende per
+  Init-Skript ab dem ersten Frame an, statt erst nach dem Laden: WebKit war sonst
+  manchmal schon fertig, bevor der Tap ankam.
 - **Case Study mit Reiter "Case Study"** (Task 9). Die Reiterzeile zeigt Projektpunkt und
   "Case Study" (die Meta des Fensters), nicht die Fenster-Meta der Karte ("fuelivo.de"),
   damit der Desktop unverändert bleibt. Titelleiste, Körper und Inhalt lösen sich per
@@ -178,3 +181,6 @@ kurze Seite, Navigation im Daumenbereich, Zurück ohne Gesten.
   (Budget 4.200), 3.874 bei 360 x 640, 2.945 bei 820 x 1180 (Budget 3.600), 2.764 bei
   844 x 390. Je Abschnitt bei 390: Start 492, Arbeit 1.838 (mit 40 px Abstand oben),
   Dateien 241, Über mich und Kontakt 1.046, Fußzeile 229.
+- **Heller Ring um dunkle Projektbilder behoben**, am Desktop wie mobil (nach Task 11,
+  siehe Task 8): `.shot` hat `background-clip: padding-box`, `.shot-render` und `.shot-ph`
+  setzen nur noch `background-color`, damit die Kurzschreibweise das nicht zurücksetzt.

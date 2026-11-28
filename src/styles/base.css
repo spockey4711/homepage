@@ -1279,6 +1279,9 @@ span.ph {
   border-radius: 12px;
   border: 1px solid var(--line);
   background: var(--clay-hi);
+  /* The edge is translucent: painted under it, the white ground would show as a light
+     ring around dark pictures at night. */
+  background-clip: padding-box;
 }
 .shot img {
   width: 100%;
@@ -1287,7 +1290,7 @@ span.ph {
   object-position: top center;
 }
 .shot-render {
-  background: var(--render-bg);
+  background-color: var(--render-bg);
 }
 .shot-render img {
   object-fit: contain;
@@ -1331,7 +1334,7 @@ span.ph {
 .shot-ph {
   display: grid;
   place-items: center;
-  background: var(--ph-bg);
+  background-color: var(--ph-bg);
   border: 1.5px dashed var(--ph-edge);
 }
 .shot-ph svg {

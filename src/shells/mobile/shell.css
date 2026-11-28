@@ -284,8 +284,6 @@
   .win-proj .shot {
     order: 1;
     border-radius: var(--r-m);
-    /* The edge is translucent: without this the white ground shows through at night. */
-    background-clip: padding-box;
   }
   .win-proj .win-title {
     order: 2;
