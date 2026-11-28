@@ -181,3 +181,41 @@ describe("site config", () => {
     expect(site.kernelName).toBe("Wünkernel");
   });
 });
+
+describe("the 2001 page", () => {
+  const html = fs.readFileSync(
+    path.join(ROOT, "public/2001/index.html"),
+    "utf8",
+  );
+  const js = fs.readFileSync(path.join(ROOT, "public/2001/app.js"), "utf8");
+  const slug = (name: string) => name.toLowerCase().replace(/\s+/g, "-");
+
+  it("lists exactly the Finder entries without a case study in its directory", () => {
+    const rows = [...html.matchAll(/<tr data-folder="(\w+)">.*?>([\w-]+)\/</g)];
+    const expected = finderEntries.filter((e) => !e.caseStudy);
+    expect(rows.map((r) => r[2]).sort()).toEqual(
+      expected.map((e) => slug(e.name)).sort(),
+    );
+    for (const [, folder, name] of rows) {
+      const entry = expected.find((e) => slug(e.name) === name);
+      expect(folder, name).toBe(entry?.folder);
+    }
+  });
+
+  it("only links projects from the Finder in its web ring", () => {
+    const names = new Set(finderEntries.map((e) => slug(e.name)));
+    const ring = [...js.matchAll(/\{ name: "([^"]+)"/g)].map((m) => slug(m[1]));
+    expect(ring.length).toBeGreaterThan(0);
+    for (const name of ring) expect(names, name).toContain(name);
+  });
+
+  it("shows nothing paused and no construction bars", () => {
+    expect(html).not.toMatch(/pausiert|construction|data-status/i);
+    expect(js).not.toMatch(/pausiert/i);
+  });
+
+  it("only displays the visitor counter and stores nothing for it", () => {
+    expect(js).not.toMatch(/ew-visits/);
+    expect(js).toMatch(/var VISITORS = \d+;/);
+  });
+});

@@ -140,7 +140,7 @@ export const privacy: LegalPage = {
       paragraphs: [
         "Diese Website setzt keine Cookies. Es gibt keine Webanalyse, kein Fehlertracking und keine Einbindung von Diensten Dritter im Browser.",
         "Die Uhrzeit und die Tageszeit der Seite rechnet dein Browser selbst aus der Kölner Ortszeit aus; dabei wird nichts gespeichert oder übertragen.",
-        "Nur die Seite /2001 (die Homepage im Stil von 2001) legt auf deinen Wunsch hin ein paar Einträge im lokalen Speicher deines Browsers ab: ob die Effekte an oder aus sind, einen lokalen Besuchszähler und Einträge, die du selbst ins Gästebuch schreibst. Diese Daten verlassen deinen Browser nie und werden nicht an mich übertragen. Du kannst sie jederzeit über die Einstellungen deines Browsers löschen.",
+        "Nur die Seite /2001 (die Homepage im Stil von 2001) legt auf deinen Wunsch hin ein paar Einträge im lokalen Speicher deines Browsers ab: ob die Effekte an oder aus sind und Einträge, die du selbst ins Gästebuch schreibst. Diese Daten verlassen deinen Browser nie und werden nicht an mich übertragen. Du kannst sie jederzeit über die Einstellungen deines Browsers löschen.",
       ],
     },
     {
