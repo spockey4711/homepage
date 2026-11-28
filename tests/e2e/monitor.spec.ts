@@ -75,10 +75,11 @@ async function expectBars(
       el.scrollIntoView({ block: "center", behavior: "instant" }),
     );
     const text = (await pctOf(row).innerText()).trim();
-    const load = /^\d+/.test(text) ? Number.parseInt(text, 10) / 100 : 0;
+    expect(text).toMatch(/^\d+ %$/);
+    const load = Number.parseInt(text, 10) / 100;
     const box = (await bar.boundingBox())!;
     const where = `${label}, row ${i + 1} (${text})`;
-    expect(box.width, `${where}: track width`).toBeGreaterThanOrEqual(22);
+    expect(box.width, `${where}: track width`).toBeGreaterThanOrEqual(40);
     expect(box.height, `${where}: track height`).toBeGreaterThanOrEqual(6);
     const share = await fillShare(page, bar);
     expect(share, `${where}: fill share`).toBeGreaterThan(load - 0.08);
@@ -126,9 +127,6 @@ test.describe("system monitor load bars", { tag: "@layout" }, () => {
                 name.getBoundingClientRect().right,
               pct: right(".pct"),
               st: right(".st"),
-              button: tr.querySelector(".resume")
-                ? right(".resume")
-                : right(".st"),
               window: tr.closest(".win")!.getBoundingClientRect().right,
             };
           }),
@@ -139,8 +137,7 @@ test.describe("system monitor load bars", { tag: "@layout" }, () => {
           expect(e.gap, label).toBeGreaterThanOrEqual(8);
           expect(Math.abs(e.pct - first.pct), label).toBeLessThan(1);
           expect(Math.abs(e.st - first.st), label).toBeLessThan(1);
-          expect(e.button, label).toBeLessThanOrEqual(e.st + 0.5);
-          expect(e.button, label).toBeLessThan(e.window);
+          expect(e.st, label).toBeLessThan(e.window);
         }
       }
     }

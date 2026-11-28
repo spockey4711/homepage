@@ -1,6 +1,4 @@
-"use client";
-
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import type { CSSProperties } from "react";
 
 import { Window } from "@/components/os/Window";
 import { SPORT_LABEL, type TrainingSummary } from "@/lib/training/source";
@@ -22,14 +20,9 @@ function path(points: number[]) {
  * moving line would read as a measurement that never happened.
  */
 export function SystemMonitor({ summary }: { summary: TrainingSummary }) {
-  const [note, setNote] = useState<string | null>(null);
-  const noteTimer = useRef(0);
-
-  useEffect(() => () => window.clearTimeout(noteTimer.current), []);
-
   const d = path(summary.daily);
   // Strava's API agreement asks for the attribution wherever its data shows.
-  const defaultNote = summary.isDemo
+  const note = summary.isDemo
     ? "Beispieldaten, später Strava"
     : "Powered by Strava";
 
@@ -86,10 +79,7 @@ export function SystemMonitor({ summary }: { summary: TrainingSummary }) {
           {summary.sports.map((s) => {
             const pct = Math.round(s.load * 100);
             return (
-              <tr
-                key={s.sport}
-                className={s.paused ? "proc-paused" : undefined}
-              >
+              <tr key={s.sport}>
                 <th scope="row">{SPORT_LABEL[s.sport]}</th>
                 <td>
                   <div className="load">
@@ -100,32 +90,7 @@ export function SystemMonitor({ summary }: { summary: TrainingSummary }) {
                     <span className="pct">{pct} %</span>
                   </div>
                 </td>
-                <td className="st">
-                  {s.paused ? (
-                    <button
-                      type="button"
-                      className="resume"
-                      onClick={(e) => {
-                        const row = e.currentTarget.closest("tr");
-                        row?.classList.remove("is-denied");
-                        void row?.offsetWidth;
-                        row?.classList.add("is-denied");
-                        setNote(
-                          `${SPORT_LABEL[s.sport]} lässt sich gerade nicht fortsetzen. Pausiert bis auf Weiteres.`,
-                        );
-                        window.clearTimeout(noteTimer.current);
-                        noteTimer.current = window.setTimeout(
-                          () => setNote(null),
-                          4200,
-                        );
-                      }}
-                    >
-                      Fortsetzen
-                    </button>
-                  ) : (
-                    "läuft"
-                  )}
-                </td>
+                <td className="st">läuft</td>
               </tr>
             );
           })}
@@ -138,9 +103,7 @@ export function SystemMonitor({ summary }: { summary: TrainingSummary }) {
           {summary.last.when}
         </p>
       ) : null}
-      <p className="mon-note" role="status">
-        {note ?? defaultNote}
-      </p>
+      <p className="mon-note">{note}</p>
     </Window>
   );
 }

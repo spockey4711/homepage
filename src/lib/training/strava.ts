@@ -1,11 +1,11 @@
 import { demoSummary } from "./demo.ts";
 import {
+  MONITOR_SPORTS,
   type Sport,
-  SPORTS,
   type TrainingSource,
   type TrainingSummary,
 } from "./source.ts";
-import { PAUSED_SPORTS, sportOf } from "./sports.ts";
+import { sportOf } from "./sports.ts";
 import type { Activity } from "../strava/activity.ts";
 import { readCache } from "../strava/cache.ts";
 
@@ -142,8 +142,8 @@ function percent(minutes: number, reference: number): number {
 
 /**
  * The monitor's numbers from the cached activities: the seven-day load, the
- * load of each of the last GRAPH_DAYS days, the load per sport (shares of the same yardstick, so
- * they add up to the total) and the last session.
+ * load of each of the last GRAPH_DAYS days, the load of each monitor sport (shares of the
+ * same yardstick; rides count only in the total) and the last session, rides included.
  */
 export function summarizeTraining(
   activities: readonly Activity[],
@@ -154,7 +154,7 @@ export function summarizeTraining(
   const counted: Counted[] = activities
     .flatMap((activity) => {
       const sport = sportOf(activity);
-      return sport && !PAUSED_SPORTS.has(sport)
+      return sport
         ? [{ activity, sport, day: activity.startedAtLocal.slice(0, 10) }]
         : [];
     })
@@ -174,30 +174,22 @@ export function summarizeTraining(
     const day = addDays(today, i - GRAPH_DAYS + 1);
     return percent(minutesBetween(day, day), DAY_REFERENCE_MINUTES);
   });
-  const active = SPORTS.filter((s) => !PAUSED_SPORTS.has(s))
-    .map((sport) => ({
-      sport,
-      load:
-        Math.round(
-          Math.min(
-            1,
-            minutesBetween(weekStart, today, sport) / WEEK_REFERENCE_MINUTES,
-          ) * 100,
-        ) / 100,
-      paused: false,
-    }))
-    .sort((a, b) => b.load - a.load);
-  const paused = SPORTS.filter((s) => PAUSED_SPORTS.has(s)).map((sport) => ({
+  const sports = MONITOR_SPORTS.map((sport) => ({
     sport,
-    load: 0,
-    paused: true,
-  }));
+    load:
+      Math.round(
+        Math.min(
+          1,
+          minutesBetween(weekStart, today, sport) / WEEK_REFERENCE_MINUTES,
+        ) * 100,
+      ) / 100,
+  })).sort((a, b) => b.load - a.load);
 
   const latest = counted[0];
   return {
     total: percent(minutesBetween(weekStart, today), WEEK_REFERENCE_MINUTES),
     daily,
-    sports: [...active, ...paused],
+    sports,
     last: latest
       ? {
           sport: latest.sport,

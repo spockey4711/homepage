@@ -85,11 +85,11 @@ eines abgebrochenen Schreibvorgangs bleiben zurück.
 | Hockey | `Workout` mit "Hockey" im Namen (Groß/Klein egal) |
 | Laufen | `Run`, `TrailRun`, `VirtualRun` |
 | Schwimmen | `Swim` |
-| Rad | `Ride`, `VirtualRide`, `GravelRide`, `MountainBikeRide`, `EBikeRide`, ... immer "pausiert", Last 0, zählt nicht |
+| Rad | `Ride`, `VirtualRide`, `GravelRide`, `MountainBikeRide`, `EBikeRide`, ... zählt in Gesamtlast, Tageskurve und "Letztes Training" (nur Dauer, z.B. "Rad, 21 min"), ohne eigene Zeile im Systemmonitor (Entscheidung Yannik, 28.11.2026) |
 
 Alles andere (Wandern, Gehen, Tennis, HIIT, ...) zählt nicht. Die Trainingslast ist die
 Bewegungszeit der letzten 7 Tage (Kölner Kalendertage) gegen 6 Stunden als 100 %; jede
-Sportart zeigt ihren Anteil auf derselben Skala, zusammen ergeben sie die Gesamtlast. Der
+Sportart mit eigener Zeile zeigt ihren Anteil auf derselben Skala; zusammen mit Rad ergeben sie die Gesamtlast. Der
 Graph zeigt diesen gleitenden Wert für die letzten 18 Tage.
 
 ## Datenschutz

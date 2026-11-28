@@ -90,9 +90,6 @@
     align-self: start;
     margin-left: calc(var(--sp-10) * -1);
     margin-top: calc(var(--sp-16) * -1);
-    /* Three narrow columns (up to about 1280px) leave the load bars only a few pixels;
-       the window grows to the right, into the free space before the icons. */
-    min-width: 20rem;
   }
   .icons {
     position: absolute;
@@ -304,11 +301,5 @@
   .win-monitor {
     grid-column: 8 / span 4;
     margin-left: 0;
-    /* Here the window ends just before the icons and starts just after the cat: it
-       cannot grow, so it gives the load bars a little of its inner margin. */
-    min-width: 0;
-  }
-  .win-monitor .win-body {
-    padding-inline: var(--sp-4);
   }
 }

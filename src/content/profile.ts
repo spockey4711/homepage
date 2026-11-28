@@ -35,8 +35,7 @@ export const cv: readonly CvEntry[] = [
 export interface SportChip {
   name: string;
   /** Clay colour token without the --clay- prefix. */
-  color: "coral" | "yellow" | "mint" | "blue" | "sand";
-  paused?: boolean;
+  color: "coral" | "yellow" | "mint" | "blue";
 }
 
 export const sports: readonly SportChip[] = [
@@ -44,7 +43,6 @@ export const sports: readonly SportChip[] = [
   { name: "Laufen", color: "yellow" },
   { name: "Hockey", color: "mint" },
   { name: "Schwimmen", color: "blue" },
-  { name: "Rad", color: "sand", paused: true },
 ];
 
 export interface TrashItem {

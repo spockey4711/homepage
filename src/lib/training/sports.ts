@@ -24,9 +24,6 @@ const BY_TYPE: ReadonlyMap<string, Sport> = new Map([
   ["Velomobile", "rad"],
 ]);
 
-/** Sports listed as paused: shown with no load, never counted, never "last training". */
-export const PAUSED_SPORTS: ReadonlySet<Sport> = new Set<Sport>(["rad"]);
-
 /** The monitor's sport for a Strava activity, null when it is none of them. */
 export function sportOf(
   activity: Pick<Activity, "sport" | "name">,

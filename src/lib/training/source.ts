@@ -3,8 +3,13 @@
 // (demo.ts) and the Strava cache (strava.ts); index.ts picks one per request.
 // Client components import from this file, not from index.ts, which reads files.
 
+/** Every sport that counts towards the load, the daily curve and the last session. */
 export const SPORTS = ["gym", "laufen", "hockey", "schwimmen", "rad"] as const;
 export type Sport = (typeof SPORTS)[number];
+
+/** The sports with a row of their own in the system monitor; rides count only in the total. */
+export const MONITOR_SPORTS = ["gym", "laufen", "hockey", "schwimmen"] as const;
+export type MonitorSport = (typeof MONITOR_SPORTS)[number];
 
 export const SPORT_LABEL: Record<Sport, string> = {
   gym: "Gym",
@@ -15,11 +20,9 @@ export const SPORT_LABEL: Record<Sport, string> = {
 };
 
 export interface SportLoad {
-  sport: Sport;
-  /** Share of the 7-day reference load, 0..1; the Strava source's sports add up to `total`. */
+  sport: MonitorSport;
+  /** Share of the 7-day reference load, 0..1, on the same yardstick as `total`. */
   load: number;
-  /** Paused sports are listed, but cannot be resumed (easter egg). */
-  paused: boolean;
 }
 
 export interface LastSession {

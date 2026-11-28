@@ -70,10 +70,10 @@ export async function AboutSpace({
           {sports.map((s) => (
             <li
               key={s.name}
-              className={s.paused ? "clay-chip is-paused" : "clay-chip"}
+              className="clay-chip"
               style={{ "--c": `var(--clay-${s.color})` } as CSSProperties}
             >
-              {s.name} {s.paused ? <span>pausiert</span> : null}
+              {s.name}
             </li>
           ))}
         </ul>

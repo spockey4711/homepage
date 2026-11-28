@@ -133,9 +133,9 @@ describe("summarizeTraining", () => {
 
   it("adds the seven days up against the reference, per sport and in total", () => {
     const summary = summarizeTraining(week, now);
-    // 45 + 60 + 90 + 30 minutes; ride and hike do not count.
+    // 45 + 60 + 90 + 30 + 120 minutes; the ride counts, the hike does not.
     expect(summary.total).toBe(
-      Math.round((225 / WEEK_REFERENCE_MINUTES) * 100),
+      Math.round((345 / WEEK_REFERENCE_MINUTES) * 100),
     );
     const load = Object.fromEntries(
       summary.sports.map((s) => [s.sport, s.load]),
@@ -145,19 +145,17 @@ describe("summarizeTraining", () => {
       gym: Math.round((60 / WEEK_REFERENCE_MINUTES) * 100) / 100,
       laufen: Math.round((45 / WEEK_REFERENCE_MINUTES) * 100) / 100,
       schwimmen: Math.round((30 / WEEK_REFERENCE_MINUTES) * 100) / 100,
-      rad: 0,
     });
     expect(summary.isDemo).toBe(false);
   });
 
-  it("lists the sports by load, the paused ride last", () => {
+  it("lists the monitor's sports by load, with no row for rides", () => {
     const summary = summarizeTraining(week, now);
-    expect(summary.sports.map((s) => [s.sport, s.paused])).toEqual([
-      ["hockey", false],
-      ["gym", false],
-      ["laufen", false],
-      ["schwimmen", false],
-      ["rad", true],
+    expect(summary.sports.map((s) => s.sport)).toEqual([
+      "hockey",
+      "gym",
+      "laufen",
+      "schwimmen",
     ]);
   });
 
@@ -166,7 +164,7 @@ describe("summarizeTraining", () => {
     const day = (minutes: number) =>
       Math.round((minutes / DAY_REFERENCE_MINUTES) * 100);
     expect(daily).toHaveLength(GRAPH_DAYS);
-    // 6 to 19 November; ride (15th) and hike (14th) do not count.
+    // 6 to 19 November; the ride (15th) counts, the hike (14th) does not.
     expect(daily).toEqual([
       0,
       0,
@@ -177,7 +175,7 @@ describe("summarizeTraining", () => {
       0,
       0,
       0,
-      0,
+      day(120),
       day(30),
       day(90),
       day(60),
@@ -217,10 +215,9 @@ describe("summarizeTraining", () => {
     });
   });
 
-  it("skips paused and unlisted sports for the last session", () => {
+  it("skips unlisted sports for the last session", () => {
     const summary = summarizeTraining(
       [
-        at("2026-11-19", "09:00", "Ride", 60),
         at("2026-11-19", "08:00", "Walk", 30),
         at("2026-11-18", "19:00", "Workout", 75, { name: "Hockey" }),
       ],
@@ -231,6 +228,22 @@ describe("summarizeTraining", () => {
       summary: "1 h 15 min",
       when: "gestern Abend",
     });
+  });
+
+  it("names a ride as the last session by its duration", () => {
+    const summary = summarizeTraining(
+      [
+        at("2026-11-19", "09:00", "Ride", 21, { distance: 7300 }),
+        at("2026-11-18", "19:00", "Workout", 75, { name: "Hockey" }),
+      ],
+      now,
+    );
+    expect(summary.last).toEqual({
+      sport: "rad",
+      summary: "21 min",
+      when: "heute Morgen",
+    });
+    expect(summary.total).toBe(Math.round((96 / WEEK_REFERENCE_MINUTES) * 100));
   });
 
   it("counts private activities in the summary, without what identifies them", () => {
@@ -284,7 +297,7 @@ describe("summarizeTraining", () => {
     expect(summary.total).toBe(0);
     expect(summary.daily.every((v) => v === 0)).toBe(true);
     expect(summary.last).toBeNull();
-    expect(summary.sports).toHaveLength(5);
+    expect(summary.sports).toHaveLength(4);
   });
 });
 

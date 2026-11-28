@@ -47,9 +47,7 @@ export function MonitorCompact({ summary }: { summary: TrainingSummary }) {
               style={{ "--v": s.load } as CSSProperties}
               aria-hidden="true"
             />
-            <span className="mon-mini-pct">
-              {s.paused ? "pausiert" : `${Math.round(s.load * 100)} %`}
-            </span>
+            <span className="mon-mini-pct">{Math.round(s.load * 100)} %</span>
           </li>
         ))}
       </ul>
