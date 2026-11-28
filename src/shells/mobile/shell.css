@@ -230,7 +230,8 @@
   .win-proj .grip {
     display: none;
   }
-  .win-proj .win-meta {
+  .win-proj .win-meta,
+  .win-finder .win-bar {
     position: absolute;
     left: -1px;
     bottom: 100%;
@@ -249,7 +250,8 @@
     font-weight: 600;
     color: var(--ink-2);
   }
-  .win-proj .win-meta::before {
+  .win-proj .win-meta::before,
+  .win-finder .win-bar::before {
     --c: var(--dot, var(--clay-coral));
     content: "";
     flex: none;
@@ -262,7 +264,8 @@
       inset -2px -2px 2px color-mix(in oklab, var(--c) 70%, var(--clay-lo));
   }
   /* Concave corner where the tab meets the card. */
-  .win-proj .win-meta::after {
+  .win-proj .win-meta::after,
+  .win-finder .win-bar::after {
     content: "";
     position: absolute;
     left: 100%;
@@ -402,6 +405,184 @@
     .space-work > .win-proj:nth-of-type(even) {
       margin-top: calc(var(--tab-h) + var(--sp-16));
     }
+  }
+
+  /* ---------------------------------------------------------------- Dateien: Finder
+   * A card with the tab "~/ProgrammierProjekte": three tiles, the folders "fertig" and
+   * "archiv" and the 2001 browser. A folder tile unfolds its list below; all folded at
+   * first (without script all lists show, the tiles cannot unfold anything).
+   */
+  .win-finder {
+    --dot: var(--clay-mint);
+    margin-top: var(--tab-h);
+    border-radius: 0 var(--r-l) var(--r-l) var(--r-l);
+  }
+  .win-finder .win-bar {
+    min-height: 0;
+  }
+  .win-finder :is(.shade, .grip) {
+    display: none;
+  }
+  .win-finder .win-title {
+    font-family: var(--font-body);
+    font-size: inherit;
+    font-weight: inherit;
+  }
+  .finder-body {
+    padding: var(--sp-2);
+  }
+  .finder {
+    gap: 0;
+  }
+  .f-side,
+  .finder .f-gh {
+    display: none;
+  }
+  .f-tiles {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--sp-2);
+  }
+  .f-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    padding: var(--sp-3) var(--sp-1) var(--sp-2);
+    border: 0;
+    border-radius: var(--r-m);
+    background: none;
+    color: var(--ink);
+    font: inherit;
+    text-decoration: none;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      background-color var(--dur-1) var(--ease-out),
+      scale var(--dur-1) var(--ease-out);
+  }
+  .f-tile:active {
+    scale: 0.96;
+  }
+  .f-tile[aria-expanded="true"] {
+    background: var(--card);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+  .f-l {
+    font-size: 0.9375rem;
+    font-weight: 650;
+    line-height: 1.2;
+  }
+  .f-tile .f-n {
+    margin-top: -4px;
+    font-size: 0.75rem;
+    line-height: 1;
+    color: var(--ink-2);
+    opacity: 1;
+  }
+  .fold-ico {
+    --c: var(--clay-sand);
+    position: relative;
+    width: 52px;
+    height: 40px;
+    margin-top: 7px;
+    border-radius: 6px 10px 10px 10px;
+    background: var(--c);
+    box-shadow:
+      inset 3px 3px 6px color-mix(in oklab, var(--c) 40%, var(--clay-hi)),
+      inset -4px -5px 8px color-mix(in oklab, var(--c) 72%, var(--clay-lo)),
+      0 8px 14px -8px var(--shadow-c);
+  }
+  .fold-ico.fold-fertig {
+    --c: var(--clay-mint);
+  }
+  .fold-ico::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: -7px;
+    width: 22px;
+    height: 9px;
+    border-radius: 5px 6px 0 0;
+    background: var(--c);
+  }
+  .f-web {
+    --c: var(--clay-lilac);
+    width: 47px;
+    height: 47px;
+    border-radius: 30%;
+    box-shadow:
+      inset 3px 3px 6px color-mix(in oklab, var(--c) 42%, var(--clay-hi)),
+      inset -4px -5px 8px color-mix(in oklab, var(--c) 70%, var(--clay-lo)),
+      0 8px 14px -8px var(--shadow-c);
+  }
+  .f-web svg {
+    width: 28px;
+    height: 28px;
+  }
+  .finder:not([data-open]) .f-main {
+    display: none;
+  }
+  html:not([data-js]) .finder .f-main {
+    display: block;
+  }
+  html:not([data-js]) .f-tiles li:has(button) {
+    display: none;
+  }
+  .f-main {
+    margin-top: var(--sp-2);
+    padding: 0 var(--sp-2);
+    border-top: 1px solid var(--line);
+  }
+  .f-group {
+    margin-top: 0;
+  }
+  /* Rows with a page or link are links as a whole; "live" stays its own target. */
+  .f-list li {
+    position: relative;
+    align-items: center;
+    min-height: 56px;
+  }
+  .f-list li:last-child {
+    border-bottom: 0;
+  }
+  .f-name a {
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .f-name a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  .f-name a:focus-visible {
+    outline: none;
+    box-shadow: none;
+  }
+  .f-list li:has(.f-name a:focus-visible) {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+    border-radius: var(--r-s);
+  }
+  .f-list li:has(.f-name a:active) {
+    background: var(--bar-track);
+  }
+  .f-flag a {
+    position: relative;
+    z-index: 1;
+  }
+  .f-list li:has(.f-name a) .f-year::after {
+    content: "";
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    margin: 0 2px 0 8px;
+    border: solid var(--ink-2);
+    border-width: 2px 2px 0 0;
+    rotate: 45deg;
+    vertical-align: 2px;
   }
 
   /* Fenster lassen sich mobil nicht ziehen */

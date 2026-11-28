@@ -149,3 +149,14 @@ kurze Seite, Navigation im Daumenbereich, Zurück ohne Gesten.
 - **Bereichsname nach dem Schließen** (Task 9). Die Pille und am Desktop die Menüleiste
   blieben nach dem Schließen einer Case Study auf "Arbeit / Fuelivo" stehen, bis man
   scrollte. `SpaceLabel` stößt beim Abbauen den Scroll-Spy an.
+- **Finder-Kacheln als Mobil-Slot** (Task 10). Die Ordner-Knöpfe des Desktops sind Filter
+  (`aria-pressed`, "Alle"), mobil braucht es Aufklapper (`aria-expanded`). Statt einem
+  Knopf mit zwei Bedeutungen gibt es eine Kachelzeile `.f-tiles` (fertig, archiv,
+  Browser); eine Ordnerkachel setzt zusätzlich den Desktop-Filter, damit beide Ansichten
+  beim Drehen übereinstimmen. Zahlen kommen aus den Daten. Ohne Skript sind alle Listen
+  offen.
+- **Browser-Kachel öffnet `/2001` direkt als ganze Seite** (Task 10), wie für Task 13
+  geplant; der Eintrag in "Wohin?" öffnet bis dahin weiter das Fenster.
+- **Ganze Finder-Zeile ist der Link** (Task 10), mit Pfeil am Jahr; "live" bleibt ein
+  eigenes Ziel. Ein "Wohin?"-Treffer im Finder klappt seinen Ordner auf
+  (`yw:open-folder`, `src/lib/os/finder.ts`), bevor die Seite dorthin springt.
