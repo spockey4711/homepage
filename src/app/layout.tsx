@@ -7,11 +7,11 @@ import { Apps } from "@/components/os/Apps";
 import { BootScreen } from "@/components/os/BootScreen";
 import { Footer } from "@/components/os/Footer";
 import { OsProvider } from "@/components/os/os-context";
+import { SkipLink } from "@/components/os/SkipLink";
 import { Wallpaper } from "@/components/os/Wallpaper";
 import { osLabel, osSignature, site } from "@/config/site";
 import { bootScript } from "@/lib/boot/boot-script";
 import { phaseBootScript } from "@/lib/time/phase-boot";
-import { getTrainingSummary } from "@/lib/training";
 import { ShellChrome } from "@/shells";
 import { ActiveShellProvider } from "@/shells/active-shell";
 
@@ -22,11 +22,6 @@ import "@/styles/pages.css";
 import "@/styles/boot.css";
 import "@/shells/desktop/shell.css";
 import "@/shells/mobile/shell.css";
-
-// Every page shows the training load from the Strava cache file (src/lib/training).
-// Pages stay static and re-render at most every five minutes, so "heute" and
-// "gestern" stay right, and on the next visit after a sync (src/app/api/strava).
-export const revalidate = 300;
 
 const bricolage = localFont({
   src: "../fonts/bricolage-grotesque-latin.woff2",
@@ -71,14 +66,13 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
-export default async function RootLayout({
+export default function RootLayout({
   children,
   modal,
 }: {
   children: ReactNode;
   modal: ReactNode;
 }) {
-  const training = await getTrainingSummary();
   return (
     <html
       lang="de"
@@ -95,13 +89,12 @@ export default async function RootLayout({
       </head>
       <body>
         <BootScreen />
-        <a className="skip" href="#main">
-          Zum Inhalt springen
-        </a>
+        <SkipLink />
         <Wallpaper />
         <ActiveShellProvider>
           <OsProvider>
-            <ShellChrome training={training} />
+            {/* The training load inside streams in per request (docs/adr/0006). */}
+            <ShellChrome />
             <div className="desk">
               {children}
               {modal}

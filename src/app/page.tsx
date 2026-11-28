@@ -5,16 +5,14 @@ import { Squish } from "@/components/desktop/Squish";
 import { StartSpace } from "@/components/desktop/StartSpace";
 import { WorkSpace } from "@/components/desktop/WorkSpace";
 import { ScrollSpy } from "@/components/os/ScrollSpy";
-import { getTrainingSummary } from "@/lib/training";
 
-export default async function Home() {
-  const training = await getTrainingSummary();
+export default function Home() {
   return (
     <main id="main">
-      <StartSpace training={training} />
+      <StartSpace />
       <WorkSpace />
       <FilesSpace />
-      <AboutSpace training={training} />
+      <AboutSpace />
       <ScrollSpy />
       <AnchorLinks />
       <Squish />

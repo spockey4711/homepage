@@ -9,7 +9,7 @@ Fuelivo-Plan (`docs/OFFENE-PUNKTE.md`, Abschnitt "Strava").
 
 ```
 Garmin -> Strava -> POST /api/strava/webhook   Event mit id, Antwort sofort,
-                                                Abruf in after(), danach revalidatePath
+                                                Abruf in after(), schreibt den Cache
                     POST /api/strava/sync      Host-Cron mit Bearer-Secret, Fallback,
                                                 holt die letzte Woche plus alles Neue
                     DATA_DIR/activities.json   der Cache, nur der Sync schreibt ihn
@@ -26,9 +26,10 @@ Garmin -> Strava -> POST /api/strava/webhook   Event mit id, Antwort sofort,
 | `src/lib/training/index.ts` | Wählt die Quelle pro Aufruf aus der Env |
 | `scripts/strava.mts` | `auth`, `subscribe <url>`, `unsubscribe`, `sync`, `summary` |
 
-Kein Seitenaufruf spricht mit Strava. Die Seiten sind statisch und werden höchstens alle
-5 Minuten neu gerendert (`revalidate` in `src/app/layout.tsx`), nach jedem Sync oder Webhook
-beim nächsten Aufruf (`revalidatePath("/", "layout")`).
+Kein Seitenaufruf spricht mit Strava. Die Seiten sind statisch vorgerendert, nur
+Systemmonitor und "Last" sind dynamische Löcher, die pro Aufruf den Cache lesen
+(`readTrainingSummary()`, docs/adr/0006). Der Build sieht weder Keys noch Cache und rendert
+nur Platzhalter. Nach jedem Sync oder Webhook zeigt schon der nächste Aufruf den neuen Stand.
 
 ## Umgebung
 

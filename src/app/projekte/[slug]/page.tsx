@@ -4,11 +4,10 @@ import { notFound } from "next/navigation";
 import type { CSSProperties } from "react";
 
 import { CaseStudyContent } from "@/components/content/CaseStudyContent";
+import { HidePill } from "@/components/os/RouteStyle";
 import { SpaceLabel } from "@/components/os/ScrollSpy";
 import { FEATURED_SLUGS, getFeaturedProject } from "@/content/projects";
 import { getCaseStudy } from "@/lib/content/mdx";
-
-export const dynamicParams = false;
 
 export function generateStaticParams() {
   return FEATURED_SLUGS.map((slug) => ({ slug }));
@@ -45,6 +44,7 @@ export default async function CaseStudyPage({
   if (!project || !study) notFound();
   return (
     <main id="main" className="case-page">
+      <HidePill />
       <SpaceLabel label={`Arbeit / ${project.name}`} />
       <article
         className="win case-win"

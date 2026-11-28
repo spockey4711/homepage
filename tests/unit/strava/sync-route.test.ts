@@ -3,11 +3,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { POST } from "@/app/api/strava/sync/route";
 
-const revalidatePath = vi.fn();
-vi.mock("next/cache", () => ({
-  revalidatePath: (...args: unknown[]) => revalidatePath(...args),
-}));
-
 const syncRecent = vi.fn();
 vi.mock("@/lib/strava/sync", () => ({
   syncRecent: (...args: unknown[]) => syncRecent(...args),
@@ -31,7 +26,6 @@ describe("POST /api/strava/sync", () => {
     vi.stubEnv("STRAVA_CLIENT_SECRET", "s3cret");
     vi.stubEnv("DATA_DIR", "/data");
     syncRecent.mockReset();
-    revalidatePath.mockReset();
   });
   afterEach(() => vi.unstubAllEnvs());
 
@@ -44,8 +38,6 @@ describe("POST /api/strava/sync", () => {
       dataDir: "/data",
       app: { clientId: "42", clientSecret: "s3cret" },
     });
-    // Every page shows the load, so the whole tree re-renders on its next visit.
-    expect(revalidatePath).toHaveBeenCalledWith("/", "layout");
   });
 
   it("refuses without or with a wrong secret, without syncing", async () => {
@@ -53,7 +45,6 @@ describe("POST /api/strava/sync", () => {
     expect((await post("Bearer wrong")).status).toBe(401);
     expect((await post("Bearer cron-secret-but-longer")).status).toBe(401);
     expect(syncRecent).not.toHaveBeenCalled();
-    expect(revalidatePath).not.toHaveBeenCalled();
   });
 
   it("turns a failed sync into a 502 the cron can see", async () => {

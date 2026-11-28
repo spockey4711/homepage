@@ -9,6 +9,7 @@ import {
 } from "react";
 
 import { FloatingWindow } from "@/components/os/FloatingWindow";
+import { HidePill } from "@/components/os/RouteStyle";
 import { SpaceLabel } from "@/components/os/ScrollSpy";
 import {
   clearCaseOrigin,
@@ -84,6 +85,7 @@ export function CaseStudyOverlay({
       closeLabel={`Case Study ${name} schließen`}
     >
       <SpaceLabel label={`Arbeit / ${name}`} />
+      <HidePill />
       {children}
       {/* Mobile: in place of the ywOS pill while the case study is open. */}
       <button

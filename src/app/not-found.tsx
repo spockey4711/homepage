@@ -1,10 +1,12 @@
 import Link from "next/link";
 
+import { HidePill } from "@/components/os/RouteStyle";
 import { SpaceLabel } from "@/components/os/ScrollSpy";
 
 export default function NotFound() {
   return (
     <main id="main" className="case-page">
+      <HidePill />
       <SpaceLabel label="Nicht gefunden" />
       <article className="win case-win case-win-s" aria-labelledby="nf-title">
         <div className="win-bar">

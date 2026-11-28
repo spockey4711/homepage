@@ -290,6 +290,13 @@ button {
 .mb-clock[aria-expanded="true"] {
   background: var(--glass-strong);
 }
+/* Placeholder while the numbers stream in: same box, nothing to press. */
+.mb-load-wait,
+.mb-load-wait:hover {
+  cursor: default;
+  background: transparent;
+  opacity: 0.5;
+}
 .mb-load-txt {
   display: none;
 }

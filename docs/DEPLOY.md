@@ -425,6 +425,8 @@ Mac: sauberer Working Tree, optional pnpm check, Umami-Werte per gh variable get
   Einstellungen (`DEPLOY_HOST`, `DEPLOY_DIR`, ...) stehen im Kopf des Skripts.
 - Getestet wird der ganze Ablauf mit `pnpm test:deploy` gegen das lokale Docker (Port 3314,
   räumt danach alles weg, Docker muss laufen).
+- `pnpm test:training` prüft am echten Image, dass die Trainingszahlen aus der Laufzeit kommen
+  und nie aus dem Build (Port 3315, docs/adr/0006).
 
 ### 11.1 Erster Vorschau-Deploy
 

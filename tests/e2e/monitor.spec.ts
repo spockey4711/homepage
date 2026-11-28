@@ -74,8 +74,9 @@ async function expectBars(
     await bar.evaluate((el) =>
       el.scrollIntoView({ block: "center", behavior: "instant" }),
     );
+    // Waits for the streamed numbers: the placeholder reads "-- %" (docs/adr/0006).
+    await expect(pctOf(row)).toHaveText(/^\d+ %$/);
     const text = (await pctOf(row).innerText()).trim();
-    expect(text).toMatch(/^\d+ %$/);
     const load = Number.parseInt(text, 10) / 100;
     const box = (await bar.boundingBox())!;
     const where = `${label}, row ${i + 1} (${text})`;

@@ -106,7 +106,10 @@ test.describe("loading", () => {
     desktopOnly();
     await page.clock.install();
     await page.goto("/");
-    const line = page.locator('[data-win="monitor"] .graph-line');
+    // The streamed readout, not the placeholder (docs/adr/0006).
+    const line = page.locator(
+      '[data-win="monitor"] .mon-readout:not(.mon-wait) .graph-line',
+    );
     await expect(line).toBeVisible();
     const d = await line.getAttribute("d");
     expect(d?.match(/[ML]/g)).toHaveLength(14);
@@ -332,5 +335,64 @@ test.describe("legal pages", () => {
     await expect(
       page.getByRole("heading", { level: 2, name: "Cloudflare" }),
     ).toBeVisible();
+  });
+});
+
+// With Cache Components the router keeps the page it left in the DOM, hidden by
+// React's <Activity> (docs/adr/0006). Nothing may act on that hidden page.
+test.describe("pages the router keeps hidden", () => {
+  /** A case page in front, the desktop hidden behind it. */
+  async function casePageOverHiddenDesktop(page: Page) {
+    await page.goto("/projekte/fuelivo");
+    await page
+      .getByRole("link", { name: /Case Study schließen|Übersicht/ })
+      .filter({ visible: true })
+      .first()
+      .click();
+    await expect(page).toHaveURL(/\/#arbeit$/);
+    await page.goBack();
+    await expect(page).toHaveURL(/\/projekte\/fuelivo$/);
+    await expect(page.locator("main.case-page")).toBeVisible();
+    await expect(page.locator("main:not(.case-page)")).toBeHidden();
+  }
+
+  test("the dock leaves a case page for the desktop", async ({ page }) => {
+    desktopOnly();
+    await casePageOverHiddenDesktop(page);
+    await dockLink(page, "arbeit").click();
+    await expect(page).toHaveURL(/\/#arbeit$/);
+    await expect(page.locator("#arbeit")).toBeInViewport();
+  });
+
+  test("Last in the menu bar leads to the visible monitor", async ({
+    page,
+  }) => {
+    desktopOnly();
+    await casePageOverHiddenDesktop(page);
+    await shell(page)
+      .getByRole("button", { name: /^Last \d+/ })
+      .click();
+    await expect(page).toHaveURL(/\/#monitor$/);
+    await expect(page.locator("#monitor")).toBeInViewport();
+  });
+
+  test("the skip link goes to the visible main", async ({ page }) => {
+    desktopOnly();
+    await casePageOverHiddenDesktop(page);
+    await page.getByRole("link", { name: "Zum Inhalt springen" }).focus();
+    await page.keyboard.press("Enter");
+    await expect(page.locator("main.case-page")).toBeFocused();
+  });
+
+  test("the ywOS pill comes back after a case page", async ({ page }) => {
+    test.skip(!!isDesktop(), "mobile shell only");
+    await page.goto("/projekte/fuelivo");
+    const pill = page.getByRole("button", { name: /^ywOS, Wohin\? Aktuell: / });
+    await expect(pill).toBeHidden();
+    await page.getByRole("link", { name: "Übersicht" }).click();
+    await expect(page).toHaveURL(/\/#arbeit$/);
+    await expect(pill).toBeVisible();
+    await page.goBack();
+    await expect(pill).toBeHidden();
   });
 });

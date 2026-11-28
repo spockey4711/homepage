@@ -50,7 +50,10 @@ Playwright needs a real Chromium; in a sandboxed agent shell run it outside the 
 - `src/lib/time/cologne-clock.ts`: one self-contained factory, also serialised into the
   `<head>` boot script (`phase-boot.ts`). Keep it free of outside references.
 - `src/lib/training`: `TrainingSource` interface; the Strava cache once its keys are set
-  (`docs/STRAVA.md`), demo data otherwise.
+  (`docs/STRAVA.md`), demo data otherwise. Cache Components (docs/adr/0006): the OS is a
+  static shell, the training numbers are `<Suspense>` holes read per request through
+  `readTrainingSummary()`. Never read training data outside it, the build would bake the
+  demo data in. Async file I/O in prerendered code counts as request-time I/O.
 - `public/2001/`: the early-web easter egg, static, served at `/2001` via a rewrite.
 - Time machine (the old browser): `src/content/zeitmaschine.ts`, screenshots in
   `public/zeitmaschine/`; window on the desktop, page `/zeitmaschine` on mobile. Never
@@ -62,6 +65,9 @@ Playwright needs a real Chromium; in a sandboxed agent shell run it outside the 
 
 - Server Components by default; `"use client"` only at interactive leaves.
 - Per-frame updates (drag, cursor typography) write CSS variables via refs, not React state.
+- The router keeps left pages in the DOM, hidden by `<Activity>` (docs/adr/0006): look up
+  page elements with `byIdOnPage()`, put page-wide CSS in `RouteStyle`, never in a global
+  `:root:has(...)` rule.
 - Accessibility: real landmarks and headings, everything reachable without dragging, visible
   focus, `prefers-reduced-motion`, AA contrast in every day phase.
 - Read the bundled Next.js docs in `node_modules/next/dist/docs/` before using an API; this

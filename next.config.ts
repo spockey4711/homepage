@@ -15,6 +15,13 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // Partial prerendering (docs/adr/0006): the OS is a static shell, the
+  // training numbers stream in per request from the Strava cache.
+  cacheComponents: true,
+  // Off on purpose: in 16.4 it embeds a second copy of the route's payload in
+  // every HTML response (+36 KB gzip on /, measurably later FCP and LCP), and
+  // unknown slugs would get the App Shell with a 200 instead of a 404.
+  partialPrefetching: false,
   output: "standalone",
   images: {
     formats: ["image/avif", "image/webp"],

@@ -1,14 +1,15 @@
 import { Dock } from "@/components/os/Dock";
 import { MenuBar } from "@/components/os/MenuBar";
+import { TrainingLoad } from "@/components/os/TrainingLoad";
 
 import { SHELL_CAPABILITIES, SHELL_MEDIA } from "../config";
-import type { ShellChromeProps, ShellDefinition } from "../types";
+import type { ShellDefinition } from "../types";
 import { WallpaperFollow } from "./WallpaperFollow";
 
-function DesktopChrome({ training }: ShellChromeProps) {
+function DesktopChrome() {
   return (
     <>
-      <MenuBar training={training} />
+      <MenuBar load={<TrainingLoad />} />
       <Dock />
     </>
   );

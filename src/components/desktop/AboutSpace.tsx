@@ -6,7 +6,6 @@ import { Window } from "@/components/os/Window";
 import { contact, type ContactLink } from "@/config/site";
 import { cv, sports } from "@/content/profile";
 import { getPage } from "@/lib/content/mdx";
-import type { TrainingSummary } from "@/lib/training";
 
 import { MonitorCompact } from "./MonitorCompact";
 
@@ -23,11 +22,7 @@ function ContactRow({ link }: { link: ContactLink }) {
   );
 }
 
-export async function AboutSpace({
-  training,
-}: {
-  training: TrainingSummary | null;
-}) {
+export async function AboutSpace() {
   const [About, Kontakt] = await Promise.all([
     getPage("ueber-mich"),
     getPage("kontakt"),
@@ -77,7 +72,7 @@ export async function AboutSpace({
             </li>
           ))}
         </ul>
-        {training ? <MonitorCompact summary={training} /> : null}
+        <MonitorCompact />
       </Window>
       <Window
         id="contact"

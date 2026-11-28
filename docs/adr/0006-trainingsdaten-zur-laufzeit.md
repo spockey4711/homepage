@@ -1,0 +1,102 @@
+# 0006 Trainingsdaten zur Laufzeit, Hülle statisch (Cache Components)
+
+Status: angenommen, 2026-11-28
+
+## Kontext
+
+Systemmonitor, kompakter Monitor (mobil) und "Last" in der Menüleiste lesen den Strava-Cache
+(`DATA_DIR/activities.json`). Bisher hat das Root-Layout die Zusammenfassung gelesen und
+mit `revalidate = 300` statisch ausgeliefert. Beim `docker build` gibt es aber weder die
+Strava-Variablen (sie stehen nur in der `.env` des Containers) noch das `/data`-Volume. Der
+Build hat deshalb die Demo-Daten ("Beispieldaten, später Strava", "Last 54") ins HTML
+gebacken, und nach jedem Deploy lieferte der Origin sie bis zur ersten Regeneration aus,
+obwohl Env und Cache im Container vorhanden waren.
+
+## Entscheidung
+
+`cacheComponents` ist an (Partial Prerendering, Next 16), `partialPrefetching` bewusst aus
+(siehe unten). Alles bleibt statisch vorgerendert bis auf drei kleine dynamische Löcher:
+
+- `TrainingLoad` (Menüleiste), `SystemMonitor` (Inhalt des Fensters, das Fenster selbst
+  bleibt in der Hülle) und `MonitorCompact` stecken je in einem `<Suspense>`.
+- Alle drei lesen über `readTrainingSummary()` (`src/lib/training/index.ts`). Die Funktion
+  ruft zuerst `connection()` auf, kann also nie im Build laufen, und ist mit React `cache`
+  pro Request dedupliziert: eine Cache-Datei-Lesung pro Seitenaufruf.
+- Die Fallbacks sind dieselben Komponenten mit `summary = null`: gleiche Boxen, gleiche
+  Zeilen (alle vier Prozesse, eine Zeile "Letztes Training", eine Hinweiszeile), Werte als
+  `--`, für Screenreader ausgeblendet (`aria-hidden` bzw. `inert`). Kein Layout Shift.
+- Die Demo-Daten kommen nur noch zur Laufzeit, wenn wirklich keine Strava-Keys gesetzt sind
+  oder noch kein Cache existiert (unverändert in `selectTrainingSource`).
+- Sync und Webhook rufen kein `revalidatePath` mehr auf: Der nächste Seitenaufruf liest den
+  neuen Cache, die Seite ist sofort aktuell, auch "heute" und "gestern".
+
+Folgen der Umstellung, die nicht direkt mit den Trainingsdaten zu tun haben:
+
+- `src/lib/content/mdx.ts` liest und kompiliert MDX synchron (`readFileSync`,
+  `evaluateSync`). Ein asynchrones `fs.readFile` zählt unter Cache Components als
+  ungecachte Laufzeit-I/O und würde die Seiten aus der Hülle drängen. Weil Next für das
+  Loch den Server-Component-Baum pro Request neu rendert, merkt sich `mdx.ts` das
+  Kompilat je Dateiinhalt (sonst rund 8 ms MDX-Kompilieren pro Aufruf).
+- `dynamicParams = false` gibt es unter Cache Components nicht mehr. Die Seiten rufen schon
+  `notFound()` für unbekannte Slugs auf; ohne Partial Prefetching rendert Next eine
+  unbekannte Route komplett zur Laufzeit und antwortet mit echtem 404 (E2E-Tests
+  "unknown ... are a 404").
+- Der Router behält die verlassene Seite im DOM, versteckt durch React `<Activity>`. Daraus
+  folgt dreierlei: Globale `:root:has(.case-page)`-Regeln würden weiter greifen, deshalb
+  setzen Seiten mit Zurück-Pille ihre globalen Regeln über `RouteStyle`/`HidePill`
+  (`<style>`, das Activity beim Verstecken abschaltet, wie in der Next-Doku empfohlen).
+  `getElementById` findet Elemente der versteckten Seite, deshalb fragen Dock, "Last" und
+  "Wohin?" über `byIdOnPage()` nur sichtbare Elemente ab. Es gibt kurzzeitig zwei
+  `<main id="main">`, deshalb springt `SkipLink` nach der Hydration zum sichtbaren.
+  E2E: "pages the router keeps hidden" in `tests/e2e/os.spec.ts`.
+
+### Warum `partialPrefetching: false`
+
+Mit `true` bettet Next 16.4 in jede HTML-Antwort eine zweite Kopie des RSC-Payloads der Route
+ein (App Shell für den Client-Cache). Gemessen auf `/`: 64 KB statt 40 KB gzip, Lighthouse
+mobil FCP 905 -> 1055 ms und LCP etwa +100 ms, Desktop LCP 745 -> 785 ms. Außerdem bekäme
+eine unbekannte Route die App Shell mit Status 200, ein Proxy müsste das 404 vorziehen. Ohne
+Partial Prefetching gibt es beides nicht, Prefetching verhält sich wie bisher. Next will den
+Schalter im nächsten Major entfernen; dann neu messen und, falls der doppelte Payload noch
+da ist, die 404 per `proxy.ts` sichern.
+
+## Verworfene Wege
+
+- **Route Handler `/api/training`, Monitor lädt clientseitig.** Die Zahlen kämen erst nach
+  Hydration und einem zweiten Round Trip, ohne JavaScript nie. Der Platzhalter stünde
+  sichtbar lange da, und ein CDN-Cache mit `s-maxage=300` hielte nach einem Sync bis zu fünf
+  Minuten den alten Stand. Mehr Code (Route, Client-Fetch, Fehlerzustand) für ein
+  schlechteres Ergebnis.
+- **Nur `revalidatePath("/")` nach Sync und Webhook, Build ohne Trainingsdaten.** Löst den
+  ersten Aufruf nach einem Deploy nicht: ISR liefert zuerst die Build-Fassung aus und
+  regeneriert im Hintergrund. Bis zum ersten Sync fehlten die Zahlen ganz.
+- **Ganze Seite dynamisch** (`connection()` im Layout): jede Seite würde pro Request komplett
+  gerendert, TTFB und Last steigen, ohne Gewinn.
+
+## Auswirkungen auf Performance und Cache
+
+- Die Hülle (HTML, CSS, Fonts, LCP-Element) kommt aus dem Prerender-Cache und wird sofort
+  gestreamt. Das Loch kostet eine JSON-Lesung (höchstens 400 Tage Aktivitäten) und kommt im
+  selben Response; lokal ersetzt es den Platzhalter vor dem ersten Paint. Lighthouse (lokal,
+  je 3 Läufe, vorher -> nachher): Desktop LCP 745 -> 745 ms, mobil 3530-3756 -> 3455-3611 ms,
+  FCP gleich, CLS 0, Accessibility, Best Practices und SEO 100. HTML auf `/` gzip 27 -> 40 KB
+  (der zweite Teil des Streams, Platzhalter und Daten).
+- Weil jede Seite ein dynamisches Loch hat (das Layout trägt die Menüleiste), sendet Next
+  für HTML `Cache-Control: private, no-cache, no-store`. Nginx reicht das durch
+  (`deploy/nginx`, Map für `private|no-store`), es gibt also kein `max-age=60` mehr für HTML
+  in Browser oder Cloudflare. Jeder Seitenaufruf erreicht den Origin, der aber nur die
+  fertige Hülle plus das Loch ausliefert. Statische Assets bleiben `immutable`.
+- Serverlast: Ein HTML-Aufruf kostet jetzt einen Render statt einer Datei, lokal etwa
+  16 ms statt 10 ms. Für die Homepage auf dem VPS unerheblich. Auf einem bis zur Sättigung
+  ausgelasteten Rechner (viele parallele Browser) braucht der gestreamte Response aber
+  deutlich länger als eine statische Datei, weil jede Etappe des Streams auf einen freien
+  Event-Loop-Durchlauf wartet. Das betrifft vor allem lokale E2E-Läufe neben anderer Last.
+- Aktualität: sofort nach jedem Sync oder Webhook, ohne Revalidierung.
+
+## Test
+
+`pnpm test:training` (`tests/deploy/training-runtime.e2e.sh`) baut das echte Image ohne
+Strava-Env, startet es auf 127.0.0.1:3315 mit Dummy-Keys und einem Beispiel-Cache in einem
+temporären `DATA_DIR` und prüft, dass schon der erste Aufruf die Zahlen des Caches zeigt und
+keine Demo-Daten, dass weder Namen noch Herzfrequenz oder Relative Effort im HTML stehen, und
+ohne Keys die markierten Demo-Daten. Gegen den Stand vor dieser Entscheidung schlägt er fehl.

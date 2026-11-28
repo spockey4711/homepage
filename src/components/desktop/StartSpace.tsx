@@ -4,17 +4,12 @@ import { Window } from "@/components/os/Window";
 import { site } from "@/config/site";
 import { chips, facts } from "@/content/profile";
 import { getPage } from "@/lib/content/mdx";
-import type { TrainingSummary } from "@/lib/training";
 
 import { DesktopIcons } from "./DesktopIcons";
 import { NameTitle } from "./NameTitle";
 import { SystemMonitor } from "./SystemMonitor";
 
-export async function StartSpace({
-  training,
-}: {
-  training: TrainingSummary | null;
-}) {
+export async function StartSpace() {
   const Intro = await getPage("intro");
   return (
     <section
@@ -58,7 +53,7 @@ export async function StartSpace({
           </div>
         </div>
       </Window>
-      {training ? <SystemMonitor summary={training} /> : null}
+      <SystemMonitor />
       <DesktopIcons />
     </section>
   );

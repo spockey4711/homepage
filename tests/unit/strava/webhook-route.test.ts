@@ -12,11 +12,6 @@ vi.mock("next/server", () => ({
   },
 }));
 
-const revalidatePath = vi.fn();
-vi.mock("next/cache", () => ({
-  revalidatePath: (...args: unknown[]) => revalidatePath(...args),
-}));
-
 const handleEvent = vi.fn<() => Promise<void>>();
 vi.mock("@/lib/strava/webhook", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/strava/webhook")>()),
@@ -55,7 +50,6 @@ describe("POST /api/strava/webhook", () => {
     vi.stubEnv("STRAVA_CLIENT_SECRET", "s3cret");
     vi.stubEnv("DATA_DIR", "/nonexistent");
     handleEvent.mockReset();
-    revalidatePath.mockReset();
     scheduled.length = 0;
   });
   afterEach(() => vi.unstubAllEnvs());
@@ -89,7 +83,6 @@ describe("POST /api/strava/webhook", () => {
         ownerId: 4711,
       },
     );
-    expect(revalidatePath).toHaveBeenCalledWith("/", "layout");
   });
 
   it("logs a failed handler instead of throwing after the response", async () => {
@@ -103,7 +96,6 @@ describe("POST /api/strava/webhook", () => {
       "Strava webhook create 1234567890 failed",
       expect.any(Error),
     );
-    expect(revalidatePath).not.toHaveBeenCalled();
     error.mockRestore();
   });
 

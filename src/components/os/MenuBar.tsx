@@ -1,24 +1,21 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import {
   useCallback,
   useEffect,
   useId,
   useRef,
   useState,
-  type CSSProperties,
+  type ReactNode,
 } from "react";
 
 import { legalLinks } from "@/config/navigation";
 import { site } from "@/config/site";
 import { cologneClock } from "@/lib/time/cologne-clock";
-import type { TrainingSummary } from "@/lib/training";
 
 import { ClockPopover } from "./ClockPopover";
 import { useOsTime, useShell, useWm } from "./os-context";
-import { ping, scrollToWindow } from "./use-dock";
 
 type Open = "none" | "system" | "clock";
 
@@ -39,12 +36,12 @@ function useOutside(
   }, [open, refs, close]);
 }
 
-export function MenuBar({ training }: { training: TrainingSummary | null }) {
+/** `load` is the training load slot (TrainingLoad), streamed in per request. */
+export function MenuBar({ load }: { load: ReactNode }) {
   const [open, setOpen] = useState<Open>("none");
   const { spaceLabel, openApp } = useShell();
   const { reset } = useWm();
   const time = useOsTime();
-  const router = useRouter();
   const sysId = useId();
   const clockId = useId();
   const sysBtn = useRef<HTMLButtonElement>(null);
@@ -59,19 +56,6 @@ export function MenuBar({ training }: { training: TrainingSummary | null }) {
     setOpen("none");
     btn.current?.focus();
   }
-
-  function goToMonitor() {
-    const el = document.getElementById("monitor");
-    if (!el) {
-      router.push("/#monitor");
-      return;
-    }
-    scrollToWindow(el);
-    ping(el);
-    el.querySelector<HTMLElement>(".shade")?.focus({ preventScroll: true });
-  }
-
-  const bars = training?.sports ?? [];
 
   return (
     <header className="menubar">
@@ -97,23 +81,7 @@ export function MenuBar({ training }: { training: TrainingSummary | null }) {
       </span>
 
       <div className="mb-right">
-        {training ? (
-          <button
-            className="mb-load"
-            type="button"
-            onClick={goToMonitor}
-            aria-label={`Last ${training.total}: Trainingslast in Prozent, zum Systemmonitor`}
-          >
-            <span className="mini-bars" aria-hidden="true">
-              {bars.map((b) => (
-                <i key={b.sport} style={{ "--v": b.load } as CSSProperties} />
-              ))}
-            </span>
-            <span className="mb-load-txt" aria-hidden="true">
-              Last <b>{training.total}</b>
-            </span>
-          </button>
-        ) : null}
+        {load}
         <button
           ref={clockBtn}
           className="mb-clock"

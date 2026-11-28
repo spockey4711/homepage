@@ -5,6 +5,7 @@ import { useCallback } from "react";
 import type { DockGroup } from "@/lib/os/windows";
 import { useActiveShell } from "@/shells/active-shell";
 
+import { byIdOnPage } from "./on-page";
 import { useWm } from "./os-context";
 import { menuBarHeight } from "./use-window";
 
@@ -49,7 +50,7 @@ export function useDockActivate() {
 
   return useCallback(
     (group: DockGroup, anchor: string, viaKeyboard: boolean): boolean => {
-      const section = document.getElementById(anchor);
+      const section = byIdOnPage(anchor);
       if (!section) return false;
 
       if (shell !== "desktop") {

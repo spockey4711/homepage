@@ -1,6 +1,10 @@
-import type { CSSProperties } from "react";
+import { Suspense, type CSSProperties } from "react";
 
-import { SPORT_LABEL, type TrainingSummary } from "@/lib/training";
+import {
+  SPORT_LABEL,
+  readTrainingSummary,
+  type TrainingSummary,
+} from "@/lib/training";
 
 /** The daily load as a line in a 80 x 24 box. */
 function sparkline(points: readonly number[]): string {
@@ -18,7 +22,7 @@ function sparkline(points: readonly number[]): string {
  * as one line with a sparkline, the load and the demo note; it unfolds to the load per
  * sport. The full monitor stays a window on the desktop's start space.
  */
-export function MonitorCompact({ summary }: { summary: TrainingSummary }) {
+function CompactReadout({ summary }: { summary: TrainingSummary }) {
   return (
     <details className="mon-mini only-mobile">
       <summary>
@@ -58,5 +62,45 @@ export function MonitorCompact({ summary }: { summary: TrainingSummary }) {
         </p>
       ) : null}
     </details>
+  );
+}
+
+/**
+ * The closed line while the numbers stream in, or when the source failed: the
+ * same box, inert, so it can neither be opened nor read out half empty.
+ */
+function CompactWaiting() {
+  return (
+    <details className="mon-mini mon-wait only-mobile" inert>
+      <summary>
+        <span className="mon-mini-k">
+          <span className="mon-mini-name">Trainingslast, 7 Tage</span>
+          <span className="mon-mini-note">{"\u00a0"}</span>
+        </span>
+        <svg
+          className="mon-mini-graph"
+          viewBox="0 0 80 24"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <path d={sparkline([0, 0])} />
+        </svg>
+        <b className="mon-mini-v">-- %</b>
+      </summary>
+    </details>
+  );
+}
+
+async function LiveCompact() {
+  const summary = await readTrainingSummary();
+  return summary ? <CompactReadout summary={summary} /> : <CompactWaiting />;
+}
+
+/** The compact monitor as a dynamic hole in the static shell (docs/adr/0006). */
+export function MonitorCompact() {
+  return (
+    <Suspense fallback={<CompactWaiting />}>
+      <LiveCompact />
+    </Suspense>
   );
 }

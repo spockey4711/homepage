@@ -13,6 +13,7 @@ import {
 } from "react";
 
 import { Glyph } from "@/components/os/icons";
+import { byIdOnPage } from "@/components/os/on-page";
 import { useShell } from "@/components/os/os-context";
 import { useHistoryLayer } from "@/components/os/use-history-layer";
 import { site } from "@/config/site";
@@ -223,7 +224,7 @@ export function MobileNav({ index, finderCount }: MobileNavProps) {
       case "section":
       case "finder": {
         const anchor = a.type === "section" ? a.anchor : "dateien";
-        const section = document.getElementById(anchor);
+        const section = byIdOnPage(anchor);
         if (!section) {
           after.current = noop;
           layer.release();

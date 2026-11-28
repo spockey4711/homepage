@@ -1,4 +1,3 @@
-import { revalidatePath } from "next/cache";
 import { timingSafeEqual } from "node:crypto";
 
 import { dataDir, stravaApp, stravaSyncSecret } from "@/lib/strava/env";
@@ -7,7 +6,8 @@ import { syncRecent } from "@/lib/strava/sync";
 // The polling fallback (docs/STRAVA.md): a cron on the host POSTs here on
 // loopback with the shared secret, the app pulls what the webhook may have
 // missed. Runs synchronously so the cron sees a failure as a non-2xx.
-// Afterwards every page re-renders on its next visit with the new numbers.
+// The next page view reads the new cache: the training numbers are rendered
+// per request (docs/adr/0006), so there is nothing to revalidate.
 
 function authorized(request: Request, secret: string): boolean {
   const header = request.headers.get("authorization") ?? "";
@@ -22,7 +22,6 @@ export async function POST(request: Request) {
   }
   try {
     const report = await syncRecent({ dataDir: dataDir(), app: stravaApp() });
-    revalidatePath("/", "layout");
     return Response.json(report);
   } catch (error) {
     console.error("Strava sync failed", error);

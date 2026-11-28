@@ -1322,13 +1322,9 @@
   .demo-win .win-bar > :not(.win-title) {
     display: none;
   }
-  :root:has(.demo-page) .foot {
-    display: none;
-  }
-  /* The back pill replaces the ywOS pill while a case study is open. */
-  :root:has(.fwin-case, .case-page) .pill-nav {
-    display: none;
-  }
+  /* The footer on a demo page and the ywOS pill while a case study or page with a
+     back pill is open are hidden by RouteStyle (src/components/os/RouteStyle.tsx):
+     a global :has() would match a route the router keeps hidden (docs/adr/0006). */
   html.has-modal {
     overflow: hidden;
   }

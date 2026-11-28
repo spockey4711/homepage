@@ -2,10 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { HidePill, RouteStyle } from "@/components/os/RouteStyle";
 import { SpaceLabel } from "@/components/os/ScrollSpy";
 import { DEMO_IDS, demoPage, demos, isDemoId } from "@/content/demos";
-
-export const dynamicParams = false;
 
 export function generateStaticParams() {
   return DEMO_IDS.map((demo) => ({ demo }));
@@ -39,6 +38,8 @@ export default async function DemoPage({
   const demo = demos[id];
   return (
     <main id="main" className="case-page demo-page">
+      <HidePill />
+      <RouteStyle shell="mobile" css=".foot { display: none; }" />
       <SpaceLabel label={demo.title} />
       <article className="win demo-win" aria-labelledby="demo-title">
         <div className="win-bar">

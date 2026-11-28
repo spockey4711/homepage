@@ -4,8 +4,6 @@ import { notFound } from "next/navigation";
 import { ZeitPage, zeitMetadata } from "@/components/zeitmaschine/ZeitPage";
 import { ZEIT_IDS, getZeitVersion } from "@/content/zeitmaschine";
 
-export const dynamicParams = false;
-
 /** Every version but the first, which lives at /zeitmaschine itself. */
 export function generateStaticParams() {
   return ZEIT_IDS.slice(1).map((version) => ({ version }));

@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { HidePill } from "@/components/os/RouteStyle";
 import { SpaceLabel } from "@/components/os/ScrollSpy";
 import type { LegalPage } from "@/content/legal";
 
@@ -7,6 +8,7 @@ import type { LegalPage } from "@/content/legal";
 export function LegalDocument({ page }: { page: LegalPage }) {
   return (
     <main id="main" className="case-page legal-page">
+      <HidePill />
       <SpaceLabel label={page.title} />
       <article className="win case-win" aria-labelledby="legal-title">
         <div className="win-bar">

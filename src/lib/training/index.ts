@@ -1,3 +1,6 @@
+import { connection } from "next/server";
+import { cache } from "react";
+
 import { dataDir, stravaConfigured } from "@/lib/strava/env";
 
 import { demoTrainingSource } from "./demo";
@@ -30,3 +33,17 @@ export async function getTrainingSummary(
     return null;
   }
 }
+
+/**
+ * The summary the page shows, read once per request and never at build time
+ * (docs/adr/0006). `connection()` keeps every caller out of the prerendered
+ * shell: the build has neither the Strava keys nor the data volume, so
+ * anything it read would be the demo data. Callers sit inside `<Suspense>`;
+ * React's `cache` lets the menu bar and both monitors share one file read.
+ */
+export const readTrainingSummary = cache(
+  async (): Promise<TrainingSummary | null> => {
+    await connection();
+    return getTrainingSummary();
+  },
+);

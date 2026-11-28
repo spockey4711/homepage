@@ -1,7 +1,12 @@
-import type { CSSProperties } from "react";
+import { Suspense, type CSSProperties } from "react";
 
 import { Window } from "@/components/os/Window";
-import { SPORT_LABEL, type TrainingSummary } from "@/lib/training/source";
+import { readTrainingSummary } from "@/lib/training";
+import {
+  MONITOR_SPORTS,
+  SPORT_LABEL,
+  type TrainingSummary,
+} from "@/lib/training/source";
 
 /** The line through the daily values; 0 sits 2 px above the bottom so its stroke stays whole. */
 function path(points: number[]) {
@@ -14,33 +19,34 @@ function path(points: number[]) {
     .join(" ");
 }
 
+/** The rows the placeholder holds: every monitor sport, nothing measured. */
+const WAITING = MONITOR_SPORTS.map((sport) => ({ sport, load: 0 }));
+
 /**
- * Training load as a system monitor. The graph shows the measured load of each
- * of the last days (TrainingSummary.daily) and stands still: on real data a
- * moving line would read as a measurement that never happened.
+ * What the monitor reads. Without a summary (while it streams in, or when the
+ * source failed) it is a placeholder in exactly the same boxes, hidden from
+ * assistive tech, so the window does not move when the numbers arrive.
  */
-export function SystemMonitor({ summary }: { summary: TrainingSummary }) {
-  const d = path(summary.daily);
+function MonitorReadout({ summary }: { summary: TrainingSummary | null }) {
+  const d = path(summary?.daily ?? [0, 0]);
   // Strava's API agreement asks for the attribution wherever its data shows.
-  const note = summary.isDemo
-    ? "Beispieldaten, später Strava"
-    : "Powered by Strava";
+  const note = !summary
+    ? "\u00a0"
+    : summary.isDemo
+      ? "Beispieldaten, später Strava"
+      : "Powered by Strava";
+  const sports = summary?.sports ?? WAITING;
+  const last = summary?.last;
 
   return (
-    <Window
-      id="monitor"
-      domId="monitor"
-      group="start"
-      order={1}
-      initialZ={6}
-      title="Systemmonitor"
-      titleAs="h2"
-      className="win-monitor"
+    <div
+      className={summary ? "mon-readout" : "mon-readout mon-wait"}
+      aria-hidden={summary ? undefined : true}
     >
       <div className="mon-head">
         <p className="mon-k">Trainingslast, 7 Tage</p>
         <p className="mon-v">
-          <b>{summary.total}</b>
+          <b>{summary ? summary.total : "--"}</b>
           <span>%</span>
         </p>
       </div>
@@ -76,7 +82,7 @@ export function SystemMonitor({ summary }: { summary: TrainingSummary }) {
           </tr>
         </thead>
         <tbody>
-          {summary.sports.map((s) => {
+          {sports.map((s) => {
             const pct = Math.round(s.load * 100);
             return (
               <tr key={s.sport}>
@@ -87,7 +93,7 @@ export function SystemMonitor({ summary }: { summary: TrainingSummary }) {
                       className="bar"
                       style={{ "--v": s.load } as CSSProperties}
                     />
-                    <span className="pct">{pct} %</span>
+                    <span className="pct">{summary ? `${pct} %` : "-- %"}</span>
                   </div>
                 </td>
                 <td className="st">läuft</td>
@@ -96,14 +102,45 @@ export function SystemMonitor({ summary }: { summary: TrainingSummary }) {
           })}
         </tbody>
       </table>
-      {summary.last ? (
-        <p className="last-run">
-          <span className="lr-k">Letztes Training</span>{" "}
-          {SPORT_LABEL[summary.last.sport]}, {summary.last.summary},{" "}
-          {summary.last.when}
-        </p>
-      ) : null}
+      {/* Always one line, also without a session, so the height never depends on it. */}
+      <p className="last-run">
+        <span className="lr-k">Letztes Training</span>{" "}
+        {last
+          ? `${SPORT_LABEL[last.sport]}, ${last.summary}, ${last.when}`
+          : "--"}
+      </p>
       <p className="mon-note">{note}</p>
+    </div>
+  );
+}
+
+async function LiveReadout() {
+  return <MonitorReadout summary={await readTrainingSummary()} />;
+}
+
+/**
+ * Training load as a system monitor. The graph shows the measured load of each
+ * of the last days (TrainingSummary.daily) and stands still: on real data a
+ * moving line would read as a measurement that never happened.
+ *
+ * The window is part of the static shell; its readout is a dynamic hole that
+ * streams in per request from the Strava cache (docs/adr/0006).
+ */
+export function SystemMonitor() {
+  return (
+    <Window
+      id="monitor"
+      domId="monitor"
+      group="start"
+      order={1}
+      initialZ={6}
+      title="Systemmonitor"
+      titleAs="h2"
+      className="win-monitor"
+    >
+      <Suspense fallback={<MonitorReadout summary={null} />}>
+        <LiveReadout />
+      </Suspense>
     </Window>
   );
 }

@@ -1,4 +1,3 @@
-import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 
 import { dataDir, stravaApp, stravaVerifyToken } from "@/lib/strava/env";
@@ -11,8 +10,8 @@ import {
 // Strava's webhook callback (docs/STRAVA.md). GET is the one-time
 // subscription validation, POST an event. Strava expects the 200 within two
 // seconds and retries otherwise, so the API call and the cache write run in
-// after(), once the response has gone out; then every page re-renders on
-// its next visit with the new numbers.
+// after(), once the response has gone out. The next page view reads the new
+// cache: the training numbers are rendered per request (docs/adr/0006).
 
 export async function GET(request: Request) {
   const body = challengeResponse(
@@ -29,7 +28,6 @@ export async function POST(request: Request) {
   after(async () => {
     try {
       await handleEvent({ dataDir: dataDir(), app: stravaApp() }, event);
-      revalidatePath("/", "layout");
     } catch (error) {
       console.error(
         `Strava webhook ${event.aspect} ${event.objectId} failed`,

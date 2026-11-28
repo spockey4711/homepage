@@ -5,8 +5,6 @@ import { CaseStudyOverlay } from "@/components/content/CaseStudyOverlay";
 import { FEATURED_SLUGS, getFeaturedProject } from "@/content/projects";
 import { getCaseStudy } from "@/lib/content/mdx";
 
-export const dynamicParams = false;
-
 export function generateStaticParams() {
   return FEATURED_SLUGS.map((slug) => ({ slug }));
 }
