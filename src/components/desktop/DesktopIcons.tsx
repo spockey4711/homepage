@@ -85,9 +85,11 @@ export function DesktopIcons() {
             style={{ "--c": "var(--clay-sand)" } as CSSProperties}
           >
             <Glyph name="trash" />
-            <span className="badge" aria-hidden="true">
-              {trashItems.length}
-            </span>
+            <span
+              className="badge"
+              data-n={trashItems.length}
+              aria-hidden="true"
+            />
           </span>
           <span className="icon-l" aria-hidden="true">
             Papierkorb

@@ -181,9 +181,11 @@ function About({ onClose }: { onClose(): void }) {
       onClose={onClose}
     >
       <div className="about-sys">
-        <span className="logo-blob about-logo" aria-hidden="true">
-          {site.monogram}
-        </span>
+        <span
+          className="logo-blob about-logo"
+          data-mono={site.monogram}
+          aria-hidden="true"
+        />
         <p className="about-name">{site.osName}</p>
         <p className="about-tag">
           {site.osTagline} of {site.owner}

@@ -78,15 +78,17 @@ export function MenuBar({ training }: { training: TrainingSummary | null }) {
         ref={sysBtn}
         type="button"
         className="mb-logo"
-        aria-label={`${site.osName}, Systemmenü`}
         aria-expanded={open === "system"}
         aria-controls={sysId}
         onClick={() => setOpen(open === "system" ? "none" : "system")}
       >
-        <span className="logo-blob" aria-hidden="true">
-          {site.monogram}
-        </span>
+        <span
+          className="logo-blob"
+          data-mono={site.monogram}
+          aria-hidden="true"
+        />
         <span className="mb-name">{site.osName}</span>
+        <span className="sr-only"> Systemmenü</span>
       </button>
       <span className="mb-space" aria-hidden="true">
         <span className="mb-sep">/</span>
@@ -99,7 +101,7 @@ export function MenuBar({ training }: { training: TrainingSummary | null }) {
             className="mb-load"
             type="button"
             onClick={goToMonitor}
-            aria-label={`Trainingslast ${training.total} Prozent: zum Systemmonitor`}
+            aria-label={`Last ${training.total}: Trainingslast in Prozent, zum Systemmonitor`}
           >
             <span className="mini-bars" aria-hidden="true">
               {bars.map((b) => (

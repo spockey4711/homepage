@@ -589,6 +589,12 @@ span.ph {
   border: 1px solid var(--line);
   white-space: nowrap;
 }
+.logo-blob::before {
+  content: attr(data-mono);
+}
+.badge::before {
+  content: attr(data-n);
+}
 .chip-live::before {
   content: "";
   display: inline-block;
@@ -1527,7 +1533,7 @@ span.ph {
 .f-flag > * {
   padding: 1px 8px;
   border-radius: 99px;
-  background: var(--bar-track);
+  background: var(--glass-strong);
   white-space: nowrap;
 }
 .f-live {
@@ -1605,8 +1611,10 @@ span.ph {
     inset -3px -4px 6px color-mix(in oklab, var(--c) 72%, var(--clay-lo)),
     0 6px 10px -6px var(--shadow-c);
 }
+/* Paused: dashed seam instead of transparency, so the text keeps AA contrast at night. */
 .clay-chip.is-paused {
-  opacity: 0.72;
+  outline: 1.5px dashed color-mix(in oklab, var(--clay-glyph) 40%, transparent);
+  outline-offset: -5px;
 }
 .clay-chip span {
   font-weight: 500;
