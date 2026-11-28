@@ -1,5 +1,5 @@
 import { dockItems, legalLinks } from "@/config/navigation";
-import { contact, kernelLabel, site } from "@/config/site";
+import { contact, cvPdf, kernelLabel, site } from "@/config/site";
 import { demoPage } from "@/content/demos";
 import { trashItems } from "@/content/profile";
 import { FOLDERS, featuredProjects, finderEntries } from "@/content/projects";
@@ -25,7 +25,7 @@ function slugify(name: string): string {
 }
 
 /**
- * Everything "Wohin?" can go to: the five sections, the four main projects, every other
+ * Everything "Wohin?" can go to: the five sections, the CV, the four main projects, every other
  * Finder entry (entries with a case study are the main projects themselves, so they
  * appear once and open the case study), the programs and the legal pages.
  * Built on the server from the typed content; about 25 entries.
@@ -43,6 +43,18 @@ export function buildWohinIndex(): WohinEntry[] {
     color: d.color,
     action: { type: "section", anchor: d.anchor },
   }));
+
+  const documents: WohinEntry[] = [
+    {
+      id: "document:lebenslauf",
+      kind: "document",
+      label: contact.cv.label,
+      keywords: ["CV", "Resume", "PDF"],
+      detail: "PDF",
+      color: "rose",
+      action: { type: "document", href: cvPdf.de },
+    },
+  ];
 
   const projects: WohinEntry[] = featuredProjects.map((p) => {
     const file = finderEntries.find((e) => e.caseStudy === p.slug);
@@ -128,5 +140,12 @@ export function buildWohinIndex(): WohinEntry[] {
     action: { type: "page", href: l.href },
   }));
 
-  return [...sections, ...projects, ...files, ...programs, ...legal];
+  return [
+    ...sections,
+    ...documents,
+    ...projects,
+    ...files,
+    ...programs,
+    ...legal,
+  ];
 }

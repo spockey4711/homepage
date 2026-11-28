@@ -9,6 +9,7 @@ import type { FeaturedSlug, Folder } from "@/content/projects";
 /** Groups of the panel, in display order. */
 export const WOHIN_KINDS = [
   "section",
+  "document",
   "project",
   "file",
   "program",
@@ -25,8 +26,10 @@ export type WohinAction =
   | { type: "external"; href: string }
   /** A Finder entry without a page of its own: show it in its folder. */
   | { type: "finder"; folder: Folder }
+  /** A document of the site (the CV), opened in a new tab. */
+  | { type: "document"; href: string }
   /** Open an OS program (trash, about). Demo windows (src/content/demos.ts) open from the Finder. */
-  | { type: "app"; app: Exclude<AppId, "zimmer"> }
+  | { type: "app"; app: Exclude<AppId, "zimmer" | "tageszeit"> }
   /** Another page of the site (legal pages, the time machine, a demo). */
   | {
       type: "page";

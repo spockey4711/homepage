@@ -9,14 +9,40 @@ import { getPage } from "@/lib/content/mdx";
 
 import { MonitorCompact } from "./MonitorCompact";
 
+/** Documents open in a new tab; the opener gets no handle on it. */
+const newTab = { target: "_blank", rel: "noopener" } as const;
+
 function ContactRow({ link }: { link: ContactLink }) {
+  const main = link.href ? (
+    <a
+      href={link.href}
+      aria-label={link.ariaLabel}
+      {...(link.newTab ? newTab : {})}
+    >
+      {link.text}
+    </a>
+  ) : (
+    <span className="ph">{link.text}</span>
+  );
   return (
     <li>
       <span className="c-k">{link.label}</span>
-      {link.href ? (
-        <a href={link.href}>{link.text}</a>
+      {link.extra ? (
+        <span className="c-links">
+          {main}
+          <a
+            className="c-extra"
+            href={link.extra.href}
+            hrefLang={link.extra.hreflang}
+            lang={link.extra.hreflang}
+            aria-label={link.extra.ariaLabel}
+            {...(link.newTab ? newTab : {})}
+          >
+            {link.extra.text}
+          </a>
+        </span>
       ) : (
-        <span className="ph">{link.text}</span>
+        main
       )}
     </li>
   );

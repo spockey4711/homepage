@@ -55,7 +55,13 @@ export function DesktopIcons() {
   return (
     <ul className="icons" aria-label="Schnellzugriff">
       <li>
-        <a className="icon" href={contact.cv.href ?? "#kontakt"}>
+        <a
+          className="icon"
+          href={contact.cv.href}
+          target="_blank"
+          rel="noopener"
+          aria-label={contact.cv.ariaLabel}
+        >
           <Clay name="cv" color="rose" />
           <span className="icon-l">Lebenslauf</span>
         </a>

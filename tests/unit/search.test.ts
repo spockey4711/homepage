@@ -45,6 +45,16 @@ describe("Wohin index", () => {
     expect(of("legal")).toEqual(["Impressum", "Datenschutz"]);
   });
 
+  it("finds the CV and opens the German PDF", () => {
+    expect(labels("lebenslauf")[0]).toBe("Lebenslauf");
+    expect(labels("cv")).toContain("Lebenslauf");
+    const cv = index.find((e) => e.kind === "document");
+    expect(cv?.action).toEqual({
+      type: "document",
+      href: "/lebenslauf/Lebenslauf-Yannik-Wuenker.pdf",
+    });
+  });
+
   it("leads to the time machine page, not a window", () => {
     const zm = index.find((e) => e.label === "Zeitmaschine");
     expect(zm?.action).toEqual({ type: "page", href: "/zeitmaschine" });

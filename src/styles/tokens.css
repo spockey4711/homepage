@@ -48,7 +48,11 @@
   --glass-card: oklch(98% 0.012 80 / 0.82);
   --glass-edge: oklch(100% 0 0 / 0.75);
   --glass-hi: oklch(100% 0 0 / 0.9);
+  /* Opaque glass for prefers-reduced-transparency: --glass-strong as it looks over this
+     phase's wallpaper, so the tint stays the same without anything showing through. */
+  --glass-solid: oklch(97.8% 0.012 80);
   --card: oklch(99% 0.008 80 / 0.72);
+  --card-solid: oklch(98.8% 0.009 80);
   --shadow-c: oklch(32% 0.06 285 / 0.2);
   --link: oklch(47% 0.15 38);
   --focus: oklch(48% 0.2 265);
@@ -113,6 +117,7 @@
   --blob-2: oklch(78% 0.08 300);
   --blob-3: oklch(90% 0.08 70);
   --blob-4: oklch(84% 0.06 230);
+  --glass-solid: oklch(97.4% 0.014 40);
 }
 :root[data-phase="dusk"] {
   --wall-base: oklch(80% 0.07 45);
@@ -122,6 +127,7 @@
   --blob-4: oklch(68% 0.13 10);
   --glass: oklch(97% 0.015 60 / 0.66);
   --glass-card: oklch(97% 0.015 60 / 0.84);
+  --glass-solid: oklch(96.5% 0.02 52);
 }
 :root[data-phase="night"] {
   color-scheme: dark;
@@ -140,7 +146,9 @@
   --glass-card: oklch(25% 0.03 272 / 0.84);
   --glass-edge: oklch(100% 0 0 / 0.13);
   --glass-hi: oklch(100% 0 0 / 0.16);
+  --glass-solid: oklch(23.5% 0.03 272);
   --card: oklch(28% 0.03 272 / 0.7);
+  --card-solid: oklch(26.6% 0.03 272);
   --shadow-c: oklch(5% 0.02 272 / 0.55);
   --link: oklch(82% 0.11 62);
   --focus: oklch(85% 0.15 90);
