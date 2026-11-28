@@ -216,6 +216,14 @@ describe("the 2001 page", () => {
     expect(js).not.toMatch(/pausiert/i);
   });
 
+  it("links mail and LinkedIn with the real values from the site config", () => {
+    expect(html).toContain(`href="${contact.mail.href}">${contact.mail.text}<`);
+    expect(html).toContain(
+      `href="${contact.linkedin.href}">${contact.linkedin.text}<`,
+    );
+    expect(html).not.toMatch(/mail@…|\[URL folgt\]/);
+  });
+
   it("only displays the visitor counter and stores nothing for it", () => {
     expect(js).not.toMatch(/ew-visits/);
     expect(js).toMatch(/var VISITORS = \d+;/);
