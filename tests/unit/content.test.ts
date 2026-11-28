@@ -141,6 +141,11 @@ describe("projects", () => {
     }
   });
 
+  it("keeps projects Yannik has not released hidden", () => {
+    const names = finderEntries.map((e) => e.name.toLowerCase());
+    expect(names).not.toContain("privates-projekt");
+  });
+
   it("links out over https only", () => {
     for (const e of finderEntries)
       for (const href of [e.live, e.repo])

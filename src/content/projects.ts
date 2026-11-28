@@ -151,7 +151,6 @@ export const finderEntries: readonly FinderEntry[] = [
   { name: "micro-pad", stack: "KiCad-API, QMK", year: 2026, folder: "fertig", caseStudy: "micro-pad" },
   { name: "Zimmer 3D", stack: "React, three.js", year: 2026, folder: "fertig" },
   { name: "kicktipp-wm2026", stack: "Python, Elo + Poisson", year: 2026, folder: "fertig" },
-  { name: "privates-projekt", stack: "HTML/JS-Demo", year: 2026, folder: "archiv", repo: "https://github.com/spockey4711/privates-projekt", team: true },
   { name: "dartsanalyser", stack: "MediaPipe, OpenCV", year: 2026, folder: "archiv", repo: "https://github.com/spockey4711/dartsanalyser" },
   { name: "musicCaught", stack: "SwiftUI, Spotify", year: 2026, folder: "archiv", repo: "https://github.com/spockey4711/musicCaught" },
   { name: "trainingbuilder", stack: "Next.js, Neon", year: 2025, folder: "archiv", repo: "https://github.com/spockey4711/trainingbuilder" },
