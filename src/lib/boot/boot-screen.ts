@@ -39,7 +39,7 @@ export function shouldBoot(env: BootEnv): boolean {
 
 /**
  * Reads the environment, sets <html data-boot="on"> when the screen shows, lets the first
- * pointer or key press skip it (data-boot="done") and removes the attribute once the
+ * pointer or key press skip it (data-boot="done", the click of that tap is swallowed) and removes the attribute once the
  * fade-out has ended, so a page restored from the back/forward cache never shows it.
  */
 export function startBoot(
@@ -66,8 +66,18 @@ export function startBoot(
     if (!show) return;
     root.dataset.boot = "on";
 
-    const skip = () => {
-      if (root.dataset.boot === "on") root.dataset.boot = "done";
+    // The tap that skips must not reach the page: WebKit fires its click only after the
+    // screen has faded, onto whatever lies beneath, so that one click is swallowed.
+    const swallow = (e: Event) => {
+      e.preventDefault();
+      e.stopPropagation();
+    };
+    const skip = (e: Event) => {
+      if (root.dataset.boot !== "on") return;
+      root.dataset.boot = "done";
+      if (e.type !== "pointerdown") return;
+      addEventListener("click", swallow, { capture: true, once: true });
+      setTimeout(() => removeEventListener("click", swallow, true), 600);
     };
     const finish = () => {
       delete root.dataset.boot;

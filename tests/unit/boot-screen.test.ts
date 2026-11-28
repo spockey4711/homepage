@@ -120,6 +120,27 @@ describe("boot script", () => {
     expect(document.documentElement.dataset.boot).toBeUndefined();
   });
 
+  it("swallows the click of the skipping tap, and only that one", () => {
+    run({ mobile: true });
+    window.dispatchEvent(new Event("pointerdown"));
+    const click = () => {
+      const e = new MouseEvent("click", { bubbles: true, cancelable: true });
+      document.body.dispatchEvent(e);
+      return e.defaultPrevented;
+    };
+    expect(click()).toBe(true);
+    expect(click()).toBe(false);
+  });
+
+  it("lets clicks through when a key skipped it", () => {
+    run({ mobile: true });
+    window.dispatchEvent(new Event("keydown"));
+    expect(document.documentElement.dataset.boot).toBe("done");
+    const e = new MouseEvent("click", { bubbles: true, cancelable: true });
+    document.body.dispatchEvent(e);
+    expect(e.defaultPrevented).toBe(false);
+  });
+
   it("ends by itself and when restored from the back/forward cache", () => {
     run({ mobile: true });
     animationEnd("boot-out");
