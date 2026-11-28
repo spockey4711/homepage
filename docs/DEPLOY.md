@@ -115,6 +115,18 @@ gh variable list --repo $R --env production
 
 Der private Schlüssel liegt danach nur in GitHub und in `~/.ssh/homepage_deploy`.
 
+Umami (cookielose Webanalyse wie auf der bisherigen Seite) als **Repo-Variablen**, nicht im
+Environment: Der Image-Job läuft ohne Environment und backt beide Werte beim Build ins Image.
+Ohne sie bleibt das Tracking-Skript weg. Die Website-ID ist dieselbe wie auf der bisherigen
+Seite: GitHub-Variable `NEXT_PUBLIC_ANALYTICS_WEBSITE_ID` in `spockey4711/Portfolio-public`
+(dort im Deploy-Workflow) oder im Umami-Dashboard unter `https://analytics.yannikwuenker.de`.
+Soll die neue Seite getrennt zählen, dort eine eigene Website anlegen und deren ID nehmen.
+
+```bash
+gh variable set NEXT_PUBLIC_UMAMI_SRC --repo $R --body https://analytics.yannikwuenker.de/script.js
+gh variable set NEXT_PUBLIC_UMAMI_WEBSITE_ID --repo $R --body <website-id>
+```
+
 ## 2. Pakete und Workflow-Rechte
 
 Nichts zu tun: Der Workflow schiebt mit dem `GITHUB_TOKEN` (`packages: write`). Das Paket

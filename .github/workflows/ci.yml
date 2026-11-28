@@ -9,6 +9,10 @@
 #   vars.DEPLOY_HOST           SSH host of the VPS
 #   vars.DEPLOY_KNOWN_HOSTS    pinned host key line(s) for DEPLOY_HOST
 #   vars.HOST_PORT             loopback port of the stack (3002 on the apex)
+#
+# Repository variables (the image job runs without an environment):
+#   vars.NEXT_PUBLIC_UMAMI_SRC         Umami script URL, inlined into the image
+#   vars.NEXT_PUBLIC_UMAMI_WEBSITE_ID  Umami website id; unset leaves analytics off
 name: CI
 
 on:
@@ -101,6 +105,8 @@ jobs:
           context: .
           build-args: |
             PNPM_VERSION=${{ env.PNPM_VERSION }}
+            NEXT_PUBLIC_UMAMI_SRC=${{ vars.NEXT_PUBLIC_UMAMI_SRC }}
+            NEXT_PUBLIC_UMAMI_WEBSITE_ID=${{ vars.NEXT_PUBLIC_UMAMI_WEBSITE_ID }}
           push: ${{ env.PUBLISH == 'true' }}
           tags: |
             ${{ env.IMAGE }}:${{ steps.tag.outputs.tag }}

@@ -2,7 +2,8 @@
 // portfolio-garage/content/legal.ts (September 2026), adapted to what this site does:
 // no 3D scene, self-hosted fonts, Cloudflare in front of the domain, the 2001 easter egg
 // stores a few things in the visitor's browser, training data from Strava (section
-// still a placeholder, docs/STRAVA.md).
+// still a placeholder, docs/STRAVA.md). The Umami section is taken 1:1 from
+// Portfolio2-public/content/legal.ts (July 2026): same self-hosted, cookieless Umami.
 // Open points (hosting target, Cloudflare mode) are in docs/OFFENE-PUNKTE.md.
 //
 // Impressum under § 5 DDG and § 18 Abs. 2 MStV: the full postal address is required.
@@ -139,7 +140,7 @@ export const privacy: LegalPage = {
     {
       heading: "Cookies und lokale Speicherung",
       paragraphs: [
-        "Diese Website setzt keine Cookies. Es gibt keine Webanalyse, kein Fehlertracking und keine Einbindung von Diensten Dritter im Browser.",
+        "Diese Website setzt keine Cookies. Es gibt kein Fehlertracking und keine Einbindung von Diensten Dritter im Browser.",
         "Die Uhrzeit und die Tageszeit der Seite rechnet dein Browser selbst aus der Kölner Ortszeit aus; dabei wird nichts gespeichert oder übertragen.",
         "Nur die Seite /2001 (die Homepage im Stil von 2001) legt auf deinen Wunsch hin ein paar Einträge im lokalen Speicher deines Browsers ab: ob die Effekte an oder aus sind, einen lokalen Besuchszähler und Einträge, die du selbst ins Gästebuch schreibst. Diese Daten verlassen deinen Browser nie und werden nicht an mich übertragen. Du kannst sie jederzeit über die Einstellungen deines Browsers löschen.",
       ],
@@ -165,6 +166,14 @@ export const privacy: LegalPage = {
       heading: "Externe Links",
       paragraphs: [
         "Diese Website verlinkt auf externe Seiten und Profile, zum Beispiel GitHub, LinkedIn, fuelivo.de und aurelian.yannikwuenker.de. Das sind einfache Links: Solange du sie nicht anklickst, werden keine Daten an diese Anbieter übertragen. Folgst du einem Link, gelten die Datenschutzbestimmungen des jeweiligen Anbieters, auf dessen Verarbeitung ich keinen Einfluss habe.",
+      ],
+    },
+    {
+      heading: "Webanalyse mit Umami",
+      paragraphs: [
+        "Um zu verstehen, wie diese Website genutzt wird, setze ich das datenschutzfreundliche Analysewerkzeug Umami ein. Umami läuft selbst gehostet auf meinem eigenen Server (dieselbe Contabo-Infrastruktur wie die Website); es werden keine Analysedaten an Dritte übertragen.",
+        "Umami arbeitet ohne Cookies und ohne geräte- oder websiteübergreifende Wiedererkennung. Deine IP-Adresse wird nicht dauerhaft gespeichert: Aus technischen Angaben der Anfrage wird lediglich ein nicht umkehrbarer, täglich wechselnder Hash gebildet, um Besuche grob zu unterscheiden; ein Rückschluss auf deine Person ist damit nicht möglich. Erhoben werden ausschließlich zusammengefasste, anonyme Kennzahlen wie die aufgerufene Seite, die verweisende Seite, die ungefähre Herkunftsregion (Land) sowie Geräte- und Browsertyp.",
+        "Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Mein berechtigtes Interesse liegt in der bedarfsgerechten Gestaltung und stetigen Verbesserung dieser Website. Da keine Cookies gesetzt und keine dich identifizierenden personenbezogenen Daten gespeichert werden, ist hierfür keine Einwilligung erforderlich. Eine automatisierte Entscheidungsfindung einschließlich Profiling im Sinne von Art. 22 DSGVO findet nicht statt; deinem berechtigten Widerspruch nach Art. 21 DSGVO komme ich jederzeit nach.",
       ],
     },
     {

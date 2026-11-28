@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import type { ReactNode } from "react";
 
+import { Analytics } from "@/components/os/Analytics";
 import { Apps } from "@/components/os/Apps";
 import { BootScreen } from "@/components/os/BootScreen";
 import { Footer } from "@/components/os/Footer";
@@ -89,6 +90,8 @@ export default async function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: phaseBootScript }} />
         {/* Decides about the mobile loading screen before the first paint. */}
         <script dangerouslySetInnerHTML={{ __html: bootScript }} />
+        {/* Cookieless Umami, only when configured; deferred, so it never blocks. */}
+        <Analytics />
       </head>
       <body>
         <BootScreen />

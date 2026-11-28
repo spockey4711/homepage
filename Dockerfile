@@ -16,6 +16,12 @@ COPY package.json pnpm-lock.yaml ./
 RUN pnpm install --frozen-lockfile
 
 FROM deps AS build
+# Cookieless Umami analytics. NEXT_PUBLIC_* values are inlined at build time, so
+# they are build args; both default empty, which leaves the tag out.
+ARG NEXT_PUBLIC_UMAMI_SRC=
+ARG NEXT_PUBLIC_UMAMI_WEBSITE_ID=
+ENV NEXT_PUBLIC_UMAMI_SRC=$NEXT_PUBLIC_UMAMI_SRC
+ENV NEXT_PUBLIC_UMAMI_WEBSITE_ID=$NEXT_PUBLIC_UMAMI_WEBSITE_ID
 COPY . .
 RUN pnpm build
 
