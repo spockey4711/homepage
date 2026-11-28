@@ -2,7 +2,8 @@
 
 Ziel: ywOS ersetzt die heutige Seite (Portfolio2-public) auf `yannikwuenker.de`. Das Muster
 ist das der Garage: GitHub Actions baut das Image, schiebt es nach GHCR und deployt per SSH.
-Auf dem Server wird nichts gebaut.
+Auf dem Server wird nichts gebaut. Ohne Actions-Minuten gibt es einen zweiten Weg vom Mac aus,
+der das Image auf dem Server baut: Abschnitt 11.
 
 ```
 push auf main ─▶ Gate (check:env, lint, typecheck, unit, build, Playwright)
@@ -16,6 +17,7 @@ push auf main ─▶ Gate (check:env, lint, typecheck, unit, build, Playwright)
 | `Dockerfile`                         | Node 24 Alpine, Next standalone, User `homepage`, Healthcheck auf `/`, `/data` für Strava       |
 | `compose.yaml`                       | `127.0.0.1:${HOST_PORT}:3000`, optionale `.env`, Volume `data:/data`, `restart: unless-stopped` |
 | `deploy/deploy-remote.sh`            | pull, `up -d`, bis 90 s auf healthy warten, sonst automatischer Rollback auf `.deployed-tag`    |
+| `deploy/deploy-from-mac.sh`          | Deploy ohne Actions: `git archive` per SSH auf den Server, dort bauen, dann `deploy-remote.sh`  |
 | `deploy/nginx/yannikwuenker.de.conf` | Apex und www, Proxy auf 3002, Cloudflare-Real-IP, HSTS, Cache-Regeln                            |
 | `.github/workflows/ci.yml`           | Gate, Image, Deploy (nur `main` und `workflow_dispatch`)                                        |
 
@@ -257,11 +259,13 @@ docker stop "$OLD"
 
 # 3. Homepage mit dem geprüften Tag auf 3002
 cd /opt/containers/homepage
-IMAGE_TAG=$(cat .deployed-tag) HOST_PORT=3002 bash deploy-remote.sh
+ref=$(cat .deployed-tag)   # <repo>:<tag>, etwa ghcr.io/spockey4711/homepage:sha-<7> oder homepage:sha-<7>
+IMAGE_REPO=${ref%:*} IMAGE_TAG=${ref##*:} HOST_PORT=3002 bash deploy-remote.sh
 exit
 ```
 
-Lokal, damit künftige Deploys auf 3002 landen:
+Lokal, damit künftige Deploys auf 3002 landen (beim Weg ohne Actions stattdessen immer
+`HOST_PORT=3002` mitgeben, Abschnitt 11):
 
 ```bash
 gh variable set HOST_PORT --repo spockey4711/homepage --env production --body 3002
@@ -323,7 +327,9 @@ Automatisch: `deploy-remote.sh` startet bei einem fehlgeschlagenen Deploy den Ta
 ssh contabo 'cd /opt/containers/homepage && IMAGE_TAG=sha-<7> HOST_PORT=3002 bash deploy-remote.sh'
 ```
 
-Tags: `docker images ghcr.io/spockey4711/homepage` auf dem Server oder die Paketseite auf GitHub.
+Lokal gebaute Images (Abschnitt 11) mit `IMAGE_REPO=homepage` davor. Tags: `docker images
+ghcr.io/spockey4711/homepage` bzw. `docker images homepage` auf dem Server oder die Paketseite
+auf GitHub.
 Alternativ in Actions den Deploy-Job eines älteren Laufs mit "Re-run" neu starten.
 
 ### Zurück zu Portfolio2-public
@@ -393,3 +399,84 @@ Webanalyse, kein Fehlertracking, keine Dienste Dritter im Browser.
   ausrichten (docs/research/05-github-und-server.md, Abschnitt 3).
 - Die curl-Karte bekommt später einen eigenen `location = /`-Block mit `Vary: Accept, User-Agent`
   (Kommentar in `deploy/nginx/yannikwuenker.de.conf`).
+
+## 11. Deploy ohne Actions
+
+Für die Zeit ohne Actions-Minuten. `deploy/deploy-from-mac.sh` macht vom Mac aus, was sonst der
+Workflow macht, nur dass das Image auf dem Server gebaut wird statt in GHCR zu liegen:
+
+```
+Mac: sauberer Working Tree, optional pnpm check, Umami-Werte per gh variable get
+ ─▶ git archive HEAD (nur getrackte Dateien) per ssh nach /opt/containers/homepage/src-<7>
+ ─▶ Server: docker build (nativ amd64, BuildKit falls vorhanden) als homepage:sha-<7>
+ ─▶ Server: compose.yaml + deploy-remote.sh aus src-<7>, dann
+    IMAGE_REPO=homepage IMAGE_TAG=sha-<7> HOST_PORT=<port> bash deploy-remote.sh
+```
+
+- `HOST_PORT` ist ohne Angabe **3014** (Vorschau). Erst `HOST_PORT=3002` deployt auf den Apex.
+- Health-Check und automatischer Rollback sind dieselben wie beim Actions-Weg, und bis
+  `deploy-remote.sh` startet, bleibt der laufende Container unangetastet. Bricht der Build ab,
+  steht das ganze Log in `/opt/containers/homepage/build.log`.
+- Aufgeräumt wird nur Eigenes: die drei neuesten `src-*`-Verzeichnisse und die drei neuesten
+  `homepage:sha-*`-Images bleiben, `docker image prune` läuft nur über das Label dieses Repos.
+- Das Skript ruft nie `sudo` auf. Fehlt etwas, das `sudo` oder eine Entscheidung braucht, gibt
+  es den Befehl aus und bricht ab.
+- `--skip-check` überspringt `pnpm check`, `--dry-run` zeigt nur die Befehle. Weitere
+  Einstellungen (`DEPLOY_HOST`, `DEPLOY_DIR`, ...) stehen im Kopf des Skripts.
+- Getestet wird der ganze Ablauf mit `pnpm test:deploy` gegen das lokale Docker (Port 3314,
+  räumt danach alles weg, Docker muss laufen).
+
+### 11.1 Erster Vorschau-Deploy
+
+1. Port prüfen wie in 3.1 (3014 frei).
+2. Verzeichnis anlegen, einmalig mit deinem Passwort:
+
+   ```bash
+   ssh -t contabo 'sudo install -d -o yannik -g yannik -m 750 /opt/containers/homepage'
+   ```
+
+3. Leere `.env` mit Modus 600 (die Seite braucht heute keine Variable):
+
+   ```bash
+   ssh contabo 'umask 077 && touch /opt/containers/homepage/.env'
+   ```
+
+4. Trockenlauf, dann der echte Deploy auf 3014 vom Haupt-Checkout aus, mit dem Stand, der live
+   gehen soll:
+
+   ```bash
+   cd ~/ProgrammierProjekte/aktiv/homepage
+   git status --short                       # muss leer sein
+   deploy/deploy-from-mac.sh --dry-run
+   deploy/deploy-from-mac.sh                # mit pnpm check; sonst --skip-check
+   ```
+
+   Die letzte Zeile lautet bei Erfolg `Result: homepage:sha-<7> on 127.0.0.1:3014, health: ok`.
+
+5. Ansehen über einen Tunnel, dann im Browser `http://localhost:3300` und die curl-Schleife aus
+   4.1:
+
+   ```bash
+   ssh -N -L 3300:127.0.0.1:3014 contabo
+   ```
+
+6. Strava separat und später, nach `docs/STRAVA.md` ("Übernahme von der Garage"). Erst die
+   Werte in die `.env` (3.3, letzter Befehl), dann Token und Cache ins Volume `homepage_data`.
+7. Umschalten auf 3002 wie in Abschnitt 5: alten Container notieren und stoppen, dann statt
+   des `deploy-remote.sh`-Aufrufs vom Mac:
+
+   ```bash
+   HOST_PORT=3002 deploy/deploy-from-mac.sh --skip-check
+   ```
+
+   Ab dann jeden Deploy mit `HOST_PORT=3002`, sonst landet er wieder auf der Vorschau.
+
+### 11.2 Zurück zum Actions-Weg
+
+Öffentliche Repos haben unbegrenzte Actions-Minuten (Tabelle in Abschnitt 1). Nach dem
+Öffentlich-Schalten greift der Actions-Weg wieder ohne Änderung: `deploy-remote.sh` zieht ohne
+`IMAGE_REPO` das GHCR-Image, und ein Rollback auf ein lokal gebautes Image aus
+`.deployed-tag` funktioniert weiter. Zwei Dinge vorher prüfen: Der Deploy-User aus 1.3 muss in
+`/opt/containers/homepage` schreiben dürfen (das Verzeichnis gehört nach 11.1 `yannik`; ist der
+Deploy-User ein anderer, Gruppe und Modus angleichen), und `vars.HOST_PORT` muss zum aktuellen
+Port passen.
