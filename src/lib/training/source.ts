@@ -1,0 +1,45 @@
+// Training data for the system monitor and the menu bar load indicator.
+// The UI only knows this interface. Today a demo source feeds it; Strava docks on
+// later by implementing TrainingSource (see docs/research/07-technik.md).
+
+export const SPORTS = ["gym", "laufen", "hockey", "schwimmen", "rad"] as const;
+export type Sport = (typeof SPORTS)[number];
+
+export const SPORT_LABEL: Record<Sport, string> = {
+  gym: "Gym",
+  laufen: "Laufen",
+  hockey: "Hockey",
+  schwimmen: "Schwimmen",
+  rad: "Rad",
+};
+
+export interface SportLoad {
+  sport: Sport;
+  /** Share of the 7-day load, 0..1. */
+  load: number;
+  /** Paused sports are listed, but cannot be resumed (easter egg). */
+  paused: boolean;
+}
+
+export interface LastSession {
+  sport: Sport;
+  /** Visible summary without exact start time or place, e.g. "8,4 km in 42:10". */
+  summary: string;
+  /** Coarse relative day, e.g. "gestern abends". */
+  when: string;
+}
+
+export interface TrainingSummary {
+  /** Overall 7-day load in percent, 0..100. */
+  total: number;
+  /** Recent load values for the graph, 0..100, oldest first. */
+  history: number[];
+  sports: SportLoad[];
+  last: LastSession | null;
+  /** true while the numbers are made up; the UI says so. */
+  isDemo: boolean;
+}
+
+export interface TrainingSource {
+  getSummary(): Promise<TrainingSummary>;
+}
