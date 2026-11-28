@@ -2,15 +2,17 @@
 # Lives in /opt/containers/homepage; Compose names the containers after that
 # directory, so the stack never collides with portfolio-prod.
 #
-# The image comes from GHCR, built by .github/workflows/ci.yml; nothing is
-# built on the server. IMAGE_TAG selects the immutable tag to run, HOST_PORT
-# the loopback port Nginx proxies to (3002 once the homepage owns the apex).
-# Both are set by deploy/deploy-remote.sh. The container binds to loopback
+# The image comes from GHCR, built by .github/workflows/ci.yml, or, without
+# Actions, is built on the server by deploy/deploy-from-mac.sh as the local
+# image homepage:sha-<7>. IMAGE_REPO selects the repository (GHCR by default),
+# IMAGE_TAG the immutable tag to run, HOST_PORT the loopback port Nginx
+# proxies to (3002 once the homepage owns the apex). All three are set by
+# deploy/deploy-remote.sh. The container binds to loopback
 # only: Nginx is the sole public entry point.
 
 services:
   web:
-    image: ghcr.io/spockey4711/homepage:${IMAGE_TAG:?set by deploy-remote.sh}
+    image: ${IMAGE_REPO:-ghcr.io/spockey4711/homepage}:${IMAGE_TAG:?set by deploy-remote.sh}
     restart: unless-stopped
     ports:
       - "127.0.0.1:${HOST_PORT:?set by deploy-remote.sh}:3000"
