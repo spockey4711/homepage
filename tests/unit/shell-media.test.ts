@@ -91,11 +91,15 @@ describe("shell media queries", () => {
       (Object.keys(SHELL_MEDIA) as ShellId[]).filter((id) =>
         matches(SHELL_MEDIA[id], w, h),
       );
+    // One assertion over all ~48,000 viewports: an expect per viewport takes seconds
+    // and timed out under load.
+    const gaps: string[] = [];
     for (let w = 300; w <= 2000; w += 0.25) {
       for (const h of [390, 599, 599.5, 599.99, 600, 630, 900]) {
-        expect(at(w, h), `${w} x ${h}`).toHaveLength(1);
+        if (at(w, h).length !== 1) gaps.push(`${w} x ${h}`);
       }
     }
+    expect(gaps).toEqual([]);
     const devices: [string, number, number, ShellId][] = [
       ["iPhone", 390, 844, "mobile"],
       ["small Android", 360, 640, "mobile"],
