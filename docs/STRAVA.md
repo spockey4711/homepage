@@ -144,10 +144,9 @@ Annahmen, vor dem Start prüfen und die Variablen anpassen:
 - Die Homepage läuft schon auf dem Server als Compose-Stack in `/opt/containers/homepage`,
   Service `web`, Volume `data` unter `/data` (Docker-Volume `homepage_data`), Port auf
   Loopback `$PORT`, öffentlich unter `https://yannikwuenker.de` mit der Route
-  `/api/strava/webhook`. Dockerfile und Compose gibt es in diesem Repo noch nicht
-  (`docs/adr/0004`); die Garage ist die Vorlage.
-- Wenn das Compose der Homepage wie das der Garage `IMAGE_TAG` und `HOST_PORT` verlangt,
-  braucht jedes `docker compose`-Kommando im Stack-Verzeichnis beide Variablen.
+  `/api/strava/webhook`. Dockerfile, `compose.yaml` und Deploy beschreibt `docs/DEPLOY.md`.
+- `compose.yaml` verlangt wie das der Garage `IMAGE_TAG` und `HOST_PORT`, also braucht
+  jedes `docker compose`-Kommando im Stack-Verzeichnis beide Variablen.
 
 ```
 ssh contabo

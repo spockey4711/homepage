@@ -26,9 +26,8 @@ ENV HOSTNAME=0.0.0.0
 ENV PORT=3000
 WORKDIR /app
 RUN addgroup -S homepage && adduser -S -G homepage homepage
-# Strava token and activity cache, once Strava docks onto src/lib/training
-# (docs/research/07-technik.md). compose.yaml mounts a named volume here, which
-# takes the ownership of this directory on first use.
+# Strava token and activity cache (docs/STRAVA.md). compose.yaml mounts a named
+# volume here, which takes the ownership of this directory on first use.
 RUN mkdir /data && chown homepage:homepage /data
 ENV DATA_DIR=/data
 # The standalone output carries server.js, the traced node_modules and content/

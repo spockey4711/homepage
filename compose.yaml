@@ -16,12 +16,12 @@ services:
       - "127.0.0.1:${HOST_PORT:?set by deploy-remote.sh}:3000"
     environment:
       - NODE_ENV=production
-    # Server-only keys (Strava, later) live on the server only, mode 600.
-    # Optional: the site runs without any variable today (.env.schema).
+    # Server-only keys (Strava) live on the server only, mode 600.
+    # Optional: without them the site runs with demo data (.env.schema).
     env_file:
       - path: .env
         required: false
-    # Strava token and activity cache, the only state the app will keep.
+    # Strava token and activity cache, the only state the app keeps.
     # Survives deploys, is never in the image.
     volumes:
       - data:/data

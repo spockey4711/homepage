@@ -163,7 +163,7 @@ Modus 600 anlegen, damit später nur noch Werte dazukommen:
 ssh contabo "sudo -u <deploy-user> sh -c 'umask 077 && touch /opt/containers/homepage/.env && stat -c \"%a %U %n\" /opt/containers/homepage/.env'"
 ```
 
-Später (Strava): lokale Datei außerhalb des Repos kopieren, ohne dass Werte im Terminal
+Strava-Variablen (`docs/STRAVA.md`): lokale Datei außerhalb des Repos kopieren, ohne dass Werte im Terminal
 erscheinen:
 
 ```bash
