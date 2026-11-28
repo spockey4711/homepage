@@ -19,10 +19,17 @@ test.describe("Zimmer 3D demo", () => {
   test("opens from the Finder", async ({ page }) => {
     await block3d(page);
     await page.goto("/");
+    const mobile = test.info().project.metadata.shell === "mobile";
+    // Mobile: the Finder loads folded; the entry lives in "fertig".
+    if (mobile)
+      await page
+        .locator(".f-tiles")
+        .getByRole("button", { name: /^fertig/ })
+        .click();
     const link = page.getByRole("link", { name: "Zimmer 3D", exact: true });
     await expect(link).toHaveAttribute("href", DEMO);
     await link.click();
-    if (test.info().project.metadata.shell === "desktop") {
+    if (!mobile) {
       const win = page.getByRole("dialog", { name: "Zimmer 3D" });
       await expect(win).toBeVisible();
       await expect(win.locator("iframe")).toHaveAttribute("src", DEMO);
