@@ -1642,6 +1642,10 @@ span.ph {
 .win-contact p.ph {
   margin-top: var(--sp-4);
 }
+.about-text {
+  display: grid;
+  gap: var(--sp-3);
+}
 .about-text .ph {
   padding: var(--sp-4);
   min-height: 96px;
