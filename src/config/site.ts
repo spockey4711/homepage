@@ -75,8 +75,11 @@ export const contact = {
   },
   linkedin: {
     label: "LinkedIn",
-    text: "linkedin.com/in/yannik-wuenker",
+    // Only the handle: the full address does not fit the row on a phone or in the
+    // narrow contact window and would break at its hyphen.
+    text: "yannik-wuenker",
     href: "https://www.linkedin.com/in/yannik-wuenker/",
+    ariaLabel: "LinkedIn: linkedin.com/in/yannik-wuenker",
   },
   cv: {
     label: "Lebenslauf",
