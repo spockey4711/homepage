@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 // Finder on mobile (docs/MOBIL-FEINPLANUNG.md, section 2): folded at first, folder tiles
-// unfold their list, a tile for the 2001 browser. Every entry within two taps. Counts come
+// unfold their list, a tile for the time machine. Every entry within two taps. Counts come
 // from the page, never from fixed numbers: the project list changes.
 
 test.beforeEach(() => {
@@ -86,13 +86,16 @@ test.describe("Finder", { tag: "@mobile" }, () => {
     ).toBeVisible();
   });
 
-  test("the browser tile opens the 2001 site", async ({ page }) => {
+  test("the browser tile opens the time machine", async ({ page }) => {
     await page.goto("/");
+    await page
+      .locator(".f-tiles")
+      .getByRole("link", { name: /^Zeitmaschine, \d+ Versionen$/ })
+      .tap();
+    await expect(page).toHaveURL(/\/zeitmaschine$/);
     await expect(
-      page.locator(".f-tiles").getByRole("link", {
-        name: "Browser, Stand 2001",
-      }),
-    ).toHaveAttribute("href", "/2001");
+      page.getByRole("heading", { level: 1, name: "Zeitmaschine" }),
+    ).toBeVisible();
   });
 
   test("a Wohin hit in a folder unfolds it", async ({ page }) => {

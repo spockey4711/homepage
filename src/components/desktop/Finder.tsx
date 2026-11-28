@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 
 import { Glyph } from "@/components/os/icons";
 import { FOLDERS, type FinderEntry, type Folder } from "@/content/projects";
+import { zeitVersions } from "@/content/zeitmaschine";
 import { OPEN_FOLDER_EVENT } from "@/lib/os/finder";
 
 type Filter = Folder | "alle";
@@ -48,7 +49,7 @@ export function Finder({ entries }: { entries: readonly FinderEntry[] }) {
 
   return (
     <div className="finder" data-open={open ?? undefined}>
-      {/* Mobile slot: folders as tiles that unfold their list, and the 2001 browser. */}
+      {/* Mobile slot: folders as tiles that unfold their list, and the time machine. */}
       <ul className="f-tiles only-mobile" aria-label="Ordner und Programme">
         {FOLDERS.map((f) => (
           <li key={f}>
@@ -69,15 +70,17 @@ export function Finder({ entries }: { entries: readonly FinderEntry[] }) {
           </li>
         ))}
         <li>
-          {/* /2001 is a static site behind a rewrite, not a route: a full page load. */}
-          {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-          <a className="f-tile" href="/2001" aria-label="Browser, Stand 2001">
+          <Link
+            className="f-tile"
+            href="/zeitmaschine"
+            aria-label={`Zeitmaschine, ${zeitVersions.length} Versionen`}
+          >
             <span className="ico f-web" aria-hidden="true">
               <Glyph name="browser" />
             </span>
-            <span className="f-l">Browser</span>
-            <span className="f-n">2001</span>
-          </a>
+            <span className="f-l">Zeitmaschine</span>
+            <span className="f-n">{zeitVersions.length}</span>
+          </Link>
         </li>
       </ul>
       <nav className="f-side" aria-label="Ordner filtern">
