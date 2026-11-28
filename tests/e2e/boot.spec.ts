@@ -27,29 +27,41 @@ test.describe("loading screen", { tag: "@mobile" }, () => {
     page,
   }) => {
     onShell("mobile");
+    // Ends by itself within 1 s: every animation of the screen, fade-out included, is
+    // over by then. Read from the animations' own timing, not the wall clock (under a
+    // parallel run the browser's frames lag behind, which says nothing about the
+    // screen), and recorded as each one starts, so a fast run cannot miss them.
+    await page.addInitScript(() => {
+      const w = window as Window & { bootEnds?: number[] };
+      w.bootEnds = [];
+      document.addEventListener(
+        "animationstart",
+        (e) => {
+          const target = e.target;
+          if (!(target instanceof Element) || !target.closest(".boot-screen"))
+            return;
+          for (const a of target.getAnimations())
+            if ((a as CSSAnimation).animationName === e.animationName)
+              w.bootEnds!.push(Number(a.effect!.getComputedTiming().endTime));
+        },
+        true,
+      );
+    });
     await page.goto("/?boot=1", { waitUntil: "commit" });
     const screen = page.locator(".boot-screen");
-    await expect(screen).toBeVisible();
+    // No toBeVisible here: on a loaded machine the screen may be over before the check.
+    // That it showed is proven by its animations starting (bootEnds below).
     await expect(screen).toContainText("Yannik Wünker");
     await expect(screen).toContainText("Wünkernel lädt");
     // Decorative only: nothing of it in the accessibility tree.
     await expect(screen).toHaveAttribute("aria-hidden", "true");
-    // Ends by itself within 1 s: every animation of the screen, fade-out included, is
-    // over by then. Read from the animations' own timing, not the wall clock: under a
-    // parallel run the browser's frames lag behind, which says nothing about the screen.
-    const ends = await page.evaluate(() =>
-      document
-        .getAnimations()
-        .filter((a) => {
-          const target = (a.effect as KeyframeEffect | null)?.target;
-          return target instanceof Element && !!target.closest(".boot-screen");
-        })
-        .map((a) => Number(a.effect!.getComputedTiming().endTime)),
+    // It does end: <html data-boot> goes once the fade is over.
+    await bootGoneAt(page);
+    const ends = await page.evaluate(
+      () => (window as Window & { bootEnds?: number[] }).bootEnds ?? [],
     );
     expect(ends.length).toBeGreaterThan(0);
     expect(Math.max(...ends)).toBeLessThanOrEqual(1000);
-    // And it does end: <html data-boot> goes once the fade is over.
-    await bootGoneAt(page);
     await expect(screen).toBeHidden();
   });
 
@@ -57,13 +69,15 @@ test.describe("loading screen", { tag: "@mobile" }, () => {
     page,
   }) => {
     onShell("mobile");
-    await page.goto("/?boot=1", { waitUntil: "commit" });
-    await expect(page.locator(".boot-screen")).toBeVisible();
     // Which fade ends it: the short skip fade, not the regular one. The regular one is
-    // held, so a slow machine cannot let it run out before the tap lands.
-    await page.evaluate(() => {
-      for (const a of document.getAnimations())
-        if ((a as CSSAnimation).animationName === "boot-out") a.pause();
+    // held from the first frame, so a slow machine (WebKit under a parallel run) cannot
+    // let it run out before the tap lands.
+    await page.addInitScript(() => {
+      const hold = new CSSStyleSheet();
+      hold.replaceSync(
+        'html[data-boot]:not([data-boot="done"]) .boot-screen { animation-play-state: paused !important; }',
+      );
+      document.adoptedStyleSheets = [hold];
       const w = window as Window & { bootEnded?: Promise<string> };
       w.bootEnded = new Promise((resolve) =>
         document.addEventListener("animationend", (e) => {
@@ -72,6 +86,8 @@ test.describe("loading screen", { tag: "@mobile" }, () => {
         }),
       );
     });
+    await page.goto("/?boot=1", { waitUntil: "commit" });
+    await expect(page.locator(".boot-screen")).toBeVisible();
     // Tap right onto the pill under the screen.
     const pill = page.locator('[data-shell="mobile"] .pill');
     const box = (await pill.boundingBox())!;
