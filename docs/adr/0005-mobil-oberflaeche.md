@@ -100,3 +100,13 @@ kurze Seite, Navigation im Daumenbereich, Zurück ohne Gesten.
   und braucht dafür `node`.
 - **Trefferzeilen zeigen die Art** (Task 6): "Bereich", "Case Study", "Finder, archiv",
   "Programm", "Seite", statt des Details der gruppierten Ansicht.
+- **Hero 492 statt 600 ± 40 px hoch** (Task 7, 390 x 844). Ohne `min-height` und mit der
+  heutigen, kürzeren Faktenzeile endet der Hero früher als geschätzt; das spart Budget.
+  Der Name beginnt bei 92 px. Die Knöpfe "Arbeit ansehen" und "Kontakt" fallen mobil
+  wie die Chips weg (Prototyp A hat keine), die Pille übernimmt.
+- **Uhr-Chip als Mobil-Slot `HereChip`** (Task 7) mit fester Breite für die Uhrzeit;
+  alle Tageszeit-Namen liegen in einer Grid-Zelle, CSS zeigt den zu `<html data-phase>`
+  passenden. So verschiebt das Hydrieren nichts. Die Katze bleibt in der (mobil sonst
+  leeren) Titelleiste des Willkommen-Fensters, die rechts neben dem Chip liegt.
+- **Monitor und Desktop-Icons mobil bis Task 11 bzw. 13 ausgeblendet** (Task 7).
+  Papierkorb und Browser sind bis dahin mobil nur über "Wohin?" erreichbar.

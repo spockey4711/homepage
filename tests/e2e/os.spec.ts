@@ -28,6 +28,22 @@ async function dragBy(page: Page, bar: Locator, dx: number, dy: number) {
   await page.mouse.up();
 }
 
+/** Opens a program: desktop icon on the desktop, "Wohin?" on mobile. */
+async function openProgram(page: Page, icon: RegExp | string, row: string) {
+  if (isDesktop()) {
+    const btn = page.getByRole("button", { name: icon });
+    await btn.click();
+    return btn;
+  }
+  const pill = page.getByRole("button", { name: /^ywOS, Wohin\?/ });
+  await pill.click();
+  await page
+    .getByRole("dialog", { name: "Wohin?" })
+    .getByRole("button", { name: row })
+    .click();
+  return pill;
+}
+
 async function frontWindow(page: Page) {
   return page.evaluate(
     () =>
@@ -56,8 +72,13 @@ test.describe("loading", () => {
     if (isDesktop()) {
       await expect(shell(page).locator(".mb-name")).toHaveText("ywOS");
       await expect(shell(page).getByTestId("clock")).toHaveText(/^\d\d:\d\d$/);
+      // Mobile shows the monitor in "Über mich" (task 11).
+      await expect(
+        page.getByText("Beispieldaten, später Strava"),
+      ).toBeVisible();
+    } else {
+      await expect(page.getByTestId("here-clock")).toHaveText(/^\d\d:\d\d$/);
     }
-    await expect(page.getByText("Beispieldaten, später Strava")).toBeVisible();
     await expect(page.locator("footer")).toContainText("ywOS 1.0");
     expect(errors).toEqual([]);
   });
@@ -65,8 +86,11 @@ test.describe("loading", () => {
   test("time override sets the day phase before paint", async ({ page }) => {
     await page.goto("/?zeit=22:30");
     await expect(page.locator("html")).toHaveAttribute("data-phase", "night");
-    if (isDesktop())
-      await expect(shell(page).getByTestId("clock")).toHaveText("22:30");
+    await expect(
+      isDesktop()
+        ? shell(page).getByTestId("clock")
+        : page.getByTestId("here-clock"),
+    ).toHaveText("22:30");
     await page.goto("/?zeit=12:00");
     await expect(page.locator("html")).toHaveAttribute("data-phase", "day");
   });
@@ -223,8 +247,7 @@ test.describe("easter eggs", () => {
     page,
   }) => {
     await page.goto("/");
-    const btn = page.getByRole("button", { name: "Papierkorb, 3 Objekte" });
-    await btn.click();
+    const btn = await openProgram(page, "Papierkorb, 3 Objekte", "Papierkorb");
     const trash = page.getByRole("dialog", { name: "Papierkorb" });
     await expect(trash).toContainText("portfolio-garage");
     await trash.getByRole("button", { name: "Papierkorb leeren" }).click();
@@ -266,7 +289,7 @@ test.describe("easter eggs", () => {
     page,
   }) => {
     await page.goto("/");
-    await page.getByRole("button", { name: /Browser/ }).click();
+    await openProgram(page, /Browser/, "Browser 2001");
     const browser = page.getByRole("dialog", { name: "Browser" });
     await expect(browser).toBeVisible();
     const frame = page.frameLocator(

@@ -19,24 +19,137 @@
     padding-bottom: calc(var(--pill-h) + var(--safe-b) + var(--sp-8));
   }
 
-  /* Start = homescreen */
+  /* ---------------------------------------------------------------- Start: kompakter Hero
+   * Directly on the wallpaper (no window chrome): status chip, the name in two lines,
+   * facts, intro. Chips, buttons, monitor and desktop icons stay desktop only.
+   */
   .space-start {
-    display: flex;
-    flex-direction: column;
-    gap: var(--sp-5);
-    padding: calc(var(--bar-h) + var(--sp-10)) var(--sp-4) var(--sp-8);
+    padding: calc(var(--safe-t) + var(--sp-4)) var(--gutter) var(--sp-10);
   }
   .win-welcome {
-    order: 1;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
   }
-  .icons {
-    order: 2;
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--sp-4) var(--sp-1);
+  /* The title bar only carries the cat, right of the status chip. */
+  .win-welcome .win-bar {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 72px;
+    min-height: 40px;
+    padding: 0;
+    border: 0;
   }
-  .win-monitor {
-    order: 3;
+  .win-welcome .win-bar > :not(.cat) {
+    display: none;
+  }
+  .win-welcome .cat {
+    top: -2px;
+    right: 0;
+    bottom: auto;
+  }
+  .win-welcome .win-body {
+    padding: 0;
+  }
+  .space-start .chips,
+  .space-start .actions,
+  .win-monitor,
+  .space-start .icons {
+    display: none;
+  }
+  .hello {
+    gap: var(--sp-4);
+  }
+  .here {
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-2);
+    min-height: 36px;
+    margin-bottom: var(--sp-6);
+    padding: 6px var(--sp-3) 6px 10px;
+    border: 1px solid var(--glass-edge);
+    border-radius: 99px;
+    background: var(--glass);
+    -webkit-backdrop-filter: blur(16px) saturate(1.5);
+    backdrop-filter: blur(16px) saturate(1.5);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  /* Fixed box, so "--:--" before hydration and the real time take the same room. */
+  .here-time {
+    display: inline-block;
+    width: 2.6em;
+    font-weight: 700;
+  }
+  .here-phase {
+    display: inline-grid;
+    color: var(--ink-2);
+    font-weight: 500;
+  }
+  .here-phase::before {
+    content: "·";
+    grid-area: 1 / 1;
+    margin-right: var(--sp-2);
+  }
+  .here-phase > span {
+    grid-area: 1 / 2;
+    visibility: hidden;
+  }
+  :root:not([data-phase]) .here-phase > [data-phase-name="day"],
+  :root[data-phase="night"] .here-phase > [data-phase-name="night"],
+  :root[data-phase="dawn"] .here-phase > [data-phase-name="dawn"],
+  :root[data-phase="day"] .here-phase > [data-phase-name="day"],
+  :root[data-phase="dusk"] .here-phase > [data-phase-name="dusk"] {
+    visibility: visible;
+  }
+  .space-start .name {
+    margin-left: -0.04em;
+    font-size: clamp(3.5rem, min(32vw, 24svh), 9rem);
+    line-height: 0.84;
+    letter-spacing: -0.045em;
+    color: var(--ink);
+  }
+  .space-start .name-vis .w {
+    display: block;
+  }
+  .space-start .name-vis .ch {
+    font-variation-settings:
+      "opsz" 96,
+      "wdth" var(--wd, 86);
+    font-weight: var(--wg, 700);
+  }
+  .space-start .facts {
+    max-width: 34ch;
+    font-size: 1.125rem;
+    font-weight: 500;
+    text-wrap: pretty;
+  }
+
+  /* From 600 px: wider gutter, content centred at most 960 px, a bigger name. */
+  @media (width >= 600px) {
+    :root {
+      --gutter: max(
+        var(--sp-8),
+        env(safe-area-inset-left, 0px),
+        env(safe-area-inset-right, 0px)
+      );
+    }
+    .space-start {
+      max-width: calc(960px + 2 * var(--gutter));
+      margin-inline: auto;
+    }
+    .space-start .name {
+      font-size: clamp(3.5rem, min(24vw, 24svh), 13rem);
+    }
+    .space-start .facts {
+      font-size: 1.25rem;
+    }
   }
 
   /* Kartenstapel: Schreibtische kleben übereinander am oberen Rand */

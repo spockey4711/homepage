@@ -1,4 +1,5 @@
 import { mdxComponents } from "@/components/content/mdx-components";
+import { HereChip } from "@/components/os/HereChip";
 import { Window } from "@/components/os/Window";
 import { site } from "@/config/site";
 import { chips, facts } from "@/content/profile";
@@ -34,6 +35,7 @@ export async function StartSpace({
         className="win-welcome"
       >
         <div className="hello">
+          <HereChip />
           <NameTitle name={site.owner} id="name-h" />
           <p className="facts">{facts}</p>
           <div className="intro">
