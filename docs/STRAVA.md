@@ -98,8 +98,11 @@ Graph zeigt diesen gleitenden Wert für die letzten 18 Tage.
 Distanz und Bewegungszeit (Gym und Hockey nur die Dauer) sowie Tag und grobe Tageszeit
 ("heute Morgen", "gestern Abend", "vor 4 Tagen"). Nicht öffentlich: Herzfrequenz, Name der
 Aktivität (wird nur für die Hockey-Erkennung gelesen), minutengenaue Startzeit, Ort. GPS,
-Polyline und Koordinaten werden gar nicht erst geparst. Als privat markierte Aktivitäten
-liegen im Cache, zählen aber nirgends. Im Cache auf dem Server stehen weiter Name und
+Polyline und Koordinaten werden gar nicht erst geparst. Auch Relative Effort bleibt im Cache.
+Als privat markierte Aktivitäten zählen wie alle anderen mit, aber nur zusammengefasst:
+in Last, Last je Sport, Tageskurve und "Letztes Training", mit denselben Feldern wie oben
+(Entscheidung Yannik, 28.11.2026: fast alle Einheiten der letzten Wochen sind privat, ohne
+sie stand die Seite auf "Last 0"). Im Cache auf dem Server stehen weiter Name und
 Herzfrequenz, wie in der Garage; er verlässt den Server nicht.
 
 Die Datenschutzerklärung hat einen Abschnitt "Trainingsdaten aus Strava" als markierten

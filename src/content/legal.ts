@@ -149,7 +149,7 @@ export const privacy: LegalPage = {
       // without the bike computer and fuelivo.de, which this site does not use.
       heading: "Trainingsdaten aus Strava",
       paragraphs: [
-        "Der Systemmonitor auf der Startseite und die Anzeige \"Last\" in der Menüleiste zeigen meine eigenen Trainingsdaten. Sie kommen über die Strava-API auf meinen Server und werden dort zwischengespeichert. Öffentlich sind nur Sportart, Trainingslast, Dauer und Distanz sowie der Tag und eine grobe Tageszeit; keine Herzfrequenz, keine Namen von Einheiten, keine Orte. Als privat markierte Einheiten bleiben außen vor. Solange keine Daten vorliegen, stehen dort Beispielwerte.",
+        "Der Systemmonitor auf der Startseite und die Anzeige \"Last\" in der Menüleiste zeigen meine eigenen Trainingsdaten. Sie kommen über die Strava-API auf meinen Server und werden dort zwischengespeichert. Öffentlich sind nur Sportart, Trainingslast, Dauer und Distanz sowie der Tag und eine grobe Tageszeit; keine Herzfrequenz, keine Namen von Einheiten, keine Orte. Auch Einheiten, die in Strava nur für mich sichtbar sind, fließen in diese Zusammenfassung ein, ohne Namen, Orte oder Herzwerte. Solange keine Daten vorliegen, stehen dort Beispielwerte.",
         "Dein Browser lädt diese Daten ausschließlich von dieser Website. Er baut keine Verbindung zu Strava auf, und es werden keine Daten über dich dorthin übertragen.",
       ],
     },

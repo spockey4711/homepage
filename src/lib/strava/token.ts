@@ -10,7 +10,7 @@ import { readJsonFile, writeJsonFile } from "./json-file.ts";
 
 export const TOKEN_FILE = "strava-token.json";
 export const OAUTH_URL = "https://www.strava.com/oauth";
-/** Private activities included; the public API filters them out. */
+/** Private activities included: they count in the monitor's summary (docs/STRAVA.md). */
 export const SCOPE = "activity:read_all";
 /** Refresh this long before the access token expires (seconds). */
 const REFRESH_MARGIN = 300;

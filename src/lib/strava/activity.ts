@@ -43,7 +43,7 @@ export interface Activity {
   readonly averageTemp: number | null;
   readonly trainer: boolean;
   readonly commute: boolean;
-  /** Private on Strava: kept in the cache, never served by the public API. */
+  /** Private on Strava: counts in the monitor's summary, never shown on its own. */
   readonly isPrivate: boolean;
 }
 

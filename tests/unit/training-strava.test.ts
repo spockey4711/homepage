@@ -233,13 +233,33 @@ describe("summarizeTraining", () => {
     });
   });
 
-  it("leaves private activities out entirely", () => {
+  it("counts private activities in the summary, without what identifies them", () => {
     const summary = summarizeTraining(
-      [at("2026-11-19", "07:30", "Run", 45, { isPrivate: true })],
+      [
+        at("2026-11-19", "07:31", "Run", 45, {
+          isPrivate: true,
+          name: "Lauf am Decksteiner Weiher",
+          averageHeartRate: 151,
+          maxHeartRate: 183,
+          relativeEffort: 97,
+          distance: 8412,
+        }),
+      ],
       now,
     );
-    expect(summary.total).toBe(0);
-    expect(summary.last).toBeNull();
+    expect(summary.total).toBeGreaterThan(0);
+    expect(
+      summary.sports.find((s) => s.sport === "laufen")!.load,
+    ).toBeGreaterThan(0);
+    expect(summary.daily.at(-1)).toBeGreaterThan(0);
+    expect(summary.last).toEqual({
+      sport: "laufen",
+      summary: "8,4 km in 45:00",
+      when: "heute Morgen",
+    });
+    expect(JSON.stringify(summary)).not.toMatch(
+      /Decksteiner|Weiher|151|183|97|07:31|2026/,
+    );
   });
 
   it("shows no name, heart rate or start time", () => {

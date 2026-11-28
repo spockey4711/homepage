@@ -15,8 +15,9 @@ import { readCache } from "../strava/cache.ts";
 //
 // What leaves the server (docs/research/07-technik.md, "Datenschutz"): sport,
 // load, distance and moving time of the last session, its day and a coarse
-// time of day. No heart rate, no activity name, no exact start time, no
-// place; private activities are left out entirely.
+// time of day. No heart rate, no relative effort, no activity name, no exact
+// start time, no place. Private activities count like any other, only ever in
+// this summary (Yannik's decision of 28.11.2026, docs/STRAVA.md).
 //
 // Relative .ts imports like src/lib/strava: scripts/strava.mts runs this on
 // plain Node to print what the monitor will show.
@@ -151,7 +152,6 @@ export function summarizeTraining(
 ): TrainingSummary {
   const today = localDay(now, zone);
   const counted: Counted[] = activities
-    .filter((a) => !a.isPrivate)
     .flatMap((activity) => {
       const sport = sportOf(activity);
       return sport && !PAUSED_SPORTS.has(sport)
