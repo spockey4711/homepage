@@ -27,9 +27,7 @@ test.describe("ywOS pill", { tag: "@mobile" }, () => {
     await expect(page.locator(".menubar:visible, .dock:visible")).toHaveCount(
       0,
     );
-    await expect(pill(page)).toHaveAccessibleName(
-      "ywOS, Wohin? Aktuell: Start",
-    );
+    await expect(pill(page)).toHaveAccessibleName("ywOS, Wohin? Aktuell: Home");
     // Loading the page leaves focus alone.
     await expect(pill(page)).not.toBeFocused();
     const box = (await pill(page).boundingBox())!;
@@ -60,7 +58,7 @@ test.describe("ywOS pill", { tag: "@mobile" }, () => {
     const nav = page.getByRole("navigation", { name: "Bereiche" });
     await expect(nav).toBeVisible();
     await expect(nav.getByRole("link")).toHaveText([
-      "Start",
+      "Home",
       "Arbeit",
       "Dateien",
       "Über mich",
@@ -82,7 +80,7 @@ test.describe("Wohin panel", { tag: "@mobile" }, () => {
     ).toBeFocused();
     expect(await page.evaluate(() => history.length)).toBe(before + 1);
     await expect(
-      panel(page).getByRole("link", { name: "Start" }),
+      panel(page).getByRole("link", { name: "Home" }),
     ).toHaveAttribute("aria-current", "location");
 
     await page.goBack();

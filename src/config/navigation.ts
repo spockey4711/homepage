@@ -14,7 +14,7 @@ export interface DockItem {
 
 /** Main navigation. Shared by every shell; each shell decides how to present it. */
 export const dockItems: readonly DockItem[] = [
-  { group: "start", label: "Start", anchor: "start", color: "coral" },
+  { group: "start", label: "Home", anchor: "start", color: "coral" },
   { group: "arbeit", label: "Arbeit", anchor: "arbeit", color: "yellow" },
   { group: "dateien", label: "Dateien", anchor: "dateien", color: "mint" },
   { group: "ueber", label: "Über mich", anchor: "ueber", color: "blue" },

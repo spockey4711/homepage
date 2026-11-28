@@ -20,7 +20,7 @@ export async function StartSpace({
     <section
       className="space space-start"
       id="start"
-      data-space="Start"
+      data-space="Home"
       data-group="start"
       aria-labelledby="name-h"
     >

@@ -299,7 +299,7 @@ export function OsProvider({ children }: { children: ReactNode }) {
   }, [dropApp]);
 
   const [zeit, setZeit] = useState<ZeitId>(ZEIT_IDS[0]);
-  const [spaceLabel, setSpaceLabel] = useState("Start");
+  const [spaceLabel, setSpaceLabel] = useState("Home");
   const [currentGroup, setCurrentGroup] = useState<DockGroup | null>(null);
 
   const shell = useMemo<OsShell>(
