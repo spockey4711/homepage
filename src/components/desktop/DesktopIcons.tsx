@@ -50,7 +50,7 @@ export function TrashLauncher({ className }: { className?: string }) {
   );
 }
 
-/** Desktop icons (desktop shell: column on the right; mobile shell: homescreen apps). */
+/** Desktop icons, a column on the right (desktop only; mobile shows the trash in the footer). */
 export function DesktopIcons() {
   return (
     <ul className="icons" aria-label="Schnellzugriff">

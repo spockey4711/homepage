@@ -2,8 +2,8 @@ import type { ComponentType } from "react";
 
 import type { TrainingSummary } from "@/lib/training";
 
-// A shell is the form-factor specific frame of the OS: menu bar, dock, homescreen
-// and how windows behave. Content, project data and OS state (time of day, cat,
+// A shell is the form-factor specific frame of the OS: menu bar and dock or the ywOS
+// pill, and how windows behave. Content, project data and OS state (time of day, cat,
 // window state) are shared and know nothing about shells. See docs/adr/0002.
 
 export type ShellId = "desktop" | "mobile";

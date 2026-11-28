@@ -565,11 +565,6 @@ button {
   font-size: 0.9375rem;
   font-weight: 600;
 }
-.ph-l {
-  padding: var(--sp-4);
-  min-height: 96px;
-  width: 100%;
-}
 span.ph {
   display: inline-block;
   padding: 0 var(--sp-2);
@@ -1865,10 +1860,6 @@ span.ph {
     inset -2px -3px 4px color-mix(in oklab, var(--c) 72%, var(--clay-lo));
   opacity: 0.75;
 }
-.t-ico-live {
-  --c: var(--clay-coral);
-  opacity: 1;
-}
 .t-name {
   grid-area: name;
   font-weight: 700;
@@ -1878,12 +1869,6 @@ span.ph {
   grid-area: meta;
   font-size: 0.8125rem;
   color: var(--ink-2);
-}
-.t-act {
-  grid-area: act;
-  font-size: 0.8125rem;
-  color: var(--ink-2);
-  text-align: right;
 }
 .t-open {
   grid-area: act;

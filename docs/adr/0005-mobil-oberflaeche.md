@@ -256,3 +256,14 @@ kurze Seite, Navigation im Daumenbereich, Zurück ohne Gesten.
   schnitt die Kante das dritte Label mitten im Wort ab ("2026 · Portfolio (A"), die
   Ausblendung half nicht. Bei sechs Versionen ist Umbrechen in Zeilen klarer als Scrollen:
   jedes Label steht ganz da.
+- **Reiter und Karte als eine Form** (Task 16). Unter den Reitern von Arbeit, Finder und
+  Über mich lief die Oberkante der Karte (Rand und Innenkante) durch den
+  halbtransparenten Reiter, mobil als dünner heller Strich. Die Karte hat oben jetzt einen
+  transparenten Rand, ihr `::after` zeichnet Rand und Innenkante erst ab dem rechten Ende
+  des Reiters (CSS-Anker `--tab`) bis in die Ecke, deren obere Bogenhälfte es trägt. Der
+  Reiter endet auf dem transparenten Rand statt darüber, sonst läge dort eine doppelte
+  Glasschicht. In allen vier Tageszeiten pixelweise geprüft.
+- **Aufräumen** (Task 16). Tote Klassen der Zwischenlösung (`.ph-l`, `.t-act`,
+  `.t-ico-live`) und veraltete Kommentare (Homescreen, Kartenstapel) entfernt;
+  ADR 0002 verweist auf diese ADR, `OFFENE-PUNKTE.md` führt nur noch die offenen
+  Mobil-Punkte.

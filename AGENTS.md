@@ -41,6 +41,11 @@ Playwright needs a real Chromium; in a sandboxed agent shell run it outside the 
 - `src/shells/`: desktop and mobile shell behind one `ShellDefinition` (docs/adr/0002).
   Shared OS state is `src/components/os/os-context.tsx`; windows ask
   `useShellCapabilities()` instead of checking media queries.
+- Mobile (docs/adr/0005, plan in `docs/MOBIL-FEINPLANUNG.md`): the same DOM, rearranged by
+  `src/shells/mobile/shell.css`; the ywOS pill and "Wohin?" replace menu bar and dock.
+  Mobile-only additions are small `only-mobile` slots; content is rendered once. Overlays
+  add a history entry (`use-history-layer.ts`, apps via `openApp`), so Back closes them.
+  Record every departure from the plan under "Abweichungen" in ADR 0005.
 - `src/lib/os/windows.ts`: window manager reducer and dock cycling (pure, unit tested).
 - `src/lib/time/cologne-clock.ts`: one self-contained factory, also serialised into the
   `<head>` boot script (`phase-boot.ts`). Keep it free of outside references.
@@ -50,6 +55,8 @@ Playwright needs a real Chromium; in a sandboxed agent shell run it outside the 
 - Time machine (the old browser): `src/content/zeitmaschine.ts`, screenshots in
   `public/zeitmaschine/`; window on the desktop, page `/zeitmaschine` on mobile. Never
   frame another domain.
+- Demos: static builds in `public/demos/<id>` (`src/content/demos.ts`), a window on the
+  desktop, the page `/demos/<id>` that frames the build on mobile.
 
 ## Engineering standards
 

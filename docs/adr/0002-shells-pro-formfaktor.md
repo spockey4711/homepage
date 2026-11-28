@@ -1,6 +1,7 @@
 # 0002 Shells pro Formfaktor: Desktop und Mobil getrennt
 
-Status: angenommen, 2026-11-28
+Status: angenommen, 2026-11-28. Die Mobil-Shell ist mit
+[ADR 0005](0005-mobil-oberflaeche.md) neu gebaut; die Architektur hier gilt weiter.
 
 ## Kontext
 
@@ -19,13 +20,15 @@ Zwei Ebenen:
 2. **Shell** (austauschbar, `src/shells/<id>/`): erfüllt `ShellDefinition` aus
    `src/shells/types.ts`:
    - `media`: Media Query, unter der die Shell aktiv ist (`src/shells/config.ts`).
-   - `capabilities`: was Fenster dürfen (`dragWindows`, `stacking`). Fenster fragen das über
+   - `capabilities`: was Fenster dürfen (`dragWindows`, `stacking`, seit ADR 0005 auch
+     `modalWindows`, `historyLayers`, `catPerchMinWidth`). Fenster fragen das über
      `useShellCapabilities()` ab, statt selbst Media Queries zu prüfen.
-   - `Chrome`: das feste Drumherum (heute Menüleiste + Dock). Wird für jede Shell
+   - `Chrome`: das feste Drumherum (Desktop: Menüleiste und Dock; Mobil: ywOS-Pille und
+     "Wohin?"). Wird für jede Shell
      server-gerendert, CSS blendet die inaktive aus. Kein Layout-Sprung, kein Flackern,
      `display: none` nimmt die inaktive Kopie aus dem Accessibility-Baum.
    - `Behaviors`: Client-Verhalten, das nur in der aktiven Shell läuft (Desktop: Tapete folgt
-     der Maus; Mobil: Kartenstapel klebt oben).
+     der Maus; Mobil: Case Study zieht aus der Karte auf, `CaseOrigin`).
    - `shell.css`: Anordnung der gemeinsamen Desktops für diesen Formfaktor, komplett in der
      Media Query der Shell gekapselt.
 
@@ -34,6 +37,8 @@ Zwei Ebenen:
 also keine Shell-spezifische Logik vor der Hydration).
 
 ## Neue Mobil-Shell einsetzen
+
+So ist ADR 0005 umgesetzt (ein DOM, Mobil-Slots statt eigener Startseite):
 
 1. `src/shells/mobile/` ersetzen: eigenes `Chrome` (z.B. anderes Dock aus `dockItems` in
    `src/config/navigation.ts`), eigene `Behaviors`, eigene `shell.css`.
@@ -44,7 +49,8 @@ also keine Shell-spezifische Logik vor der Hydration).
 
 ## Folgen
 
-- Menüleiste und Dock stehen zweimal im HTML (einmal je Shell). Das kostet wenige hundert Bytes
-  und vermeidet einen Layout-Sprung, den eine rein clientseitige Auswahl hätte.
+- Das Chrome jeder Shell steht im HTML (Desktop: Menüleiste und Dock, Mobil: Pille und
+  "Wohin?"). Das kostet wenige hundert Bytes und vermeidet einen Layout-Sprung, den eine
+  rein clientseitige Auswahl hätte.
 - IDs in der Chrome werden mit `useId` erzeugt, damit die zwei Kopien nicht kollidieren.
 - E2E-Tests sprechen die sichtbare Kopie über `[data-shell="<id>"]` an.

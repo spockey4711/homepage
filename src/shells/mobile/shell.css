@@ -1,6 +1,8 @@
-/* Mobile shell: homescreen with app icons, then the desktops as a stack of sheets.
- * Taken over from the prototype as is; the mobile shell gets redesigned separately
- * (docs/adr/0002-shells-pro-formfaktor.md, docs/OFFENE-PUNKTE.md "Mobil").
+/* Mobile shell (docs/adr/0005-mobil-oberflaeche.md, docs/MOBIL-FEINPLANUNG.md): the
+ * same DOM as the desktop, rearranged into one page on the wallpaper: compact hero,
+ * work cards with tabs, folded Finder, about and contact, the trash and the footer.
+ * The ywOS pill replaces menu bar and dock; case studies, demos and the time machine
+ * are full screens, trash and system info bottom sheets.
  */
 @media (width < 1024px), (height < 600px) {
   .shell-desktop {
@@ -340,6 +342,39 @@
       transparent 11.5px,
       var(--glass-card) 12px
     );
+  }
+  /* The tab and its card are one shape: the card's top edge (border and highlight) runs
+   * only from the tab's right end, not underneath it, where it showed as a thin bright
+   * line through the translucent tab. The edge is drawn by ::after from the tab
+   * (anchor) to the corner; it carries the top half of the corner's arc, the card keeps
+   * the right half. Without anchor positioning the edge simply runs through. */
+  @supports (anchor-name: --a) {
+    /* The tab ends on the card's (now transparent) top border instead of covering it:
+       over the card's own background it would paint a lighter row. */
+    .win-proj .win-meta,
+    :is(.win-finder, .win-about) .win-bar {
+      bottom: calc(100% + 1px);
+      anchor-name: --tab;
+    }
+    .space:not(.space-start) :is(.win-proj, .win-finder, .win-about) {
+      border-top-color: transparent;
+      box-shadow:
+        0 2px 6px -2px var(--shadow-c),
+        0 24px 48px -28px var(--shadow-c);
+    }
+    :is(.win-proj, .win-finder, .win-about)::after {
+      content: "";
+      position: absolute;
+      top: -1px;
+      left: anchor(--tab right);
+      right: -1px;
+      height: var(--r-l);
+      border-top: 1px solid var(--glass-edge);
+      border-right: 1px solid transparent;
+      border-top-right-radius: var(--r-l);
+      box-shadow: inset 0 1px 0 var(--glass-hi);
+      pointer-events: none;
+    }
   }
   .win-proj .shot {
     order: 1;
@@ -924,7 +959,7 @@
     translate: none;
   }
 
-  /* Schwebende Fenster füllen den Bildschirm zwischen Menüleiste und Dock */
+  /* Floating windows without a mobile form of their own fill the screen above the pill. */
   .fwin {
     left: var(--sp-2);
     right: var(--sp-2);
