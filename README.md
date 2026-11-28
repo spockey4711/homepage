@@ -2,7 +2,8 @@
 
 Neue persönliche Homepage von Yannik Wünker, gebaut als kleines Betriebssystem: **ywOS**.
 Frosted Glass auf Korn, Clay-Icons, Dock, Menüleiste mit Kölner Uhr und Trainingslast,
-Tageszeit nach Kölner Sonnenzeiten, eine Katze, ein Papierkorb und ein Browser von 2001.
+Tageszeit nach Kölner Sonnenzeiten, eine Katze, ein Papierkorb und eine Zeitmaschine mit
+allen bisherigen Homepages.
 Design-Grundlage: `prototypes/yw-os/`.
 
 ## Entwicklung
@@ -44,7 +45,8 @@ Fragen und belegte Fakten zum Schreiben: `docs/case-studies/`.
 ```
 content/              Yanniks Texte (MDX)
 public/2001/          yannikwuenker.de, Stand 2001 (statisch, unter /2001)
-src/app/              Routen: /, /projekte/[slug], @modal (Case Study als Fenster), Impressum, Datenschutz
+public/zeitmaschine/  Screenshots der früheren Homepages (AVIF) für die Zeitmaschine
+src/app/              Routen: /, /projekte/[slug], @modal (Case Study als Fenster), /zeitmaschine, Impressum, Datenschutz
 src/components/os/    OS: Fenster, schwebende Fenster, Menüleiste, Dock, Katze, Apps, Zustand
 src/components/desktop/  die Schreibtische: Start, Arbeit, Dateien (Finder), Über mich
 src/components/content/  Case Study, Rechtstexte, MDX-Platzhalter
