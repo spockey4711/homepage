@@ -1,6 +1,6 @@
 # ywOS mobil: Feinplanung
 
-Stand 2026-11-28. Grundlage: `docs/MOBIL.md` (4b, 4c, 6), Prototyp A `prototypes/mobil/oberflaeche/`, aus `prototypes/mobil/anmeldung/` nur "Wohin?"-Suche und Login-Optik. Status: Plan, Fragen in Abschnitt 11 offen.
+Stand 2026-11-28. Grundlage: `docs/MOBIL.md` (4b, 4c, 6), Prototyp A `prototypes/mobil/oberflaeche/`, aus `prototypes/mobil/anmeldung/` nur "Wohin?"-Suche und Login-Optik. Status: Plan, Annahmen in Abschnitt 11 bestätigt.
 
 Kurzfassung:
 - Mobil bekommt **keine zweite Seite**. Ein DOM für alle Inhalte, die Mobil-Shell ordnet per CSS neu an und ergänzt wenige kleine "Mobil-Slots".
@@ -22,7 +22,17 @@ Kurzfassung:
 | Zurück ohne Gesten | jede Ansicht hat sichtbaren Zurück/Schließen-Knopf, Browser- und System-Zurück schließen sie | Playwright |
 | Performance | Lighthouse mobil: LCP <= 2,5 s, CLS <= 0,05, TBT <= 200 ms, INP <= 200 ms, Mobil-JS zusätzlich <= 15 KB gz | Lighthouse, `next build` |
 
-Baseline wird in Task 0 gemessen (Prototyp A und Zwischenstand auf `feat/nextjs-app`).
+**Baseline** (Task 0, 28.11., Chromium mit Touch, `?zeit=12:00`, `document.documentElement.scrollHeight` und Höhe je Abschnitt in px):
+
+| Stand | Viewport | Seite | Start | Arbeit | Finder | Über mich + Kontakt | Ende/Fußzeile |
+|---|---|---|---|---|---|---|---|
+| Prototyp A | 390 x 844 | 6.003 | 694 | 2.190 | 860 | 1.412 + 455 | 309 + 69 |
+| Prototyp A | 820 x 1180 | 4.712 | 820 | 1.296 | 880 | 848 + 475 | 309 + 69 |
+| `feat/nextjs-app` | 390 x 844 | 6.177 | 1.292 | 2.085 | 1.260 | 1.311 | 194 |
+| `feat/nextjs-app` | 360 x 640 | 6.257 | 1.325 | 2.062 | 1.281 | 1.359 | 194 |
+| `feat/nextjs-app` | 820 x 1180 | 6.868 | 1.242 | 3.056 | 1.218 | 1.151 | 165 |
+
+Auf `feat/nextjs-app` liegt Kontakt im Abschnitt Über mich, der Papierkorb im Start-Bereich. Kein horizontaler Scroll in allen fünf Messungen. Bis 4.200 px fehlen bei 390 px also ca. 2.000 px.
 
 ## 2. Abschnitte in Reihenfolge (390 x 844)
 

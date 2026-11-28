@@ -1,0 +1,63 @@
+# 0005 Mobil-Oberfläche: ein DOM, Pille statt Menüleiste und Dock
+
+Status: angenommen, 2026-11-28
+
+Grundlage: `docs/MOBIL.md` (Entscheidung für Konzept A "Oberfläche" plus "Wohin?" und
+Ladescreen aus C), Feinplanung `docs/MOBIL-FEINPLANUNG.md`, Prototyp
+`prototypes/mobil/oberflaeche/`. Ersetzt die Zwischenlösung der Mobil-Shell aus ADR 0002
+(Homescreen plus Kartenstapel), nicht die Shell-Architektur selbst.
+
+## Kontext
+
+Die Zwischenlösung stapelt die Desktop-Inhalte untereinander (ca. 6.200 px bei 390 px
+Breite, Messung in der Feinplanung, Abschnitt 1) und zeigt Menüleiste und Dock wie am
+Desktop. Mobil soll dieselbe Designsprache haben, aber die Bedienlogik eines Telefons:
+kurze Seite, Navigation im Daumenbereich, Zurück ohne Gesten.
+
+## Entscheidung
+
+1. **Ein DOM für alle Inhalte.** Startseite, Abschnitte (`#start`, `#arbeit`, `#dateien`,
+   `#ueber`, `#kontakt`) und Fenster werden genau einmal gerendert. Die Mobil-Shell ordnet
+   sie per CSS neu an. Wo mobil etwas fehlt, kommen kleine Mobil-Slots (`only-mobile`, ohne
+   IDs und Überschriften, je unter 1 KB) dazu.
+   Regel: **keine Verzweigung im JSX nach Shell für sichtbaren Inhalt.** Verhalten nach dem
+   Mount fragt `useShellCapabilities()`.
+2. **Breakpoint** Desktop ab `(min-width: 1024px) and (min-height: 600px)`, sonst Mobil,
+   ab 600 px Breite zweispaltig. `SHELL_MEDIA` in `src/shells/config.ts` ist die einzige
+   Quelle, ein Unit-Test vergleicht die `@media`-Köpfe beider `shell.css` damit.
+3. **Navigation:** mobil keine Menüleiste und kein Dock, nur die ywOS-Pille unten. Sie
+   öffnet "Wohin?" als natives `<dialog>` mit Live-Suche (`src/lib/search/`, Index
+   serverseitig gebaut).
+4. **History-Layer:** Panel, Sheets und die mobile Case Study legen einen History-Eintrag an
+   (`useHistoryLayer`), Browser- und System-Zurück schließen sie. Neue Fähigkeiten
+   `modalWindows`, `historyLayers`, `catPerchMinWidth` in `ShellCapabilities`.
+5. **Case Study** bleibt bei den Routen aus ADR 0001. Mobil Vollbild und modal, Aufziehen
+   aus der Karte per `clip-path` und CSS-Variablen statt React `<ViewTransition>` (geteilte
+   Namen greifen beim Intercept nicht, die Karte bleibt gemountet).
+6. **Ladescreen** nur mobil, nur beim Erstaufruf von `/` von außen. Entscheidung im
+   `<head>`-Skript (`shouldBoot`, serialisiert wie `phaseBootScript`), reine CSS-Animation
+   von höchstens 1 s, kein Speicher (weder Cookie noch Web Storage), Markup immer
+   server-gerendert und standardmäßig unsichtbar.
+7. **Glas-Budget:** höchstens 3 gleichzeitig sichtbare Elemente mit `backdrop-filter`,
+   mitscrollende Karten mit deckendem `--glass-card`, Tapete mobil ohne `filter: blur`.
+
+## Begründung
+
+- Doppeltes Rendern (eine Seite pro Shell) hätte doppelte IDs, zwei h1, doppelte
+  Fenster-Registrierung und doppelte Bilder bedeutet. Rein clientseitige Auswahl der
+  Startseite würde beim Hydrieren springen. CSS-Umordnung plus kleine Slots vermeidet beides.
+- 1024 x 600 statt 960 bzw. 1024 x 700: iPad quer (1180 x 760) und Laptops mit 1366 x 768
+  (ca. 630 px Viewport) sollen die Desktop-Oberfläche bekommen, iPad hoch (820) nicht.
+- Natives `<dialog>` liefert Fokusfalle, inerten Hintergrund und Escape ohne eigene Logik.
+- Ein Ladescreen ohne Speicher braucht nach § 25 TDDDG keine Einwilligung.
+
+## Folgen
+
+- Desktop-Elemente, die mobil nicht passen (Desktop-Icons, Fensterknöpfe, Menüleiste,
+  Dock), bleiben im DOM und werden in der Mobil-Media-Query ausgeblendet.
+- Der `SheetStack` der Zwischenlösung entfällt.
+- E2E-Tests bekommen eigene Projekte für die Grenzfälle (Feinplanung, Abschnitt 10).
+
+## Abweichungen vom Plan
+
+Werden hier mit Begründung nachgetragen, sobald die Umsetzung vom Plan abweicht.
