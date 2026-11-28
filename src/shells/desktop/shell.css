@@ -1,0 +1,307 @@
+/* Desktop shell: the actual OS. Desktops ("spaces") on the wallpaper with overlapping,
+ * draggable windows, menu bar on top, dock at the bottom. Source: prototypes/yw-os.
+ */
+.shell-desktop,
+.shell-mobile {
+  display: contents;
+}
+
+@media (min-width: 960px) {
+  .shell-mobile {
+    display: none;
+  }
+
+  :root {
+    --bar-h: 38px;
+  }
+  .menubar {
+    padding: 0 var(--sp-3) 0 var(--sp-4);
+  }
+  .mb-space {
+    display: inline;
+  }
+  .mb-load-txt {
+    display: inline;
+  }
+  .mb-load-txt b {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .space {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--sp-5);
+    align-content: start;
+    padding: calc(var(--bar-h) + var(--sp-12)) clamp(var(--sp-8), 5vw, 96px)
+      var(--sp-16);
+  }
+  .space:not(.space-start) {
+    padding: var(--sp-16) clamp(var(--sp-8), 5vw, 96px);
+  }
+  .sheet-grab {
+    display: none;
+  }
+  .space-h {
+    grid-column: 1 / -1;
+    font-size: clamp(3.5rem, 6.2vw, 6rem);
+    letter-spacing: -0.04em;
+    margin-bottom: var(--sp-8);
+    color: var(--ink);
+  }
+
+  .win-bar {
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .win.is-dragging .win-bar {
+    cursor: grabbing;
+  }
+  .win.is-dragging {
+    transition: none;
+  }
+  .win-bar a,
+  .win-bar button {
+    cursor: pointer;
+  }
+
+  /* Start */
+  .space-start {
+    min-height: 100svh;
+    grid-template-rows: 1fr auto auto 1fr;
+    padding-bottom: 120px;
+  }
+  .win-welcome {
+    grid-column: 1 / span 7;
+    grid-row: 2 / span 2;
+    align-self: start;
+  }
+  .win-welcome .win-body {
+    padding: var(--sp-10) var(--sp-10) var(--sp-8);
+  }
+  .name {
+    font-size: clamp(4.5rem, 8.4vw, 8rem);
+  }
+  .facts {
+    font-size: 1.1875rem;
+  }
+  .win-monitor {
+    grid-column: 8 / span 3;
+    grid-row: 3;
+    align-self: start;
+    margin-left: calc(var(--sp-10) * -1);
+    margin-top: calc(var(--sp-16) * -1);
+  }
+  .icons {
+    position: absolute;
+    right: clamp(16px, 2.2vw, 40px);
+    top: calc(var(--bar-h) + var(--sp-6));
+    bottom: 112px;
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-3);
+    width: 104px;
+  }
+  .icon-trash-li {
+    margin-top: auto;
+  }
+  .icon-l {
+    font-size: 0.8125rem;
+  }
+
+  /* Arbeit: ein Raster wie im abgenommenen Prototyp (dort griffen die Versatz-Margins wegen
+     .space .win { margin: 0 } nie). Überlappen entsteht erst durch Ziehen. */
+  .space-work {
+    row-gap: 0;
+  }
+  .win-proj {
+    align-self: start;
+  }
+  .p-fuelivo {
+    grid-column: 1 / span 7;
+    grid-row: 2;
+  }
+  .p-fuelivo .shot {
+    aspect-ratio: 16 / 8.6;
+  }
+  .p-devbp {
+    grid-column: 8 / span 5;
+    grid-row: 2;
+  }
+  .p-hockey {
+    grid-column: 2 / span 5;
+    grid-row: 3;
+  }
+  .p-micropad {
+    grid-column: 8 / span 5;
+    grid-row: 3;
+  }
+  .win-proj .win-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Dateien */
+  .win-finder {
+    grid-column: 2 / span 10;
+  }
+  .finder-body {
+    padding: 0;
+  }
+  .finder {
+    grid-template-columns: 190px minmax(0, 1fr);
+    gap: 0;
+  }
+  .f-side {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    gap: 2px;
+    padding: var(--sp-4) var(--sp-3);
+    border-right: 1px solid var(--line);
+    align-self: stretch;
+  }
+  .f-side .f-btn {
+    border: 0;
+    width: 100%;
+  }
+  .f-n {
+    margin-left: auto;
+  }
+  .f-main {
+    padding: var(--sp-3) var(--sp-6) var(--sp-6);
+  }
+  .f-head,
+  .f-list li {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.3fr) 4em 9.5em;
+    grid-template-areas: "name stack year flag";
+    column-gap: var(--sp-4);
+    align-items: baseline;
+  }
+  .f-head {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--ink-2);
+    padding: var(--sp-2) 0;
+  }
+  .f-group {
+    margin-top: var(--sp-6);
+  }
+  .f-list li {
+    padding: 7px 0;
+  }
+  .f-year {
+    text-align: left;
+  }
+
+  /* Über mich */
+  .win-about {
+    grid-column: 1 / span 7;
+    grid-row: 2;
+  }
+  .win-contact {
+    grid-column: 8 / span 4;
+    grid-row: 2;
+    align-self: start;
+    margin-top: 140px;
+    margin-left: calc(var(--sp-10) * -1);
+  }
+  .win-about .win-body {
+    padding: var(--sp-6) var(--sp-8) var(--sp-8);
+  }
+  .cv li {
+    grid-template-columns: 7.5em minmax(0, 1fr);
+    column-gap: var(--sp-4);
+  }
+  .cv-t {
+    grid-row: span 2;
+  }
+
+  .foot {
+    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(20px);
+    background: var(--glass);
+    border-top: 1px solid var(--glass-edge);
+    padding: var(--sp-6) clamp(var(--sp-8), 5vw, 96px) 120px;
+  }
+
+  /* Dock */
+  .dock {
+    left: 50%;
+    translate: -50% 0;
+    bottom: var(--sp-4);
+    padding: 8px 10px;
+    border-radius: 26px;
+  }
+  .dock ul {
+    display: flex;
+    gap: 6px;
+  }
+  .d-app {
+    padding: 4px 4px 10px;
+  }
+  .d-app .ico-s {
+    width: 50px;
+    height: 50px;
+    transition: transform var(--dur-2) var(--ease-out);
+  }
+  .d-app .ico-s svg {
+    width: 25px;
+    height: 25px;
+  }
+  .d-app:hover .ico-s,
+  .d-app:focus-visible .ico-s {
+    transform: translateY(-8px) scale(1.12);
+  }
+  .d-app:hover .d-count,
+  .d-app:focus-visible .d-count {
+    transform: translateY(-8px);
+  }
+  .d-count {
+    transition: transform var(--dur-2) var(--ease-out);
+  }
+  .d-l {
+    position: absolute;
+    bottom: calc(100% + 14px);
+    left: 50%;
+    translate: -50% 4px;
+    padding: 3px 10px;
+    border-radius: 8px;
+    background: var(--glass-strong);
+    border: 1px solid var(--glass-edge);
+    box-shadow: 0 6px 14px -6px var(--shadow-c);
+    font-size: 0.8125rem;
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      opacity var(--dur-1) var(--ease-out),
+      translate var(--dur-1) var(--ease-out);
+  }
+  .d-app:hover .d-l,
+  .d-app:focus-visible .d-l {
+    opacity: 1;
+    translate: -50% 0;
+    transition-delay: 0ms;
+  }
+  .d-app:focus-visible {
+    outline-offset: 0;
+  }
+  .d-app::after {
+    bottom: 2px;
+  }
+
+  .case-page {
+    padding: calc(var(--bar-h) + var(--sp-12)) clamp(var(--sp-8), 5vw, 96px)
+      140px;
+  }
+}
+
+@media (min-width: 960px) and (max-width: 1180px) {
+  .win-welcome {
+    grid-column: 1 / span 8;
+  }
+  .win-monitor {
+    grid-column: 8 / span 4;
+    margin-left: 0;
+  }
+}

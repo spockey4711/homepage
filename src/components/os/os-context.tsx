@@ -1,0 +1,250 @@
+"use client";
+
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useReducer,
+  useRef,
+  useState,
+  type ReactNode,
+  type RefObject,
+} from "react";
+
+import {
+  initialWmState,
+  nextDockTarget,
+  wmReducer,
+  type DockGroup,
+  type WindowSpec,
+  type WmState,
+} from "@/lib/os/windows";
+import {
+  cologneClock,
+  type Phase,
+  type SunTimes,
+} from "@/lib/time/cologne-clock";
+
+/* ------------------------------------------------------------------ window manager */
+
+export interface WmApi {
+  state: WmState;
+  register(spec: WindowSpec, el: HTMLElement | null): void;
+  unregister(id: string): void;
+  front(id: string): void;
+  move(id: string, dx: number, dy: number): void;
+  shade(id: string, open?: boolean): void;
+  reset(): void;
+  /** Applies a dock click and returns the element of the window it raised. */
+  dock(group: DockGroup): HTMLElement | null;
+  element(id: string): HTMLElement | null;
+  /** Latest state without subscribing, for event handlers. */
+  stateRef: RefObject<WmState>;
+}
+
+const WmContext = createContext<WmApi | null>(null);
+
+/* ------------------------------------------------------------------ time of day */
+
+export interface OsTime {
+  /** null until mounted: the server does not know the visitor's clock. */
+  minute: number | null;
+  realMinute: number | null;
+  phase: Phase | null;
+  sun: SunTimes | null;
+  dayLabel: string;
+  override: number | null;
+  setOverride(min: number | null): void;
+}
+
+const TimeContext = createContext<OsTime | null>(null);
+
+/* ------------------------------------------------------------------ cat, apps, space */
+
+export type AppId = "trash" | "browser" | "system";
+
+export interface OsShell {
+  catOn: string;
+  /** Moves the cat to another window; `from` is where it jumped off, for the animation. */
+  moveCat(to: string, from: DOMRect | null): void;
+  catFromRef: RefObject<DOMRect | null>;
+  openApps: readonly AppId[];
+  openApp(id: AppId, opener?: HTMLElement | null): void;
+  closeApp(id: AppId): void;
+  spaceLabel: string;
+  setSpaceLabel(label: string): void;
+  currentGroup: DockGroup | null;
+  setCurrentGroup(group: DockGroup | null): void;
+}
+
+const ShellContext = createContext<OsShell | null>(null);
+
+function readZeit(): number | null {
+  if (typeof window === "undefined") return null;
+  return cologneClock.parseZeit(window.location.search);
+}
+
+export function OsProvider({ children }: { children: ReactNode }) {
+  /* window manager */
+  const [state, dispatch] = useReducer(wmReducer, initialWmState);
+  const stateRef = useRef(state);
+  useLayoutEffect(() => {
+    stateRef.current = state;
+  }, [state]);
+  const elements = useRef(new Map<string, HTMLElement>());
+
+  const register = useCallback((spec: WindowSpec, el: HTMLElement | null) => {
+    if (el) elements.current.set(spec.id, el);
+    dispatch({ type: "register", spec });
+  }, []);
+  const unregister = useCallback((id: string) => {
+    elements.current.delete(id);
+    dispatch({ type: "unregister", id });
+  }, []);
+  const front = useCallback(
+    (id: string) => dispatch({ type: "front", id }),
+    [],
+  );
+  const move = useCallback(
+    (id: string, dx: number, dy: number) =>
+      dispatch({ type: "move", id, dx, dy }),
+    [],
+  );
+  const shade = useCallback(
+    (id: string, open?: boolean) => dispatch({ type: "shade", id, open }),
+    [],
+  );
+  const reset = useCallback(() => dispatch({ type: "reset" }), []);
+  const element = useCallback(
+    (id: string) => elements.current.get(id) ?? null,
+    [],
+  );
+  const dock = useCallback((group: DockGroup) => {
+    const id = nextDockTarget(stateRef.current, group);
+    dispatch({ type: "dock", group });
+    return id ? (elements.current.get(id) ?? null) : null;
+  }, []);
+
+  const wm = useMemo<WmApi>(
+    () => ({
+      state,
+      register,
+      unregister,
+      front,
+      move,
+      shade,
+      reset,
+      dock,
+      element,
+      stateRef,
+    }),
+    [state, register, unregister, front, move, shade, reset, dock, element],
+  );
+
+  /* time of day */
+  const [override, setOverrideState] = useState<number | null>(null);
+  const [now, setNow] = useState<Date | null>(null);
+  useEffect(() => {
+    // Client-only values (URL, clock) are read after hydration on purpose.
+    /* eslint-disable react-hooks/set-state-in-effect */
+    setOverrideState(readZeit());
+    setNow(new Date());
+    /* eslint-enable react-hooks/set-state-in-effect */
+    const t = window.setInterval(() => setNow(new Date()), 15_000);
+    return () => window.clearInterval(t);
+  }, []);
+
+  const time = useMemo<OsTime>(() => {
+    if (!now) {
+      return {
+        minute: null,
+        realMinute: null,
+        phase: null,
+        sun: null,
+        dayLabel: "",
+        override,
+        setOverride: setOverrideState,
+      };
+    }
+    const day = cologneClock.cologneDay(now);
+    const sun = cologneClock.sunTimes(day);
+    const minute = override ?? day.min;
+    return {
+      minute,
+      realMinute: day.min,
+      phase: cologneClock.phaseFor(minute, sun),
+      sun,
+      dayLabel: day.label,
+      override,
+      setOverride: setOverrideState,
+    };
+  }, [now, override]);
+
+  useEffect(() => {
+    if (time.phase && document.documentElement.dataset.phase !== time.phase) {
+      document.documentElement.dataset.phase = time.phase;
+    }
+  }, [time.phase]);
+
+  /* shell */
+  const [catOn, setCatOn] = useState("welcome");
+  const catFromRef = useRef<DOMRect | null>(null);
+  const moveCat = useCallback((to: string, from: DOMRect | null) => {
+    catFromRef.current = from;
+    setCatOn(to);
+  }, []);
+
+  const [openApps, setOpenApps] = useState<readonly AppId[]>([]);
+  const openApp = useCallback(
+    (id: AppId) => {
+      setOpenApps((apps) => (apps.includes(id) ? apps : [...apps, id]));
+      // Already open: bring it forward instead of opening a second one.
+      if (stateRef.current.windows[id]) front(id);
+    },
+    [front],
+  );
+  const closeApp = useCallback(
+    (id: AppId) => setOpenApps((apps) => apps.filter((a) => a !== id)),
+    [],
+  );
+
+  const [spaceLabel, setSpaceLabel] = useState("Start");
+  const [currentGroup, setCurrentGroup] = useState<DockGroup | null>(null);
+
+  const shell = useMemo<OsShell>(
+    () => ({
+      catOn,
+      moveCat,
+      catFromRef,
+      openApps,
+      openApp,
+      closeApp,
+      spaceLabel,
+      setSpaceLabel,
+      currentGroup,
+      setCurrentGroup,
+    }),
+    [catOn, moveCat, openApps, openApp, closeApp, spaceLabel, currentGroup],
+  );
+
+  return (
+    <WmContext.Provider value={wm}>
+      <TimeContext.Provider value={time}>
+        <ShellContext.Provider value={shell}>{children}</ShellContext.Provider>
+      </TimeContext.Provider>
+    </WmContext.Provider>
+  );
+}
+
+function need<T>(value: T | null, name: string): T {
+  if (value === null)
+    throw new Error(`${name} must be used inside <OsProvider>`);
+  return value;
+}
+
+export const useWm = () => need(useContext(WmContext), "useWm");
+export const useOsTime = () => need(useContext(TimeContext), "useOsTime");
+export const useShell = () => need(useContext(ShellContext), "useShell");

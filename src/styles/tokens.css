@@ -1,0 +1,149 @@
+/* Design tokens, taken 1:1 from prototypes/yw-os/styles.css. Day is the default; data-phase on <html> switches. */
+/* ---------------------------------------------------------------- Tokens */
+:root {
+  --font-display:
+    var(--font-bricolage), "Bricolage Grotesque", ui-sans-serif, system-ui,
+    sans-serif;
+  --font-body:
+    var(--font-instrument), "Instrument Sans", ui-sans-serif, system-ui,
+    sans-serif;
+
+  /* Clay-Palette: bleibt über alle Tageszeiten gleich (Material, nicht Licht) */
+  --clay-coral: oklch(76% 0.13 40);
+  --clay-yellow: oklch(88% 0.12 92);
+  --clay-mint: oklch(84% 0.09 165);
+  --clay-blue: oklch(80% 0.08 255);
+  --clay-rose: oklch(80% 0.09 10);
+  --clay-sand: oklch(86% 0.05 75);
+  --clay-lilac: oklch(80% 0.08 305);
+  --clay-ink: oklch(42% 0.03 275);
+  --clay-hi: oklch(100% 0 0);
+  --clay-lo: oklch(22% 0.03 275);
+  --clay-glyph: oklch(26% 0.03 275);
+  --cat: oklch(25% 0.02 275);
+  --cat-eye: oklch(86% 0.15 95);
+
+  --st-aktiv: var(--clay-mint);
+  --st-pausiert: var(--clay-yellow);
+  --st-inaktiv: var(--clay-blue);
+  --st-archive: var(--clay-sand);
+  --st-deprecated: var(--clay-rose);
+  --st-uni: var(--clay-lilac);
+
+  /* Tageszeit: Tag (Default ohne JS) */
+  --wall-base: oklch(93% 0.03 78);
+  --blob-1: oklch(80% 0.145 46);
+  --blob-2: oklch(76% 0.115 262);
+  --blob-3: oklch(91% 0.125 96);
+  --blob-4: oklch(84% 0.095 168);
+  --star: oklch(100% 0 0 / 0);
+  --grain-o: 0.28;
+
+  --ink: oklch(23% 0.025 275);
+  --ink-2: oklch(40% 0.025 275);
+  --line: oklch(30% 0.03 275 / 0.12);
+  --glass: oklch(98% 0.012 80 / 0.62);
+  --glass-strong: oklch(98.5% 0.01 80 / 0.86);
+  --glass-edge: oklch(100% 0 0 / 0.75);
+  --glass-hi: oklch(100% 0 0 / 0.9);
+  --card: oklch(99% 0.008 80 / 0.72);
+  --shadow-c: oklch(32% 0.06 285 / 0.2);
+  --link: oklch(47% 0.15 38);
+  --focus: oklch(48% 0.2 265);
+  --focus-halo: oklch(100% 0 0 / 0.9);
+  --ph-bg: oklch(95% 0.07 98 / 0.85);
+  --ph-edge: oklch(62% 0.12 80);
+  --ph-ink: oklch(40% 0.08 70);
+  --graph: oklch(60% 0.16 40);
+  --live: oklch(52% 0.13 160);
+  --bar-track: oklch(30% 0.03 275 / 0.1);
+  --render-bg: oklch(95.5% 0.003 100);
+  --light-chip: oklch(99% 0 0 / 0.85);
+  --light-chip-ink: oklch(23% 0.025 275);
+  --light-chip-edge: oklch(30% 0.03 275 / 0.15);
+  --light-chip-on: oklch(98% 0 0);
+  --gloss: oklch(100% 0 0 / 0.5);
+  --gloss-lo: oklch(20% 0.03 275 / 0.3);
+  --sky-night: oklch(30% 0.08 275);
+  --sky-dawn: oklch(80% 0.1 15);
+  --sky-day: oklch(88% 0.11 92);
+  --sky-dusk: oklch(70% 0.16 40);
+
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+  --sp-10: 40px;
+  --sp-12: 48px;
+  --sp-16: 64px;
+  --r-s: 10px;
+  --r-m: 16px;
+  --r-l: 22px;
+  --r-xl: 28px;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-in: cubic-bezier(0.5, 0, 0.75, 0);
+  --ease-in-out: cubic-bezier(0.6, 0, 0.2, 1);
+  --dur-1: 140ms;
+  --dur-2: 240ms;
+  --dur-3: 600ms;
+  --dur-wall: 2400ms;
+  --bar-h: 44px;
+  color-scheme: light;
+}
+
+:root[data-phase="dawn"] {
+  --wall-base: oklch(90% 0.04 20);
+  --blob-1: oklch(83% 0.09 15);
+  --blob-2: oklch(78% 0.08 300);
+  --blob-3: oklch(90% 0.08 70);
+  --blob-4: oklch(84% 0.06 230);
+}
+:root[data-phase="dusk"] {
+  --wall-base: oklch(80% 0.07 45);
+  --blob-1: oklch(72% 0.16 40);
+  --blob-2: oklch(58% 0.12 300);
+  --blob-3: oklch(84% 0.13 75);
+  --blob-4: oklch(68% 0.13 10);
+  --glass: oklch(97% 0.015 60 / 0.66);
+}
+:root[data-phase="night"] {
+  color-scheme: dark;
+  --wall-base: oklch(20% 0.035 272);
+  --blob-1: oklch(36% 0.11 278);
+  --blob-2: oklch(40% 0.07 205);
+  --blob-3: oklch(52% 0.11 62);
+  --blob-4: oklch(30% 0.09 325);
+  --star: oklch(95% 0.03 90 / 0.85);
+  --grain-o: 0.3;
+  --ink: oklch(95% 0.01 270);
+  --ink-2: oklch(80% 0.02 270);
+  --line: oklch(100% 0 0 / 0.1);
+  --glass: oklch(25% 0.03 272 / 0.6);
+  --glass-strong: oklch(24% 0.03 272 / 0.86);
+  --glass-edge: oklch(100% 0 0 / 0.13);
+  --glass-hi: oklch(100% 0 0 / 0.16);
+  --card: oklch(28% 0.03 272 / 0.7);
+  --shadow-c: oklch(5% 0.02 272 / 0.55);
+  --link: oklch(82% 0.11 62);
+  --focus: oklch(85% 0.15 90);
+  --focus-halo: oklch(15% 0.03 272 / 0.9);
+  --ph-bg: oklch(40% 0.06 85 / 0.45);
+  --ph-edge: oklch(78% 0.11 85);
+  --ph-ink: oklch(90% 0.08 90);
+  --graph: oklch(78% 0.13 62);
+  --live: oklch(80% 0.12 160);
+  --bar-track: oklch(100% 0 0 / 0.1);
+}
+
+/* Layers. The desk (all windows, including floating ones) is one isolated stacking
+   context below the menu bar and the dock, so no window can ever cover the dock. */
+:root {
+  --z-desk: 1;
+  --z-menubar: 40;
+  --z-pop: 45;
+  --z-dock: 50;
+  --z-skip: 100;
+}

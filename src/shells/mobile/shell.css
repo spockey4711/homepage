@@ -1,0 +1,97 @@
+/* Mobile shell: homescreen with app icons, then the desktops as a stack of sheets.
+ * Taken over from the prototype as is; the mobile shell gets redesigned separately
+ * (docs/adr/0002-shells-pro-formfaktor.md, docs/OFFENE-PUNKTE.md "Mobil").
+ */
+@media (max-width: 959.98px) {
+  .shell-desktop {
+    display: none;
+  }
+
+  /* Start = homescreen */
+  .space-start {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-5);
+    padding: calc(var(--bar-h) + var(--sp-10)) var(--sp-4) var(--sp-8);
+  }
+  .win-welcome {
+    order: 1;
+  }
+  .icons {
+    order: 2;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--sp-4) var(--sp-1);
+  }
+  .win-monitor {
+    order: 3;
+  }
+
+  /* Kartenstapel: Schreibtische kleben übereinander am oberen Rand */
+  .space:not(.space-start) {
+    position: sticky;
+    top: var(--stick, var(--bar-h));
+    margin-top: var(--sp-3);
+    padding: var(--sp-3) var(--sp-4) var(--sp-10);
+    border-radius: var(--r-xl) var(--r-xl) 0 0;
+    background: var(--glass-strong);
+    border: 1px solid var(--glass-edge);
+    border-bottom: 0;
+    -webkit-backdrop-filter: blur(26px) saturate(1.5);
+    backdrop-filter: blur(26px) saturate(1.5);
+    box-shadow:
+      inset 0 1px 0 var(--glass-hi),
+      0 -18px 40px -24px var(--shadow-c);
+  }
+  .sheet-grab {
+    width: 40px;
+    height: 5px;
+    margin: 0 auto var(--sp-4);
+    border-radius: 99px;
+    background: var(--line);
+  }
+  .space:not(.space-start) .win {
+    margin-bottom: var(--sp-4);
+    background: var(--card);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow:
+      inset 0 1px 0 var(--glass-hi),
+      0 10px 24px -16px var(--shadow-c);
+  }
+  .space:not(.space-start) .grip {
+    opacity: 0;
+  }
+
+  /* Fenster lassen sich mobil nicht ziehen */
+  .win {
+    translate: none;
+  }
+
+  /* Schwebende Fenster füllen den Bildschirm zwischen Menüleiste und Dock */
+  .fwin {
+    left: var(--sp-2);
+    right: var(--sp-2);
+    width: auto;
+    top: calc(var(--bar-h) + var(--sp-2));
+    max-height: calc(
+      100svh - var(--bar-h) - 108px - env(safe-area-inset-bottom)
+    );
+    translate: none;
+  }
+
+  /* Dock: Leiste über die ganze Breite */
+  .dock {
+    left: var(--sp-3);
+    right: var(--sp-3);
+    bottom: calc(var(--sp-3) + env(safe-area-inset-bottom));
+  }
+  .d-count {
+    top: 0;
+    right: calc(50% - 30px);
+  }
+
+  .case-page {
+    padding: calc(var(--bar-h) + var(--sp-6)) var(--sp-3) var(--sp-10);
+  }
+}

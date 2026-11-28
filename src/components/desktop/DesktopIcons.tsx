@@ -1,0 +1,99 @@
+import Image from "next/image";
+import type { CSSProperties } from "react";
+
+import { Glyph, type IconName } from "@/components/os/icons";
+import { contact } from "@/config/site";
+import { trashItems } from "@/content/profile";
+import { fuelivoAppIcon } from "@/content/projects";
+
+import { AppLauncher } from "./AppLauncher";
+
+function Clay({
+  name,
+  color,
+  ink = false,
+}: {
+  name: IconName;
+  color: string;
+  ink?: boolean;
+}) {
+  return (
+    <span
+      className={ink ? "ico ico-ink" : "ico"}
+      style={{ "--c": `var(--clay-${color})` } as CSSProperties}
+    >
+      <Glyph name={name} />
+    </span>
+  );
+}
+
+/** Desktop icons (desktop shell: column on the right; mobile shell: homescreen apps). */
+export function DesktopIcons() {
+  return (
+    <ul className="icons" aria-label="Schnellzugriff">
+      <li>
+        <a className="icon" href={contact.cv.href ?? "#kontakt"}>
+          <Clay name="cv" color="rose" />
+          <span className="icon-l">Lebenslauf</span>
+        </a>
+      </li>
+      <li>
+        <a className="icon" href={contact.github.href}>
+          <Clay name="github" color="ink" ink />
+          <span className="icon-l">GitHub</span>
+        </a>
+      </li>
+      <li>
+        <a className="icon" href={contact.linkedin.href}>
+          <Clay name="linkedin" color="blue" />
+          <span className="icon-l">LinkedIn</span>
+        </a>
+      </li>
+      <li>
+        <a className="icon" href="https://fuelivo.de">
+          <span className="ico ico-img">
+            <Image
+              src={fuelivoAppIcon}
+              alt=""
+              width={60}
+              height={60}
+              sizes="60px"
+            />
+          </span>
+          <span className="icon-l">Fuelivo</span>
+        </a>
+      </li>
+      <li>
+        <AppLauncher
+          app="browser"
+          label="Browser, yannikwuenker.de im Stand von 2001"
+        >
+          <Clay name="browser" color="lilac" />
+          <span className="icon-l" aria-hidden="true">
+            Browser
+          </span>
+        </AppLauncher>
+      </li>
+      <li className="icon-trash-li">
+        <AppLauncher
+          app="trash"
+          label={`Papierkorb, ${trashItems.length} Objekte`}
+          className="icon-trash"
+        >
+          <span
+            className="ico"
+            style={{ "--c": "var(--clay-sand)" } as CSSProperties}
+          >
+            <Glyph name="trash" />
+            <span className="badge" aria-hidden="true">
+              {trashItems.length}
+            </span>
+          </span>
+          <span className="icon-l" aria-hidden="true">
+            Papierkorb
+          </span>
+        </AppLauncher>
+      </li>
+    </ul>
+  );
+}

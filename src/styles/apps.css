@@ -1,0 +1,267 @@
+/* OS apps in floating windows: trash, the 2001 browser, "Über dieses System". */
+
+/* Shake for floating windows: they position with translate, so shake with transform. */
+.fwin.is-denied {
+  animation: shake-t 420ms var(--ease-out);
+}
+@keyframes shake-t {
+  0%,
+  100% {
+    transform: none;
+  }
+  20% {
+    transform: translateX(-5px);
+  }
+  40% {
+    transform: translateX(4px);
+  }
+  60% {
+    transform: translateX(-3px);
+  }
+  80% {
+    transform: translateX(2px);
+  }
+}
+
+/* ---------------------------------------------------------------- Browser (Stand 2001) */
+.fwin-browser {
+  --fw: 1060px;
+  height: calc(100svh - var(--bar-h) - 132px);
+}
+.browser {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden !important;
+  --br-face: oklch(88% 0.008 260);
+  --br-hi: oklch(99% 0 0);
+  --br-lo: oklch(58% 0.012 260);
+  --br-ink: oklch(22% 0.02 260);
+  background: var(--br-face);
+  color: var(--br-ink);
+  border-radius: 0 0 var(--r-l) var(--r-l);
+  font-family: Verdana, Geneva, "DejaVu Sans", sans-serif;
+}
+.br-toolbar {
+  display: flex;
+  align-items: stretch;
+  gap: 2px;
+  padding: 4px 6px;
+  border-bottom: 1px solid var(--br-lo);
+  box-shadow: inset 0 -1px 0 var(--br-hi);
+}
+.br-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 64px;
+  padding: 4px 6px 3px;
+  border: 1px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: var(--br-ink);
+  font:
+    0.6875rem/1.2 Verdana,
+    Geneva,
+    sans-serif;
+  cursor: pointer;
+}
+.br-btn:hover {
+  border-color: var(--br-hi) var(--br-lo) var(--br-lo) var(--br-hi);
+}
+.br-btn:active {
+  border-color: var(--br-lo) var(--br-hi) var(--br-hi) var(--br-lo);
+  padding: 5px 5px 2px 7px;
+}
+.br-btn:focus-visible {
+  outline: 2px dotted var(--br-ink);
+  outline-offset: -4px;
+  box-shadow: none;
+  border-radius: 0;
+}
+.br-ico {
+  width: 20px;
+  height: 18px;
+  background: currentColor;
+}
+.br-back {
+  clip-path: polygon(
+    0 50%,
+    55% 0,
+    55% 30%,
+    100% 30%,
+    100% 70%,
+    55% 70%,
+    55% 100%
+  );
+  background: oklch(52% 0.12 150);
+}
+.br-fwd {
+  clip-path: polygon(100% 50%, 45% 0, 45% 30%, 0 30%, 0 70%, 45% 70%, 45% 100%);
+  background: oklch(52% 0.12 150);
+}
+.br-reload {
+  border-radius: 50%;
+  background: conic-gradient(oklch(55% 0.14 250) 0 300deg, transparent 300deg);
+  mask: radial-gradient(circle, transparent 4px, #000 5px);
+}
+.br-home {
+  clip-path: polygon(
+    50% 0,
+    100% 45%,
+    85% 45%,
+    85% 100%,
+    15% 100%,
+    15% 45%,
+    0 45%
+  );
+  background: oklch(60% 0.14 40);
+}
+.br-throbber {
+  margin-left: auto;
+  align-self: center;
+  position: relative;
+  width: 38px;
+  height: 38px;
+  border: 1px solid;
+  border-color: var(--br-lo) var(--br-hi) var(--br-hi) var(--br-lo);
+  background: oklch(30% 0.08 265);
+  overflow: hidden;
+}
+.br-throbber i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 22px;
+  height: 22px;
+  margin: -11px 0 0 -11px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 35% 35%,
+    oklch(80% 0.1 230),
+    oklch(45% 0.14 250) 70%
+  );
+  box-shadow: 0 0 0 2px oklch(85% 0.12 90 / 0.5);
+}
+.br-throbber i::after {
+  content: "";
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: oklch(95% 0.1 95);
+  left: 50%;
+  top: -6px;
+  transform-origin: 2px 17px;
+}
+.br-throbber.is-loading i::after {
+  animation: orbit 900ms linear infinite;
+}
+@keyframes orbit {
+  to {
+    rotate: 360deg;
+  }
+}
+.br-location {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  font-size: 0.75rem;
+  border-bottom: 1px solid var(--br-lo);
+  box-shadow: inset 0 -1px 0 var(--br-hi);
+}
+.br-loc-field {
+  flex: 1;
+  min-width: 0;
+  padding: 3px 6px;
+  background: var(--br-hi);
+  border: 1px solid;
+  border-color: var(--br-lo) var(--br-hi) var(--br-hi) var(--br-lo);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-family: "Courier New", monospace;
+}
+.br-out {
+  color: oklch(40% 0.2 264);
+  white-space: nowrap;
+}
+.br-view {
+  flex: 1;
+  min-height: 0;
+  margin: 4px;
+  border: 2px solid;
+  border-color: var(--br-lo) var(--br-hi) var(--br-hi) var(--br-lo);
+  background: #fff;
+}
+.br-view iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.br-status {
+  padding: 3px 8px 5px;
+  font-size: 0.6875rem;
+  border-top: 1px solid var(--br-hi);
+}
+
+/* ---------------------------------------------------------------- Über dieses System */
+.about-sys {
+  display: grid;
+  justify-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-8) var(--sp-6) var(--sp-6);
+  text-align: center;
+}
+.about-logo {
+  width: 84px;
+  height: 72px;
+  font-size: 1.75rem;
+  margin-bottom: var(--sp-2);
+  box-shadow:
+    inset 4px 4px 8px color-mix(in oklab, var(--c) 42%, var(--clay-hi)),
+    inset -5px -6px 10px color-mix(in oklab, var(--c) 70%, var(--clay-lo)),
+    0 10px 16px -8px var(--shadow-c);
+}
+.about-name {
+  font-family: var(--font-display);
+  font-size: 2.25rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  font-variation-settings:
+    "opsz" 96,
+    "wdth" 92;
+}
+.about-tag {
+  color: var(--ink-2);
+  font-size: 0.9375rem;
+}
+.about-specs {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  margin: var(--sp-4) 0;
+  font-size: 0.875rem;
+}
+.about-specs div {
+  display: grid;
+  grid-template-columns: 7em minmax(0, 1fr);
+  gap: var(--sp-3);
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+.about-specs dt {
+  color: var(--ink-2);
+  text-align: right;
+}
+.about-specs dd {
+  margin: 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}

@@ -1,0 +1,127 @@
+/* Case studies (full page and window) and the document pages (Impressum, Datenschutz). */
+
+.case-page {
+  min-height: 100svh;
+}
+.case-win {
+  max-width: 880px;
+  margin: 0 auto;
+}
+.case-win-s {
+  max-width: 560px;
+}
+.case-win .win-body {
+  padding: var(--sp-6) clamp(var(--sp-5), 4vw, var(--sp-10)) var(--sp-10);
+}
+
+.cs {
+  display: grid;
+  gap: var(--sp-5);
+}
+.cs-scroll .cs {
+  padding: var(--sp-6) clamp(var(--sp-5), 4vw, var(--sp-8)) var(--sp-8);
+}
+.cs-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(2.75rem, 7vw, 4.5rem);
+  line-height: 0.95;
+  letter-spacing: -0.035em;
+  font-variation-settings:
+    "opsz" 96,
+    "wdth" 90;
+}
+.cs-teaser {
+  font-size: 1.0625rem;
+}
+.cs-facts {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  font-size: 0.9375rem;
+}
+.cs-facts div {
+  display: grid;
+  grid-template-columns: 6.5em minmax(0, 1fr);
+  gap: var(--sp-3);
+  padding: var(--sp-2) 0;
+  border-bottom: 1px solid var(--line);
+}
+.cs-facts dt {
+  color: var(--ink-2);
+  font-size: 0.875rem;
+}
+.cs-facts dd {
+  margin: 0;
+  font-weight: 600;
+}
+.cs-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-4);
+}
+.cs-body {
+  display: grid;
+  gap: var(--sp-4);
+  max-width: 64ch;
+}
+.cs-body h2,
+.cs-body h3 {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  margin-top: var(--sp-4);
+}
+.cs-body h4 {
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+.cs-body p {
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+.cs-body .ph {
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.legal {
+  display: grid;
+  gap: var(--sp-3);
+}
+.legal h2 {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin-top: var(--sp-5);
+}
+.legal p,
+.legal li {
+  max-width: 68ch;
+}
+.legal section {
+  display: grid;
+  gap: var(--sp-2);
+}
+.legal address {
+  display: grid;
+  font-style: normal;
+}
+.legal ul {
+  display: grid;
+  gap: var(--sp-1);
+  padding-left: 1.2em;
+  list-style: disc;
+}
+.legal-intro {
+  font-size: 1.0625rem;
+  max-width: 60ch;
+  margin-top: var(--sp-2);
+}
+.legal-updated {
+  margin-top: var(--sp-6);
+  font-size: 0.875rem;
+  color: var(--ink-2);
+}

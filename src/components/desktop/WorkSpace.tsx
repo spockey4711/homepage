@@ -1,0 +1,66 @@
+import Link from "next/link";
+
+import { Text } from "@/components/content/Text";
+import { Window } from "@/components/os/Window";
+import { featuredProjects } from "@/content/projects";
+import { getAllCaseStudies } from "@/lib/content/mdx";
+
+import { ProjectShot } from "./ProjectShot";
+
+const SIZES = "(min-width: 960px) 50vw, 100vw";
+
+export async function WorkSpace() {
+  const studies = await getAllCaseStudies();
+  const teaser = new Map(studies.map((s) => [s.slug, s.meta.teaser]));
+  return (
+    <section
+      className="space space-work"
+      id="arbeit"
+      data-space="Arbeit"
+      data-group="arbeit"
+      aria-labelledby="arbeit-h"
+    >
+      <div className="sheet-grab" aria-hidden="true" />
+      <h2 className="space-h" id="arbeit-h">
+        Arbeit{" "}
+        <span className="space-n">{featuredProjects.length} Fenster</span>
+      </h2>
+      {featuredProjects.map((p, i) => (
+        <Window
+          key={p.slug}
+          id={p.slug}
+          group="arbeit"
+          order={i}
+          initialZ={p.initialZ}
+          title={p.name}
+          titleAs="h3"
+          meta={p.windowMeta}
+          className={`win-proj p-${p.layout}`}
+        >
+          <ProjectShot project={p} sizes={SIZES} />
+          <div className="proj-meta">
+            <ul className="tags" aria-label="Eckdaten">
+              {p.tags.map((t) => (
+                <li key={t} className={t === "live" ? "tag tag-live" : "tag"}>
+                  {t}
+                </li>
+              ))}
+            </ul>
+            <p className="stack">{p.stack}</p>
+            <Text>{teaser.get(p.slug) ?? "[2 Sätze zum Projekt, Yannik]"}</Text>
+            <p className="links">
+              {p.links.map((l) => (
+                <a key={l.href} href={l.href}>
+                  {l.label}
+                </a>
+              ))}
+              <Link href={`/projekte/${p.slug}`} scroll={false}>
+                Case Study<span className="sr-only"> {p.name}</span>
+              </Link>
+            </p>
+          </div>
+        </Window>
+      ))}
+    </section>
+  );
+}

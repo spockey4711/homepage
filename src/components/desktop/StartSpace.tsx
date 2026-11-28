@@ -1,0 +1,63 @@
+import { mdxComponents } from "@/components/content/mdx-components";
+import { Window } from "@/components/os/Window";
+import { site } from "@/config/site";
+import { chips, facts } from "@/content/profile";
+import { getPage } from "@/lib/content/mdx";
+import type { TrainingSummary } from "@/lib/training";
+
+import { DesktopIcons } from "./DesktopIcons";
+import { NameTitle } from "./NameTitle";
+import { SystemMonitor } from "./SystemMonitor";
+
+export async function StartSpace({
+  training,
+}: {
+  training: TrainingSummary | null;
+}) {
+  const Intro = await getPage("intro");
+  return (
+    <section
+      className="space space-start"
+      id="start"
+      data-space="Start"
+      data-group="start"
+      aria-labelledby="name-h"
+    >
+      <Window
+        id="welcome"
+        group="start"
+        order={0}
+        initialZ={5}
+        title="Willkommen"
+        titleAs="p"
+        ariaLabel="Willkommen"
+        className="win-welcome"
+      >
+        <div className="hello">
+          <NameTitle name={site.owner} id="name-h" />
+          <p className="facts">{facts}</p>
+          <div className="intro">
+            <Intro components={mdxComponents} />
+          </div>
+          <ul className="chips" aria-label="Kurzinfo">
+            {chips.map((c) => (
+              <li key={c.text} className={c.live ? "chip chip-live" : "chip"}>
+                {c.text}
+              </li>
+            ))}
+          </ul>
+          <div className="actions">
+            <a className="btn btn-clay" href="#arbeit">
+              Arbeit ansehen
+            </a>
+            <a className="btn btn-ghost" href="#kontakt">
+              Kontakt
+            </a>
+          </div>
+        </div>
+      </Window>
+      {training ? <SystemMonitor summary={training} /> : null}
+      <DesktopIcons />
+    </section>
+  );
+}
