@@ -1302,7 +1302,14 @@ span.ph {
     "opsz" 96,
     "wdth" 92;
 }
+/* The count sits on the bare wallpaper, where --ink-2 alone drops below AA over the
+ * orange blob (day, dawn, dusk). A backing like the start space's chips keeps it legible. */
 .space-n {
+  display: inline-block;
+  padding: var(--sp-1) var(--sp-3);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
   font-family: var(--font-body);
   font-size: 0.875rem;
   font-weight: 600;

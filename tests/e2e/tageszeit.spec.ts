@@ -53,6 +53,22 @@ async function expectNothingStored(page: Page) {
 
 const html = (page: Page) => page.locator("html");
 
+/** Resolves once every transition and finite animation (sheet, wallpaper) has ended. */
+async function transitionsDone(page: Page) {
+  await page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter(
+          (a) =>
+            a.effect?.getComputedTiming().iterations !== Infinity &&
+            (a instanceof CSSTransition || a instanceof CSSAnimation),
+        )
+        .map((a) => a.finished),
+    ),
+  );
+}
+
 const PHASES = ["dawn", "day", "dusk", "night"] as const satisfies Phase[];
 
 /** A ?zeit= value that lies in the given day phase in Cologne today. */
@@ -267,13 +283,35 @@ test.describe("contrast of the forced phases", { tag: "@mobile" }, () => {
         "data-phase",
         name === "Hell" ? "day" : "night",
       );
-      // Let the sheet finish rising and the phase transition settle.
-      await page.waitForTimeout(600);
-      const axe = new AxeBuilder({ page }).withRules(["color-contrast"]);
-      // On the desktop the popover only: axe misjudges the wallpaper's gradient behind
-      // headings far below it. The phone checks the whole page with the sheet open.
-      if (isDesktop()) axe.include(".pop:not([hidden])");
-      const result = await axe.analyze();
+      // Let the sheet finish rising and the wallpaper finish its 2.4 s phase change:
+      // mid-way axe reads the day ink against a still purple night blob.
+      await transitionsDone(page);
+      // The whole page with the popover or sheet open, wallpaper headings included.
+      const result = await new AxeBuilder({ page })
+        .withRules(["color-contrast"])
+        .analyze();
+      const found = result.violations.flatMap((v) =>
+        v.nodes.map((n) => `${n.target.join(" ")}: ${n.failureSummary}`),
+      );
+      expect(found).toEqual([]);
+    });
+  }
+});
+
+// The window count beside "Arbeit" and "Dateien" sits on the bare wallpaper. axe cannot
+// see that: it estimates the background behind it as the wallpaper's base colour (or gives
+// up because the blobs overlap it), so it passed the count even at 2.9:1 over the orange
+// blob. Pixel measurements are in the commit that gave the count its backing.
+test.describe("contrast on the desktop", { tag: "@mobile" }, () => {
+  for (const phase of PHASES) {
+    test(`AA on the whole page in the ${phase} phase`, async ({ page }) => {
+      test.skip(!isDesktop(), "the phone checks every phase in mobile-glass");
+      await page.goto(`/?zeit=${zeitIn(phase)}`);
+      await expect(html(page)).toHaveAttribute("data-phase", phase);
+      await transitionsDone(page);
+      const result = await new AxeBuilder({ page })
+        .withRules(["color-contrast"])
+        .analyze();
       const found = result.violations.flatMap((v) =>
         v.nodes.map((n) => `${n.target.join(" ")}: ${n.failureSummary}`),
       );
