@@ -236,3 +236,12 @@ kurze Seite, Navigation im Daumenbereich, Zurück ohne Gesten.
   "ywOS 1.0 · personal runtime" ist auch am Desktop ein Knopf, der "Über dieses System"
   öffnet. Knöpfe, die eine App öffnen, fokussieren sich beim Tippen selbst (Safari tut es
   nicht), damit der Fokus nach dem Schließen zurückfindet.
+- **Tapete mobil als Verläufe** (Task 14). Jeder Fleck ist ein `radial-gradient` seiner
+  Farbe, um 1,45 vergrößert, weil der Blur von 64 px jeden Kreis um rund 128 px weicher
+  ausdehnte; ohne Übergänge (unbewegt). Optisch kaum vom Blur zu unterscheiden.
+- **Glas-Fallbacks für beide Shells** (Task 14). Ohne `backdrop-filter` und bei
+  `prefers-reduced-transparency: reduce` werden `--glass` und `--glass-card` zu
+  `--glass-strong`; bei weniger Transparenz fällt jeder `backdrop-filter` weg. Die
+  Kontrastprüfung läuft mit `@axe-core/playwright` (neue Entwicklungsabhängigkeit) je
+  Tageszeit, die Zeiten für Morgen- und Abenddämmerung rechnet der Test aus den
+  Sonnenzeiten des Tages.

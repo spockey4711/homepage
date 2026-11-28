@@ -197,6 +197,18 @@ Mobil per CSS ausgeblendet (bleibt im DOM, Desktop unverändert): Desktop-Icons,
 - Fallbacks für fehlendes `backdrop-filter` und `prefers-reduced-transparency`, `-webkit-backdrop-filter` immer mitschreiben.
 - Messen: Chrome mit 4x CPU-Drosselung (< 5 % ausgelassene Frames, kein Long Task > 50 ms), Safari am echten iPhone.
 
+**Messung (Task 14, 28.11.):** Chromium headless, 390 x 844 bei 3x, Touch, CPU 4x gedrosselt,
+`Input.synthesizeScrollGesture` über 3.400 px hinunter und wieder hinauf (1.600 px/s), Frames
+per `requestAnimationFrame`, Long Tasks per `PerformanceObserver`. Ergebnis tags und nachts
+je zweimal: rund 580 Frames, 0 ausgelassen (0 %), längster Frame 17 ms, kein Long Task.
+Höchstens 2 Elemente mit `backdrop-filter` beim Scrollen (Uhr-Chip, Pille), mit offenem
+"Wohin?", Sheet oder Case Study höchstens 3 (`tests/e2e/mobile-glass.spec.ts`). Kontrast
+mit axe (`color-contrast`) in allen vier Tageszeiten ohne Verstoß. Dazu ein
+Performance-Trace in Chrome (chrome-devtools-axi, 390 x 844 bei 3x, CPU 4x): Seite in 4 s
+ganz hinunter und zurück gescrollt, 302 gezeichnete und 11 ausgelassene Frames (3,5 %,
+Ziel < 5 %), kein Long Task der Seite (der einzige über 50 ms ist der Start des
+Profilers selbst). Safari am echten iPhone steht aus (Task 17).
+
 ## 9. Barrierefreiheit
 
 - Landmarks: ein `main`, Pille in `nav`, `footer` mit Rechtslinks und Bereichsnavigation, Wohin als `dialog` mit `<search>`, Case Study mobil `role="dialog" aria-modal="true"`, Sheets als `dialog`.

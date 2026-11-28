@@ -1902,6 +1902,32 @@ span.ph {
   min-height: 1.5em;
 }
 
+/* ---------------------------------------------------------------- Glas ohne Blur
+ * Without backdrop-filter, or when the visitor asks for less transparency, glass turns
+ * into the denser --glass-strong, so text never sits on a busy, unblurred wallpaper. */
+@supports not (
+  (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
+) {
+  :root,
+  :root[data-phase] {
+    --glass: var(--glass-strong);
+    --glass-card: var(--glass-strong);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root,
+  :root[data-phase] {
+    --glass: var(--glass-strong);
+    --glass-card: var(--glass-strong);
+  }
+  *,
+  *::before,
+  *::after {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+}
+
 /* ---------------------------------------------------------------- Bewegung reduzieren */
 @media (prefers-reduced-motion: reduce) {
   html {

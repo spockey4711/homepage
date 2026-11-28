@@ -18,6 +18,41 @@
   html.is-locked {
     overflow: hidden;
   }
+
+  /* Wallpaper without filter: blur(64px), which phones repaint expensively under the
+   * moving page: each blob is a soft radial gradient of its colour, standing still
+   * (glass budget, docs/MOBIL-FEINPLANUNG.md, section 8). */
+  .blob {
+    --bc: var(--blob-1);
+    filter: none;
+    /* The blur spread each blob about 128 px beyond its circle. */
+    scale: 1.45;
+    background: radial-gradient(
+      closest-side,
+      var(--bc) 0%,
+      var(--bc) 42%,
+      color-mix(in oklab, var(--bc) 55%, transparent) 64%,
+      color-mix(in oklab, var(--bc) 18%, transparent) 84%,
+      transparent 100%
+    );
+    transition: none;
+  }
+  .b3,
+  .b6 {
+    --bc: var(--blob-2);
+  }
+  .b4,
+  .b7 {
+    --bc: var(--blob-3);
+  }
+  .b8,
+  .b9 {
+    --bc: var(--blob-4);
+  }
+  .b1 {
+    opacity: 0.75;
+    will-change: auto;
+  }
   /* Room for the pill below the last content. */
   .foot {
     padding-bottom: calc(var(--pill-h) + var(--safe-b) + var(--sp-8));
