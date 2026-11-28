@@ -148,6 +148,7 @@ export function MobileNav({ index, finderCount }: MobileNavProps) {
   const after = useRef<(() => void) | null>(null);
   const searchRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
+  const wasOpen = useRef(false);
   const layer = useHistoryLayer();
   const { isOpen } = layer;
   const [query, setQuery] = useState("");
@@ -171,6 +172,7 @@ export function MobileNav({ index, finderCount }: MobileNavProps) {
     if (!dialog) return;
     const root = document.documentElement;
     if (isOpen) {
+      wasOpen.current = true;
       if (!dialog.open) {
         dialog.showModal();
         root.classList.add("is-locked");
@@ -185,8 +187,11 @@ export function MobileNav({ index, finderCount }: MobileNavProps) {
       );
       return () => cancelAnimationFrame(frame);
     }
+    // Still closed since mount: nothing to finish (and no focus to move).
+    if (!wasOpen.current) return;
     dialog.classList.remove("is-shown");
     const finish = () => {
+      wasOpen.current = false;
       if (dialog.open) dialog.close();
       root.classList.remove("is-locked");
       setQuery("");

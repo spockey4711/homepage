@@ -30,6 +30,8 @@ test.describe("ywOS pill", { tag: "@mobile" }, () => {
     await expect(pill(page)).toHaveAccessibleName(
       "ywOS, Wohin? Aktuell: Start",
     );
+    // Loading the page leaves focus alone.
+    await expect(pill(page)).not.toBeFocused();
     const box = (await pill(page).boundingBox())!;
     const vh = page.viewportSize()!.height;
     expect(box.y + box.height / 2).toBeGreaterThanOrEqual(0.66 * vh);
