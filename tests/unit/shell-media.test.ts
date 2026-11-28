@@ -91,11 +91,16 @@ describe("shell media queries", () => {
       (Object.keys(SHELL_MEDIA) as ShellId[]).filter((id) =>
         matches(SHELL_MEDIA[id], w, h),
       );
+    // Collected and asserted once: 47,600 single expects took up to 9 s under load
+    // and ran into the 5 s test timeout.
+    const ambiguous: string[] = [];
     for (let w = 300; w <= 2000; w += 0.25) {
       for (const h of [390, 599, 599.5, 599.99, 600, 630, 900]) {
-        expect(at(w, h), `${w} x ${h}`).toHaveLength(1);
+        const shells = at(w, h);
+        if (shells.length !== 1) ambiguous.push(`${w} x ${h}: ${shells}`);
       }
     }
+    expect(ambiguous).toEqual([]);
     const devices: [string, number, number, ShellId][] = [
       ["iPhone", 390, 844, "mobile"],
       ["small Android", 360, 640, "mobile"],
