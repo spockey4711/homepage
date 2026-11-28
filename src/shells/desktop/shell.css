@@ -6,7 +6,7 @@
   display: contents;
 }
 
-@media (min-width: 960px) {
+@media (width >= 1024px) and (height >= 600px) {
   .shell-mobile {
     display: none;
   }
@@ -296,7 +296,7 @@
   }
 }
 
-@media (min-width: 960px) and (max-width: 1180px) {
+@media (width >= 1024px) and (height >= 600px) and (width <= 1180px) {
   .win-welcome {
     grid-column: 1 / span 8;
   }

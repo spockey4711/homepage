@@ -22,8 +22,8 @@ kurze Seite, Navigation im Daumenbereich, Zurück ohne Gesten.
    IDs und Überschriften, je unter 1 KB) dazu.
    Regel: **keine Verzweigung im JSX nach Shell für sichtbaren Inhalt.** Verhalten nach dem
    Mount fragt `useShellCapabilities()`.
-2. **Breakpoint** Desktop ab `(min-width: 1024px) and (min-height: 600px)`, sonst Mobil,
-   ab 600 px Breite zweispaltig. `SHELL_MEDIA` in `src/shells/config.ts` ist die einzige
+2. **Breakpoint** Desktop ab `(width >= 1024px) and (height >= 600px)`, sonst Mobil
+   (`(width < 1024px), (height < 600px)`), ab 600 px Breite zweispaltig. `SHELL_MEDIA` in `src/shells/config.ts` ist die einzige
    Quelle, ein Unit-Test vergleicht die `@media`-Köpfe beider `shell.css` damit.
 3. **Navigation:** mobil keine Menüleiste und kein Dock, nur die ywOS-Pille unten. Sie
    öffnet "Wohin?" als natives `<dialog>` mit Live-Suche (`src/lib/search/`, Index
@@ -60,4 +60,11 @@ kurze Seite, Navigation im Daumenbereich, Zurück ohne Gesten.
 
 ## Abweichungen vom Plan
 
-Werden hier mit Begründung nachgetragen, sobald die Umsetzung vom Plan abweicht.
+- **Range-Syntax statt `max-width: 1023.98px`** (Task 1). Der Plan nennt
+  `(max-width: 1023.98px), (max-height: 599.98px)`. Bei Browser-Zoom sind Viewports
+  gebrochen (z.B. 1023,99 px), dann griffe keine der beiden Shells. Range-Syntax
+  (`width < 1024px`) hat keine Lücke und läuft in allen Browsern aus Nexts
+  Standard-Browserliste (Chrome 104, Safari 16.4, Firefox 63). Gleiches gilt für den
+  Zweispalten-Schalter `(width >= 600px)`.
+- **Kein Playwright-Projekt `mobile-webkit` in Task 1.** WebKit ist lokal nicht
+  installiert; das Projekt kommt mit der Live-Suche (Task 6), wo das iOS-Verhalten zählt.

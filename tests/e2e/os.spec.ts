@@ -9,7 +9,9 @@ const mobileOnly = () =>
 
 /** The visible copy of the chrome (each shell renders its own, CSS hides the other). */
 function shell(page: Page): Locator {
-  return page.locator(`[data-shell="${test.info().project.name}"]`);
+  return page.locator(
+    `[data-shell="${String(test.info().project.metadata.shell)}"]`,
+  );
 }
 
 function dockLink(page: Page, group: string): Locator {

@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { ProjectShot } from "@/components/desktop/ProjectShot";
 import type { FeaturedProject } from "@/content/projects";
 import type { CaseStudy } from "@/lib/content/mdx";
+import { IMAGE_SIZES } from "@/shells/config";
 
 import { mdxComponents } from "./mdx-components";
 import { Text } from "./Text";
@@ -70,7 +71,7 @@ export function CaseStudyContent({
           ))}
         </ul>
       ) : null}
-      <ProjectShot project={project} sizes="(min-width: 960px) 820px, 100vw" />
+      <ProjectShot project={project} sizes={IMAGE_SIZES.caseStudy} />
       <div className="cs-body">
         <Body components={headings(sectionLevel)} />
       </div>

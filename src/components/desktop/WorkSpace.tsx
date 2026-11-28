@@ -4,10 +4,9 @@ import { Text } from "@/components/content/Text";
 import { Window } from "@/components/os/Window";
 import { featuredProjects } from "@/content/projects";
 import { getAllCaseStudies } from "@/lib/content/mdx";
+import { IMAGE_SIZES } from "@/shells/config";
 
 import { ProjectShot } from "./ProjectShot";
-
-const SIZES = "(min-width: 960px) 50vw, 100vw";
 
 export async function WorkSpace() {
   const studies = await getAllCaseStudies();
@@ -37,7 +36,7 @@ export async function WorkSpace() {
           meta={p.windowMeta}
           className={`win-proj p-${p.layout}`}
         >
-          <ProjectShot project={p} sizes={SIZES} />
+          <ProjectShot project={p} sizes={IMAGE_SIZES.work} />
           <div className="proj-meta">
             <ul className="tags" aria-label="Eckdaten">
               {p.tags.map((t) => (

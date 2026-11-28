@@ -1,10 +1,29 @@
 import type { ShellCapabilities, ShellId } from "./types";
 
-/** Media query per shell. Must mirror the @media blocks in src/shells/<id>/shell.css. */
+/**
+ * Media query per shell, the single source for the breakpoint (docs/adr/0005).
+ * Desktop needs room for overlapping windows: at least 1024 x 600 (iPad landscape and
+ * 1366 x 768 laptops with ~630 px of viewport get the desktop, iPad portrait does not).
+ * Every top-level @media in src/shells/<id>/shell.css starts with this head (desktop may
+ * narrow it with "and ...", mobile refines by nesting); tests/unit/shell-media.test.ts.
+ */
 export const SHELL_MEDIA: Record<ShellId, string> = {
-  desktop: "(min-width: 960px)",
-  mobile: "(max-width: 959.98px)",
+  desktop: "(width >= 1024px) and (height >= 600px)",
+  // Range syntax instead of max-width: 1023.98px, so fractional viewports (browser zoom)
+  // never fall into a gap where neither shell applies.
+  mobile: "(width < 1024px), (height < 600px)",
 };
+
+/** Inside the mobile shell: from this width the layout may use two columns. */
+export const MOBILE_WIDE_MEDIA = "(width >= 600px)";
+
+/** `sizes` for responsive images, derived from the shell breakpoint. */
+export const IMAGE_SIZES = {
+  /** Work window or card: half the desktop, full width on mobile. */
+  work: `${SHELL_MEDIA.desktop} 50vw, 100vw`,
+  /** Hero shot of a case study: fixed column on the desktop. */
+  caseStudy: `${SHELL_MEDIA.desktop} 820px, 100vw`,
+} as const;
 
 export const SHELL_CAPABILITIES: Record<ShellId, ShellCapabilities> = {
   desktop: { dragWindows: true, stacking: true },

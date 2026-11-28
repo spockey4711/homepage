@@ -2,7 +2,7 @@
  * Taken over from the prototype as is; the mobile shell gets redesigned separately
  * (docs/adr/0002-shells-pro-formfaktor.md, docs/OFFENE-PUNKTE.md "Mobil").
  */
-@media (max-width: 959.98px) {
+@media (width < 1024px), (height < 600px) {
   .shell-desktop {
     display: none;
   }

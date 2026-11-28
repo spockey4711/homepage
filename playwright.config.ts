@@ -14,6 +14,7 @@ export default defineConfig({
   projects: [
     {
       name: "desktop",
+      metadata: { shell: "desktop" },
       use: {
         ...devices["Desktop Chrome"],
         viewport: { width: 1440, height: 900 },
@@ -21,8 +22,31 @@ export default defineConfig({
     },
     {
       name: "mobile",
+      metadata: { shell: "mobile" },
       use: { ...devices["Pixel 7"], viewport: { width: 390, height: 844 } },
     },
+    // Edge cases of the breakpoint (docs/MOBIL-FEINPLANUNG.md, section 7): only the
+    // @layout and @mobile tests run here.
+    ...(
+      [
+        ["mobile-small", "mobile", devices["Pixel 7"], 360, 640],
+        ["phone-landscape", "mobile", devices["Pixel 7 landscape"], 844, 390],
+        ["tablet-portrait", "mobile", devices["Galaxy Tab S4"], 820, 1180],
+        [
+          "tablet-landscape",
+          "desktop",
+          devices["Galaxy Tab S4 landscape"],
+          1180,
+          820,
+        ],
+        ["laptop-short", "desktop", devices["Desktop Chrome"], 1366, 630],
+      ] as const
+    ).map(([name, shell, device, width, height]) => ({
+      name,
+      metadata: { shell },
+      grep: /@layout|@mobile/,
+      use: { ...device, viewport: { width, height } },
+    })),
   ],
   webServer: {
     command: `pnpm exec next start -p ${PORT} -H 127.0.0.1`,
