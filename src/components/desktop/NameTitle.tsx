@@ -2,9 +2,14 @@
 
 import { useEffect, useRef } from "react";
 
+import { applyWave, clearWave, MOUSE_WAVE } from "@/lib/os/name-wave";
+import { WhenShell } from "@/shells/active-shell";
+import { NameTouch } from "@/shells/mobile/NameTouch";
+
 /**
- * The name as variable type: letters near the cursor get narrower and bolder.
- * Server-rendered letter by letter, so nothing shifts on hydration.
+ * The name as variable type: letters near the cursor get narrower and bolder; on the
+ * phone, near the finger (NameTouch). Server-rendered letter by letter, so nothing
+ * shifts on hydration.
  */
 export function NameTitle({ name, id }: { name: string; id: string }) {
   const ref = useRef<HTMLSpanElement>(null);
@@ -18,26 +23,13 @@ export function NameTitle({ name, id }: { name: string; id: string }) {
     let frame = 0;
     function onMove(e: PointerEvent) {
       if (reduced.matches || e.pointerType !== "mouse") return;
+      const p = { x: e.clientX, y: e.clientY };
       cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => {
-        for (const s of chars) {
-          const r = s.getBoundingClientRect();
-          const d = Math.hypot(
-            e.clientX - (r.left + r.width / 2),
-            e.clientY - (r.top + r.height / 2),
-          );
-          const k = Math.max(0, 1 - d / 220);
-          s.style.setProperty("--wd", (90 - 15 * k).toFixed(1));
-          s.style.setProperty("--wg", String(Math.round(700 + 100 * k)));
-        }
-      });
+      frame = requestAnimationFrame(() => applyWave(chars, p, MOUSE_WAVE));
     }
     function onLeave() {
       cancelAnimationFrame(frame);
-      for (const s of chars) {
-        s.style.removeProperty("--wd");
-        s.style.removeProperty("--wg");
-      }
+      clearWave(chars);
     }
     win.addEventListener("pointermove", onMove);
     win.addEventListener("pointerleave", onLeave);
@@ -66,6 +58,9 @@ export function NameTitle({ name, id }: { name: string; id: string }) {
           </span>
         ))}
       </span>
+      <WhenShell id="mobile">
+        <NameTouch letters={ref} />
+      </WhenShell>
     </h1>
   );
 }
