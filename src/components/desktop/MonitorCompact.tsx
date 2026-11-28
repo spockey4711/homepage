@@ -2,7 +2,7 @@ import type { CSSProperties } from "react";
 
 import { SPORT_LABEL, type TrainingSummary } from "@/lib/training";
 
-/** The load history as a line in a 80 x 24 box. */
+/** The daily load as a line in a 80 x 24 box. */
 function sparkline(points: readonly number[]): string {
   const step = 80 / Math.max(1, points.length - 1);
   return points
@@ -34,7 +34,7 @@ export function MonitorCompact({ summary }: { summary: TrainingSummary }) {
           preserveAspectRatio="none"
           aria-hidden="true"
         >
-          <path d={sparkline(summary.history)} />
+          <path d={sparkline(summary.daily)} />
         </svg>
         <b className="mon-mini-v">{summary.total} %</b>
       </summary>
