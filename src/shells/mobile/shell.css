@@ -144,6 +144,29 @@
     font-size: 0.8125rem;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
+    line-height: normal;
+    text-align: start;
+    color: var(--ink);
+    cursor: pointer;
+    touch-action: manipulation;
+    /* For the hit area below. */
+    position: relative;
+  }
+  /* The chip opens the "Tageszeit" sheet. It keeps its 36 px, so the cat beside it does
+   * not move; the hit area reaches 4 px above and below it (44 px), never sideways onto
+   * her. */
+  .here::after {
+    content: "";
+    position: absolute;
+    inset: -4px 0;
+  }
+  .here:active {
+    scale: 0.97;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .here:active {
+      scale: none;
+    }
   }
   /* Fixed box, so "--:--" before hydration and the real time take the same room. */
   .here-time {
@@ -158,6 +181,8 @@
   }
   .here-phase::before {
     content: "·";
+    /* Decoration only: kept out of the chip's accessible name. */
+    content: "·" / "";
     grid-area: 1 / 1;
     margin-right: var(--sp-2);
   }
@@ -1045,6 +1070,14 @@
     .fwin-scrim {
       animation: fade-in 120ms linear;
     }
+  }
+  /* "Tageszeit": the clock popover's content in a sheet. */
+  .fwin-tageszeit .tz-body {
+    padding: var(--sp-2) var(--sp-5) var(--sp-6);
+  }
+  .fwin-tageszeit .pop-sun {
+    margin-top: 0;
+    font-size: 1rem;
   }
   /* No windows to count or arrange on the phone; the kernel line stays. */
   .fwin-system .about-wins {

@@ -447,6 +447,75 @@ button {
 .phase-strip span:last-child {
   translate: -100% 0;
 }
+/* "Tageszeit: Köln · Hell · Dunkel": native radios, drawn as one segmented control. */
+.seg-field {
+  margin: var(--sp-4) 0 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.seg-l {
+  padding: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.seg {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2px;
+  margin-top: var(--sp-2);
+  padding: 3px;
+  border-radius: 12px;
+  background: color-mix(in oklab, var(--ink) 9%, transparent);
+  box-shadow: inset 0 1px 2px var(--shadow-c);
+}
+.seg-opt {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  border-radius: 9px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--ink-2);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    background-color 160ms var(--ease-out),
+    color 160ms var(--ease-out);
+}
+.seg-opt input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+.seg-opt:has(input:checked) {
+  background: var(--glass-strong);
+  color: var(--ink);
+  box-shadow:
+    inset 0 1px 0 var(--glass-hi),
+    0 2px 6px -2px var(--shadow-c);
+}
+.seg-opt:has(input:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: 1px;
+}
+.seg-field:disabled .seg-opt {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+.seg-lock {
+  margin-top: var(--sp-2);
+  font-size: 0.8125rem;
+  color: var(--ink-2);
+}
+@media (prefers-reduced-motion: reduce) {
+  .seg-opt {
+    transition: none;
+  }
+}
 .pop-row {
   display: flex;
   align-items: center;

@@ -28,6 +28,7 @@ import {
   type Phase,
   type SunTimes,
 } from "@/lib/time/cologne-clock";
+import { resolvePhase, type PhaseMode } from "@/lib/time/phase-mode";
 import { useShellCapabilities } from "@/shells/active-shell";
 
 import { currentLayer, isLayerLeft, pushLayer } from "./use-history-layer";
@@ -60,15 +61,25 @@ export interface OsTime {
   phase: Phase | null;
   sun: SunTimes | null;
   dayLabel: string;
+  /** Scrubbed minute (or the one from `?zeit=`), null for the real time. */
   override: number | null;
+  /**
+   * Scrubs to a minute (which hands a forced phase back to "Köln"), or with null returns
+   * to the real time and lets go of `?zeit=`.
+   */
   setOverride(min: number | null): void;
+  /** The time of day switch, see src/lib/time/phase-mode.ts. */
+  mode: PhaseMode;
+  setMode(mode: PhaseMode): void;
+  /** `?zeit=` still applies: it beats the switch, which is locked until "Echte Zeit". */
+  zeitLocked: boolean;
 }
 
 const TimeContext = createContext<OsTime | null>(null);
 
 /* ------------------------------------------------------------------ cat, apps, space */
 
-export type AppId = "trash" | "browser" | "system" | "zimmer";
+export type AppId = "trash" | "browser" | "system" | "zimmer" | "tageszeit";
 
 export interface OsShell {
   catOn: string;
@@ -174,11 +185,27 @@ export function OsProvider({ children }: { children: ReactNode }) {
 
   /* time of day */
   const [override, setOverrideState] = useState<number | null>(null);
+  const [zeitLocked, setZeitLocked] = useState(false);
+  // Only in this state, never stored: a reload starts with "Köln" again.
+  const [mode, setMode] = useState<PhaseMode>("koeln");
   const [now, setNow] = useState<Date | null>(null);
+  const zeitLockedRef = useRef(false);
+  const setOverride = useCallback((min: number | null) => {
+    setOverrideState(min);
+    if (min === null) {
+      zeitLockedRef.current = false;
+      setZeitLocked(false);
+    } else if (!zeitLockedRef.current) {
+      setMode("koeln");
+    }
+  }, []);
   useEffect(() => {
     // Client-only values (URL, clock) are read after hydration on purpose.
     /* eslint-disable react-hooks/set-state-in-effect */
-    setOverrideState(readZeit());
+    const zeit = readZeit();
+    zeitLockedRef.current = zeit !== null;
+    setZeitLocked(zeit !== null);
+    setOverrideState(zeit);
     setNow(new Date());
     /* eslint-enable react-hooks/set-state-in-effect */
     const t = window.setInterval(() => setNow(new Date()), 15_000);
@@ -194,7 +221,10 @@ export function OsProvider({ children }: { children: ReactNode }) {
         sun: null,
         dayLabel: "",
         override,
-        setOverride: setOverrideState,
+        setOverride,
+        mode,
+        setMode,
+        zeitLocked,
       };
     }
     const day = cologneClock.cologneDay(now);
@@ -203,13 +233,21 @@ export function OsProvider({ children }: { children: ReactNode }) {
     return {
       minute,
       realMinute: day.min,
-      phase: cologneClock.phaseFor(minute, sun),
+      phase: resolvePhase({
+        mode,
+        zeit: zeitLocked ? override : null,
+        minute,
+        sun,
+      }),
       sun,
       dayLabel: day.label,
       override,
-      setOverride: setOverrideState,
+      setOverride,
+      mode,
+      setMode,
+      zeitLocked,
     };
-  }, [now, override]);
+  }, [now, override, setOverride, mode, zeitLocked]);
 
   useEffect(() => {
     if (time.phase && document.documentElement.dataset.phase !== time.phase) {

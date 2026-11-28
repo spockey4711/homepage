@@ -20,7 +20,20 @@ Einzeln: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`, `pnpm test:e2
 (Playwright startet selbst `next start` auf Port 3100 gegen den Build; vorher `pnpm build`).
 
 Zum Zeigen und Testen: `?zeit=22:30` spult die Kölner Uhr vor (Nacht), `?zeit=07:30` Morgen.
-Im Browser geht das auch über die Uhr oben rechts.
+Im Browser geht das auch über die Uhr oben rechts, mobil über den Uhr-Chip im Hero.
+
+Dort sitzt auch der Schalter "Tageszeit: Köln · Hell · Dunkel". "Köln" folgt der echten
+(oder vorgespulten) Kölner Zeit, "Hell" erzwingt die Tag-, "Dunkel" die Nacht-Phase. Die
+Wahl gilt nur für den Besuch: Sie lebt im OS-Zustand des Root-Layouts, übersteht also
+clientseitige Navigation, wird aber nirgends gespeichert (kein Storage, kein Cookie); nach
+einem Reload gilt wieder "Köln". Vorrang, stärkster zuerst (`src/lib/time/phase-mode.ts`):
+
+1. `?zeit=` gewinnt, solange es gilt. Der Schalter ist dann gesperrt und sagt, warum; der
+   Regler verschiebt die vorgegebene Zeit. "Echte Zeit" hebt `?zeit=` für den Besuch auf
+   und gibt den Schalter frei (ein Reload mit `?zeit=` in der Adresse setzt es wieder).
+2. "Hell" oder "Dunkel".
+3. "Köln": die Phase der Uhrzeit. Wer bei "Hell" oder "Dunkel" den Regler bewegt, schaltet
+   damit zurück auf "Köln", sonst hätte der Regler keine sichtbare Wirkung.
 
 ## Wo Yannik schreibt
 

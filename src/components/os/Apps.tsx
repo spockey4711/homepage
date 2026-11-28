@@ -25,6 +25,7 @@ import { useShellCapabilities } from "@/shells/active-shell";
 import { DemoWindow } from "./DemoWindow";
 import { FloatingWindow } from "./FloatingWindow";
 import { useOsTime, useShell, useWm, type AppId } from "./os-context";
+import { TimeControls } from "./TimeControls";
 
 function restartClass(el: HTMLElement | null, cls: string) {
   if (!el) return;
@@ -256,10 +257,36 @@ function About({ onClose, leaving }: AppProps) {
   );
 }
 
+/* ------------------------------------------------------------------ Tageszeit */
+
+/** The phone's form of the menu bar clock popover, opened from the hero's clock chip. */
+function Tageszeit({ onClose, leaving }: AppProps) {
+  const { dayLabel } = useOsTime();
+  return (
+    <FloatingWindow
+      id="tageszeit"
+      group={null}
+      title="Tageszeit"
+      meta={dayLabel ? `${site.city}, ${dayLabel}` : site.city}
+      width={420}
+      className="fwin-tageszeit"
+      bodyClassName="tz-body"
+      onClose={onClose}
+      modal
+      sheet
+      leaving={leaving}
+      returnFocusTo=".here"
+    >
+      <TimeControls />
+    </FloatingWindow>
+  );
+}
+
 const APPS: Record<AppId, (props: AppProps) => React.ReactNode> = {
   trash: Trash,
   browser: Zeitmaschine,
   system: About,
+  tageszeit: Tageszeit,
   zimmer: ({ onClose, leaving }) => (
     <DemoWindow id="zimmer" onClose={onClose} leaving={leaving} />
   ),

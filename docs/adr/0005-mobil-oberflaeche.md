@@ -267,3 +267,11 @@ kurze Seite, Navigation im Daumenbereich, Zurück ohne Gesten.
   `.t-ico-live`) und veraltete Kommentare (Homescreen, Kartenstapel) entfernt;
   ADR 0002 verweist auf diese ADR, `OFFENE-PUNKTE.md` führt nur noch die offenen
   Mobil-Punkte.
+- **Uhr-Chip öffnet das Sheet "Tageszeit"** (nach dem Plan, mit Yanniks Zustimmung). Der
+  Glas-Chip "Köln 12:10 · Tag" ist jetzt ein Knopf und öffnet ein Sheet wie Papierkorb und
+  Über ywOS (modal, History-Layer, X, Scrim, Escape und Zurück schließen) mit
+  Sonnenzeiten, Regler und dem Schalter "Tageszeit: Köln · Hell · Dunkel", dem Inhalt des
+  Uhr-Popovers der Menüleiste (`TimeControls`). Der Chip behält seine 36 px, damit die
+  Katze daneben bleibt, wo sie ist; seine Trefferfläche reicht per `::after` je 4 px
+  darüber und darunter (44 px), nicht seitlich zu ihr. Zusammenspiel mit `?zeit=` im
+  README.
