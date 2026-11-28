@@ -33,6 +33,7 @@ export default defineConfig([
     "moodboard/**",
     "assets/**",
     "public/2001/**",
+    "public/demos/**",
     "playwright-report/**",
     "test-results/**",
     "screenshots/**",

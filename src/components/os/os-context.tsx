@@ -65,7 +65,7 @@ const TimeContext = createContext<OsTime | null>(null);
 
 /* ------------------------------------------------------------------ cat, apps, space */
 
-export type AppId = "trash" | "browser" | "system";
+export type AppId = "trash" | "browser" | "system" | "zimmer";
 
 export interface OsShell {
   catOn: string;

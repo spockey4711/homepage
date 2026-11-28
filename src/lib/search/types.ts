@@ -24,8 +24,8 @@ export type WohinAction =
   | { type: "external"; href: string }
   /** A Finder entry without a page of its own: show it in its folder. */
   | { type: "finder"; folder: Folder }
-  /** Open an OS program (trash, about). */
-  | { type: "app"; app: AppId }
+  /** Open an OS program (trash, about). Demo windows (src/content/demos.ts) open from the Finder. */
+  | { type: "app"; app: Exclude<AppId, "zimmer"> }
   /** Another page of the site (legal pages, the time machine). */
   | { type: "page"; href: LegalLink["href"] | "/zeitmaschine" };
 

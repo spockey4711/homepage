@@ -21,6 +21,7 @@ import {
 import { PHASE_NAME } from "@/lib/time/cologne-clock";
 import { useShellCapabilities } from "@/shells/active-shell";
 
+import { DemoWindow } from "./DemoWindow";
 import { FloatingWindow } from "./FloatingWindow";
 import { useOsTime, useShell, useWm, type AppId } from "./os-context";
 
@@ -234,6 +235,7 @@ const APPS: Record<AppId, (props: { onClose(): void }) => React.ReactNode> = {
   trash: Trash,
   browser: Zeitmaschine,
   system: About,
+  zimmer: ({ onClose }) => <DemoWindow id="zimmer" onClose={onClose} />,
 };
 
 /** Renders the floating app windows that are currently open. */

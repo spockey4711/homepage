@@ -8,6 +8,7 @@
 import type { StaticImageData } from "next/image";
 
 import type { ClayColor } from "@/config/navigation";
+import type { DemoId } from "@/content/demos";
 
 import fuelivoDesktop from "../../assets/live/fuelivo.de-desktop.png";
 import devblueprintLanding from "../../assets/raw/devblueprint/landing-desktop.png";
@@ -137,6 +138,8 @@ export interface FinderEntry {
   caseStudy?: FeaturedSlug;
   /** Uni team project. */
   team?: boolean;
+  /** Interactive demo on this domain (src/content/demos.ts). */
+  demo?: DemoId;
   /** Extra search terms for "Wohin?" beyond the stack. Never shown. */
   keywords?: readonly string[];
 }
@@ -149,7 +152,7 @@ export const finderEntries: readonly FinderEntry[] = [
   { name: "DevBlueprint", stack: "Bash, Make, Homebrew", year: 2026, folder: "fertig", repo: "https://github.com/spockey4711/DevBlueprint", caseStudy: "devblueprint" },
   { name: "Hockey-Videoanalyse", stack: "Next.js, ffmpeg, Python", year: 2026, folder: "fertig", repo: "https://github.com/spockey4711/hockey-video-analysis", caseStudy: "hockey-videoanalyse" },
   { name: "micro-pad", stack: "KiCad-API, QMK", year: 2026, folder: "fertig", caseStudy: "micro-pad" },
-  { name: "Zimmer 3D", stack: "React, three.js", year: 2026, folder: "fertig" },
+  { name: "Zimmer 3D", stack: "React, three.js", year: 2026, folder: "fertig", demo: "zimmer" },
   { name: "kicktipp-wm2026", stack: "Python, Elo + Poisson", year: 2026, folder: "fertig" },
   { name: "dartsanalyser", stack: "MediaPipe, OpenCV", year: 2026, folder: "archiv", repo: "https://github.com/spockey4711/dartsanalyser" },
   { name: "musicCaught", stack: "SwiftUI, Spotify", year: 2026, folder: "archiv", repo: "https://github.com/spockey4711/musicCaught" },
