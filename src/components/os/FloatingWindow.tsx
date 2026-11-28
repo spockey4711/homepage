@@ -3,6 +3,7 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 
 import type { DockGroup } from "@/lib/os/windows";
+import { useShellCapabilities } from "@/shells/active-shell";
 
 import { Cat } from "./Cat";
 import { useShell } from "./os-context";
@@ -20,13 +21,29 @@ export interface FloatingWindowProps {
   bodyClassName?: string;
   onClose(): void;
   closeLabel?: string;
+  /** Extra custom properties, e.g. the project colour as --dot. */
+  style?: CSSProperties;
+  /**
+   * Modal where the shell has `modalWindows` (mobile): the page and the shell chrome
+   * become inert and the page stops scrolling while the window is open.
+   */
+  modal?: boolean;
+  /**
+   * Where focus goes on close when the element that opened the window is gone or hidden
+   * (e.g. a row of the closed Wohin panel), as a selector.
+   */
+  returnFocusTo?: string;
   children: ReactNode;
 }
 
+/** Everything outside the desk's windows that a modal window locks. */
+const INERT_WHEN_MODAL = ["#main", ".shell-mobile", ".foot"];
+
 /**
  * A window that opens on top of the desktop (case study, trash, browser, system info).
- * Non-modal like a real OS window: the desktop and the dock stay usable. Focus moves
- * into it on open and back to where it came from on close; Escape closes it.
+ * Non-modal like a real OS window on the desktop: the desktop and the dock stay usable
+ * (`modal` makes it modal where the shell asks for that). Focus moves into it on open
+ * and back to where it came from on close; Escape closes it.
  */
 export function FloatingWindow({
   id,
@@ -39,14 +56,37 @@ export function FloatingWindow({
   bodyClassName,
   onClose,
   closeLabel,
+  style: extraStyle,
+  modal = false,
+  returnFocusTo,
   children,
 }: FloatingWindowProps) {
   const ref = useRef<HTMLElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const win = useWindow({ id, group, order, initialZ: 30 }, ref);
   const { catOn } = useShell();
+  const { modalWindows } = useShellCapabilities();
+  const isModal = modal && modalWindows;
   const { raise } = win;
   const titleId = `${id}-title`;
+
+  // Declared before the focus effect: on close the page is usable again before focus
+  // goes back to it.
+  useEffect(() => {
+    if (!isModal) return;
+    const root = document.documentElement;
+    const locked = INERT_WHEN_MODAL.flatMap((s) =>
+      Array.from(document.querySelectorAll<HTMLElement>(s)),
+    );
+    for (const el of locked) el.inert = true;
+    // Own class, not "is-locked": the Wohin panel releases that one a moment after it
+    // hands over to a case study.
+    root.classList.add("has-modal");
+    return () => {
+      for (const el of locked) el.inert = false;
+      root.classList.remove("has-modal");
+    };
+  }, [isModal]);
 
   // Open on top of everything else and take focus; give it back on close.
   useEffect(() => {
@@ -56,12 +96,25 @@ export function FloatingWindow({
         : null;
     titleRef.current?.focus({ preventScroll: true });
     return () => {
-      if (opener && opener.isConnected) opener.focus({ preventScroll: true });
+      const target =
+        // Safari does not focus a tapped link: then the opener is <body>.
+        opener &&
+        opener !== document.body &&
+        opener.isConnected &&
+        opener.getClientRects().length > 0
+          ? opener
+          : returnFocusTo
+            ? document.querySelector<HTMLElement>(returnFocusTo)
+            : null;
+      target?.focus({ preventScroll: true });
     };
+    // Only on open and close; the selector of a window does not change while it is open.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   useEffect(() => raise(), [raise]);
 
   const style = {
+    ...extraStyle,
     "--z": win.z,
     "--dx": `${win.dx}px`,
     "--dy": `${win.dy}px`,
@@ -72,6 +125,7 @@ export function FloatingWindow({
     <section
       ref={ref}
       role="dialog"
+      aria-modal={isModal || undefined}
       aria-labelledby={titleId}
       data-win={id}
       data-opening=""

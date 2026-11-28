@@ -125,3 +125,27 @@ kurze Seite, Navigation im Daumenbereich, Zurück ohne Gesten.
   `.shot`-Bilder durch ihren halbtransparenten Rand (heller Ring um das dunkle
   DevBlueprint-Bild). Mobil behebt `background-clip: padding-box` das; am Desktop bleibt
   es, weil der Desktop in diesen Tasks unverändert bleiben soll.
+- **Ladescreen-Dauer aus den Animationen** (Task 9). Auch ab dem ersten Paint gemessen
+  riss die Wanduhr unter paralleler Last die 1,2 s (Chromium, `phone-landscape`). Der
+  Test liest jetzt das Ende aller Animationen des Screens aus deren eigenem Timing
+  (höchstens 1 s) und wartet nur noch darauf, dass `data-boot` verschwindet.
+- **Case Study mit Reiter "Case Study"** (Task 9). Die Reiterzeile zeigt Projektpunkt und
+  "Case Study" (die Meta des Fensters), nicht die Fenster-Meta der Karte ("fuelivo.de"),
+  damit der Desktop unverändert bleibt. Titelleiste, Körper und Inhalt lösen sich per
+  `display: contents` in eine Spalte auf; so steht mobil das Bild vor dem Namen, ohne
+  zweites Markup. Auf der Direktseite scrollt der Reiter mit (kein eigener Scroller),
+  nur im Fenster klebt er oben und bekommt erst nach 8 px Blur.
+- **Nur die Case Study ist schon modal** (Task 9). `FloatingWindow` hat dafür `modal`;
+  nur wo die Shell `modalWindows` hat, werden `#main`, Mobil-Chrome und Fußzeile `inert`
+  und `<html class="has-modal">` sperrt den Scroll. Eine eigene Klasse statt `is-locked`,
+  weil "Wohin?" `is-locked` erst 200 ms nach der Übergabe an die Case Study entfernt.
+  Papierkorb, Browser und Über ywOS folgen mit den Sheets (Task 13).
+- **"Nächstes Projekt" auf der Direktseite als normaler Link** (Task 9). Ein
+  Client-Link würde das nächste Projekt als Fenster über der Direktseite abfangen
+  (`@modal`); im Fenster ersetzt er per `replace` den Eintrag, Zurück führt zur Startseite.
+- **Fokus zurück auf den Case-Study-Link der Karte**, wenn der Auslöser fehlt oder
+  verborgen ist (Task 9): Safari fokussiert getippte Links nicht, und eine Zeile aus
+  "Wohin?" ist nach dem Schließen unsichtbar (`returnFocusTo`).
+- **Bereichsname nach dem Schließen** (Task 9). Die Pille und am Desktop die Menüleiste
+  blieben nach dem Schließen einer Case Study auf "Arbeit / Fuelivo" stehen, bis man
+  scrollte. `SpaceLabel` stößt beim Abbauen den Scroll-Spy an.

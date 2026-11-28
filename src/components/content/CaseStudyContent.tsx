@@ -1,8 +1,9 @@
 import type { MDXComponents } from "mdx/types";
+import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { ProjectShot } from "@/components/desktop/ProjectShot";
-import type { FeaturedProject } from "@/content/projects";
+import { featuredProjects, type FeaturedProject } from "@/content/projects";
 import type { CaseStudy } from "@/lib/content/mdx";
 import { IMAGE_SIZES } from "@/shells/config";
 
@@ -17,6 +18,43 @@ function headings(level: 2 | 3): MDXComponents {
     h2: ({ children }: { children?: ReactNode }) => <h3>{children}</h3>,
     h3: ({ children }: { children?: ReactNode }) => <h4>{children}</h4>,
   };
+}
+
+/** The project after this one, round the list of featured projects. */
+function nextProject(project: FeaturedProject): FeaturedProject {
+  const at = featuredProjects.findIndex((p) => p.slug === project.slug);
+  return featuredProjects[(at + 1) % featuredProjects.length]!;
+}
+
+/**
+ * Mobile slot at the end: "Nächstes Projekt". In the window it replaces the current
+ * history entry, so Back always leads to the page underneath. The full page links plainly:
+ * a client-side link would open the next one as a window over this page.
+ */
+function NextProject({
+  project,
+  inWindow,
+}: {
+  project: FeaturedProject;
+  inWindow: boolean;
+}) {
+  const next = nextProject(project);
+  const content = (
+    <>
+      <span>Nächstes Projekt</span> <b>{next.name}</b>
+    </>
+  );
+  return (
+    <p className="cs-next only-mobile">
+      {inWindow ? (
+        <Link href={`/projekte/${next.slug}`} replace scroll={false}>
+          {content}
+        </Link>
+      ) : (
+        <a href={`/projekte/${next.slug}`}>{content}</a>
+      )}
+    </p>
+  );
 }
 
 /**
@@ -75,6 +113,7 @@ export function CaseStudyContent({
       <div className="cs-body">
         <Body components={headings(sectionLevel)} />
       </div>
+      <NextProject project={project} inWindow={sectionLevel === 3} />
     </div>
   );
 }

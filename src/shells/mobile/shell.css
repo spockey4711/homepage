@@ -421,8 +421,294 @@
     translate: none;
   }
 
+  /* ---------------------------------------------------------------- Case Study: Vollbild
+   * The window (over the page) and the full page (direct visit) look the same: one column
+   * of at most 640 px on an opaque glass ground. Bar, body and the content wrapper
+   * dissolve into that column (display: contents), so CSS can put the picture first,
+   * then the name, teaser, facts, text and "Nächstes Projekt". The meta becomes a tab at
+   * the top; "Zurück" (window) or "Übersicht" (page) takes the place of the ywOS pill.
+   */
+  .fwin-case,
+  .case-win {
+    display: grid;
+    grid-template-columns: minmax(0, 640px);
+    /* The window has a fixed height: without max-content its clipped items (picture,
+       facts) would shrink to fit instead of scrolling. */
+    grid-auto-rows: max-content;
+    justify-content: center;
+    align-content: start;
+    row-gap: var(--sp-4);
+    border: 0;
+    border-radius: 0;
+    background:
+      linear-gradient(var(--glass-strong), var(--glass-strong)),
+      var(--wall-base);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
+  }
+  .fwin.fwin-case {
+    inset: 0;
+    width: auto;
+    max-height: none;
+    padding: 0 var(--gutter)
+      calc(var(--pill-h) + var(--safe-b) + var(--sp-3) + var(--sp-10));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
   .case-page {
-    padding: calc(var(--safe-t) + var(--sp-6)) var(--sp-3) var(--sp-10);
+    min-height: 0;
+  }
+  /* The page ends like a sheet above the footer, which keeps room for the pill. */
+  .case-win {
+    min-height: 100svh;
+    padding: 0 var(--gutter) var(--sp-10);
+    border-radius: 0 0 var(--r-xl) var(--r-xl);
+  }
+  :is(.fwin-case, .case-win) :is(.win-bar, .fwin-body, .win-body, .cs) {
+    display: contents;
+  }
+  :is(.fwin-case, .case-win) :is(.shade, .grip),
+  .case-win .win-meta {
+    display: none;
+  }
+  /* The tab: project dot and "Case Study". In the window it sticks to the top and only
+     gets its blur once the text scrolls under it (glass budget). */
+  .fwin-case .win-meta,
+  .case-win .win-title {
+    position: sticky;
+    z-index: 2;
+    top: calc(var(--safe-t) + var(--sp-3));
+    order: 0;
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-2);
+    height: 32px;
+    margin: calc(var(--safe-t) + var(--sp-3)) 0 0;
+    padding: 0 var(--sp-3);
+    border: 1px solid var(--glass-edge);
+    border-radius: 99px;
+    background: var(--glass-card);
+    font-family: var(--font-body);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--ink-2);
+    transition:
+      background-color var(--dur-2) var(--ease-out),
+      box-shadow var(--dur-2) var(--ease-out);
+  }
+  .case-win .win-title {
+    position: static;
+  }
+  .fwin-case.is-scrolled .win-meta {
+    background: var(--glass-strong);
+    -webkit-backdrop-filter: blur(20px) saturate(1.6);
+    backdrop-filter: blur(20px) saturate(1.6);
+    box-shadow: 0 8px 20px -10px var(--shadow-c);
+  }
+  .fwin-case .win-meta::before,
+  .case-win .win-title::before {
+    --c: var(--dot, var(--clay-coral));
+    content: "";
+    flex: none;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--c);
+    box-shadow:
+      inset 1px 1px 2px color-mix(in oklab, var(--c) 40%, var(--clay-hi)),
+      inset -2px -2px 2px color-mix(in oklab, var(--c) 70%, var(--clay-lo));
+  }
+  :is(.fwin-case, .case-win) .shot {
+    order: 1;
+    margin-top: var(--sp-1);
+    border-radius: var(--r-l);
+    box-shadow: 0 20px 40px -24px var(--shadow-c);
+  }
+  /* The name: the window's title (h2) or the page's h1, big below the picture. */
+  .fwin-case .win-title,
+  .case-win .cs-title {
+    order: 2;
+    margin-top: var(--sp-2);
+    font-family: var(--font-display);
+    font-size: clamp(2.75rem, 13vw, 4.5rem);
+    font-weight: 700;
+    line-height: 0.95;
+    letter-spacing: -0.04em;
+    font-variation-settings:
+      "opsz" 96,
+      "wdth" 88;
+    white-space: normal;
+    overflow: visible;
+    overflow-wrap: anywhere;
+  }
+  /* Focus lands here on open (like the Wohin title): a start point, not a control. */
+  .fwin-case .win-title:focus {
+    outline: none;
+    box-shadow: none;
+  }
+  :is(.fwin-case, .case-win) .cs-teaser {
+    order: 3;
+  }
+  :is(.fwin-case, .case-win) .cs-facts {
+    order: 4;
+    gap: 1px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--r-m);
+    background: var(--line);
+  }
+  :is(.fwin-case, .case-win) .cs-facts div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+    padding: var(--sp-3);
+    border: 0;
+    background: var(--wall-base);
+    background-image: linear-gradient(var(--glass-strong), var(--glass-strong));
+  }
+  :is(.fwin-case, .case-win) .cs-facts dt {
+    font-size: 0.8125rem;
+  }
+  :is(.fwin-case, .case-win) .cs-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  :is(.fwin-case, .case-win) .cs-kpis {
+    order: 5;
+  }
+  :is(.fwin-case, .case-win) .cs-body {
+    order: 6;
+    max-width: none;
+  }
+  .cs-next {
+    order: 7;
+    margin-top: var(--sp-8);
+  }
+  .cs-next a {
+    display: grid;
+    gap: 2px;
+    padding: var(--sp-5);
+    border: 1px solid var(--line);
+    border-radius: var(--r-l);
+    background: var(--card);
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .cs-next span {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--ink-2);
+  }
+  .cs-next b {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    letter-spacing: -0.02em;
+  }
+  .cs-next b::after {
+    content: "";
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    margin-left: 10px;
+    border: solid currentColor;
+    border-width: 2.5px 2.5px 0 0;
+    rotate: 45deg;
+    vertical-align: 3px;
+  }
+  .cs-next a:active {
+    scale: 0.985;
+  }
+
+  /* "Zurück" and "Übersicht": the pill's place, size and glass. */
+  .cs-back {
+    position: fixed;
+    z-index: 3;
+    left: 50%;
+    bottom: calc(var(--sp-3) + var(--safe-b));
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-2);
+    height: var(--pill-h);
+    padding: 0 var(--sp-6) 0 var(--sp-5);
+    border: 1px solid var(--glass-edge);
+    border-radius: 99px;
+    background: var(--glass-strong);
+    color: var(--ink);
+    -webkit-backdrop-filter: blur(24px) saturate(1.6);
+    backdrop-filter: blur(24px) saturate(1.6);
+    box-shadow:
+      inset 0 1px 0 var(--glass-hi),
+      0 12px 30px -10px var(--shadow-c),
+      0 2px 6px -2px var(--shadow-c);
+    font: inherit;
+    font-size: 1rem;
+    font-weight: 650;
+    text-decoration: none;
+    translate: -50% 0;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition: scale var(--dur-1) var(--ease-out);
+  }
+  .cs-back::before {
+    content: "";
+    width: 9px;
+    height: 9px;
+    margin-left: 3px;
+    border: solid currentColor;
+    border-width: 0 0 2px 2px;
+    rotate: 45deg;
+  }
+  .cs-back:active {
+    scale: 0.96;
+  }
+  /* The back pill replaces the ywOS pill while a case study is open. */
+  :root:has(.fwin-case, .case-page) .pill-nav {
+    display: none;
+  }
+  html.has-modal {
+    overflow: hidden;
+  }
+
+  /* Growing out of the card: clip from the card's rectangle (--cs-from, set on the tap),
+     otherwise rise from below. Back and Forward show it at once. */
+  .fwin-case[data-opening] {
+    animation: cs-rise 420ms var(--ease-out);
+  }
+  :root[data-cs-from] .fwin-case[data-opening] {
+    animation: cs-grow 420ms var(--ease-out);
+  }
+  .fwin-case[data-opening][data-instant] {
+    animation: none;
+  }
+  @keyframes cs-grow {
+    from {
+      clip-path: inset(var(--cs-from) round 22px);
+      opacity: 0.6;
+    }
+    to {
+      clip-path: inset(0 round 0);
+      opacity: 1;
+    }
+  }
+  @keyframes cs-rise {
+    from {
+      opacity: 0;
+      translate: 0 32px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .fwin-case[data-opening],
+    :root[data-cs-from] .fwin-case[data-opening] {
+      animation: fade-in 120ms linear;
+    }
+  }
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
   }
 
   /* ---------------------------------------------------------------- Fußzeile */

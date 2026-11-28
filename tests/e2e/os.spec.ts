@@ -210,8 +210,11 @@ test.describe("case studies", () => {
         "5",
       );
 
+    // Mobile: the back pill in place of the ywOS pill (mobile-case.spec.ts).
     await win
-      .getByRole("button", { name: "Case Study Fuelivo schließen" })
+      .getByRole("button", {
+        name: isDesktop() ? "Case Study Fuelivo schließen" : "Zurück",
+      })
       .click();
     await expect(page).toHaveURL(/\/$/);
     await expect(page.getByRole("dialog", { name: "Fuelivo" })).toHaveCount(0);

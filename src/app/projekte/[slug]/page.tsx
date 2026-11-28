@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import type { CSSProperties } from "react";
 
 import { CaseStudyContent } from "@/components/content/CaseStudyContent";
 import { SpaceLabel } from "@/components/os/ScrollSpy";
@@ -45,7 +46,11 @@ export default async function CaseStudyPage({
   return (
     <main id="main" className="case-page">
       <SpaceLabel label={`Arbeit / ${project.name}`} />
-      <article className="win case-win" aria-labelledby="cs-title">
+      <article
+        className="win case-win"
+        aria-labelledby="cs-title"
+        style={{ "--dot": `var(--clay-${project.color})` } as CSSProperties}
+      >
         <div className="win-bar">
           <Link className="shade shade-x" href="/#arbeit">
             <span className="sr-only">
@@ -69,6 +74,10 @@ export default async function CaseStudyPage({
           />
         </div>
       </article>
+      {/* Mobile: where the ywOS pill sits, like "Zurück" over the page. */}
+      <Link className="cs-back only-mobile" href="/#arbeit">
+        Übersicht
+      </Link>
     </main>
   );
 }

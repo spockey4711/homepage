@@ -1,14 +1,72 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import type { ReactNode } from "react";
+import {
+  useLayoutEffect,
+  useRef,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 
 import { FloatingWindow } from "@/components/os/FloatingWindow";
 import { SpaceLabel } from "@/components/os/ScrollSpy";
+import {
+  clearCaseOrigin,
+  closeToCard,
+  INSTANT_ATTR,
+} from "@/lib/os/case-origin";
 
-/** A case study opened from the desktop: a window over the running OS. Closing goes back. */
-export function CaseStudyOverlay({ slug, name, children }: { slug: string; name: string; children: ReactNode }) {
+/**
+ * A case study opened from the page: a window over the running OS on the desktop, a
+ * modal full-screen view on mobile that grows out of its card (docs/MOBIL-FEINPLANUNG.md,
+ * 5). Closing goes back, so Back leads to the page underneath, which never unmounted.
+ */
+export function CaseStudyOverlay({
+  slug,
+  name,
+  color,
+  children,
+}: {
+  slug: string;
+  name: string;
+  /** Clay colour of the project, for the dot on the tab. */
+  color: string;
+  children: ReactNode;
+}) {
   const router = useRouter();
+  const backRef = useRef<HTMLButtonElement>(null);
+  const closing = useRef(false);
+  const card = `[data-win="${slug}"]`;
+
+  useLayoutEffect(() => {
+    const win = backRef.current?.closest<HTMLElement>(".fwin");
+    if (!win) return;
+    // Restored by Back or Forward: no animation of our own.
+    if (document.documentElement.hasAttribute(INSTANT_ATTR))
+      win.setAttribute("data-instant", "");
+    const onScroll = () =>
+      win.classList.toggle("is-scrolled", win.scrollTop > 8);
+    const onEnd = (e: AnimationEvent) => {
+      if (e.target === win) clearCaseOrigin();
+    };
+    win.addEventListener("scroll", onScroll, { passive: true });
+    win.addEventListener("animationend", onEnd);
+    return () => {
+      win.removeEventListener("scroll", onScroll);
+      win.removeEventListener("animationend", onEnd);
+    };
+  }, []);
+
+  function back() {
+    if (closing.current) return;
+    closing.current = true;
+    closeToCard(
+      backRef.current?.closest<HTMLElement>(".fwin") ?? null,
+      document.querySelector(card),
+      () => router.back(),
+    );
+  }
+
   return (
     <FloatingWindow
       id={`case-${slug}`}
@@ -19,11 +77,23 @@ export function CaseStudyOverlay({ slug, name, children }: { slug: string; name:
       width={860}
       className="fwin-case"
       bodyClassName="cs-scroll"
+      style={{ "--dot": `var(--clay-${color})` } as CSSProperties}
+      modal
+      returnFocusTo={`${card} .case-link`}
       onClose={() => router.back()}
       closeLabel={`Case Study ${name} schließen`}
     >
       <SpaceLabel label={`Arbeit / ${name}`} />
       {children}
+      {/* Mobile: in place of the ywOS pill while the case study is open. */}
+      <button
+        ref={backRef}
+        type="button"
+        className="cs-back only-mobile"
+        onClick={back}
+      >
+        Zurück
+      </button>
     </FloatingWindow>
   );
 }

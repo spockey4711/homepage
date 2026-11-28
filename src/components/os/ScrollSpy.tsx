@@ -52,6 +52,12 @@ export function ScrollSpy() {
 /** Sets the menu bar label on pages without desktops (case study, legal pages). */
 export function SpaceLabel({ label }: { label: string }) {
   const { setSpaceLabel } = useShell();
-  useEffect(() => setSpaceLabel(label), [label, setSpaceLabel]);
+  useEffect(() => {
+    setSpaceLabel(label);
+    // Closed over a page with desktops: let the scroll spy name the one in view again.
+    return () => {
+      window.dispatchEvent(new Event("scroll"));
+    };
+  }, [label, setSpaceLabel]);
   return null;
 }

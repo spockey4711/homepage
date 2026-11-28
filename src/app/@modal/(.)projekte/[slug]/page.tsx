@@ -22,7 +22,12 @@ export default async function CaseStudyWindow({
   const study = await getCaseStudy(slug);
   if (!project || !study) notFound();
   return (
-    <CaseStudyOverlay slug={slug} name={project.name}>
+    <CaseStudyOverlay
+      key={slug}
+      slug={slug}
+      name={project.name}
+      color={project.color}
+    >
       <CaseStudyContent project={project} study={study} sectionLevel={3} />
     </CaseStudyOverlay>
   );
