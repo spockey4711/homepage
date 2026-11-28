@@ -1369,6 +1369,72 @@ span.ph {
   color: var(--ph-ink);
   background: var(--glass-strong);
 }
+/* Drawn stand-in for the hockey analysis (HockeyShot) */
+.shot-sketch svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.hs-ui {
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 600;
+  fill: #d7e0ea;
+}
+.hs-chip {
+  fill: #2a1a05;
+}
+.hs-turf-stripes rect {
+  fill: #ffffff;
+  fill-opacity: 0.04;
+}
+.hs-lines {
+  fill: none;
+  stroke: #ffffff;
+  stroke-opacity: 0.75;
+  stroke-width: 1.5;
+}
+.hs-pass {
+  fill: none;
+  stroke: #ffb454;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+.hs-run {
+  fill: none;
+  stroke: #ffb454;
+  stroke-width: 2;
+  stroke-dasharray: 5 5;
+  stroke-linecap: round;
+}
+.hs-ring {
+  fill: #ffb454;
+  fill-opacity: 0.18;
+  stroke: #ffb454;
+  stroke-width: 2;
+}
+.hs-p-a {
+  fill: #ff9d5c;
+  stroke: #ffffff;
+  stroke-width: 1.5;
+}
+.hs-p-b {
+  fill: #e9eef5;
+  stroke: #0e141c;
+  stroke-width: 1.5;
+}
+.hs-wave {
+  fill: none;
+  stroke: #7f93ab;
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+.hs-hit {
+  fill: #ffb454;
+  fill-opacity: 0.14;
+  stroke: #ffb454;
+  stroke-dasharray: 3 3;
+}
 .proj-meta {
   display: grid;
   gap: var(--sp-3);
