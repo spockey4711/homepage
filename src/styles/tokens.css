@@ -44,6 +44,8 @@
   --line: oklch(30% 0.03 275 / 0.12);
   --glass: oklch(98% 0.012 80 / 0.62);
   --glass-strong: oklch(98.5% 0.01 80 / 0.86);
+  /* Mobile cards that scroll: nearly opaque instead of a backdrop blur (glass budget). */
+  --glass-card: oklch(98% 0.012 80 / 0.82);
   --glass-edge: oklch(100% 0 0 / 0.75);
   --glass-hi: oklch(100% 0 0 / 0.9);
   --card: oklch(99% 0.008 80 / 0.72);
@@ -119,6 +121,7 @@
   --blob-3: oklch(84% 0.13 75);
   --blob-4: oklch(68% 0.13 10);
   --glass: oklch(97% 0.015 60 / 0.66);
+  --glass-card: oklch(97% 0.015 60 / 0.84);
 }
 :root[data-phase="night"] {
   color-scheme: dark;
@@ -134,6 +137,7 @@
   --line: oklch(100% 0 0 / 0.1);
   --glass: oklch(25% 0.03 272 / 0.6);
   --glass-strong: oklch(24% 0.03 272 / 0.86);
+  --glass-card: oklch(25% 0.03 272 / 0.84);
   --glass-edge: oklch(100% 0 0 / 0.13);
   --glass-hi: oklch(100% 0 0 / 0.16);
   --card: oklch(28% 0.03 272 / 0.7);

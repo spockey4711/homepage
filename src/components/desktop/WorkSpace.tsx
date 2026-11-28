@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { CSSProperties } from "react";
 
 import { Text } from "@/components/content/Text";
 import { Window } from "@/components/os/Window";
@@ -19,7 +20,6 @@ export async function WorkSpace() {
       data-group="arbeit"
       aria-labelledby="arbeit-h"
     >
-      <div className="sheet-grab" aria-hidden="true" />
       <h2 className="space-h" id="arbeit-h">
         Arbeit{" "}
         <span className="space-n">{featuredProjects.length} Fenster</span>
@@ -35,6 +35,7 @@ export async function WorkSpace() {
           titleAs="h3"
           meta={p.windowMeta}
           className={`win-proj p-${p.layout}`}
+          style={{ "--dot": `var(--clay-${p.color})` } as CSSProperties}
         >
           <ProjectShot project={p} sizes={IMAGE_SIZES.work} />
           <div className="proj-meta">
@@ -53,8 +54,13 @@ export async function WorkSpace() {
                   {l.label}
                 </a>
               ))}
-              <Link href={`/projekte/${p.slug}`} scroll={false}>
-                Case Study<span className="sr-only"> {p.name}</span>
+              {/* Mobile: stretched over the whole card (mobile/shell.css). */}
+              <Link
+                className="case-link"
+                href={`/projekte/${p.slug}`}
+                scroll={false}
+              >
+                <span className="sr-only">{p.name}, </span>Case Study
               </Link>
             </p>
           </div>

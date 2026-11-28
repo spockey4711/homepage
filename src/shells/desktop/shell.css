@@ -39,9 +39,6 @@
   .space:not(.space-start) {
     padding: var(--sp-16) clamp(var(--sp-8), 5vw, 96px);
   }
-  .sheet-grab {
-    display: none;
-  }
   .space-h {
     grid-column: 1 / -1;
     font-size: clamp(3.5rem, 6.2vw, 6rem);

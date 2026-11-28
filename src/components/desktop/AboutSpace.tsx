@@ -32,7 +32,6 @@ export async function AboutSpace() {
       data-group="ueber"
       aria-labelledby="ueber-h"
     >
-      <div className="sheet-grab" aria-hidden="true" />
       <h2 className="space-h" id="ueber-h">
         Über mich
       </h2>

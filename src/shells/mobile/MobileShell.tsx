@@ -4,7 +4,6 @@ import { buildWohinIndex } from "@/lib/search/build-index";
 import { SHELL_CAPABILITIES, SHELL_MEDIA } from "../config";
 import type { ShellDefinition } from "../types";
 import { MobileNav } from "./MobileNav";
-import { SheetStack } from "./SheetStack";
 
 // Mobile shell (docs/adr/0005): no menu bar and no dock, only the ywOS pill and the
 // "Wohin?" panel. The page content is the same DOM as on the desktop, rearranged by
@@ -20,5 +19,4 @@ export const mobileShell: ShellDefinition = {
   media: SHELL_MEDIA.mobile,
   capabilities: SHELL_CAPABILITIES.mobile,
   Chrome: MobileChrome,
-  Behaviors: SheetStack,
 };

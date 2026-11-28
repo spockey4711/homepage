@@ -12,7 +12,6 @@ export function FilesSpace() {
       data-group="dateien"
       aria-labelledby="dateien-h"
     >
-      <div className="sheet-grab" aria-hidden="true" />
       <h2 className="space-h" id="dateien-h">
         Alles andere{" "}
         <span className="space-n">{finderEntries.length} Projekte</span>

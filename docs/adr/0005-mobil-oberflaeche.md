@@ -110,3 +110,18 @@ kurze Seite, Navigation im Daumenbereich, Zurück ohne Gesten.
   leeren) Titelleiste des Willkommen-Fensters, die rechts neben dem Chip liegt.
 - **Monitor und Desktop-Icons mobil bis Task 11 bzw. 13 ausgeblendet** (Task 7).
   Papierkorb und Browser sind bis dahin mobil nur über "Wohin?" erreichbar.
+- **Arbeitskarten zeigen nur Plattform und Zeit** (Task 8), wie Prototyp A ("Web + iOS ·
+  seit 2026"). Weitere Eckdaten (Commits, Varianten), das Live-Schild und der Stack
+  wandern in die Case Study; nur so bleibt "Arbeit" mit Reiter, Bild 16:10, Name,
+  Teaser und Fußzeile bei 1.798 px (Budget 1.800). Dafür auch engere Abstände als im
+  Prototyp: 16 statt 40 px zwischen Karte und nächstem Reiter (der 30 px hohe Reiter
+  trennt optisch mit), Projektname 28 statt 30 px.
+- **Abschnitte ohne Fensterzahl** (Task 8): "4 Fenster" und "14 Projekte" neben den
+  Überschriften fallen mobil weg, wie im Prototyp.
+- **`Window` nimmt `style`** (Task 8), damit die Projektfarbe als `--dot` an den Reiter
+  kommt. Der Case-Study-Link heißt jetzt "Projektname, Case Study" (sichtbar weiter
+  "Case Study") und hat die Klasse `case-link`.
+- **Desktop-Fehler bemerkt, nicht behoben** (Task 8): Nachts scheint der weiße Grund der
+  `.shot`-Bilder durch ihren halbtransparenten Rand (heller Ring um das dunkle
+  DevBlueprint-Bild). Mobil behebt `background-clip: padding-box` das; am Desktop bleibt
+  es, weil der Desktop in diesen Tasks unverändert bleiben soll.

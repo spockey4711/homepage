@@ -21,6 +21,8 @@ export interface WindowProps {
   ariaLabel?: string;
   meta?: ReactNode;
   className?: string;
+  /** Extra custom properties, e.g. the project colour as --dot. */
+  style?: CSSProperties;
   /** DOM id, e.g. an anchor like "kontakt". */
   domId?: string;
   bodyClassName?: string;
@@ -40,6 +42,7 @@ export function Window({
   ariaLabel,
   meta,
   className,
+  style: extraStyle,
   domId,
   bodyClassName,
   space,
@@ -54,6 +57,7 @@ export function Window({
   const isHeading = titleAs !== "p";
 
   const style = {
+    ...extraStyle,
     "--z": win.z,
     "--dx": `${win.dx}px`,
     "--dy": `${win.dy}px`,
