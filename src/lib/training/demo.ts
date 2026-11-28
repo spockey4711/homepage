@@ -1,4 +1,4 @@
-import type { TrainingSource, TrainingSummary } from "./source";
+import type { TrainingSource, TrainingSummary } from "./source.ts";
 
 /** Fixed example numbers from the prototype. Clearly flagged as demo data in the UI. */
 export const demoSummary: TrainingSummary = {

@@ -22,6 +22,11 @@ import "@/styles/boot.css";
 import "@/shells/desktop/shell.css";
 import "@/shells/mobile/shell.css";
 
+// Every page shows the training load from the Strava cache file (src/lib/training).
+// Pages stay static and re-render at most every five minutes, so "heute" and
+// "gestern" stay right, and on the next visit after a sync (src/app/api/strava).
+export const revalidate = 300;
+
 const bricolage = localFont({
   src: "../fonts/bricolage-grotesque-latin.woff2",
   weight: "200 800",
