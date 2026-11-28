@@ -37,3 +37,6 @@ Thumbs.db
 *.tsbuildinfo
 next-env.d.ts
 /screenshots/
+
+# Strava token and activity cache in local development (DATA_DIR=data)
+/data/

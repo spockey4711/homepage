@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 
 import { Window } from "@/components/os/Window";
-import { SPORT_LABEL, type TrainingSummary } from "@/lib/training";
+import { SPORT_LABEL, type TrainingSummary } from "@/lib/training/source";
 
 function path(points: number[]) {
   const step = 280 / Math.max(1, points.length - 1);
@@ -41,9 +41,10 @@ export function SystemMonitor({ summary }: { summary: TrainingSummary }) {
   }, []);
 
   const d = path(points);
+  // Strava's API agreement asks for the attribution wherever its data shows.
   const defaultNote = summary.isDemo
     ? "Beispieldaten, später Strava"
-    : "Quelle: Strava";
+    : "Powered by Strava";
 
   return (
     <Window
