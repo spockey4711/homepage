@@ -331,6 +331,15 @@
   .win-proj .stack {
     display: none;
   }
+  /* The teaser shows two lines; the whole text opens with the case study, whose head
+   * repeats it (docs/adr/0005). Screen readers still get all of it. */
+  .win-proj .proj-teaser {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+  }
   .win-proj .links {
     display: flex;
     align-items: center;

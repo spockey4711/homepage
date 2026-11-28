@@ -177,16 +177,23 @@ kurze Seite, Navigation im Daumenbereich, Zurück ohne Gesten.
 - **Kontakt ohne Reiter** (Task 11). Der Fenstertitel (h2) wird mobil zur großen
   Überschrift auf der Tapete, der Fensterkörper zur Karte mit 52 px hohen Zeilen. Ab 600 px
   stehen Über mich und Kontakt nebeneinander.
-- **Seitenlänge** (Task 11, `?zeit=12:00`, Finder eingeklappt): 3.846 px bei 390 x 844
+- **Seitenlänge** (Task 11, `?zeit=12:00`, Finder eingeklappt, noch mit Platzhaltern; mit
+  Yanniks Texten siehe unten): 3.846 px bei 390 x 844
   (Budget 4.200), 3.874 bei 360 x 640, 2.945 bei 820 x 1180 (Budget 3.600), 2.764 bei
   844 x 390. Je Abschnitt bei 390: Start 492, Arbeit 1.838 (mit 40 px Abstand oben),
   Dateien 241, Über mich und Kontakt 1.046, Fußzeile 229.
 - **Heller Ring um dunkle Projektbilder behoben**, am Desktop wie mobil (nach Task 11,
   siehe Task 8): `.shot` hat `background-clip: padding-box`, `.shot-render` und `.shot-ph`
   setzen nur noch `background-color`, damit die Kurzschreibweise das nicht zurücksetzt.
-- **Arbeit 2.150 statt 1.800 px** (Integration mit den Texten). Das Budget nahm einen
-  Teaser-Satz pro Karte an (Feinplanung, Frage 8). Yanniks Teaser haben zwei bis drei
-  Sätze, damit misst "Arbeit" bei 390 x 844 2.116 px. Seine Texte bleiben unverändert und
-  ungekürzt sichtbar; ob die Karten mobil kürzer werden sollen (z.B. nur der erste Satz),
-  entscheidet Yannik (`docs/OFFENE-PUNKTE.md`). Das Seitenbudget von 4.200 px wird erst
-  nach Task 11 scharf und muss dann mit diesem Mehr von rund 320 px rechnen.
+- **Teaser auf den Arbeitskarten mobil zweizeilig** (Integration mit den Texten). Das
+  Budget von 1.800 px für "Arbeit" nahm einen Teaser-Satz pro Karte an (Feinplanung,
+  Frage 8). Yanniks Teaser haben zwei bis drei Sätze; voll gezeigt misst "Arbeit" bei
+  390 x 844 2.116 px und die ganze Seite 4.277 px, über dem Seitenbudget von 4.200.
+  Entscheidung: Mobil zeigt `.proj-teaser` per `line-clamp` zwei Zeilen mit Auslassung,
+  am Desktop bleibt der volle Text. Gründe: Sein Text bleibt unverändert und vollständig
+  im DOM (Screenreader lesen ihn ganz), die ganze Karte ist der Link zur Case Study, deren
+  Kopf denselben Teaser in voller Länge zeigt (`.cs-teaser`), und die Karte bleibt ein
+  Schaufenster statt Lesetext. Verworfen: ein höheres Budget (die Seite wächst mit jedem
+  längeren Teaser weiter) und nur der erste Satz (verlangt eine Satzgrenze im Text, die
+  Länge schwankt trotzdem). Gemessen: "Arbeit" 1.828 px (Test-Budget 1.850), Seite
+  3.989 px bei 390 x 844, 3.994 bei 360 x 640, 3.017 bei 820 x 1180, 2.858 bei 844 x 390.

@@ -47,7 +47,9 @@ export async function WorkSpace() {
               ))}
             </ul>
             <p className="stack">{p.stack}</p>
-            <Text>{teaser.get(p.slug) ?? "[2 Sätze zum Projekt, Yannik]"}</Text>
+            <Text className="proj-teaser">
+              {teaser.get(p.slug) ?? "[2 Sätze zum Projekt, Yannik]"}
+            </Text>
             <p className="links">
               {p.links.map((l) => (
                 <a key={l.href} href={l.href}>

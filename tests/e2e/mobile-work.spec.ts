@@ -68,8 +68,29 @@ test.describe("work cards", { tag: "@mobile" }, () => {
       return el.getBoundingClientRect().height - top;
     });
     // 1,800 px assumed one teaser sentence per card (docs/MOBIL-FEINPLANUNG.md, question
-    // 8); Yannik's teasers have two to three, measured 2,116 px (docs/adr/0005).
-    expect(height).toBeLessThanOrEqual(2150);
+    // 8); with the teasers held to two lines it measures 1,828 px (docs/adr/0005).
+    expect(height).toBeLessThanOrEqual(1850);
+  });
+
+  test("teasers show two lines and keep the whole text", async ({ page }) => {
+    await page.goto("/");
+    const teasers = await page
+      .locator(".win-proj .proj-teaser")
+      .evaluateAll((els) =>
+        els.map((el) => ({
+          lines:
+            el.getBoundingClientRect().height /
+            parseFloat(getComputedStyle(el).lineHeight),
+          text: el.textContent ?? "",
+        })),
+      );
+    expect(teasers).toHaveLength(4);
+    for (const t of teasers) expect(t.lines).toBeLessThanOrEqual(2.01);
+    // The cut text is still there for screen readers and opens in full with the
+    // case study, whose head repeats it.
+    const fuelivo = teasers[0]!;
+    await page.goto("/projekte/fuelivo");
+    await expect(page.locator(".cs-teaser")).toHaveText(fuelivo.text);
   });
 
   test("two columns from 600 px, one below", async ({ page }) => {
