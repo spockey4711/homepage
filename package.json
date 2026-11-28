@@ -42,6 +42,7 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "check:env": "sh scripts/check-env.sh",
+    "test:deploy": "bash tests/deploy/deploy-from-mac.e2e.sh",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check": "pnpm check:env && pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm test:e2e",
