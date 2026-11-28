@@ -51,13 +51,15 @@ describe("Wohin index", () => {
     expect(zm?.glyph).toBe("browser");
   });
 
-  it("covers all Finder entries; duplicates of main projects open the case study", () => {
+  it("covers all Finder entries; duplicates of main projects open the case study, demos their page", () => {
     for (const f of finderEntries) {
       const hits = index.filter((e) => e.label === f.name);
       expect(hits, f.name).toHaveLength(1);
       const action = hits[0]!.action;
       if (f.caseStudy) {
         expect(action).toEqual({ type: "caseStudy", slug: f.caseStudy });
+      } else if (f.demo) {
+        expect(action).toEqual({ type: "page", href: `/demos/${f.demo}` });
       } else if (f.live ?? f.repo) {
         expect(action).toEqual({ type: "external", href: f.live ?? f.repo });
       } else {

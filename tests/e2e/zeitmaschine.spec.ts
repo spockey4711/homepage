@@ -201,6 +201,22 @@ test.describe("time machine page", { tag: "@mobile" }, () => {
     );
   });
 
+  test("every version label in the picker is whole and in view", async ({
+    page,
+  }) => {
+    mobileOnly();
+    await page.goto("/zeitmaschine");
+    const marks = page.locator(".zm-marks .zm-mark");
+    await expect(marks).toHaveCount(zeitVersions.length);
+    for (const mark of await marks.all()) {
+      await expect(mark).toBeInViewport({ ratio: 1 });
+      // Not cut inside: the label fits its own box.
+      expect(
+        await mark.evaluate((el) => el.scrollWidth <= el.clientWidth),
+      ).toBe(true);
+    }
+  });
+
   test("unknown versions are a 404", async ({ page }) => {
     const res = await page.goto("/zeitmaschine/1999");
     expect(res?.status()).toBe(404);

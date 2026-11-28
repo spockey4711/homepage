@@ -245,3 +245,14 @@ kurze Seite, Navigation im Daumenbereich, Zurück ohne Gesten.
   Kontrastprüfung läuft mit `@axe-core/playwright` (neue Entwicklungsabhängigkeit) je
   Tageszeit, die Zeiten für Morgen- und Abenddämmerung rechnet der Test aus den
   Sonnenzeiten des Tages.
+- **Demos als Seite `/demos/<id>`** (Feinschliff). Mobil führte der Finder auf die nackte
+  Datei `/demos/zimmer/index.html` ohne Zurück-Pille. Jetzt rahmt die Next-Route
+  `src/app/demos/[demo]` den statischen Build derselben Domain vollflächig per `iframe`
+  (`frame-ancestors 'self'` erlaubt das), mit der Zurück-Pille der Case Study (auf
+  `/#dateien`), Überschrift nur für Screenreader. Am Desktop ist dieselbe Route ein
+  Fenster; ein Klick im Finder öffnet dort weiter das Demo-Fenster. Finder-Link und
+  "Wohin?" (Aktion `page`) zeigen auf die Route.
+- **Versionswahl der Zeitmaschine bricht mobil um** (Feinschliff). Seitlich gescrollt
+  schnitt die Kante das dritte Label mitten im Wort ab ("2026 · Portfolio (A"), die
+  Ausblendung half nicht. Bei sechs Versionen ist Umbrechen in Zeilen klarer als Scrollen:
+  jedes Label steht ganz da.

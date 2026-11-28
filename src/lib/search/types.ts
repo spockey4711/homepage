@@ -1,5 +1,6 @@
 import type { AppId } from "@/components/os/os-context";
 import type { ClayColor, LegalLink } from "@/config/navigation";
+import type { DemoId } from "@/content/demos";
 import type { FeaturedSlug, Folder } from "@/content/projects";
 
 // "Wohin?" (docs/MOBIL-FEINPLANUNG.md, section 4): one flat index of everything a
@@ -26,8 +27,11 @@ export type WohinAction =
   | { type: "finder"; folder: Folder }
   /** Open an OS program (trash, about). Demo windows (src/content/demos.ts) open from the Finder. */
   | { type: "app"; app: Exclude<AppId, "zimmer"> }
-  /** Another page of the site (legal pages, the time machine). */
-  | { type: "page"; href: LegalLink["href"] | "/zeitmaschine" };
+  /** Another page of the site (legal pages, the time machine, a demo). */
+  | {
+      type: "page";
+      href: LegalLink["href"] | "/zeitmaschine" | `/demos/${DemoId}`;
+    };
 
 export interface WohinEntry {
   /** Stable and unique, e.g. "project:fuelivo". */

@@ -3,12 +3,12 @@
 import type { MouseEvent, ReactNode } from "react";
 
 import { useShell } from "@/components/os/os-context";
-import { demos, type DemoId } from "@/content/demos";
+import { demoPage, type DemoId } from "@/content/demos";
 import { useActiveShell } from "@/shells/active-shell";
 
 /**
- * Link to a demo page. On the desktop a plain click opens it in an ywOS window instead;
- * on mobile (and with modifier keys) it stays a normal link to the full page.
+ * Link to a demo's page (/demos/<id>). On the desktop a plain click opens the demo in an
+ * ywOS window instead; on mobile (and with modifier keys) it stays a link to the page.
  */
 export function DemoLink({
   id,
@@ -26,7 +26,7 @@ export function DemoLink({
     openApp(id, e.currentTarget);
   }
   return (
-    <a href={demos[id].href} onClick={onClick}>
+    <a href={demoPage(id)} onClick={onClick}>
       {children}
     </a>
   );

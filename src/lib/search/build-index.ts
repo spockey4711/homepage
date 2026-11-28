@@ -1,5 +1,6 @@
 import { dockItems, legalLinks } from "@/config/navigation";
 import { contact, kernelLabel, site } from "@/config/site";
+import { demoPage } from "@/content/demos";
 import { trashItems } from "@/content/profile";
 import { FOLDERS, featuredProjects, finderEntries } from "@/content/projects";
 import { zeitVersions } from "@/content/zeitmaschine";
@@ -78,9 +79,11 @@ export function buildWohinIndex(): WohinEntry[] {
         ],
         detail: e.folder,
         color: e.folder === "fertig" ? "mint" : "sand",
-        action: href
-          ? { type: "external", href }
-          : { type: "finder", folder: e.folder },
+        action: e.demo
+          ? { type: "page", href: demoPage(e.demo) }
+          : href
+            ? { type: "external", href }
+            : { type: "finder", folder: e.folder },
       };
     });
 

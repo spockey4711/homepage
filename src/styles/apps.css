@@ -376,15 +376,12 @@
     padding: calc(var(--safe-t) + var(--sp-3)) var(--sp-2)
       calc(var(--pill-h) + var(--safe-b) + var(--sp-8));
   }
-  /* The picker scrolls sideways; its edges fade instead of cutting a label. */
+  /* The picker wraps into rows: every version label stays whole and readable, none is
+     cut at the screen edge. */
   .zm-paged .zm-marks ol {
-    mask-image: linear-gradient(
-      90deg,
-      transparent,
-      #000 var(--zm-pad),
-      #000 calc(100% - var(--zm-pad)),
-      transparent
-    );
+    flex-wrap: wrap;
+    row-gap: var(--sp-1);
+    overflow-x: visible;
   }
   /* Mobile shots are 390 px wide: on wider mobile screens they stay phone-sized. */
   .zm-paged .zm-view:has(.zm-shot) {
@@ -416,6 +413,18 @@
   width: 100%;
   height: 100%;
   border: 0;
+}
+/* The page /demos/<id>: on the desktop a window as tall as the screen allows. */
+.demo-win {
+  display: flex;
+  flex-direction: column;
+  max-width: 1120px;
+  height: max(420px, calc(100svh - var(--bar-h) - 200px));
+  margin: 0 auto;
+  overflow: hidden;
+}
+.demo-win .win-meta {
+  margin-left: auto;
 }
 .demo-out {
   align-self: flex-end;
