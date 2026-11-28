@@ -10,8 +10,9 @@ import { getTrainingSummary, selectTrainingSource } from "@/lib/training";
 import { demoSummary, demoTrainingSource } from "@/lib/training/demo";
 import { sportOf } from "@/lib/training/sports";
 import {
+  DAY_REFERENCE_MINUTES,
   describeSession,
-  HISTORY_DAYS,
+  GRAPH_DAYS,
   relativeWhen,
   stravaTrainingSource,
   summarizeTraining,
@@ -126,7 +127,7 @@ describe("summarizeTraining", () => {
     at("2026-11-16", "18:00", "Swim", 30, { distance: 1500 }),
     at("2026-11-15", "10:00", "Ride", 120),
     at("2026-11-14", "10:00", "Hike", 180),
-    // Outside the seven days: counts for the history only.
+    // Outside the seven days: shows in the graph only.
     at("2026-11-10", "10:00", "Run", 60, { distance: 10000 }),
   ];
 
@@ -160,15 +161,43 @@ describe("summarizeTraining", () => {
     ]);
   });
 
-  it("draws one rolling seven-day value per day, today last", () => {
-    const { history, total } = summarizeTraining(week, now);
-    expect(history).toHaveLength(HISTORY_DAYS);
-    expect(history.at(-1)).toBe(total);
-    // On 11 November only the run of the 10th lies in the window.
-    expect(history[HISTORY_DAYS - 9]).toBe(
-      Math.round((60 / WEEK_REFERENCE_MINUTES) * 100),
+  it("draws the load of each calendar day, today last", () => {
+    const { daily } = summarizeTraining(week, now);
+    const day = (minutes: number) =>
+      Math.round((minutes / DAY_REFERENCE_MINUTES) * 100);
+    expect(daily).toHaveLength(GRAPH_DAYS);
+    // 6 to 19 November; ride (15th) and hike (14th) do not count.
+    expect(daily).toEqual([
+      0,
+      0,
+      0,
+      0,
+      day(60),
+      0,
+      0,
+      0,
+      0,
+      0,
+      day(30),
+      day(90),
+      day(60),
+      day(45),
+    ]);
+  });
+
+  it("adds a day's sessions up and caps the day at 100 %", () => {
+    const { daily } = summarizeTraining(
+      [
+        at("2026-11-19", "07:00", "Run", 40),
+        at("2026-11-19", "18:00", "WeightTraining", 50),
+        at("2026-11-18", "10:00", "Workout", 200, { name: "Hockey" }),
+      ],
+      now,
     );
-    expect(history[0]).toBe(0);
+    expect(daily.slice(-2)).toEqual([
+      100,
+      Math.round((90 / DAY_REFERENCE_MINUTES) * 100),
+    ]);
   });
 
   it("caps the load at 100 %", () => {
@@ -233,7 +262,7 @@ describe("summarizeTraining", () => {
   it("has nothing to show without activities", () => {
     const summary = summarizeTraining([], now);
     expect(summary.total).toBe(0);
-    expect(summary.history.every((v) => v === 0)).toBe(true);
+    expect(summary.daily.every((v) => v === 0)).toBe(true);
     expect(summary.last).toBeNull();
     expect(summary.sports).toHaveLength(5);
   });

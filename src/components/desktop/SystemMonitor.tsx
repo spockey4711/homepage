@@ -5,42 +5,29 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Window } from "@/components/os/Window";
 import { SPORT_LABEL, type TrainingSummary } from "@/lib/training/source";
 
+/** The line through the daily values; 0 sits 2 px above the bottom so its stroke stays whole. */
 function path(points: number[]) {
   const step = 280 / Math.max(1, points.length - 1);
   return points
     .map(
       (v, i) =>
-        `${i ? "L" : "M"}${(i * step).toFixed(1)} ${(64 - (v / 100) * 60).toFixed(1)}`,
+        `${i ? "L" : "M"}${(i * step).toFixed(1)} ${(62 - (v / 100) * 58).toFixed(1)}`,
     )
     .join(" ");
 }
 
-/** Training load as a system monitor. The graph keeps ticking like a live CPU meter. */
+/**
+ * Training load as a system monitor. The graph shows the measured load of each
+ * of the last days (TrainingSummary.daily) and stands still: on real data a
+ * moving line would read as a measurement that never happened.
+ */
 export function SystemMonitor({ summary }: { summary: TrainingSummary }) {
-  const [points, setPoints] = useState(summary.history);
   const [note, setNote] = useState<string | null>(null);
   const noteTimer = useRef(0);
 
-  useEffect(() => {
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const t = window.setInterval(() => {
-      if (reduced.matches || document.hidden) return;
-      setPoints((pts) => {
-        const last = pts[pts.length - 1] ?? 50;
-        const next = Math.max(
-          22,
-          Math.min(78, last + Math.round((Math.random() - 0.5) * 22)),
-        );
-        return [...pts.slice(1), next];
-      });
-    }, 1800);
-    return () => {
-      window.clearInterval(t);
-      window.clearTimeout(noteTimer.current);
-    };
-  }, []);
+  useEffect(() => () => window.clearTimeout(noteTimer.current), []);
 
-  const d = path(points);
+  const d = path(summary.daily);
   // Strava's API agreement asks for the attribution wherever its data shows.
   const defaultNote = summary.isDemo
     ? "Beispieldaten, später Strava"

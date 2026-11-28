@@ -33,8 +33,11 @@ export interface LastSession {
 export interface TrainingSummary {
   /** Overall 7-day load in percent, 0..100. */
   total: number;
-  /** Recent load values for the graph, 0..100, oldest first. */
-  history: number[];
+  /**
+   * Load per calendar day for the graph, 0..100, oldest first, today last.
+   * Measured values only: the graph draws them as they are and never moves on its own.
+   */
+  daily: number[];
   sports: SportLoad[];
   last: LastSession | null;
   /** true while the numbers are made up; the UI says so. */

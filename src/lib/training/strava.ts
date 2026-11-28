@@ -30,8 +30,14 @@ export const HOME_ZONE = "Europe/Berlin";
  */
 export const WEEK_REFERENCE_MINUTES = 360;
 
-/** Days the load graph shows, one rolling seven-day value per day. */
-export const HISTORY_DAYS = 18;
+/**
+ * Minutes of training on one day that reach the top of the graph. A plain,
+ * tunable yardstick like the weekly one (docs/OFFENE-PUNKTE.md).
+ */
+export const DAY_REFERENCE_MINUTES = 120;
+
+/** Days the load graph shows, one value per calendar day, today last. */
+export const GRAPH_DAYS = 14;
 
 const WINDOW_DAYS = 7;
 
@@ -128,14 +134,14 @@ interface Counted {
   readonly day: string;
 }
 
-/** Load in percent for `minutes` of training in seven days, 0..100. */
-function percent(minutes: number): number {
-  return Math.min(100, Math.round((minutes / WEEK_REFERENCE_MINUTES) * 100));
+/** Load in percent for `minutes` against `reference` minutes, 0..100. */
+function percent(minutes: number, reference: number): number {
+  return Math.min(100, Math.round((minutes / reference) * 100));
 }
 
 /**
- * The monitor's numbers from the cached activities: the rolling seven-day
- * load, its history, the load per sport (shares of the same yardstick, so
+ * The monitor's numbers from the cached activities: the seven-day load, the
+ * load of each of the last GRAPH_DAYS days, the load per sport (shares of the same yardstick, so
  * they add up to the total) and the last session.
  */
 export function summarizeTraining(
@@ -154,25 +160,29 @@ export function summarizeTraining(
     })
     .sort((a, b) => b.activity.startedAt.localeCompare(a.activity.startedAt));
 
-  /** Minutes in the seven days ending on `end`, optionally of one sport. */
-  function minutesUpTo(end: string, sport?: Sport): number {
-    const start = addDays(end, -(WINDOW_DAYS - 1));
+  /** Minutes from `start` to `end` (both included), optionally of one sport. */
+  function minutesBetween(start: string, end: string, sport?: Sport): number {
     return counted
       .filter(
         (c) => c.day >= start && c.day <= end && (!sport || c.sport === sport),
       )
       .reduce((total, c) => total + c.activity.movingTime / 60, 0);
   }
+  const weekStart = addDays(today, -(WINDOW_DAYS - 1));
 
-  const history = Array.from({ length: HISTORY_DAYS }, (_, i) =>
-    percent(minutesUpTo(addDays(today, i - HISTORY_DAYS + 1))),
-  );
+  const daily = Array.from({ length: GRAPH_DAYS }, (_, i) => {
+    const day = addDays(today, i - GRAPH_DAYS + 1);
+    return percent(minutesBetween(day, day), DAY_REFERENCE_MINUTES);
+  });
   const active = SPORTS.filter((s) => !PAUSED_SPORTS.has(s))
     .map((sport) => ({
       sport,
       load:
         Math.round(
-          Math.min(1, minutesUpTo(today, sport) / WEEK_REFERENCE_MINUTES) * 100,
+          Math.min(
+            1,
+            minutesBetween(weekStart, today, sport) / WEEK_REFERENCE_MINUTES,
+          ) * 100,
         ) / 100,
       paused: false,
     }))
@@ -185,8 +195,8 @@ export function summarizeTraining(
 
   const latest = counted[0];
   return {
-    total: history.at(-1) ?? 0,
-    history,
+    total: percent(minutesBetween(weekStart, today), WEEK_REFERENCE_MINUTES),
+    daily,
     sports: [...active, ...paused],
     last: latest
       ? {

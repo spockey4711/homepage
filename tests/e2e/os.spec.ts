@@ -94,6 +94,22 @@ test.describe("loading", () => {
     await page.goto("/?zeit=12:00");
     await expect(page.locator("html")).toHaveAttribute("data-phase", "day");
   });
+
+  test("the load graph draws one point per day and stands still", async ({
+    page,
+  }) => {
+    // Mobile shows the monitor in "Über mich" (task 11).
+    desktopOnly();
+    await page.clock.install();
+    await page.goto("/");
+    const line = page.locator('[data-win="monitor"] .graph-line');
+    await expect(line).toBeVisible();
+    const d = await line.getAttribute("d");
+    expect(d?.match(/[ML]/g)).toHaveLength(14);
+    // A random walk ticked every 1.8 s; measured days do not move.
+    await page.clock.runFor(20_000);
+    await expect(line).toHaveAttribute("d", d!);
+  });
 });
 
 test.describe("dock", () => {
