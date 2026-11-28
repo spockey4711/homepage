@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { shouldBoot, type BootEnv } from "@/lib/boot/boot-screen";
 import { bootScript } from "@/lib/boot/boot-script";
@@ -76,7 +76,15 @@ describe("shouldBoot", () => {
 });
 
 describe("boot script", () => {
+  // The skipping tap schedules a 600 ms timer. On real timers it could fire after the
+  // file's jsdom is gone ("removeEventListener is not defined"), so it runs here.
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+
   afterEach(() => {
+    vi.runOnlyPendingTimers();
+    vi.useRealTimers();
     delete document.documentElement.dataset.boot;
     vi.unstubAllGlobals();
   });
