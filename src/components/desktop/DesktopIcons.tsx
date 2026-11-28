@@ -28,6 +28,28 @@ function Clay({
   );
 }
 
+/** The trash as a clay icon with its count; also at the end of the mobile page. */
+export function TrashLauncher({ className }: { className?: string }) {
+  return (
+    <AppLauncher
+      app="trash"
+      label={`Papierkorb, ${trashItems.length} Objekte`}
+      className={["icon-trash", className].filter(Boolean).join(" ")}
+    >
+      <span
+        className="ico"
+        style={{ "--c": "var(--clay-sand)" } as CSSProperties}
+      >
+        <Glyph name="trash" />
+        <span className="badge" data-n={trashItems.length} aria-hidden="true" />
+      </span>
+      <span className="icon-l" aria-hidden="true">
+        Papierkorb
+      </span>
+    </AppLauncher>
+  );
+}
+
 /** Desktop icons (desktop shell: column on the right; mobile shell: homescreen apps). */
 export function DesktopIcons() {
   return (
@@ -76,26 +98,7 @@ export function DesktopIcons() {
         </AppLauncher>
       </li>
       <li className="icon-trash-li">
-        <AppLauncher
-          app="trash"
-          label={`Papierkorb, ${trashItems.length} Objekte`}
-          className="icon-trash"
-        >
-          <span
-            className="ico"
-            style={{ "--c": "var(--clay-sand)" } as CSSProperties}
-          >
-            <Glyph name="trash" />
-            <span
-              className="badge"
-              data-n={trashItems.length}
-              aria-hidden="true"
-            />
-          </span>
-          <span className="icon-l" aria-hidden="true">
-            Papierkorb
-          </span>
-        </AppLauncher>
+        <TrashLauncher />
       </li>
     </ul>
   );

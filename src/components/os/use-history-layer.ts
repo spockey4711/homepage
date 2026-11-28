@@ -9,12 +9,38 @@ export const LAYER_KEY = "__ywLayer";
 
 let nextId = 0;
 
-function currentLayer(): string | null {
+/** The layer whose history entry is the current one, or null. */
+export function currentLayer(): string | null {
   const state: unknown = window.history.state;
   if (state && typeof state === "object" && LAYER_KEY in state) {
     return String((state as Record<string, unknown>)[LAYER_KEY]);
   }
   return null;
+}
+
+/**
+ * Adds a history entry for a new layer without changing the URL (Next.js keeps its
+ * router state in that entry, see the bundled docs on pushState), or takes over the
+ * current entry with `replace`. Returns the layer's id. Call it from an event handler,
+ * never from an effect, so Strict Mode and re-renders never add a second entry.
+ */
+export function pushLayer(replace = false): string {
+  const id = `layer-${++nextId}`;
+  const state = { [LAYER_KEY]: id };
+  if (replace) window.history.replaceState(state, "");
+  else window.history.pushState(state, "");
+  return id;
+}
+
+/** Whether the layer `id` lies above the current history entry (Back has left it). */
+export function isLayerLeft(id: string): boolean {
+  const now = currentLayer();
+  if (now === null) return true;
+  return layerNumber(now) < layerNumber(id);
+}
+
+function layerNumber(id: string): number {
+  return Number(id.slice(id.indexOf("-") + 1)) || 0;
 }
 
 export interface HistoryLayer {
@@ -57,11 +83,7 @@ export function useHistoryLayer(onClose?: () => void): HistoryLayer {
   const open = useCallback(
     (options?: { replace?: boolean }) => {
       if (historyLayers && idRef.current === null) {
-        const id = `layer-${++nextId}`;
-        idRef.current = id;
-        const state = { [LAYER_KEY]: id };
-        if (options?.replace) window.history.replaceState(state, "");
-        else window.history.pushState(state, "");
+        idRef.current = pushLayer(options?.replace);
       }
       setIsOpen(true);
     },

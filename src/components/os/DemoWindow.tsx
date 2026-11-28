@@ -8,7 +8,15 @@ import { FloatingWindow } from "./FloatingWindow";
  * A static demo from public/demos/ in an ywOS window. The iframe only exists while the
  * window is open, so the demo loads on demand.
  */
-export function DemoWindow({ id, onClose }: { id: DemoId; onClose(): void }) {
+export function DemoWindow({
+  id,
+  onClose,
+  leaving = false,
+}: {
+  id: DemoId;
+  onClose(): void;
+  leaving?: boolean;
+}) {
   const demo = demos[id];
   return (
     <FloatingWindow
@@ -20,6 +28,8 @@ export function DemoWindow({ id, onClose }: { id: DemoId; onClose(): void }) {
       bodyClassName="demo"
       onClose={onClose}
       closeLabel={`${demo.title} schließen`}
+      modal
+      leaving={leaving}
     >
       <div className="demo-view">
         <iframe src={demo.href} title={demo.title} />

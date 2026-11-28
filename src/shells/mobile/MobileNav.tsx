@@ -255,8 +255,14 @@ export function MobileNav({ index, finderCount }: MobileNavProps) {
         window.location.replace(a.href);
         return;
       case "app":
-        after.current = () => openApp(a.app, pillRef.current);
-        layer.close();
+        // The app's sheet takes over the panel's history entry: Back closes it and
+        // leaves the page, not the panel, behind. Focus the pill first, so the sheet
+        // gives focus back to it.
+        after.current = () => {
+          pillRef.current?.focus({ preventScroll: true });
+          openApp(a.app, pillRef.current, { replace: true });
+        };
+        layer.release();
         return;
     }
   }

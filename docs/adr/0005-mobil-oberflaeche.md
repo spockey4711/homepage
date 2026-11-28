@@ -220,3 +220,19 @@ kurze Seite, Navigation im Daumenbereich, Zurück ohne Gesten.
   sichtbar wäre, ohne Geometrie im Skript. `catPerchMinWidth` mobil 64 (Kante 72, Reiter
   ab 66 plus Sitz), Desktop-Band oben jetzt die Menüleiste (44) statt 70, weil der Sitz
   die Höhe der Katze schon enthält.
+- **Sheets über den App-Zustand, nicht über `useHistoryLayer`** (Task 13). Papierkorb und
+  "Über dieses System" öffnen von überall (Fußzeile, Wohin, später weitere), ihr Zustand
+  liegt in `os-context` (`openApps`). `openApp` legt deshalb selbst den Verlaufseintrag an
+  (`pushLayer`, mit `replace` aus Wohin), `closeApp` geht zurück, `popstate` schließt jede
+  App, deren Eintrag verlassen wurde (`isLayerLeft`). Der Hook teilt sich diese Helfer.
+  Ein Link aus dem Sheet (alte Seite im Papierkorb) ersetzt den Eintrag des Sheets
+  (`closeApp(id, { release: true })` plus `router.replace`), Zurück führt zur Seite davor.
+- **Sheets mit Scrim, Pille ausgeblendet** (Task 13). `FloatingWindow` mit `sheet` legt
+  mobil einen Scrim darunter (Tippen schließt). Weil `.desk` ein eigener Stapelkontext ist,
+  läge die Pille sonst auf dem Sheet; sie verschwindet wie bei der Case Study. Das
+  Schließen spielt 240 ms (`leavingApps`), erst dann wird ausgehängt.
+- **Papierkorb im Footer als Mobil-Slot** (Task 13). `TrashLauncher` steht im Footer über
+  der Bereichsnavigation; die Seite misst damit 4.136 px bei 390 x 844. Die Fußzeile
+  "ywOS 1.0 · personal runtime" ist auch am Desktop ein Knopf, der "Über dieses System"
+  öffnet. Knöpfe, die eine App öffnen, fokussieren sich beim Tippen selbst (Safari tut es
+  nicht), damit der Fokus nach dem Schließen zurückfindet.

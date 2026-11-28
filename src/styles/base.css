@@ -1746,6 +1746,21 @@ span.ph {
 .foot-sep {
   margin: 0 var(--sp-1);
 }
+/* "ywOS 1.0 · personal runtime" opens "Über dieses System". */
+.foot-os {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 3px;
+}
+.foot-os:hover {
+  text-decoration-color: currentColor;
+}
 /* Section links for the mobile shell (shown in mobile/shell.css). */
 .foot-nav {
   display: none;

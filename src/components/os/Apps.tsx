@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 
 import {
@@ -34,10 +35,17 @@ function restartClass(el: HTMLElement | null, cls: string) {
 
 /* ------------------------------------------------------------------ Papierkorb */
 
-function Trash({ onClose }: { onClose(): void }) {
+interface AppProps {
+  onClose(): void;
+  /** Playing its closing animation (mobile sheet). */
+  leaving: boolean;
+}
+
+function Trash({ onClose, leaving }: AppProps) {
   const [msg, setMsg] = useState("");
   const bodyRef = useRef<HTMLDivElement>(null);
-  const { openApp, setZeit } = useShell();
+  const router = useRouter();
+  const { openApp, closeApp, setZeit } = useShell();
   const { modalWindows } = useShellCapabilities();
   return (
     <FloatingWindow
@@ -47,6 +55,9 @@ function Trash({ onClose }: { onClose(): void }) {
       meta={`${trashItems.length} Objekte`}
       width={560}
       onClose={onClose}
+      modal
+      sheet
+      leaving={leaving}
     >
       <div className="trash-body" ref={bodyRef}>
         <ul className="trash-list">
@@ -55,16 +66,19 @@ function Trash({ onClose }: { onClose(): void }) {
               <span className="t-ico" aria-hidden="true" />
               <span className="t-name">{item.name}</span>
               <span className="t-meta">{item.meta}</span>
-              {/* The desktop opens the time machine window, mobile its page. */}
+              {/* The desktop opens the time machine window, mobile its page, which
+                  takes over the sheet's history entry: Back leads to the page below. */}
               <Link
                 className="t-open"
                 href={zeitHref(item.zeit)}
                 onClick={(e) => {
+                  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                  e.preventDefault();
                   if (modalWindows) {
-                    onClose();
+                    closeApp("trash", { release: true });
+                    router.replace(zeitHref(item.zeit));
                     return;
                   }
-                  e.preventDefault();
                   setZeit(item.zeit);
                   openApp("browser");
                 }}
@@ -98,7 +112,7 @@ function Trash({ onClose }: { onClose(): void }) {
 /* ------------------------------------------------------------------ Zeitmaschine */
 
 /** The old browser, now an archive of every homepage so far (src/content/zeitmaschine.ts). */
-function Zeitmaschine({ onClose }: { onClose(): void }) {
+function Zeitmaschine({ onClose, leaving }: AppProps) {
   const { zeit, setZeit } = useShell();
   const viewRef = useRef<HTMLDivElement>(null);
   const at = Math.max(0, ZEIT_IDS.indexOf(zeit));
@@ -120,6 +134,8 @@ function Zeitmaschine({ onClose }: { onClose(): void }) {
       bodyClassName="zm zm-window"
       onClose={onClose}
       closeLabel="Zeitmaschine schließen"
+      modal
+      leaving={leaving}
     >
       <div
         className="zm-bar"
@@ -179,7 +195,7 @@ function Zeitmaschine({ onClose }: { onClose(): void }) {
 
 /* ------------------------------------------------------------------ Über dieses System */
 
-function About({ onClose }: { onClose(): void }) {
+function About({ onClose, leaving }: AppProps) {
   const { phase } = useOsTime();
   const { state, reset } = useWm();
   const open = Object.keys(state.windows).length;
@@ -189,7 +205,11 @@ function About({ onClose }: { onClose(): void }) {
       group={null}
       title="Über dieses System"
       width={420}
+      className="fwin-system"
       onClose={onClose}
+      modal
+      sheet
+      leaving={leaving}
     >
       <div className="about-sys">
         <span
@@ -218,12 +238,17 @@ function About({ onClose }: { onClose(): void }) {
             <dt>Tageszeit</dt>
             <dd>{phase ? PHASE_NAME[phase] : "Tag"}</dd>
           </div>
-          <div>
+          {/* Window rows mean nothing on the phone, which has no windows to arrange. */}
+          <div className="about-wins">
             <dt>Fenster</dt>
             <dd>{open} offen</dd>
           </div>
         </dl>
-        <button type="button" className="btn btn-ghost btn-s" onClick={reset}>
+        <button
+          type="button"
+          className="btn btn-ghost btn-s about-wins"
+          onClick={reset}
+        >
           Fenster anordnen
         </button>
       </div>
@@ -231,21 +256,29 @@ function About({ onClose }: { onClose(): void }) {
   );
 }
 
-const APPS: Record<AppId, (props: { onClose(): void }) => React.ReactNode> = {
+const APPS: Record<AppId, (props: AppProps) => React.ReactNode> = {
   trash: Trash,
   browser: Zeitmaschine,
   system: About,
-  zimmer: ({ onClose }) => <DemoWindow id="zimmer" onClose={onClose} />,
+  zimmer: ({ onClose, leaving }) => (
+    <DemoWindow id="zimmer" onClose={onClose} leaving={leaving} />
+  ),
 };
 
 /** Renders the floating app windows that are currently open. */
 export function Apps() {
-  const { openApps, closeApp } = useShell();
+  const { openApps, leavingApps, closeApp } = useShell();
   return (
     <>
       {openApps.map((id) => {
         const App = APPS[id];
-        return <App key={id} onClose={() => closeApp(id)} />;
+        return (
+          <App
+            key={id}
+            onClose={() => closeApp(id)}
+            leaving={leavingApps.includes(id)}
+          />
+        );
       })}
     </>
   );

@@ -33,6 +33,13 @@ export interface FloatingWindowProps {
    * (e.g. a row of the closed Wohin panel), as a selector.
    */
   returnFocusTo?: string;
+  /**
+   * A bottom sheet where the shell has `modalWindows`: anchored to the bottom over a
+   * scrim that closes it on tap.
+   */
+  sheet?: boolean;
+  /** Playing its closing animation; it unmounts afterwards. */
+  leaving?: boolean;
   children: ReactNode;
 }
 
@@ -59,6 +66,8 @@ export function FloatingWindow({
   style: extraStyle,
   modal = false,
   returnFocusTo,
+  sheet = false,
+  leaving = false,
   children,
 }: FloatingWindowProps) {
   const ref = useRef<HTMLElement>(null);
@@ -121,45 +130,66 @@ export function FloatingWindow({
     ...(width ? { "--fw": `${width}px` } : {}),
   } as CSSProperties;
 
+  const isSheet = sheet && modalWindows;
+
   return (
-    <section
-      ref={ref}
-      role="dialog"
-      aria-modal={isModal || undefined}
-      aria-labelledby={titleId}
-      data-win={id}
-      data-opening=""
-      className={["win", "fwin", className, win.isFront && "is-front"]
-        .filter(Boolean)
-        .join(" ")}
-      style={style}
-      onPointerDown={win.raise}
-      onFocus={win.raise}
-      onAnimationEnd={(e) => {
-        if (e.target === e.currentTarget)
-          e.currentTarget.removeAttribute("data-opening");
-      }}
-      onKeyDown={(e) => {
-        if (e.key === "Escape") {
-          e.stopPropagation();
-          onClose();
-        }
-      }}
-    >
-      <div className="win-bar" {...win.barHandlers}>
-        <button className="shade shade-x" type="button" onClick={onClose}>
-          <span className="sr-only">{closeLabel ?? `${title} schließen`}</span>
-        </button>
-        <h2 className="win-title" id={titleId} ref={titleRef} tabIndex={-1}>
-          {title}
-        </h2>
-        <span className="grip" aria-hidden="true" />
-        {meta ? <span className="win-meta">{meta}</span> : null}
-        <CatSeat taken={catOn === id} />
-      </div>
-      <div className={["fwin-body", bodyClassName].filter(Boolean).join(" ")}>
-        {children}
-      </div>
-    </section>
+    <>
+      {isSheet ? (
+        <div
+          className="fwin-scrim"
+          data-leaving={leaving ? "" : undefined}
+          aria-hidden="true"
+          onClick={onClose}
+        />
+      ) : null}
+      <section
+        ref={ref}
+        role="dialog"
+        aria-modal={isModal || undefined}
+        aria-labelledby={titleId}
+        data-win={id}
+        data-opening=""
+        data-leaving={leaving ? "" : undefined}
+        className={[
+          "win",
+          "fwin",
+          isSheet && "fwin-sheet",
+          className,
+          win.isFront && "is-front",
+        ]
+          .filter(Boolean)
+          .join(" ")}
+        style={style}
+        onPointerDown={win.raise}
+        onFocus={win.raise}
+        onAnimationEnd={(e) => {
+          if (e.target === e.currentTarget)
+            e.currentTarget.removeAttribute("data-opening");
+        }}
+        onKeyDown={(e) => {
+          if (e.key === "Escape") {
+            e.stopPropagation();
+            onClose();
+          }
+        }}
+      >
+        <div className="win-bar" {...win.barHandlers}>
+          <button className="shade shade-x" type="button" onClick={onClose}>
+            <span className="sr-only">
+              {closeLabel ?? `${title} schließen`}
+            </span>
+          </button>
+          <h2 className="win-title" id={titleId} ref={titleRef} tabIndex={-1}>
+            {title}
+          </h2>
+          <span className="grip" aria-hidden="true" />
+          {meta ? <span className="win-meta">{meta}</span> : null}
+          <CatSeat taken={catOn === id} />
+        </div>
+        <div className={["fwin-body", bodyClassName].filter(Boolean).join(" ")}>
+          {children}
+        </div>
+      </section>
+    </>
   );
 }

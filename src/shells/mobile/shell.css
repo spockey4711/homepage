@@ -901,6 +901,86 @@
     translate: none;
   }
 
+  /* ---------------------------------------------------------------- Sheets
+   * Papierkorb and "Über dieses System" rise from the bottom over a scrim (modal, with a
+   * history entry: Back, the X, the scrim and Escape close them). At most 85 % of the
+   * screen high; the body scrolls, the bar stays.
+   */
+  .fwin.fwin-sheet {
+    /* Above every window of the desk (their --z grows with each raise). */
+    z-index: 1001;
+    top: auto;
+    bottom: 0;
+    left: 50%;
+    right: auto;
+    width: min(100%, 520px);
+    max-height: 85dvh;
+    padding-bottom: var(--safe-b);
+    border-bottom: 0;
+    border-radius: 28px 28px 0 0;
+    translate: -50% 0;
+  }
+  .fwin-sheet .win-bar {
+    min-height: 56px;
+    padding-inline: var(--sp-5) var(--sp-3);
+  }
+  /* Title first, the close button at the right end, in thumb reach. */
+  .fwin-sheet .shade-x {
+    order: 9;
+    margin-left: auto;
+  }
+  .fwin-sheet .win-meta {
+    margin-left: 0;
+  }
+  .fwin-sheet .grip {
+    display: none;
+  }
+  /* The desk is its own stacking context: the pill would lie on the sheet. */
+  :root:has(.fwin-sheet) .pill-nav {
+    display: none;
+  }
+  .fwin-scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background: oklch(18% 0.02 272 / 0.32);
+    animation: fade-in 420ms var(--ease-out);
+  }
+  .fwin-sheet[data-opening] {
+    animation: sheet-in 420ms var(--ease-sheet);
+  }
+  .fwin-sheet[data-leaving] {
+    animation: sheet-out 240ms var(--ease-in) forwards;
+  }
+  .fwin-scrim[data-leaving] {
+    animation: fade-out 240ms var(--ease-in) forwards;
+  }
+  @keyframes sheet-in {
+    from {
+      translate: -50% 100%;
+    }
+  }
+  @keyframes sheet-out {
+    to {
+      translate: -50% 100%;
+    }
+  }
+  @keyframes fade-out {
+    to {
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .fwin-sheet[data-opening],
+    .fwin-scrim {
+      animation: fade-in 120ms linear;
+    }
+  }
+  /* No windows to count or arrange on the phone; the kernel line stays. */
+  .fwin-system .about-wins {
+    display: none;
+  }
+
   /* ---------------------------------------------------------------- Case Study: Vollbild
    * The window (over the page) and the full page (direct visit) look the same: one column
    * of at most 640 px on an opaque glass ground. Bar, body and the content wrapper
@@ -1191,14 +1271,24 @@
     }
   }
 
-  /* ---------------------------------------------------------------- Fußzeile */
+  /* ---------------------------------------------------------------- Fußzeile
+   * The page ends on the wallpaper: the trash, then the section links, the OS line
+   * (opens "Über dieses System") and the legal pages. */
   .foot {
     flex-direction: column;
     align-items: center;
     gap: var(--sp-1);
-    padding-top: var(--sp-6);
+    padding-top: var(--sp-10);
     text-align: center;
     background: none;
+  }
+  .foot-trash {
+    width: auto;
+    margin-bottom: var(--sp-3);
+  }
+  .foot-os {
+    min-height: 44px;
+    padding: 0 var(--sp-2);
   }
   .foot a {
     display: inline-flex;

@@ -28,6 +28,9 @@ import {
   type Phase,
   type SunTimes,
 } from "@/lib/time/cologne-clock";
+import { useShellCapabilities } from "@/shells/active-shell";
+
+import { currentLayer, isLayerLeft, pushLayer } from "./use-history-layer";
 
 /* ------------------------------------------------------------------ window manager */
 
@@ -73,8 +76,22 @@ export interface OsShell {
   moveCat(to: string, from: DOMRect | null): void;
   catFromRef: RefObject<DOMRect | null>;
   openApps: readonly AppId[];
-  openApp(id: AppId, opener?: HTMLElement | null): void;
-  closeApp(id: AppId): void;
+  /** Apps playing their closing animation (mobile sheets), still in `openApps`. */
+  leavingApps: readonly AppId[];
+  /**
+   * Opens an app. With history layers (mobile) it adds a history entry, so Back closes
+   * it; `replace` takes over the current entry instead (an app opened from Wohin).
+   */
+  openApp(
+    id: AppId,
+    opener?: HTMLElement | null,
+    options?: { replace?: boolean },
+  ): void;
+  /**
+   * Closes an app, with history layers by going back. `release` closes it without
+   * touching history, for when the caller replaces its entry (a link out of the app).
+   */
+  closeApp(id: AppId, options?: { release?: boolean }): void;
   /** Version shown in the time machine (the "browser" app). */
   zeit: ZeitId;
   setZeit(id: ZeitId): void;
@@ -85,6 +102,13 @@ export interface OsShell {
 }
 
 const ShellContext = createContext<OsShell | null>(null);
+
+/** Closing animation of a mobile sheet (docs/MOBIL-FEINPLANUNG.md, section 8). */
+const SHEET_CLOSE_MS = 240;
+
+function reducedMotion() {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
 
 function readZeit(): number | null {
   if (typeof window === "undefined") return null;
@@ -201,19 +225,78 @@ export function OsProvider({ children }: { children: ReactNode }) {
     setCatOn(to);
   }, []);
 
+  const { historyLayers } = useShellCapabilities();
   const [openApps, setOpenApps] = useState<readonly AppId[]>([]);
+  const [leavingApps, setLeavingApps] = useState<readonly AppId[]>([]);
+  /** History layer of each open app (mobile), see useHistoryLayer. */
+  const appLayers = useRef(new Map<AppId, string>());
+  const leaveTimers = useRef(new Map<AppId, number>());
+
   const openApp = useCallback(
-    (id: AppId) => {
+    (
+      id: AppId,
+      _opener?: HTMLElement | null,
+      options?: { replace?: boolean },
+    ) => {
+      if (historyLayers && !appLayers.current.has(id)) {
+        appLayers.current.set(id, pushLayer(options?.replace));
+      }
+      const timer = leaveTimers.current.get(id);
+      if (timer !== undefined) {
+        window.clearTimeout(timer);
+        leaveTimers.current.delete(id);
+        setLeavingApps((apps) => apps.filter((a) => a !== id));
+      }
       setOpenApps((apps) => (apps.includes(id) ? apps : [...apps, id]));
       // Already open: bring it forward instead of opening a second one.
       if (stateRef.current.windows[id]) front(id);
     },
-    [front],
+    [front, historyLayers],
   );
+
+  /** Removes the app; a mobile sheet first plays its closing animation. */
+  const dropApp = useCallback(
+    (id: AppId) => {
+      appLayers.current.delete(id);
+      const gone = () => {
+        leaveTimers.current.delete(id);
+        setLeavingApps((apps) => apps.filter((a) => a !== id));
+        setOpenApps((apps) => apps.filter((a) => a !== id));
+      };
+      if (!historyLayers || reducedMotion()) {
+        gone();
+        return;
+      }
+      if (leaveTimers.current.has(id)) return;
+      setLeavingApps((apps) => (apps.includes(id) ? apps : [...apps, id]));
+      leaveTimers.current.set(id, window.setTimeout(gone, SHEET_CLOSE_MS));
+    },
+    [historyLayers],
+  );
+
   const closeApp = useCallback(
-    (id: AppId) => setOpenApps((apps) => apps.filter((a) => a !== id)),
-    [],
+    (id: AppId, options?: { release?: boolean }) => {
+      const layer = appLayers.current.get(id);
+      // popstate then drops it.
+      if (!options?.release && layer && currentLayer() === layer) {
+        window.history.back();
+        return;
+      }
+      dropApp(id);
+    },
+    [dropApp],
   );
+
+  // Back (button, gesture, keyboard) left an app's entry: close that app.
+  useEffect(() => {
+    function onPopState() {
+      for (const [id, layer] of appLayers.current) {
+        if (isLayerLeft(layer)) dropApp(id);
+      }
+    }
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, [dropApp]);
 
   const [zeit, setZeit] = useState<ZeitId>(ZEIT_IDS[0]);
   const [spaceLabel, setSpaceLabel] = useState("Start");
@@ -225,6 +308,7 @@ export function OsProvider({ children }: { children: ReactNode }) {
       moveCat,
       catFromRef,
       openApps,
+      leavingApps,
       openApp,
       closeApp,
       zeit,
@@ -238,6 +322,7 @@ export function OsProvider({ children }: { children: ReactNode }) {
       catOn,
       moveCat,
       openApps,
+      leavingApps,
       openApp,
       closeApp,
       zeit,
