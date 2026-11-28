@@ -178,3 +178,13 @@ kurze Seite, Navigation im Daumenbereich, Zurück ohne Gesten.
   (Budget 4.200), 3.874 bei 360 x 640, 2.945 bei 820 x 1180 (Budget 3.600), 2.764 bei
   844 x 390. Je Abschnitt bei 390: Start 492, Arbeit 1.838 (mit 40 px Abstand oben),
   Dateien 241, Über mich und Kontakt 1.046, Fußzeile 229.
+- **Zeitmaschine statt Browser 2001** (Feinplanung Abschnitt 6). Der Browser zeigt nicht
+  mehr nur `/2001`, sondern alle bisherigen Homepages als Lesezeichen (Daten in
+  `src/content/zeitmaschine.ts`). Fremde Seiten werden nie eingebettet: außer `/2001`
+  (eigene Datei, nur im Desktop-Fenster gerahmt) zeigt jede Version statische
+  Ganzseiten-Screenshots (AVIF, Desktop 1440 px bei 1x, Mobil 390 px bei 2x, per
+  `<picture>` nach `SHELL_MEDIA`). Mobil ist sie die server-gerenderte Seite
+  `/zeitmaschine` (erste Version) bzw. `/zeitmaschine/<id>` mit Zurück-Pille wie die
+  Case Study; Versionswechsel ersetzen den Verlaufseintrag. "Wohin?" führt per `page`-Aktion
+  dorthin, ebenso die Browser-Kachel im Finder (statt `/2001`, das erreichbar bleibt). Der
+  Papierkorb öffnet seine Einträge am Desktop im Fenster, mobil auf der Seite.

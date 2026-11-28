@@ -204,7 +204,9 @@ describe("the 2001 page", () => {
 
   it("only links projects from the Finder in its web ring", () => {
     const names = new Set(finderEntries.map((e) => slug(e.name)));
-    const ring = [...js.matchAll(/\{ name: "([^"]+)"/g)].map((m) => slug(m[1]));
+    const ring = [...js.matchAll(/\{ name: "([^"]+)"/g)].map((m) =>
+      slug(m[1]!),
+    );
     expect(ring.length).toBeGreaterThan(0);
     for (const name of ring) expect(names, name).toContain(name);
   });

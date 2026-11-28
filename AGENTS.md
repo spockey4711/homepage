@@ -7,8 +7,8 @@ Guidance for AI coding agents (and humans) working in this repo. Applies to any 
 
 Yannik Wünker's personal homepage, built as a small desktop OS ("ywOS"): frosted glass on
 grain, clay icons, dock, menu bar with Cologne clock and training load, day phases from
-Cologne's sun times, a cat, a trash can, a 2001 browser. Next.js 16 App Router, TypeScript
-strict, plain CSS with custom properties, pnpm. Design source: `prototypes/yw-os/`.
+Cologne's sun times, a cat, a trash can, a time machine of earlier homepages. Next.js 16
+App Router, TypeScript strict, plain CSS with custom properties, pnpm. Design source: `prototypes/yw-os/`.
 
 ## Always
 
@@ -46,6 +46,9 @@ Playwright needs a real Chromium; in a sandboxed agent shell run it outside the 
   `<head>` boot script (`phase-boot.ts`). Keep it free of outside references.
 - `src/lib/training`: `TrainingSource` interface; demo data today, Strava later.
 - `public/2001/`: the early-web easter egg, static, served at `/2001` via a rewrite.
+- Time machine (the old browser): `src/content/zeitmaschine.ts`, screenshots in
+  `public/zeitmaschine/`; window on the desktop, page `/zeitmaschine` on mobile. Never
+  frame another domain.
 
 ## Engineering standards
 

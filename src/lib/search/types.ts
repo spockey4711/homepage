@@ -24,10 +24,10 @@ export type WohinAction =
   | { type: "external"; href: string }
   /** A Finder entry without a page of its own: show it in its folder. */
   | { type: "finder"; folder: Folder }
-  /** Open an OS program (trash, 2001 browser, about). */
+  /** Open an OS program (trash, about). */
   | { type: "app"; app: AppId }
-  /** Another page of the site. */
-  | { type: "page"; href: LegalLink["href"] };
+  /** Another page of the site (legal pages, the time machine). */
+  | { type: "page"; href: LegalLink["href"] | "/zeitmaschine" };
 
 export interface WohinEntry {
   /** Stable and unique, e.g. "project:fuelivo". */
@@ -41,6 +41,8 @@ export interface WohinEntry {
   detail?: string;
   /** Clay colour of the row's icon. */
   color?: ClayColor;
+  /** Glyph of the row's icon; without one it shows the first letter of the label. */
+  glyph?: "browser";
   action: WohinAction;
 }
 
