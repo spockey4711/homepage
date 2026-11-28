@@ -6,6 +6,89 @@ import { expect, test, type Page } from "@playwright/test";
 const onShell = (id: "desktop" | "mobile") =>
   test.skip(test.info().project.metadata.shell !== id, `${id} shell only`);
 
+interface BootFrame {
+  visible: boolean;
+  text: string;
+  ariaHidden: string | null;
+  /** End time of every animation of the screen, fade-out included, in ms. */
+  ends: number[];
+}
+
+interface BootProbe {
+  /** <html data-boot> was set at some point in this document's life. */
+  shown: boolean;
+  /** The screen as its first frame drew it. */
+  frame: BootFrame | null;
+}
+
+/**
+ * Watches every document of the page from before its first script: whether the loading
+ * screen ever shows, and how its first frame looks. Asserting on this record instead of
+ * polling the live page keeps the tests independent of load. A screen that showed by
+ * mistake and faded again still counts, and one that ended before a slow test runner
+ * looked still has its first frame. `holdFade` pauses the regular fade from that frame on.
+ */
+async function probeBoot(page: Page, { holdFade = false } = {}) {
+  await page.addInitScript((hold: boolean) => {
+    const probe: BootProbe = { shown: false, frame: null };
+    (window as Window & { bootProbe?: BootProbe }).bootProbe = probe;
+    // <html> may not exist yet when this runs; read it on use.
+    const booting = () =>
+      document.documentElement?.hasAttribute("data-boot") ?? false;
+    const firstFrame = () => {
+      if (!booting()) return;
+      const screen = document.querySelector(".boot-screen");
+      const animations = document.getAnimations().filter((a) => {
+        const target = (a.effect as KeyframeEffect | null)?.target;
+        return !!screen && target instanceof Element && screen.contains(target);
+      });
+      if (!screen || animations.length === 0) {
+        requestAnimationFrame(firstFrame);
+        return;
+      }
+      if (hold) {
+        for (const a of animations)
+          if ((a as CSSAnimation).animationName === "boot-out") a.pause();
+      }
+      probe.frame = {
+        visible: screen.checkVisibility(),
+        text: screen.textContent ?? "",
+        ariaHidden: screen.getAttribute("aria-hidden"),
+        ends: animations.map((a) =>
+          Number(a.effect!.getComputedTiming().endTime),
+        ),
+      };
+    };
+    new MutationObserver((_, observer) => {
+      if (!booting()) return;
+      observer.disconnect();
+      probe.shown = true;
+      requestAnimationFrame(firstFrame);
+    }).observe(document, {
+      subtree: true,
+      attributes: true,
+      attributeFilter: ["data-boot"],
+    });
+  }, holdFade);
+}
+
+/** The probe's record of the current document; the head script has run by DOMContentLoaded. */
+function bootProbe(page: Page): Promise<BootProbe> {
+  return page.evaluate(
+    () => (window as Window & { bootProbe?: BootProbe }).bootProbe!,
+  );
+}
+
+/** The probe's first frame of the screen, once drawn. */
+async function bootFrame(page: Page): Promise<BootFrame> {
+  await expect
+    .poll(async () => (await bootProbe(page)).frame, {
+      message: "the loading screen draws a frame",
+    })
+    .not.toBeNull();
+  return (await bootProbe(page)).frame!;
+}
+
 /** Milliseconds since navigation start until <html data-boot> is gone. */
 function bootGoneAt(page: Page): Promise<number> {
   return page.evaluate(
@@ -17,7 +100,11 @@ function bootGoneAt(page: Page): Promise<number> {
           if (root.hasAttribute("data-boot")) return;
           obs.disconnect();
           resolve(performance.now());
-        }).observe(root, { attributes: true, attributeFilter: ["data-boot"] });
+        }).observe(document, {
+          subtree: true,
+          attributes: true,
+          attributeFilter: ["data-boot"],
+        });
       }),
   );
 }
@@ -27,43 +114,35 @@ test.describe("loading screen", { tag: "@mobile" }, () => {
     page,
   }) => {
     onShell("mobile");
+    await probeBoot(page);
     await page.goto("/?boot=1", { waitUntil: "commit" });
-    const screen = page.locator(".boot-screen");
-    await expect(screen).toBeVisible();
-    await expect(screen).toContainText("Yannik Wünker");
-    await expect(screen).toContainText("Wünkernel lädt");
+    const frame = await bootFrame(page);
+    expect(frame.visible).toBe(true);
+    expect(frame.text).toContain("Yannik Wünker");
+    expect(frame.text).toContain("Wünkernel lädt");
     // Decorative only: nothing of it in the accessibility tree.
-    await expect(screen).toHaveAttribute("aria-hidden", "true");
+    expect(frame.ariaHidden).toBe("true");
     // Ends by itself within 1 s: every animation of the screen, fade-out included, is
     // over by then. Read from the animations' own timing, not the wall clock: under a
     // parallel run the browser's frames lag behind, which says nothing about the screen.
-    const ends = await page.evaluate(() =>
-      document
-        .getAnimations()
-        .filter((a) => {
-          const target = (a.effect as KeyframeEffect | null)?.target;
-          return target instanceof Element && !!target.closest(".boot-screen");
-        })
-        .map((a) => Number(a.effect!.getComputedTiming().endTime)),
-    );
-    expect(ends.length).toBeGreaterThan(0);
-    expect(Math.max(...ends)).toBeLessThanOrEqual(1000);
+    expect(frame.ends.length).toBeGreaterThan(0);
+    expect(Math.max(...frame.ends)).toBeLessThanOrEqual(1000);
     // And it does end: <html data-boot> goes once the fade is over.
     await bootGoneAt(page);
-    await expect(screen).toBeHidden();
+    await expect(page.locator(".boot-screen")).toBeHidden();
   });
 
   test("a tap skips it and does not trigger what lies beneath", async ({
     page,
   }) => {
     onShell("mobile");
-    await page.goto("/?boot=1", { waitUntil: "commit" });
-    await expect(page.locator(".boot-screen")).toBeVisible();
     // Which fade ends it: the short skip fade, not the regular one. The regular one is
-    // held, so a slow machine cannot let it run out before the tap lands.
+    // held from the first frame, so a slow machine cannot let it run out before the tap.
+    await probeBoot(page, { holdFade: true });
+    await page.goto("/?boot=1", { waitUntil: "commit" });
+    expect((await bootFrame(page)).visible).toBe(true);
+    await expect(page.locator(".boot-screen")).toBeVisible();
     await page.evaluate(() => {
-      for (const a of document.getAnimations())
-        if ((a as CSSAnimation).animationName === "boot-out") a.pause();
       const w = window as Window & { bootEnded?: Promise<string> };
       w.bootEnded = new Promise((resolve) =>
         document.addEventListener("animationend", (e) => {
@@ -96,32 +175,39 @@ test.describe("loading screen", { tag: "@mobile" }, () => {
     baseURL,
   }) => {
     onShell("mobile");
-    await page.goto("/?boot=1");
-    await bootGoneAt(page);
-    await page.reload();
-    await expect(page.locator("html")).not.toHaveAttribute("data-boot");
+    // The head script decides before the first paint, so each page is settled by
+    // DOMContentLoaded; the probe would also catch a screen that came and went.
+    const opts = { waitUntil: "domcontentloaded" } as const;
+    await probeBoot(page);
+    await page.goto("/?boot=1", opts);
+    expect((await bootProbe(page)).shown).toBe(true);
 
-    await page.goto("/projekte/fuelivo?boot=1");
-    await expect(page.locator("html")).not.toHaveAttribute("data-boot");
+    await page.reload(opts);
+    expect((await bootProbe(page)).shown).toBe(false);
 
-    await page.goto("/?boot=1", { referer: `${baseURL}/impressum` });
-    await expect(page.locator("html")).not.toHaveAttribute("data-boot");
+    await page.goto("/projekte/fuelivo?boot=1", opts);
+    expect((await bootProbe(page)).shown).toBe(false);
+
+    await page.goto("/?boot=1", { ...opts, referer: `${baseURL}/impressum` });
+    expect((await bootProbe(page)).shown).toBe(false);
   });
 
   test("does not show without ?boot=1 in an automated browser", async ({
     page,
   }) => {
     onShell("mobile");
+    await probeBoot(page);
     await page.goto("/");
-    await expect(page.locator("html")).not.toHaveAttribute("data-boot");
+    expect((await bootProbe(page)).shown).toBe(false);
     await expect(page.locator(".boot-screen")).toBeHidden();
   });
 
   test("does not show with reduced motion", async ({ page }) => {
     onShell("mobile");
     await page.emulateMedia({ reducedMotion: "reduce" });
+    await probeBoot(page);
     await page.goto("/?boot=1");
-    await expect(page.locator("html")).not.toHaveAttribute("data-boot");
+    expect((await bootProbe(page)).shown).toBe(false);
     await expect(page.locator(".boot-screen")).toBeHidden();
   });
 
@@ -165,8 +251,9 @@ test.describe("loading screen without JavaScript", () => {
 test.describe("loading screen on the desktop", { tag: "@layout" }, () => {
   test("never shows", async ({ page }) => {
     onShell("desktop");
+    await probeBoot(page);
     await page.goto("/?boot=1");
-    await expect(page.locator("html")).not.toHaveAttribute("data-boot");
+    expect((await bootProbe(page)).shown).toBe(false);
     await expect(page.locator(".boot-screen")).toBeHidden();
   });
 });
