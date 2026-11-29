@@ -29,8 +29,6 @@ export default defineConfig([
     ".next/**",
     "out/**",
     "next-env.d.ts",
-    "prototypes/**",
-    "moodboard/**",
     "assets/**",
     "public/2001/**",
     "public/demos/**",

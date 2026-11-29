@@ -10,8 +10,6 @@ test-results
 playwright-report
 screenshots
 docs
-moodboard
-prototypes
 tests
 deploy
 *.md
