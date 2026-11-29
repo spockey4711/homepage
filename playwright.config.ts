@@ -9,6 +9,11 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
+  // Locally several agents share one machine: a few workers keep it usable, and a
+  // hanging run stops instead of grinding on. CI keeps the defaults.
+  workers: process.env.CI ? undefined : Number(process.env.PW_WORKERS ?? 3),
+  maxFailures: process.env.CI ? 0 : 15,
+  globalTimeout: process.env.CI ? 0 : 20 * 60_000,
   reporter: process.env.CI ? "github" : "list",
   use: { baseURL, trace: "retain-on-failure" },
   projects: [
