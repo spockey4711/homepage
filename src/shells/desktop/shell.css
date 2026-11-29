@@ -294,12 +294,17 @@
   }
 }
 
-@media (width >= 1024px) and (height >= 600px) and (width <= 1180px) {
+/* Narrow desktops: the monitor takes four columns. With three, below 1280 px its bars
+   shrink to stubs next to the status column ("pausiert"). */
+@media (width >= 1024px) and (height >= 600px) and (width < 1280px) {
   .win-welcome {
     grid-column: 1 / span 8;
   }
   .win-monitor {
     grid-column: 8 / span 4;
     margin-left: 0;
+  }
+  .win-monitor .win-body {
+    padding-inline: var(--sp-4);
   }
 }
