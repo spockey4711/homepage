@@ -124,7 +124,12 @@ test.describe("system monitor load bars", { tag: "@layout" }, () => {
             name.selectNodeContents(tr.querySelector("th")!);
             const right = (s: string) =>
               tr.querySelector(s)!.getBoundingClientRect().right;
+            const status = document.createRange();
+            status.selectNodeContents(tr.querySelector(".st")!);
             return {
+              stLines: new Set(
+                [...status.getClientRects()].map((r) => Math.round(r.top)),
+              ).size,
               gap:
                 tr.querySelector(".bar")!.getBoundingClientRect().left -
                 name.getBoundingClientRect().right,
@@ -134,6 +139,19 @@ test.describe("system monitor load bars", { tag: "@layout" }, () => {
             };
           }),
         );
+        // The status follows the shown load: "pausiert" at 0 %, "läuft" otherwise.
+        const statuses = await rows.evaluateAll((trs) =>
+          trs.map((tr) => ({
+            pct: tr.querySelector(".pct")!.textContent!.trim(),
+            st: tr.querySelector(".st")!.textContent!.trim(),
+          })),
+        );
+        for (const s of statuses) {
+          expect(s.st, `${label}, ${s.pct}`).toBe(
+            s.pct === "0 %" ? "pausiert" : "läuft",
+          );
+        }
+
         const [first] = edges;
         if (!first) throw new Error(`${label}: no rows`);
         for (const e of edges) {
@@ -141,6 +159,7 @@ test.describe("system monitor load bars", { tag: "@layout" }, () => {
           expect(Math.abs(e.pct - first.pct), label).toBeLessThan(1);
           expect(Math.abs(e.st - first.st), label).toBeLessThan(1);
           expect(e.st, label).toBeLessThan(e.window);
+          expect(e.stLines, `${label}: status lines`).toBe(1);
         }
       }
     }

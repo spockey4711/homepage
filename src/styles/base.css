@@ -1281,6 +1281,15 @@ span.ph {
   color: var(--ink-2);
   padding-left: var(--sp-4) !important;
 }
+/* Holds the column at the width of the widest status (SPORT_STATUSES), so the bars
+   keep their length whether a sport runs, pauses or the numbers still stream in. */
+.st::after {
+  content: "pausiert";
+  display: block;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
 .last-run {
   margin-top: var(--sp-3);
   padding-top: var(--sp-3);

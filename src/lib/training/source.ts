@@ -25,6 +25,24 @@ export interface SportLoad {
   load: number;
 }
 
+/** A sport's load in whole percent, the number the monitor shows. */
+export function loadPercent(load: number): number {
+  return Math.round(load * 100);
+}
+
+/** The words the monitor's status column can show; the CSS reserves the widest. */
+export const SPORT_STATUSES = ["läuft", "pausiert"] as const;
+export type SportStatus = (typeof SPORT_STATUSES)[number];
+
+/**
+ * A sport's status in the monitor: "pausiert" while the load it shows is 0 %,
+ * "läuft" otherwise (Yannik's decision of 29.11.2026). Derived from the rounded
+ * percentage, so the status never contradicts the number next to it.
+ */
+export function sportStatus(load: number): SportStatus {
+  return loadPercent(load) === 0 ? "pausiert" : "läuft";
+}
+
 export interface LastSession {
   sport: Sport;
   /** Visible summary without exact start time or place, e.g. "8,4 km in 42:10". */
