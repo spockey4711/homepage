@@ -1,0 +1,80 @@
+/* Hallmark · custom (bespoke) · vibe: "early web homepage, aufgeräumt und erwachsen"
+ * paper oklch(99.2% 0.004 95) · desk oklch(91% 0.022 250) · link oklch(45% 0.24 264) cobalt
+ * display + body: Source Serif 4 · ui: Verdana · pixel: Silkscreen
+ * axes: light / roman-serif / cool
+ */
+:root {
+  /* Farbe */
+  --color-desk: oklch(91% 0.022 250);
+  --color-desk-dot: oklch(85.5% 0.03 250);
+  --color-paper: oklch(99.2% 0.004 95);
+  --color-paper-2: oklch(96.6% 0.01 95);
+  --color-paper-3: oklch(93.5% 0.014 95);
+  --color-ink: oklch(22% 0.02 260);
+  --color-ink-2: oklch(41% 0.02 260);
+  --color-rule: oklch(84% 0.012 260);
+  --color-rule-strong: oklch(62% 0.015 260);
+  --color-bevel-hi: oklch(100% 0 0);
+  --color-bevel-lo: oklch(70% 0.012 260);
+  --color-navy: oklch(31% 0.13 266);
+  --color-navy-2: oklch(40% 0.15 266);
+  --color-on-navy: oklch(98% 0.01 95);
+  --color-link: oklch(45% 0.24 264);
+  --color-visited: oklch(40% 0.19 318);
+  --color-hover: oklch(50% 0.21 27);
+  --color-mark: oklch(95% 0.12 102);
+  --color-mark-edge: oklch(72% 0.14 92);
+  --color-caution: oklch(85% 0.17 92);
+  --color-caution-ink: oklch(22% 0.02 260);
+  --color-ok: oklch(56% 0.15 150);
+  --color-ok-ink: oklch(40% 0.12 150);
+  --color-wait-ink: oklch(45% 0.12 70);
+  --color-archive: oklch(60% 0.012 260);
+  --color-folder: oklch(86% 0.13 90);
+  --color-folder-lo: oklch(72% 0.14 80);
+  --color-folder-grey: oklch(82% 0.01 260);
+  --color-folder-grey-lo: oklch(66% 0.012 260);
+  --color-pitch: oklch(52% 0.11 150);
+  --color-pitch-2: oklch(56% 0.11 150);
+  --color-led: oklch(18% 0.01 260);
+  --color-led-ink: oklch(86% 0.17 135);
+  --color-pink: oklch(66% 0.17 0);
+  --color-focus: oklch(58% 0.2 40);
+  --color-spark-a: oklch(80% 0.16 92);
+  --color-spark-b: oklch(62% 0.22 330);
+  --color-spark-c: oklch(60% 0.2 264);
+  --color-scrim: oklch(22% 0.02 260 / 0.45);
+
+  /* Schrift */
+  --font-serif: "Source Serif 4", "Times New Roman", Times, serif;
+  --font-ui: Verdana, "DejaVu Sans", "Noto Sans", Geneva, sans-serif;
+  --font-pixel: "Silkscreen", "Courier New", monospace;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.8125rem;
+  --text-base: 1.125rem;
+  --text-lg: 1.3125rem;
+  --text-xl: 1.75rem;
+  --text-2xl: 2.25rem;
+  --text-display: clamp(2.5rem, 1.6rem + 3.6vw, 4.25rem);
+
+  /* Raum, 4pt */
+  --space-3xs: 0.25rem;
+  --space-2xs: 0.5rem;
+  --space-xs: 0.75rem;
+  --space-sm: 1rem;
+  --space-md: 1.5rem;
+  --space-lg: 2rem;
+  --space-xl: 3rem;
+  --space-2xl: 4rem;
+
+  --rule-hair: 1px;
+  --radius-none: 0;
+  --radius-sm: 2px;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in: cubic-bezier(0.55, 0, 1, 0.45);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-fast: 120ms;
+  --dur-med: 240ms;
+}

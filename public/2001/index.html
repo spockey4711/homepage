@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yannik Wünker (Stand 2001)</title>
+<meta name="description" content="Homepage von Yannik Wünker, Köln. Projekte, Verzeichnis, Über mich, Gästebuch, Kontakt.">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="/">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="preload" href="/2001/fonts/source-serif-4-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/2001/fonts.css">
+<link rel="stylesheet" href="/2001/tokens.css">
+<link rel="stylesheet" href="/2001/style.css">
+<script>
+  /* Effekte vor dem ersten Paint setzen, damit nichts aufflackert */
+  (function () {
+    var off = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    try { var s = localStorage.getItem("ew-fx"); if (s) off = s === "off"; } catch (e) {}
+    if (off) document.documentElement.classList.add("fx-off");
+  })();
+</script>
+</head>
+<body>
+<a class="skip" href="#inhalt">Zum Inhalt springen</a>
+
+<svg width="0" height="0" class="defs" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="folder-aktiv" viewBox="0 0 16 14">
+      <path d="M1.5 12.5V2.5l1-1h4l1 1h7v10z" fill="var(--color-folder)" stroke="var(--color-ink)"/>
+      <path d="M2.5 11.5v-7h11" fill="none" stroke="var(--color-bevel-hi)"/>
+      <path d="M1.5 4.5h13" fill="none" stroke="var(--color-folder-lo)"/>
+    </symbol>
+    <symbol id="folder-archiv" viewBox="0 0 16 14">
+      <path d="M1.5 12.5V2.5l1-1h4l1 1h7v10z" fill="var(--color-folder-grey)" stroke="var(--color-ink)"/>
+      <path d="M1.5 4.5h13" fill="none" stroke="var(--color-folder-grey-lo)"/>
+      <rect x="5.5" y="7.5" width="5" height="2" fill="var(--color-paper)" stroke="var(--color-folder-grey-lo)"/>
+    </symbol>
+    <symbol id="folder-up" viewBox="0 0 16 14">
+      <path d="M1.5 12.5V2.5l1-1h4l1 1h7v10z" fill="var(--color-paper-3)" stroke="var(--color-ink)"/>
+      <path d="M8 11V6M5.5 8.5 8 6l2.5 2.5" fill="none" stroke="var(--color-ink)"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="page">
+
+  <!-- Laufband -->
+  <div class="ticker" data-ticker>
+    <p class="sr-only">Zuletzt aktualisiert am 28.11.2026. Neu: Verzeichnis aller Projekte. Das Gästebuch ist offen.</p>
+    <div class="ticker__track" aria-hidden="true">
+      <span>+++ Zuletzt aktualisiert am 28.11.2026 +++ Neu: Verzeichnis aller Projekte +++ Das Gästebuch ist offen +++ Grüße aus Köln +++ </span><span>+++ Zuletzt aktualisiert am 28.11.2026 +++ Neu: Verzeichnis aller Projekte +++ Das Gästebuch ist offen +++ Grüße aus Köln +++ </span>
+    </div>
+    <button class="fx-toggle" type="button" data-fx aria-pressed="true">
+      <span class="fx-toggle__box" aria-hidden="true"></span>Effekte
+    </button>
+  </div>
+
+  <!-- Kopf -->
+  <header class="masthead" id="start">
+    <h1 class="masthead__name">Yannik Wünker</h1>
+    <p class="masthead__line">Köln <span aria-hidden="true">&middot;</span> Wirtschaftsinformatik, Uni Köln <span aria-hidden="true">&middot;</span> Werkstudent&nbsp;am&nbsp;IW</p>
+    <section class="news" aria-labelledby="h-news">
+      <h2 id="h-news" class="news__title"><span class="news__new" aria-hidden="true">Neu</span>Was hat sich getan</h2>
+      <ul class="news__list">
+        <li><time datetime="2026-11-28">28.11.</time> <span>Diese Homepage neu gesetzt</span></li>
+        <li><time datetime="2026-11-27">27.11.</time> <span><a href="https://music.yannikwuenker.de/app/">Musikarchiv</a> ist online</span></li>
+        <li><time datetime="2026-11-22">22.11.</time> <span><a href="https://loreverge.yannikwuenker.de">Loreverge</a> läuft</span></li>
+      </ul>
+    </section>
+  </header>
+
+  <div class="frame">
+
+    <!-- Navigation (linker Frame) -->
+    <nav class="side side--nav" aria-label="Hauptnavigation">
+      <div class="box">
+        <h2 class="box__title">Navigation</h2>
+        <ul class="navlist">
+          <li><a href="#start">Start</a></li>
+          <li><a href="#arbeit">Ausgewählte Arbeit</a></li>
+          <li><a href="#verzeichnis">Verzeichnis</a></li>
+          <li><a href="#ueber">Über mich</a></li>
+          <li><a href="#gaestebuch">Gästebuch</a></li>
+          <li><a href="#kontakt">Kontakt</a></li>
+          <li><a href="#sitemap">Sitemap</a></li>
+        </ul>
+      </div>
+    </nav>
+
+    <!-- Inhalt -->
+    <main class="main" id="inhalt">
+
+      <section class="sec sec--intro" aria-labelledby="h-intro">
+        <h2 id="h-intro" class="sr-only">Steckbrief</h2>
+        <p class="lead"><span class="ph">[Intro, 1‑2 Sätze, Yannik]</span></p>
+        <table class="facts">
+          <caption class="sr-only">Steckbrief</caption>
+          <tbody>
+            <tr><th scope="row">Wohnort</th><td>Köln</td></tr>
+            <tr><th scope="row">Studium</th><td>B.Sc. Wirtschaftsinformatik, Universität zu Köln <span class="muted">(10/2024 bis vsl. 10/2027)</span></td></tr>
+            <tr><th scope="row">Arbeit</th><td>Werkstudent am Institut der deutschen Wirtschaft <span class="muted">(seit 03/2025)</span></td></tr>
+            <tr><th scope="row">Gerade dran</th><td><span class="ph">[was gerade läuft, Yannik]</span></td></tr>
+            <tr><th scope="row">Sport</th><td>Gym, Laufen, Hockey, Schwimmen</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="sec" id="arbeit" aria-labelledby="h-arbeit">
+        <div class="sec__head">
+          <h2 id="h-arbeit">Ausgewählte Arbeit</h2>
+          <a class="top-link" href="#start">nach oben</a>
+        </div>
+
+        <article class="work">
+          <figure class="work__fig">
+            <img src="/2001/img/fuelivo.jpg" alt="Startseite von fuelivo.de mit Rechner für Kohlenhydrate pro Stunde" width="1200" height="750" loading="lazy">
+            <figcaption>Abb. 1 &middot; fuelivo.de, Startseite</figcaption>
+          </figure>
+          <div class="work__body">
+            <h3 class="work__title"><a href="https://fuelivo.de">Fuelivo</a></h3>
+            <p class="meta">seit 2026 &middot; Web + iOS</p>
+            <p><span class="ph">[Was Fuelivo ist und was ich gebaut habe, 2‑3 Sätze, Yannik]</span></p>
+            <p class="stack">FastAPI, PostgreSQL, React 19, SwiftUI, Stripe</p>
+            <p class="links"><a href="https://fuelivo.de">fuelivo.de</a> <span class="sep" aria-hidden="true">|</span> <a href="#fuelivo-case">Case Study</a></p>
+          </div>
+        </article>
+
+        <article class="work">
+          <figure class="work__fig work__fig--pitch" role="img" aria-label="Platzhalter: Bild der Hockey-Videoanalyse folgt">
+            <div class="pitch" aria-hidden="true"><span class="pitch__mid"></span><span class="pitch__d pitch__d--l"></span><span class="pitch__d pitch__d--r"></span><span class="pitch__label">Bild folgt</span></div>
+            <figcaption>Abb. 2 &middot; Platzhalter</figcaption>
+          </figure>
+          <div class="work__body">
+            <h3 class="work__title"><a href="https://github.com/spockey4711/hockey-video-analysis">Hockey-Videoanalyse</a></h3>
+            <p class="meta">2026 &middot; Web + macOS</p>
+            <p><span class="ph">[Spiel taggen, Clips schneiden, Pipeline: 2‑3 Sätze, Yannik]</span></p>
+            <p class="stack">Next.js, Postgres, ffmpeg, Swift, Python</p>
+            <p class="links"><a href="https://github.com/spockey4711/hockey-video-analysis">Repo auf GitHub</a> <span class="sep" aria-hidden="true">|</span> <a href="#hockey-case">Case Study</a></p>
+          </div>
+        </article>
+
+        <article class="work">
+          <figure class="work__fig">
+            <img src="/2001/img/devblueprint.jpg" alt="Landingpage von DevBlueprint, dunkel, mit Überschrift zu parallelen Agenten" width="1200" height="750" loading="lazy">
+            <figcaption>Abb. 3 &middot; DevBlueprint, Landingpage</figcaption>
+          </figure>
+          <div class="work__body">
+            <h3 class="work__title"><a href="https://github.com/spockey4711/DevBlueprint">DevBlueprint</a></h3>
+            <p class="meta">2026 &middot; 18 Stack-Varianten</p>
+            <p><span class="ph">[Warum ich mir ein Scaffolding-Kit gebaut habe, 2‑3 Sätze, Yannik]</span></p>
+            <p class="stack">Bash, Make, Markdown-Templates, Homebrew</p>
+            <p class="links"><a href="https://github.com/spockey4711/DevBlueprint">Repo auf GitHub</a> <span class="sep" aria-hidden="true">|</span> <a href="#devblueprint-case">Case Study</a></p>
+          </div>
+        </article>
+
+        <article class="work">
+          <figure class="work__fig work__fig--light">
+            <img src="/2001/img/micro-pad.jpg" alt="Render des micro-pad: schwarzes Gehäuse mit zwölf Tasten, Drehregler und einer pinken Taste" width="1000" height="687" loading="lazy">
+            <figcaption>Abb. 4 &middot; micro-pad, Gehäuse-Render</figcaption>
+          </figure>
+          <div class="work__body">
+            <h3 class="work__title"><a href="#micro-pad-case">micro-pad</a></h3>
+            <p class="meta">2026 &middot; Hardware, noch nicht gebaut</p>
+            <p><span class="ph">[Platine und Gehäuse aus Code, 2‑3 Sätze, Yannik]</span></p>
+            <p class="stack">Python, KiCad, QMK/Vial, STL/STEP</p>
+            <p class="links"><a href="#micro-pad-case">Case Study</a></p>
+          </div>
+        </article>
+      </section>
+
+      <section class="sec" id="verzeichnis" aria-labelledby="h-verz">
+        <div class="sec__head">
+          <h2 id="h-verz">Verzeichnis</h2>
+          <a class="top-link" href="#start">nach oben</a>
+        </div>
+        <p class="index-path">Index of <b>/projekte/</b><span class="index-count" data-count aria-live="polite"></span></p>
+
+        <div class="filters" role="group" aria-label="Nach Ordner filtern">
+          <button type="button" class="filter" data-filter="alle" aria-pressed="true">Alle</button>
+          <button type="button" class="filter" data-filter="fertig" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#folder-aktiv"/></svg>fertig</button>
+          <button type="button" class="filter" data-filter="archiv" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#folder-archiv"/></svg>archiv</button>
+        </div>
+
+        <table class="dir">
+          <caption class="sr-only">Alle weiteren Projekte mit Ordner, Jahr und Stack</caption>
+          <thead>
+            <tr><th scope="col">Name</th><th scope="col">Ordner</th><th scope="col">Jahr</th><th scope="col">Stack</th></tr>
+          </thead>
+          <tbody>
+            <tr class="dir__up"><td colspan="4"><a href="#start"><svg class="ico" aria-hidden="true"><use href="#folder-up"/></svg>Übergeordnetes Verzeichnis</a></td></tr>
+            <tr data-folder="fertig"><td><svg class="ico" aria-hidden="true"><use href="#folder-aktiv"/></svg><a href="https://aurelian.yannikwuenker.de">aurelian/</a><span class="note">iOS-App für stoische Reflexion</span></td><td><span class="status status--aktiv">fertig</span></td><td>2026</td><td>SwiftUI</td></tr>
+            <tr data-folder="fertig"><td><svg class="ico" aria-hidden="true"><use href="#folder-aktiv"/></svg><a href="https://loreverge.yannikwuenker.de">loreverge/</a><span class="note">Wissensbibliothek, Web + iOS</span></td><td><span class="status status--aktiv">fertig</span></td><td>2026</td><td>Hono, React, Postgres, SwiftUI</td></tr>
+            <tr data-folder="fertig"><td><svg class="ico" aria-hidden="true"><use href="#folder-aktiv"/></svg><a href="https://music.yannikwuenker.de/app/">musikarchiv/</a><span class="note">Spotify-Verlauf als Archiv</span></td><td><span class="status status--aktiv">fertig</span></td><td>2026</td><td>Vanilla JS, IndexedDB</td></tr>
+            <tr data-folder="fertig"><td><svg class="ico" aria-hidden="true"><use href="#folder-aktiv"/></svg><span class="dir__name">zimmer-3d/</span><span class="note">Eigenes Zimmer in 3D, Varianten</span></td><td><span class="status status--aktiv">fertig</span></td><td>2026</td><td>React, three.js</td></tr>
+            <tr data-folder="fertig"><td><svg class="ico" aria-hidden="true"><use href="#folder-aktiv"/></svg><span class="dir__name">kicktipp-wm2026/</span><span class="note">Tipphilfe mit Elo und Poisson</span></td><td><span class="status status--aktiv">fertig</span></td><td>2026</td><td>Python, Elo + Poisson</td></tr>
+            <tr data-folder="archiv"><td><svg class="ico" aria-hidden="true"><use href="#folder-archiv"/></svg><a href="https://github.com/spockey4711/dartsanalyser">dartsanalyser/</a><span class="note">Wurfanalyse aus Video</span></td><td><span class="status status--archiv">archiv</span></td><td>2026</td><td>MediaPipe, OpenCV</td></tr>
+            <tr data-folder="archiv"><td><svg class="ico" aria-hidden="true"><use href="#folder-archiv"/></svg><a href="https://github.com/spockey4711/musicCaught">musiccaught/</a><span class="note">BeReal für Musik</span></td><td><span class="status status--archiv">archiv</span></td><td>2026</td><td>SwiftUI, Spotify</td></tr>
+            <tr data-folder="archiv"><td><svg class="ico" aria-hidden="true"><use href="#folder-archiv"/></svg><a href="https://github.com/spockey4711/trainingbuilder">trainingbuilder/</a><span class="note">Multi-Sport-Trainingsplanung</span></td><td><span class="status status--archiv">archiv</span></td><td>2025</td><td>Next.js, Neon</td></tr>
+            <tr data-folder="archiv"><td><svg class="ico" aria-hidden="true"><use href="#folder-archiv"/></svg><span class="dir__name">firstapp/</span><span class="note">Erste iOS-App</span></td><td><span class="status status--archiv">archiv</span></td><td>2025</td><td>SwiftUI, SwiftData</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="sec" id="ueber" aria-labelledby="h-ueber">
+        <div class="sec__head">
+          <h2 id="h-ueber">Über mich</h2>
+          <a class="top-link" href="#start">nach oben</a>
+        </div>
+        <p><span class="ph">[Über mich, 3‑5 Sätze, Yannik]</span></p>
+        <div class="cols">
+          <div>
+            <h3 class="h3">Werdegang</h3>
+            <ul class="cv">
+              <li><span class="cv__when">seit 03/2025</span> Werkstudent, Institut der deutschen Wirtschaft</li>
+              <li><span class="cv__when">seit 10/2024</span> B.Sc. Wirtschaftsinformatik, Uni Köln</li>
+              <li><span class="cv__when">davor</span> <span class="ph">[Stationen, Yannik]</span></li>
+            </ul>
+          </div>
+          <div>
+            <h3 class="h3">Sport</h3>
+            <ul class="sports">
+              <li>Gym</li>
+              <li>Laufen</li>
+              <li>Hockey</li>
+              <li>Schwimmen</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="sec" id="gaestebuch" aria-labelledby="h-gb">
+        <div class="sec__head">
+          <h2 id="h-gb">Gästebuch</h2>
+          <a class="top-link" href="#start">nach oben</a>
+        </div>
+        <p class="muted-p">Einträge bleiben in deinem Browser und werden nicht verschickt. Für echte Nachrichten: <a href="#kontakt">Kontakt</a>.</p>
+        <form class="gb" data-gb novalidate>
+          <div class="gb__row">
+            <label for="gb-name">Name</label>
+            <input id="gb-name" name="name" type="text" autocomplete="name" required maxlength="40">
+          </div>
+          <div class="gb__row">
+            <label for="gb-home">Homepage <span class="muted">(optional)</span></label>
+            <input id="gb-home" name="home" type="url" inputmode="url" placeholder="https://" maxlength="80">
+          </div>
+          <div class="gb__row gb__row--full">
+            <label for="gb-msg">Eintrag</label>
+            <textarea id="gb-msg" name="msg" rows="4" required maxlength="400"></textarea>
+          </div>
+          <div class="gb__actions">
+            <button class="btn" type="submit">Eintragen</button>
+            <button class="btn btn--plain" type="reset">Zurücksetzen</button>
+            <p class="gb__status" data-gb-status role="status"></p>
+          </div>
+        </form>
+        <ol class="gb-list" data-gb-list reversed>
+          <li class="gb-entry">
+            <p class="gb-entry__head"><b>Eintrag #1</b> von <b>Yannik</b> <span class="muted">am 28.11.2026</span></p>
+            <p><span class="ph">[Begrüßung im Gästebuch, 1 Satz, Yannik]</span></p>
+          </li>
+        </ol>
+      </section>
+
+      <section class="sec" id="kontakt" aria-labelledby="h-kontakt">
+        <div class="sec__head">
+          <h2 id="h-kontakt">Kontakt</h2>
+          <a class="top-link" href="#start">nach oben</a>
+        </div>
+        <table class="facts facts--contact">
+          <caption class="sr-only">Kontaktwege</caption>
+          <tbody>
+            <tr><th scope="row">E-Mail</th><td><a href="mailto:mail@yannikwuenker.de">mail@yannikwuenker.de</a></td></tr>
+            <tr><th scope="row">GitHub</th><td><a href="https://github.com/spockey4711">github.com/spockey4711</a></td></tr>
+            <tr><th scope="row">LinkedIn</th><td><a href="https://www.linkedin.com/in/yannik-wuenker/">linkedin.com/in/yannik-wuenker</a></td></tr>
+            <tr><th scope="row">Lebenslauf</th><td><a href="/lebenslauf/Lebenslauf-Yannik-Wuenker.pdf" target="_blank" rel="noopener">Lebenslauf (PDF)</a> <span class="muted">/</span> <a href="/lebenslauf/CV-Yannik-Wuenker.pdf" target="_blank" rel="noopener" hreflang="en" lang="en">CV (English, PDF)</a></td></tr>
+          </tbody>
+        </table>
+      </section>
+    </main>
+
+    <!-- Widgets (linker Frame, unten) -->
+    <aside class="side side--widgets" aria-label="Kleinkram">
+      <div class="side__stick">
+      <div class="box">
+        <h2 class="box__title">Köln, jetzt</h2>
+        <p class="clock"><time data-clock>--:--:--</time></p>
+        <p class="box__small" data-daypart>Ortszeit Köln</p>
+      </div>
+
+      <div class="box">
+        <h2 class="box__title">Besucher</h2>
+        <p class="counter" data-visitors aria-live="off"><span class="sr-only" data-visitors-sr></span><span class="digits" aria-hidden="true"></span></p>
+        <p class="box__small">Nur Anzeige, es wird nichts gespeichert.</p>
+      </div>
+
+      <div class="box">
+        <h2 class="box__title">Trainingszähler 2026</h2>
+        <p class="counter"><span class="sr-only">187 Einheiten</span><span class="digits" aria-hidden="true" data-train></span></p>
+        <ul class="train">
+          <li><span>Gym</span><span class="train__bar" style="--n:64"></span><span class="train__n">64</span></li>
+          <li><span>Laufen</span><span class="train__bar" style="--n:58"></span><span class="train__n">58</span></li>
+          <li><span>Hockey</span><span class="train__bar" style="--n:41"></span><span class="train__n">41</span></li>
+          <li><span>Schwimmen</span><span class="train__bar" style="--n:19"></span><span class="train__n">19</span></li>
+          <li><span>Rad</span><span class="train__bar" style="--n:5"></span><span class="train__n">5</span></li>
+        </ul>
+        <p class="box__small">Zuletzt: Lauf, 8,4 km, Do 26.11.<br>Demo-Daten, später Strava.</p>
+      </div>
+
+      <div class="box">
+        <h2 class="box__title">MIDI</h2>
+        <div class="midi">
+          <p class="midi__file"><span class="midi__name">ringbahn.mid</span> <span class="muted" data-midi-time>0:00 / 0:14</span></p>
+          <div class="midi__bar" aria-hidden="true"><span data-midi-progress></span></div>
+          <div class="midi__ctrl">
+            <button class="btn btn--small" type="button" data-midi-play aria-pressed="false"><span class="midi__glyph" aria-hidden="true"></span><span data-midi-label>Abspielen</span></button>
+          </div>
+          <p class="box__small">Spielt nur auf Klick.</p>
+        </div>
+      </div>
+
+      <div class="box box--plain">
+        <button class="bestview" type="button" data-bestview aria-describedby="bestview-hint">
+          <span class="bestview__top">Best viewed with</span>
+          <span class="bestview__val" data-bestview-val>deinem Browser</span>
+        </button>
+        <p class="box__small" id="bestview-hint">Klick zeigt den sicheren Bereich von 1999.</p>
+      </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Fuß -->
+  <footer class="foot">
+    <section class="foot__block" aria-labelledby="h-ring">
+      <h2 id="h-ring" class="foot__title">Webring meiner Projekte</h2>
+      <div class="ring" data-ring>
+        <div class="ring__station">
+          <a class="ring__badge" data-ring-link href="https://fuelivo.de"><span class="b88 b88--fuelivo" data-ring-badge><span class="b88__l">FU</span><span class="b88__r">Fuelivo</span></span></a>
+          <p class="ring__info"><span class="ring__name" data-ring-name>Fuelivo</span><span class="ring__pos" data-ring-pos>Station 1 von 9</span></p>
+        </div>
+        <div class="ring__nav">
+          <button class="btn btn--small" type="button" data-ring-step="-1">&lt;&lt; vorheriges</button>
+          <button class="btn btn--small" type="button" data-ring-random>zufällig</button>
+          <button class="btn btn--small" type="button" data-ring-step="1">nächstes &gt;&gt;</button>
+        </div>
+        <p class="ring__hint" data-ring-hint aria-live="polite">1 von 9 Stationen gesehen.</p>
+      </div>
+    </section>
+
+    <section class="foot__block" aria-labelledby="h-buttons">
+      <h2 id="h-buttons" class="foot__title">Buttons</h2>
+      <ul class="wall">
+        <li><a href="https://fuelivo.de" class="b88 b88--fuelivo" aria-label="Fuelivo"><span class="b88__l">FU</span><span class="b88__r">Fuelivo</span></a></li>
+        <li><a href="#arbeit" class="b88 b88--hockey" aria-label="Hockey-Videoanalyse"><span>Hockey<br>Analyse</span></a></li>
+        <li><a href="#arbeit" class="b88 b88--dev" aria-label="DevBlueprint"><span>Dev<br>Blueprint</span></a></li>
+        <li><a href="#arbeit" class="b88 b88--pad" aria-label="micro-pad"><span class="b88__keys" aria-hidden="true"><i></i><i></i><i></i></span><span>micro-pad</span></a></li>
+        <li><a href="https://loreverge.yannikwuenker.de" class="b88 b88--lore" aria-label="Loreverge"><span>Loreverge</span></a></li>
+        <li><a href="https://music.yannikwuenker.de/app/" class="b88 b88--music" aria-label="Musikarchiv"><span class="b88__l">&#9834;</span><span class="b88__r">Musik<br>archiv</span></a></li>
+        <li><span class="b88 b88--stack b88--py" title="Stack"><span>Python</span></span></li>
+        <li><span class="b88 b88--stack b88--ts" title="Stack"><span class="b88__l">TS</span><span class="b88__r">Type<br>Script</span></span></li>
+        <li><span class="b88 b88--stack b88--swift" title="Stack"><span>SwiftUI</span></span></li>
+        <li><span class="b88 b88--stack b88--pg" title="Stack"><span>Postgre<br>SQL</span></span></li>
+        <li><span class="b88 b88--stack b88--docker" title="Stack"><span>Docker</span></span></li>
+        <li><span class="b88 b88--stack b88--koeln" title="Ort"><span class="b88__l">K</span><span class="b88__r">Made in<br>Köln</span></span></li>
+      </ul>
+    </section>
+
+    <section class="foot__block foot__block--map" id="sitemap" aria-labelledby="h-map">
+      <h2 id="h-map" class="foot__title">Sitemap</h2>
+      <ul class="tree">
+        <li><a href="#start">Start</a>
+          <ul>
+            <li><a href="#arbeit">Ausgewählte Arbeit</a>
+              <ul>
+                <li><a href="#fuelivo-case">Fuelivo</a></li>
+                <li><a href="#hockey-case">Hockey-Videoanalyse</a></li>
+                <li><a href="#devblueprint-case">DevBlueprint</a></li>
+                <li><a href="#micro-pad-case">micro-pad</a></li>
+              </ul>
+            </li>
+            <li><a href="#verzeichnis">Verzeichnis /projekte/</a></li>
+            <li><a href="#ueber">Über mich</a></li>
+            <li><a href="#gaestebuch">Gästebuch</a></li>
+            <li><a href="#kontakt">Kontakt</a> <span class="muted">und Lebenslauf</span></li>
+            <li><a href="#sitemap">Impressum</a>, <a href="#sitemap">Datenschutz</a></li>
+          </ul>
+        </li>
+      </ul>
+    </section>
+
+    <p class="foot__legal">
+      <span>Zuletzt aktualisiert: <time datetime="2026-11-28">28.11.2026</time></span>
+      <span>Handgeschrieben, ohne Baukasten</span>
+      <span>&copy; 2026 Yannik Wünker</span>
+    </p>
+  </footer>
+</div>
+
+<!-- Sicherer Bereich 800 x 600 -->
+<div class="safe" data-safe hidden aria-hidden="true"><span>800 x 600, sicherer Bereich von 1999</span></div>
+
+<!-- Geheime Seite -->
+<dialog class="secret" data-secret aria-labelledby="h-secret">
+  <div class="secret__bar"><h2 id="h-secret">Station 10 von 9</h2><button class="secret__x" type="button" data-secret-close aria-label="Schließen">x</button></div>
+  <div class="secret__body">
+    <p>Du hast den ganzen Ring abgefahren. Dahinter liegt die Garage: eine ältere Version dieser Seite, in 3D, mit Pinnwand und Startnummern.</p>
+    <p><a href="https://garage.yannikwuenker.de">garage.yannikwuenker.de</a></p>
+    <p class="muted-p"><span class="ph">[Satz zur Garage, Yannik]</span></p>
+  </div>
+</dialog>
+
+<div class="sparks" aria-hidden="true" data-sparks></div>
+<script src="/2001/app.js"></script>
+</body>
+</html>
