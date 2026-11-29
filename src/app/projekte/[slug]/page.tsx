@@ -26,6 +26,7 @@ export async function generateMetadata({
     title: `${study.meta.titel}, Case Study`,
     description: study.meta.beschreibung,
     path: `/projekte/${slug}`,
+    imageBase: `/projekte/${slug}`,
   });
 }
 
