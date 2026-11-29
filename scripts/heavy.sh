@@ -3,8 +3,9 @@
 # agents work in parallel worktrees:
 #   scripts/heavy.sh <lock> [--nice] <command...>
 # Locally the command waits for a machine-wide lock (one build and one E2E suite
-# at a time, across all worktrees) and --nice lowers its CPU priority. In CI, or
-# without flock installed (brew install flock), the command runs directly.
+# at a time, across all worktrees) and --nice lowers its CPU priority. Only on
+# macOS (the shared dev machine) with flock installed (brew install flock); CI,
+# Linux and Docker builds (busybox flock has no -w) run the command directly.
 set -eu
 
 lock=$1
@@ -15,7 +16,7 @@ if [ "${1:-}" = "--nice" ]; then
   shift
 fi
 
-if [ -n "${CI:-}" ] || ! command -v flock >/dev/null 2>&1; then
+if [ -n "${CI:-}" ] || [ "$(uname)" != Darwin ] || ! command -v flock >/dev/null 2>&1; then
   exec "$@"
 fi
 

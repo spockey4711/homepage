@@ -70,8 +70,10 @@ export const contact = {
   },
   github: {
     label: "GitHub",
-    text: "github.com/spockey4711",
+    // Only the handle, like LinkedIn: on a 360 px phone the full address wraps.
+    text: "spockey4711",
     href: "https://github.com/spockey4711",
+    ariaLabel: "GitHub: github.com/spockey4711",
   },
   linkedin: {
     label: "LinkedIn",

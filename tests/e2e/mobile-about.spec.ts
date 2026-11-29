@@ -20,7 +20,12 @@ test.describe("about and contact", { tag: "@mobile" }, () => {
       el.scrollIntoView({ block: "center", behavior: "instant" }),
     );
     await expect(line).toContainText("Trainingslast");
-    expect((await line.boundingBox())!.height).toBeLessThanOrEqual(64);
+    // The numbers stream in after the shell: measure the real row, not the
+    // placeholder it replaces.
+    await expect(line).not.toContainText("-- %");
+    await expect
+      .poll(async () => (await line.boundingBox())?.height ?? Infinity)
+      .toBeLessThanOrEqual(64);
     const rows = monitor.locator(".mon-mini-list li");
     await expect(rows.first()).toBeHidden();
     await line.tap();
