@@ -96,6 +96,8 @@ test.describe("system monitor load bars", { tag: "@layout" }, () => {
       test.info().project.metadata.shell !== "desktop",
       "desktop shell only",
     );
+    // Six page loads with a screenshot per bar: well past the default timeout.
+    test.slow();
     const sizes =
       test.info().project.name === "desktop"
         ? [
