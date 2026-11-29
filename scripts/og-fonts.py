@@ -1,8 +1,9 @@
 """Static TTF cuts of the site's own variable fonts for the generated share images.
 
 ImageResponse (Satori) reads only TTF, OTF and WOFF, and of a variable font only its
-default instance. This pins the axes the site uses for its headings and body text and
-writes plain TTFs to assets/og/. Rerun after changing a font in src/fonts/:
+default instance. This pins the axes the site uses for its headings and body text,
+drops the kerning Satori cannot measure and writes plain TTFs to assets/og/. Rerun
+after changing a font in src/fonts/:
 
     python3 -m venv /tmp/ft && /tmp/ft/bin/pip install fonttools brotli
     /tmp/ft/bin/python scripts/og-fonts.py
@@ -38,6 +39,9 @@ def main() -> None:
             TTFont(SRC / source), axes, updateFontNames=False
         )
         font.flavor = None
+        # Satori measures words without kerning but draws them with it, so every word
+        # ends a little early and the spaces come out uneven. Without GPOS both agree.
+        del font["GPOS"]
         font.save(OUT / name)
         print(f"{name}: {(OUT / name).stat().st_size // 1024} KB")
 
