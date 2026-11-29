@@ -8,6 +8,7 @@ import { HidePill } from "@/components/os/RouteStyle";
 import { SpaceLabel } from "@/components/os/ScrollSpy";
 import { FEATURED_SLUGS, getFeaturedProject } from "@/content/projects";
 import { getCaseStudy } from "@/lib/content/mdx";
+import { pageMetadata } from "@/lib/seo/metadata";
 
 export function generateStaticParams() {
   return FEATURED_SLUGS.map((slug) => ({ slug }));
@@ -21,15 +22,12 @@ export async function generateMetadata({
   const { slug } = await params;
   const study = await getCaseStudy(slug);
   if (!study) return {};
-  return {
+  return pageMetadata({
     title: `${study.meta.titel}, Case Study`,
     description: study.meta.beschreibung,
-    alternates: { canonical: `/projekte/${slug}` },
-    openGraph: {
-      title: `${study.meta.titel}, Case Study`,
-      description: study.meta.beschreibung,
-    },
-  };
+    path: `/projekte/${slug}`,
+    imageBase: `/projekte/${slug}`,
+  });
 }
 
 /** Direct visit: the case study as a full window on the wallpaper, server-rendered. */

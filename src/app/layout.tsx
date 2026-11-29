@@ -9,8 +9,9 @@ import { Footer } from "@/components/os/Footer";
 import { OsProvider } from "@/components/os/os-context";
 import { SkipLink } from "@/components/os/SkipLink";
 import { Wallpaper } from "@/components/os/Wallpaper";
-import { osLabel, osSignature, site } from "@/config/site";
+import { osLabel, site } from "@/config/site";
 import { bootScript } from "@/lib/boot/boot-script";
+import { baseOpenGraph } from "@/lib/seo/metadata";
 import { phaseBootScript } from "@/lib/time/phase-boot";
 import { ShellChrome } from "@/shells";
 import { ActiveShellProvider } from "@/shells/active-shell";
@@ -51,12 +52,12 @@ export const metadata: Metadata = {
   applicationName: osLabel,
   authors: [{ name: site.owner }],
   openGraph: {
-    type: "website",
-    locale: "de_DE",
-    siteName: osSignature,
+    ...baseOpenGraph,
     title: site.owner,
     description: site.description,
+    url: "/",
   },
+  twitter: { card: "summary_large_image" },
   alternates: { canonical: "/" },
 };
 
