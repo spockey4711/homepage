@@ -210,37 +210,6 @@ done
 ssh contabo 'docker inspect -f "{{.Config.Image}} {{.State.Health.Status}}" homepage-web-1; cat /opt/containers/homepage/.deployed-tag'
 ```
 
-### 4.2 Optional: Vorschau-Subdomain für Tests auf dem Handy
-
-Nur wenn der Tunnel nicht reicht. In Cloudflare einen A-Record `neu` auf die Server-IP anlegen
-("DNS only" wie die anderen Subdomains), dann auf dem Server:
-
-```bash
-ssh contabo
-sudo htpasswd -c /etc/nginx/.htpasswd-neu yannik
-sudo tee /etc/nginx/sites-available/neu.yannikwuenker.de >/dev/null <<'EOF'
-server {
-    server_name neu.yannikwuenker.de;
-    add_header X-Robots-Tag "noindex, nofollow" always;
-    auth_basic "Vorschau";
-    auth_basic_user_file /etc/nginx/.htpasswd-neu;
-    location / {
-        proxy_pass http://127.0.0.1:3014;
-        proxy_set_header Host $host;
-        proxy_set_header X-Forwarded-Proto $scheme;
-    }
-    listen 80;
-    listen [::]:80;
-}
-EOF
-sudo ln -s /etc/nginx/sites-available/neu.yannikwuenker.de /etc/nginx/sites-enabled/
-sudo nginx -t && sudo systemctl reload nginx
-sudo certbot --nginx -d neu.yannikwuenker.de --redirect
-```
-
-Nach dem Umschalten wieder entfernen (Datei in `sites-enabled` löschen, `nginx -t`, reload,
-`sudo certbot delete --cert-name neu.yannikwuenker.de`, DNS-Record löschen).
-
 ## 5. Umschalten des Apex auf Port 3002
 
 Ablauf: alten Container stoppen (nicht löschen), den laufenden Homepage-Tag auf 3002 neu
@@ -354,7 +323,6 @@ Sonst Backup zurückspielen wie oben.
 
 Endgültig aufräumen erst nach einigen ruhigen Tagen: `cd /opt/containers/portfolio-prod &&
 docker compose down` (dazu ggf. die Variablen setzen, die die dortige `compose`-Datei verlangt).
-Dazu gehört auch die Frage, was mit `portfolio.yannikwuenker.de` (Preview auf 3000) passiert.
 
 ## 8. Zertifikat prüfen
 
@@ -375,7 +343,7 @@ echo | openssl s_client -connect 127.0.0.1:443 -servername yannikwuenker.de 2>/d
 
 In Cloudflare unter SSL/TLS den Modus prüfen: "Full (strict)". Bei "Flexible" oder "Full"
 fiele ein abgelaufenes Origin-Zertifikat nicht auf. Schlägt `renew --dry-run` für einzelne
-Namen fehl (etwa das abgelaufene `fueling.yannikwuenker.de`), blockiert das den Timer nicht
+Namen fehl (etwa eine nicht mehr genutzte Subdomain), blockiert das den Timer nicht
 für die anderen, steht aber jedes Mal im Log; den toten Namen mit
 `sudo certbot delete --cert-name <name>` entfernen.
 
