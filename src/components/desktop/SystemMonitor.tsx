@@ -5,6 +5,8 @@ import { readTrainingSummary } from "@/lib/training";
 import {
   MONITOR_SPORTS,
   SPORT_LABEL,
+  loadPercent,
+  sportStatus,
   type TrainingSummary,
 } from "@/lib/training/source";
 
@@ -83,7 +85,7 @@ function MonitorReadout({ summary }: { summary: TrainingSummary | null }) {
         </thead>
         <tbody>
           {sports.map((s) => {
-            const pct = Math.round(s.load * 100);
+            const pct = loadPercent(s.load);
             return (
               <tr key={s.sport}>
                 <th scope="row">{SPORT_LABEL[s.sport]}</th>
@@ -96,7 +98,7 @@ function MonitorReadout({ summary }: { summary: TrainingSummary | null }) {
                     <span className="pct">{summary ? `${pct} %` : "-- %"}</span>
                   </div>
                 </td>
-                <td className="st">läuft</td>
+                <td className="st">{summary ? sportStatus(s.load) : "--"}</td>
               </tr>
             );
           })}

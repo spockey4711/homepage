@@ -2,6 +2,7 @@ import { Suspense, type CSSProperties } from "react";
 
 import {
   SPORT_LABEL,
+  loadPercent,
   readTrainingSummary,
   type TrainingSummary,
 } from "@/lib/training";
@@ -51,7 +52,7 @@ function CompactReadout({ summary }: { summary: TrainingSummary }) {
               style={{ "--v": s.load } as CSSProperties}
               aria-hidden="true"
             />
-            <span className="mon-mini-pct">{Math.round(s.load * 100)} %</span>
+            <span className="mon-mini-pct">{loadPercent(s.load)} %</span>
           </li>
         ))}
       </ul>
