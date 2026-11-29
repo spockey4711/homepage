@@ -1,6 +1,7 @@
-# Quality gate on every pull request and every push to main, after the
-# garage's ci.yml. A green gate on main builds the image, pushes it to GHCR and
-# deploys it to the VPS (docs/DEPLOY.md). workflow_dispatch on main runs the
+# Quality gate on every pull request and every push to main: checks and four
+# E2E shards in parallel, the image alongside them. On main the image is pushed
+# to GHCR (one tag per commit) and deployed to the VPS only once checks, every
+# shard and the image are green (docs/DEPLOY.md). workflow_dispatch on main runs the
 # same pipeline again, for example after changing HOST_PORT.
 #
 # Secrets and variables live in the GitHub environment "production":
@@ -32,12 +33,42 @@ env:
   PNPM_VERSION: 12.23.0
 
 jobs:
-  quality-gate:
-    name: Quality gate
+  checks:
+    name: Lint, types, unit tests
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 15
     permissions:
       contents: read
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+        with:
+          version: ${{ env.PNPM_VERSION }}
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+
+  # The E2E suite is the slow part (about 7 minutes in one job), so it runs in
+  # parallel shards. Each shard builds on its own: the build takes seconds, less
+  # than passing .next between jobs.
+  e2e:
+    name: E2E ${{ matrix.shard }}/4
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v7
 
@@ -57,22 +88,20 @@ jobs:
       - run: pnpm exec playwright install --with-deps chromium webkit
 
       - run: pnpm check:env
-      - run: pnpm lint
-      - run: pnpm typecheck
-      - run: pnpm test
       - run: pnpm build
-      - run: pnpm test:e2e
+      - run: pnpm test:e2e --shard=${{ matrix.shard }}/4
 
       - uses: actions/upload-artifact@v5
         if: failure()
         with:
-          name: playwright-traces
+          name: playwright-traces-${{ matrix.shard }}
           path: test-results/
           retention-days: 7
 
   image:
     name: Image
-    needs: quality-gate
+    # Builds alongside the E2E shards; deploy waits for all of them.
+    needs: checks
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -119,7 +148,7 @@ jobs:
 
   deploy:
     name: Deploy production
-    needs: image
+    needs: [checks, e2e, image]
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
