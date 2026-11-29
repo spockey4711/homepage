@@ -40,12 +40,12 @@ einem Reload gilt wieder "Köln". Vorrang, stärkster zuerst (`src/lib/time/phas
 Alle Texte stehen in [`content/`](content/). Alles in eckigen Klammern ist ein Platzhalter
 und erscheint gelb gestrichelt, z.B. `[Intro, 1-2 Sätze, Yannik]`: einfach überschreiben.
 
-| Datei | Erscheint |
-|---|---|
-| `content/seiten/intro.mdx` | Willkommensfenster unter dem Namen |
-| `content/seiten/ueber-mich.mdx` | Fenster `ueber-mich.txt` |
-| `content/seiten/kontakt.mdx` | Satz im Kontaktfenster |
-| `content/projekte/<slug>.mdx` | Case Study unter `/projekte/<slug>`; `teaser` im Frontmatter steht im Arbeitsfenster |
+| Datei                           | Erscheint                                                                            |
+| ------------------------------- | ------------------------------------------------------------------------------------ |
+| `content/seiten/intro.mdx`      | Willkommensfenster unter dem Namen                                                   |
+| `content/seiten/ueber-mich.mdx` | Fenster `ueber-mich.txt`                                                             |
+| `content/seiten/kontakt.mdx`    | Satz im Kontaktfenster                                                               |
+| `content/projekte/<slug>.mdx`   | Case Study unter `/projekte/<slug>`; `teaser` im Frontmatter steht im Arbeitsfenster |
 
 Fakten (Stack, Jahre, Links, Bilder, Ordner fertig/archiv) stehen in
 `src/content/projects.ts` und `src/content/profile.ts`, Impressum und Datenschutz in

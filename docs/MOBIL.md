@@ -19,6 +19,7 @@ Grundlage: die Mobil-Vorschau des Prototyps `yw-os` bei 390 px (nicht im Repo).
 Mobil ist kein geschrumpfter Desktop, sondern **dasselbe ywOS auf einem anderen Gerät**: gleiche Materialität (Glas, Grain, Clay, Tageszeit-Farben), gleiche Inhalte, aber die Bedienlogik eines Telefons. Wer zuerst am Handy und später am Rechner kommt (oder umgekehrt), soll merken: das ist dasselbe System.
 
 Messbar:
+
 - In 5 Sekunden klar, wer Yannik ist und was er macht (ohne Scrollen).
 - Jedes Projekt in max. 2 Taps erreichbar.
 - Daumen-Reichweite: Hauptnavigation im unteren Drittel.
@@ -26,12 +27,12 @@ Messbar:
 
 ## 3. Grundsätzliche Richtungen
 
-| | A. Homescreen | B. Widget-Feed | C. App-Switcher |
-|---|---|---|---|
-| Idee | Wie ein echtes Telefon: Homescreen mit App-Icons und Widgets, Tippen öffnet eine App im Vollbild, Wischen oder Zurück schließt sie | Eine scrollbare Seite aus Widgets (Willkommen, Systemmonitor, Projekte als Widget-Stapel), Tippen öffnet Details als Sheet von unten | Sektionen sind Apps im Multitasking-Karussell, man wischt horizontal durch, Tippen vergrößert |
-| Dock | Klassisches Dock unten (4 Apps) | Schwebende Pille unten, nur 3-4 Ziele | Kein Dock, Karussell ist die Navigation, plus Home-Indikator |
-| Stärke | Am konsequentesten "OS", Easter Eggs haben Platz (Papierkorb-App, Katze auf dem Homescreen) | Am nächsten an einer normalen Website, schnell lesbar | Am überraschendsten, sehr spielerisch |
-| Risiko | Erste Ansicht wirkt wie ein Menü, Inhalt ist einen Tap entfernt | Weniger OS-Gefühl | Horizontales Wischen ist schlecht auffindbar, Barrierefreiheit aufwendig |
+|        | A. Homescreen                                                                                                                      | B. Widget-Feed                                                                                                                       | C. App-Switcher                                                                               |
+| ------ | ---------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------- |
+| Idee   | Wie ein echtes Telefon: Homescreen mit App-Icons und Widgets, Tippen öffnet eine App im Vollbild, Wischen oder Zurück schließt sie | Eine scrollbare Seite aus Widgets (Willkommen, Systemmonitor, Projekte als Widget-Stapel), Tippen öffnet Details als Sheet von unten | Sektionen sind Apps im Multitasking-Karussell, man wischt horizontal durch, Tippen vergrößert |
+| Dock   | Klassisches Dock unten (4 Apps)                                                                                                    | Schwebende Pille unten, nur 3-4 Ziele                                                                                                | Kein Dock, Karussell ist die Navigation, plus Home-Indikator                                  |
+| Stärke | Am konsequentesten "OS", Easter Eggs haben Platz (Papierkorb-App, Katze auf dem Homescreen)                                        | Am nächsten an einer normalen Website, schnell lesbar                                                                                | Am überraschendsten, sehr spielerisch                                                         |
+| Risiko | Erste Ansicht wirkt wie ein Menü, Inhalt ist einen Tap entfernt                                                                    | Weniger OS-Gefühl                                                                                                                    | Horizontales Wischen ist schlecht auffindbar, Barrierefreiheit aufwendig                      |
 
 Mischformen sind möglich, z.B. A mit einem großen Willkommens-Widget als erster Bildschirm.
 
@@ -71,6 +72,7 @@ Mischformen sind möglich, z.B. A mit einem großen Willkommens-Widget als erste
 ## 6. Entscheidung (28.11.)
 
 Basis: **A "Oberfläche"**. Übernehmen aus C:
+
 1. "Wohin?"-Live-Suche über alle Projekte und Bereiche, erreichbar über die ywOS-Pille, Suchfeld im Daumenbereich.
 2. Ladescreen in Login-Optik: Monogramm YW + Name + "Wünkernel lädt", ohne Klick, ohne Passwort-Gag, verschwindet selbst.
 

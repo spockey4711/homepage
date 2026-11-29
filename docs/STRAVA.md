@@ -16,15 +16,15 @@ Garmin -> Strava -> POST /api/strava/webhook   Event mit id, Antwort sofort,
                         -> src/lib/training/strava.ts  Systemmonitor und "Last"
 ```
 
-| Datei | Aufgabe |
-|---|---|
-| `src/lib/strava/` | Token, API, Aktivität, Cache, Sync, Webhook. Framework-frei, relative `.ts`-Imports, läuft auch als plain Node |
-| `src/app/api/strava/webhook/route.ts` | `GET`: Subscription-Challenge. `POST`: Event annehmen, 200, Verarbeitung in `after()` |
-| `src/app/api/strava/sync/route.ts` | `POST` mit `Authorization: Bearer <STRAVA_SYNC_SECRET>`, synchron, 502 bei Fehler |
-| `src/lib/training/sports.ts` | Strava-Typ auf Sportart des Systemmonitors |
-| `src/lib/training/strava.ts` | `StravaSource`: Cache lesen, Last und "Letztes Training" berechnen, Fallback auf Demo |
-| `src/lib/training/index.ts` | Wählt die Quelle pro Aufruf aus der Env |
-| `scripts/strava.mts` | `auth`, `subscribe <url>`, `unsubscribe`, `sync`, `summary` |
+| Datei                                 | Aufgabe                                                                                                        |
+| ------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `src/lib/strava/`                     | Token, API, Aktivität, Cache, Sync, Webhook. Framework-frei, relative `.ts`-Imports, läuft auch als plain Node |
+| `src/app/api/strava/webhook/route.ts` | `GET`: Subscription-Challenge. `POST`: Event annehmen, 200, Verarbeitung in `after()`                          |
+| `src/app/api/strava/sync/route.ts`    | `POST` mit `Authorization: Bearer <STRAVA_SYNC_SECRET>`, synchron, 502 bei Fehler                              |
+| `src/lib/training/sports.ts`          | Strava-Typ auf Sportart des Systemmonitors                                                                     |
+| `src/lib/training/strava.ts`          | `StravaSource`: Cache lesen, Last und "Letztes Training" berechnen, Fallback auf Demo                          |
+| `src/lib/training/index.ts`           | Wählt die Quelle pro Aufruf aus der Env                                                                        |
+| `scripts/strava.mts`                  | `auth`, `subscribe <url>`, `unsubscribe`, `sync`, `summary`                                                    |
 
 Kein Seitenaufruf spricht mit Strava. Die Seiten sind statisch vorgerendert, nur
 Systemmonitor und "Last" sind dynamische Löcher, die pro Aufruf den Cache lesen
@@ -36,13 +36,13 @@ nur Platzhalter. Nach jedem Sync oder Webhook zeigt schon der nächste Aufruf de
 Dieselben Namen wie in der Garage, die Werte lassen sich 1:1 kopieren. Alle nur auf dem
 Server, nie `NEXT_PUBLIC_`.
 
-| Variable | Inhalt |
-|---|---|
-| `STRAVA_CLIENT_ID` | Client-ID der Strava-App |
-| `STRAVA_CLIENT_SECRET` | Client-Secret der Strava-App |
-| `STRAVA_VERIFY_TOKEN` | Zufallsstring, den Strava bei der Webhook-Validierung zurückschickt |
-| `STRAVA_SYNC_SECRET` | Bearer-Secret des Host-Crons |
-| `DATA_DIR` | Token-Datei und Cache. Default `/data` (das Volume). Lokal `data` |
+| Variable               | Inhalt                                                              |
+| ---------------------- | ------------------------------------------------------------------- |
+| `STRAVA_CLIENT_ID`     | Client-ID der Strava-App                                            |
+| `STRAVA_CLIENT_SECRET` | Client-Secret der Strava-App                                        |
+| `STRAVA_VERIFY_TOKEN`  | Zufallsstring, den Strava bei der Webhook-Validierung zurückschickt |
+| `STRAVA_SYNC_SECRET`   | Bearer-Secret des Host-Crons                                        |
+| `DATA_DIR`             | Token-Datei und Cache. Default `/data` (das Volume). Lokal `data`   |
 
 Die Quelle schaltet auf Strava, sobald `STRAVA_CLIENT_ID` und `STRAVA_CLIENT_SECRET` gesetzt
 sind. Fehlen sie, oder liegt noch kein Cache in `DATA_DIR`, zeigt der Systemmonitor die
@@ -70,23 +70,23 @@ Container-Benutzer. Seitdem rotiert der Token nur noch im Volume. Die lokale Kop
 Das Volume `/data` der Garage (Docker-Volume `garage_data`, Stack `/opt/containers/garage`)
 hält genau zwei Dateien Zustand:
 
-| Datei | Muss mit? | Warum |
-|---|---|---|
-| `strava-token.json` | Ja | Der einzige gültige Refresh-Token. Ohne ihn hilft nur ein neues `auth` |
-| `activities.json` | Ja, empfohlen | 400 Tage Aktivitäten im selben Format (`version: 1`), dazu FTP und die Fuelivo-Pläne der Garage unter `plans`. Ohne ihn holt der erste Sync 400 Tage nach und der Systemmonitor zeigt bis dahin Beispieldaten |
+| Datei               | Muss mit?     | Warum                                                                                                                                                                                                         |
+| ------------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `strava-token.json` | Ja            | Der einzige gültige Refresh-Token. Ohne ihn hilft nur ein neues `auth`                                                                                                                                        |
+| `activities.json`   | Ja, empfohlen | 400 Tage Aktivitäten im selben Format (`version: 1`), dazu FTP und die Fuelivo-Pläne der Garage unter `plans`. Ohne ihn holt der erste Sync 400 Tage nach und der Systemmonitor zeigt bis dahin Beispieldaten |
 
 Sonst nichts: keine Datenbank, keine weiteren Dateien. Liegengebliebene `*.tmp`-Dateien
 eines abgebrochenen Schreibvorgangs bleiben zurück.
 
 ## Sportarten
 
-| Sportart | Strava-Typ |
-|---|---|
-| Gym | `WeightTraining`, `Workout` |
-| Hockey | `Workout` mit "Hockey" im Namen (Groß/Klein egal) |
-| Laufen | `Run`, `TrailRun`, `VirtualRun` |
-| Schwimmen | `Swim` |
-| Rad | `Ride`, `VirtualRide`, `GravelRide`, `MountainBikeRide`, `EBikeRide`, ... zählt in Gesamtlast, Tageskurve und "Letztes Training" (nur Dauer, z.B. "Rad, 21 min"), ohne eigene Zeile im Systemmonitor (Entscheidung Yannik, 28.11.2026) |
+| Sportart  | Strava-Typ                                                                                                                                                                                                                             |
+| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Gym       | `WeightTraining`, `Workout`                                                                                                                                                                                                            |
+| Hockey    | `Workout` mit "Hockey" im Namen (Groß/Klein egal)                                                                                                                                                                                      |
+| Laufen    | `Run`, `TrailRun`, `VirtualRun`                                                                                                                                                                                                        |
+| Schwimmen | `Swim`                                                                                                                                                                                                                                 |
+| Rad       | `Ride`, `VirtualRide`, `GravelRide`, `MountainBikeRide`, `EBikeRide`, ... zählt in Gesamtlast, Tageskurve und "Letztes Training" (nur Dauer, z.B. "Rad, 21 min"), ohne eigene Zeile im Systemmonitor (Entscheidung Yannik, 28.11.2026) |
 
 Alles andere (Wandern, Gehen, Tennis, HIIT, ...) zählt nicht. Die Trainingslast ist die
 Bewegungszeit der letzten 7 Tage (Kölner Kalendertage) gegen 6 Stunden als 100 %; jede
@@ -130,7 +130,7 @@ Beide hängen an derselben Strava-App und demselben Athleten. Strava gibt bei je
 einen neuen Refresh-Token aus, der alte gilt danach nicht mehr. Liegt dieselbe
 `strava-token.json` in zwei Containern, refresht der eine irgendwann (spätestens nach den
 6 Stunden, die ein Access-Token gilt), bekommt einen neuen Refresh-Token und schreibt ihn in
-*sein* Volume. Der andere hält weiter den alten, sein nächster Refresh scheitert, er ist
+_sein_ Volume. Der andere hält weiter den alten, sein nächster Refresh scheitert, er ist
 ausgesperrt, bis jemand neu autorisiert oder die Datei erneut kopiert. Wer zuerst refresht,
 gewinnt, deshalb wirkt der Fehler zufällig und taucht erst Stunden nach dem Kopieren auf.
 Dazu kommt: Eine Strava-App hat genau eine Webhook-Subscription, Events gehen also ohnehin
