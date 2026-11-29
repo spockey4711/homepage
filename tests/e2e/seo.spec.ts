@@ -1,7 +1,13 @@
 import { expect, test } from "@playwright/test";
+import { readdirSync } from "node:fs";
 
 import { site } from "@/config/site";
-import { featuredProjects } from "@/content/projects";
+
+// The case studies, one MDX file each (src/content/projects.ts imports images,
+// which Playwright cannot load).
+const featuredProjects = readdirSync("content/projekte")
+  .filter((f) => f.endsWith(".mdx"))
+  .map((f) => ({ slug: f.replace(/\.mdx$/, "") }));
 
 // Findability against the production build: robots, sitemap, the share images and the
 // head of every kind of page. Plain requests, so one project is enough.
