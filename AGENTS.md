@@ -15,7 +15,8 @@ App Router, TypeScript strict, plain CSS with custom properties, pnpm. Design so
 
 - **Commit after every small fix or task.** One logical change per commit, Conventional
   Commits, imperative summary. No co-author lines.
-- **Branch per task**, never commit to `main` directly. No remote yet: do not push.
+- **Branch per task**, never commit to `main` directly. Push the branch and open a PR to
+  `main`; Yannik merges, and every merge deploys (docs/DEPLOY.md).
 - **Yannik writes all prose.** Never write or "improve" visible copy in `content/`; keep
   `[...]` placeholders. Facts go into `src/content/*.ts`.
 - **No en or em dashes, no emoji** in anything visible. `tests/unit/content.test.ts` enforces it.
