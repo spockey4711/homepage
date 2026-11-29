@@ -11,10 +11,10 @@ import type { ClayColor } from "@/config/navigation";
 import type { DemoId } from "@/content/demos";
 
 import fuelivoDesktop from "../../assets/live/fuelivo.de-desktop.png";
-import devblueprintLanding from "../../assets/raw/devblueprint/landing-desktop.png";
-import fuelivoIcon from "../../assets/raw/fuelivo/icon-ios-appicon.png";
-import micropadExploded from "../../assets/raw/micro-pad/case-render-exploded.png";
-import micropadHero from "../../assets/raw/micro-pad/case-render-hero.png";
+import devblueprintLanding from "../../assets/projects/devblueprint/landing-desktop.png";
+import fuelivoIcon from "../../assets/projects/fuelivo/icon-ios-appicon.png";
+import micropadExploded from "../../assets/projects/micro-pad/case-render-exploded.png";
+import micropadHero from "../../assets/projects/micro-pad/case-render-hero.png";
 
 export const FEATURED_SLUGS = ["fuelivo", "devblueprint", "hockey-videoanalyse", "micro-pad"] as const;
 export type FeaturedSlug = (typeof FEATURED_SLUGS)[number];
