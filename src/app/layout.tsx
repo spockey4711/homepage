@@ -16,6 +16,7 @@ import { phaseBootScript } from "@/lib/time/phase-boot";
 import { ShellChrome } from "@/shells";
 import { ActiveShellProvider } from "@/shells/active-shell";
 
+import "@/styles/fonts.css";
 import "@/styles/tokens.css";
 import "@/styles/base.css";
 import "@/styles/apps.css";
@@ -30,6 +31,8 @@ const bricolage = localFont({
   style: "normal",
   variable: "--font-bricolage",
   display: "swap",
+  // Its fallback faces live in src/styles/fonts.css, scaled per width.
+  adjustFontFallback: false,
   declarations: [{ prop: "font-stretch", value: "75% 100%" }],
 });
 
