@@ -33,6 +33,23 @@ pnpm check   # check-env, lint, typecheck, unit tests, build, Playwright E2E aga
 
 Playwright needs a real Chromium; in a sandboxed agent shell run it outside the sandbox.
 
+## Shared machine
+
+Several agents often work in parallel worktrees on one Mac that must stay usable.
+
+- While working, run only the affected specs on one project, e.g.
+  `pnpm test:e2e tests/e2e/monitor.spec.ts --project=desktop`. Run the full suite or
+  `pnpm check` at most once, at the end.
+- After failures, rerun with `--last-failed` at most once. Never loop the full suite, no
+  `--repeat-each` above 2.
+- `pnpm build` and `pnpm test:e2e` wait for a machine-wide lock (`scripts/heavy.sh`,
+  needs `brew install flock`). A "waiting for the ... lock" line means another worktree
+  is running; wait, do not work around it.
+- Local Playwright uses 3 workers (`PW_WORKERS`), stops after 15 failures or 20 minutes.
+- Timeouts while `uptime` shows a load above 24 are the machine, not the code: stop and
+  report instead of retrying. A test run past 15 minutes is hanging: stop it and report.
+- Use your own `E2E_PORT` per worktree; Playwright reuses a server already on that port.
+
 ## Architecture in short
 
 - `src/app/layout.tsx`: the OS lives in the root layout and survives navigation.
