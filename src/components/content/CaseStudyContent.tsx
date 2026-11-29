@@ -109,7 +109,7 @@ export function CaseStudyContent({
           ))}
         </ul>
       ) : null}
-      <ProjectShot project={project} sizes={IMAGE_SIZES.caseStudy} />
+      <ProjectShot project={project} sizes={IMAGE_SIZES.caseStudy} eager />
       <div className="cs-body">
         <Body components={headings(sectionLevel)} />
       </div>

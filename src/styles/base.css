@@ -1144,6 +1144,7 @@ span.ph {
   font-variation-settings:
     "opsz" 96,
     "wdth" 90;
+  font-stretch: 90%;
   overflow-wrap: anywhere;
   min-width: 0;
 }
@@ -1159,6 +1160,7 @@ span.ph {
   font-variation-settings:
     "opsz" 96,
     "wdth" var(--wd, 90);
+  font-stretch: 90%;
   font-weight: var(--wg, 700);
   transition:
     font-variation-settings 220ms var(--ease-out),
@@ -1308,6 +1310,7 @@ span.ph {
   font-variation-settings:
     "opsz" 96,
     "wdth" 92;
+  font-stretch: 92%;
 }
 /* The count sits on the bare wallpaper, where --ink-2 alone drops below AA over the
  * orange blob (day, dawn, dusk). A backing like the start space's chips keeps it legible. */

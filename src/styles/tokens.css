@@ -2,8 +2,8 @@
 /* ---------------------------------------------------------------- Tokens */
 :root {
   --font-display:
-    var(--font-bricolage), "Bricolage Grotesque", ui-sans-serif, system-ui,
-    sans-serif;
+    var(--font-bricolage), "Bricolage Fallback", "Bricolage Grotesque",
+    ui-sans-serif, system-ui, sans-serif;
   --font-body:
     var(--font-instrument), "Instrument Sans", ui-sans-serif, system-ui,
     sans-serif;

@@ -306,6 +306,7 @@
   font-variation-settings:
     "opsz" 96,
     "wdth" 92;
+  font-stretch: 92%;
 }
 .zm-paged .zm-here {
   min-height: 360px;
@@ -338,6 +339,7 @@
   font-variation-settings:
     "opsz" 96,
     "wdth" 92;
+  font-stretch: 92%;
 }
 .about-tag {
   color: var(--ink-2);

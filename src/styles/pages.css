@@ -30,6 +30,7 @@
   font-variation-settings:
     "opsz" 96,
     "wdth" 90;
+  font-stretch: 90%;
 }
 .cs-teaser {
   font-size: 1.0625rem;

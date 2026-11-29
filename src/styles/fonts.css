@@ -1,0 +1,44 @@
+/* Fallback faces for Bricolage Grotesque while the web font loads (src/app/layout.tsx).
+ * Arial, scaled so text takes about the room Bricolage will take, which keeps lines from
+ * rewrapping (and windows from jumping) when the font swaps in. Bricolage runs narrowed
+ * through its width axis in most headings, so one scale does not fit all: font-stretch
+ * picks the face, and the narrowed rules set font-stretch, which the web font maps onto
+ * its "wdth" axis. Overrides keep Bricolage's ascent (0.93) and descent (0.27) at every
+ * scale: value = metric / size-adjust. Scales measured on the live layout per width.
+ */
+@font-face {
+  font-family: "Bricolage Fallback";
+  src: local("Arial");
+  font-stretch: 75% 87%;
+  size-adjust: 81.6%;
+  ascent-override: 113.97%;
+  descent-override: 33.09%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Bricolage Fallback";
+  src: local("Arial");
+  font-stretch: 87% 91%;
+  size-adjust: 85.3%;
+  ascent-override: 109.03%;
+  descent-override: 31.65%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Bricolage Fallback";
+  src: local("Arial");
+  font-stretch: 91% 96%;
+  size-adjust: 91.5%;
+  ascent-override: 101.64%;
+  descent-override: 29.51%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Bricolage Fallback";
+  src: local("Arial");
+  font-stretch: 96% 100%;
+  size-adjust: 109.8%;
+  ascent-override: 84.7%;
+  descent-override: 24.59%;
+  line-gap-override: 0%;
+}
