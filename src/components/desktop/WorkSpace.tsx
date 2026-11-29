@@ -37,7 +37,7 @@ export async function WorkSpace() {
           className={`win-proj p-${p.layout}`}
           style={{ "--dot": `var(--clay-${p.color})` } as CSSProperties}
         >
-          <ProjectShot project={p} sizes={IMAGE_SIZES.work} />
+          <ProjectShot project={p} sizes={IMAGE_SIZES.work} eager={i === 0} />
           <div className="proj-meta">
             <ul className="tags" aria-label="Eckdaten">
               {p.tags.map((t) => (

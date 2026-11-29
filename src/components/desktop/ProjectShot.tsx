@@ -9,11 +9,12 @@ import { MicroPadShot } from "./MicroPadShot";
 export function ProjectShot({
   project,
   sizes,
-  priority = false,
+  eager = false,
 }: {
   project: FeaturedProject;
   sizes: string;
-  priority?: boolean;
+  /** Load at once instead of lazily, for a shot in the first viewport. */
+  eager?: boolean;
 }) {
   const shot = project.shot;
   if (!shot && project.slug === "hockey-videoanalyse") return <HockeyShot />;
@@ -63,7 +64,12 @@ export function ProjectShot({
             : "shot"
       }
     >
-      <Image src={shot.src} alt={shot.alt} sizes={sizes} priority={priority} />
+      <Image
+        src={shot.src}
+        alt={shot.alt}
+        sizes={sizes}
+        loading={eager ? "eager" : "lazy"}
+      />
     </figure>
   );
 }
