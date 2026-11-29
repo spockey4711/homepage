@@ -49,7 +49,7 @@ Die wichtigsten Entscheidungen stehen als ADR in [`docs/adr/`](docs/adr/):
 
 ## Lokal starten
 
-Voraussetzungen: Node 24 (`.nvmrc`) und pnpm.
+Voraussetzungen: Node 26 (`.nvmrc`) und pnpm.
 
 ```bash
 pnpm install
