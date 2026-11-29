@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { HidePill, RouteStyle } from "@/components/os/RouteStyle";
 import { SpaceLabel } from "@/components/os/ScrollSpy";
 import { DEMO_IDS, demoPage, demos, isDemoId } from "@/content/demos";
+import { pageMetadata } from "@/lib/seo/metadata";
 
 export function generateStaticParams() {
   return DEMO_IDS.map((demo) => ({ demo }));
@@ -17,10 +18,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const id = (await params).demo;
   if (!isDemoId(id)) return {};
-  return {
-    title: demos[id].title,
-    alternates: { canonical: demoPage(id) },
-  };
+  return pageMetadata({ title: demos[id].title, path: demoPage(id) });
 }
 
 /**

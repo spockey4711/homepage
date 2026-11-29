@@ -9,16 +9,17 @@ import {
   zeitVersions,
   type ZeitVersion,
 } from "@/content/zeitmaschine";
+import { pageMetadata } from "@/lib/seo/metadata";
 
 import { CurrentMark } from "./CurrentMark";
 import { ZeitAbout, ZeitAction, ZeitAddress, ZeitScreen } from "./ZeitParts";
 
 export function zeitMetadata(v: ZeitVersion): Metadata {
-  return {
+  return pageMetadata({
     title: `Zeitmaschine, ${zeitLabel(v)}`,
     description: `Zeitmaschine: alle bisherigen Homepages von Yannik Wünker. ${zeitLabel(v)}: ${v.facts.join(", ")}.`,
-    alternates: { canonical: zeitHref(v.id) },
-  };
+    path: zeitHref(v.id),
+  });
 }
 
 /** Previous or next version; without one, a disabled stand-in keeps the layout. */
