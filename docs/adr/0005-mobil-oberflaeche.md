@@ -4,7 +4,7 @@ Status: angenommen, 2026-11-28
 
 Grundlage: `docs/MOBIL.md` (Entscheidung für Konzept A "Oberfläche" plus "Wohin?" und
 Ladescreen aus C), Feinplanung `docs/MOBIL-FEINPLANUNG.md`, Prototyp
-`prototypes/mobil/oberflaeche/`. Ersetzt die Zwischenlösung der Mobil-Shell aus ADR 0002
+"Oberfläche" (nicht im Repo). Ersetzt die Zwischenlösung der Mobil-Shell aus ADR 0002
 (Homescreen plus Kartenstapel), nicht die Shell-Architektur selbst.
 
 ## Kontext
@@ -265,7 +265,7 @@ kurze Seite, Navigation im Daumenbereich, Zurück ohne Gesten.
   Glasschicht. In allen vier Tageszeiten pixelweise geprüft.
 - **Aufräumen** (Task 16). Tote Klassen der Zwischenlösung (`.ph-l`, `.t-act`,
   `.t-ico-live`) und veraltete Kommentare (Homescreen, Kartenstapel) entfernt;
-  ADR 0002 verweist auf diese ADR, `OFFENE-PUNKTE.md` führt nur noch die offenen
+  ADR 0002 verweist auf diese ADR, die Liste offener Punkte führt nur noch die offenen
   Mobil-Punkte.
 - **Uhr-Chip öffnet das Sheet "Tageszeit"** (nach dem Plan, mit Yanniks Zustimmung). Der
   Glas-Chip "Köln 12:10 · Tag" ist jetzt ein Knopf und öffnet ein Sheet wie Papierkorb und

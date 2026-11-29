@@ -1,12 +1,12 @@
 # ywOS mobil: Planung
 
-Stand 2026-11-28. Status: **Richtung entschieden (28.11.): Konzept A "Oberfläche"** (`prototypes/mobil/oberflaeche/`), ergänzt um zwei Ideen aus C. Feinplanung: `docs/MOBIL-FEINPLANUNG.md`.
+Stand 2026-11-28. Status: **Richtung entschieden (28.11.): Konzept A "Oberfläche"** (Prototyp nicht im Repo), ergänzt um zwei Ideen aus C. Feinplanung: `docs/MOBIL-FEINPLANUNG.md`.
 
 Die Desktop-Version wird gerade auf `feat/nextjs-app` umgesetzt. Mobil bekommt dort nur ein funktionierendes Minimum; die Architektur trennt Desktop- und Mobil-Shell, damit die hier geplante Mobil-Version später ohne Umbau eingesetzt werden kann.
 
 ## 1. Was am Prototyp mobil nicht funktioniert
 
-Grundlage: `prototypes/yw-os/preview-mobile.png` (390 px).
+Grundlage: die Mobil-Vorschau des Prototyps `yw-os` bei 390 px (nicht im Repo).
 
 - Die Seite ist ca. 7.800 px lang: Desktop-Inhalte werden einfach untereinander gestapelt.
 - Fenster-Chrome (Titelleiste, Schließen-Punkt) kostet Platz, ohne dass man Fenster bedienen kann. Das OS-Gefühl ist nur Dekoration.

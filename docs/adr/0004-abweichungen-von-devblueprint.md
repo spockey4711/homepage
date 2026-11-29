@@ -17,5 +17,5 @@ Grundlage ist `~/ProgrammierProjekte/pausiert/DevBlueprint/variants/web-nextjs` 
 | `packageManager` | gesetzt | weggelassen | pnpm 12 lädt sonst bei jedem Aufruf Plattform-Binaries nach, offline und in der Sandbox bricht das |
 | Node | 22 | 24 (`.nvmrc`) | aktuelles LTS |
 | Gate | ohne E2E | `pnpm check` = Gate + Playwright gegen den Prod-Build | Auftrag: ein Befehl prüft alles |
-| CI, release-please, Dependabot, Dockerfile | dabei | noch nicht | kein Remote, kein Deploy in diesem Schritt (OFFENE-PUNKTE) |
+| CI, release-please, Dependabot, Dockerfile | dabei | noch nicht | kein Remote, kein Deploy in diesem Schritt |
 | Sprache Doku | Englisch | Projekt-Doku Deutsch, Code und Commits Englisch | bestehende Doku im Repo ist deutsch, Yannik liest sie |

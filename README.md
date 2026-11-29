@@ -4,7 +4,7 @@ Neue persönliche Homepage von Yannik Wünker, gebaut als kleines Betriebssystem
 Frosted Glass auf Korn, Clay-Icons, Dock, Menüleiste mit Kölner Uhr und Trainingslast,
 Tageszeit nach Kölner Sonnenzeiten, eine Katze, ein Papierkorb und eine Zeitmaschine mit
 allen bisherigen Homepages.
-Design-Grundlage: `prototypes/yw-os/`.
+Design-Grundlage: der Prototyp `yw-os` (nicht im Repo).
 
 ## Entwicklung
 
@@ -50,7 +50,7 @@ und erscheint gelb gestrichelt, z.B. `[Intro, 1-2 Sätze, Yannik]`: einfach übe
 Fakten (Stack, Jahre, Links, Bilder, Ordner fertig/archiv) stehen in
 `src/content/projects.ts` und `src/content/profile.ts`, Impressum und Datenschutz in
 `src/content/legal.ts`. Der Name des OS steht nur in `src/config/site.ts`.
-Fragen und belegte Fakten zum Schreiben: `docs/case-studies/`.
+Fragen und belegte Fakten zum Schreiben liegen in Yanniks Notizen außerhalb des Repos.
 `pnpm test` meckert bei Gedankenstrichen (Halbgeviert, Geviert) und Emoji.
 
 ## Struktur
@@ -67,13 +67,11 @@ src/shells/           Desktop- und Mobil-Shell hinter einem Interface (docs/adr/
 src/lib/              Kölner Uhr und Sonne, Fenster-Manager, Content-Loader, Trainingsdaten
 src/styles/           Tokens und Grundoptik (aus dem Prototyp)
 tests/unit, tests/e2e Vitest und Playwright
-assets/               Bild-Inventar, Quelle für next/image
-docs/                 Research, Struktur, ADRs, offene Punkte
-prototypes/           Design-Prototypen (nicht ändern)
+assets/               Bilder als Quelle für next/image (live/: Screenshots, projects/: je Projekt)
+docs/                 ADRs, Deploy, Strava, Mobil-Planung
 ```
 
-Entscheidungen: [`docs/adr/`](docs/adr/). Offene Fragen und getroffene Annahmen:
-[`docs/OFFENE-PUNKTE.md`](docs/OFFENE-PUNKTE.md). Für Agenten: [`AGENTS.md`](AGENTS.md).
+Entscheidungen: [`docs/adr/`](docs/adr/). Für Agenten: [`AGENTS.md`](AGENTS.md).
 
 ## Trainingsdaten
 
@@ -89,7 +87,7 @@ die Übernahme von der Garage: [`docs/STRAVA.md`](docs/STRAVA.md).
 
 ## Phasen
 
-1. Informationssammlung - `docs/research/`
-2. Seitenstruktur - `docs/STRUKTUR.md`
-3. Design-Prototypen - `prototypes/`
+1. Informationssammlung (nicht im Repo)
+2. Seitenstruktur (nicht im Repo)
+3. Design-Prototypen (nicht im Repo)
 4. Umsetzung - Next.js-App (dieser Stand)

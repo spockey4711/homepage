@@ -1,6 +1,6 @@
 # ywOS mobil: Feinplanung
 
-Stand 2026-11-28. Grundlage: `docs/MOBIL.md` (4b, 4c, 6), Prototyp A `prototypes/mobil/oberflaeche/`, aus `prototypes/mobil/anmeldung/` nur "Wohin?"-Suche und Login-Optik. Status: Plan, Annahmen in Abschnitt 11 bestätigt.
+Stand 2026-11-28. Grundlage: `docs/MOBIL.md` (4b, 4c, 6), Prototyp A "Oberfläche", aus dem Prototyp "Anmeldung" nur (beide nicht im Repo) "Wohin?"-Suche und Login-Optik. Status: Plan, Annahmen in Abschnitt 11 bestätigt.
 
 Kurzfassung:
 - Mobil bekommt **keine zweite Seite**. Ein DOM für alle Inhalte, die Mobil-Shell ordnet per CSS neu an und ergänzt wenige kleine "Mobil-Slots".
@@ -242,7 +242,7 @@ Neue Playwright-Projekte: `mobile-small` (360 x 640), `phone-landscape` (844 x 3
 | 13 | Papierkorb am Ende, Sheets, Über ywOS, Browser `/2001` | alle drei auch über Wohin |
 | 14 | Glas-Budget, Tapete ohne Blur, Fallbacks, reduced motion | <= 3 Blur-Elemente, Lighthouse- und Trace-Ziele |
 | 15 | Name reagiert auf Finger (Neigen optional, Frage 3) | nur CSS-Variablen pro Frame |
-| 16 | Aufräumen und Doku (alte Tests, OFFENE-PUNKTE, AGENTS.md, ADR 0002 Verweis) | keine toten Klassen |
+| 16 | Aufräumen und Doku (alte Tests, offene Punkte, AGENTS.md, ADR 0002 Verweis) | keine toten Klassen |
 | 17 | Gerätetest iPhone, Android, iPad hoch/quer, Telefon quer, Tag/Nacht | Breakpoint bestätigt oder begründet verschoben |
 
 Abhängigkeiten: 1 und 2 zuerst; 3 und 4 parallel; 5 und 6 brauchen 2 und 4; 7 bis 11 Layout, Seitenbudget erst nach 11 scharf; 9 braucht 2 und 8; 12 und 13 nach 8 bis 11; 14 zum Schluss.

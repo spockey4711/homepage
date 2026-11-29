@@ -8,7 +8,8 @@ Guidance for AI coding agents (and humans) working in this repo. Applies to any 
 Yannik Wünker's personal homepage, built as a small desktop OS ("ywOS"): frosted glass on
 grain, clay icons, dock, menu bar with Cologne clock and training load, day phases from
 Cologne's sun times, a cat, a trash can, a time machine of earlier homepages. Next.js 16
-App Router, TypeScript strict, plain CSS with custom properties, pnpm. Design source: `prototypes/yw-os/`.
+App Router, TypeScript strict, plain CSS with custom properties, pnpm. Design source: the
+`yw-os` prototype, kept outside the repo.
 
 ## Always
 
@@ -22,7 +23,8 @@ App Router, TypeScript strict, plain CSS with custom properties, pnpm. Design so
 - **Projects:** no paused or abandoned projects, no status labels, no forks or projects on
   someone else's base. Two Finder folders only: `fertig` and `archiv`.
 - **The OS name lives only in `src/config/site.ts`** (`osName`, `osVersion`, `osTagline`, kernel).
-- **Do not touch** `prototypes/`, `moodboard/`, `docs/research/`.
+- **Private notes stay outside the repo:** research, case study question sheets, prototypes
+  and moodboard live in Yannik's notes folder. Never add them, never link to them by path.
 - English in code, comments and commits; project docs in German.
 
 ## Before pushing

@@ -3,7 +3,7 @@
 Wie die Trainingsdaten auf die Homepage kommen und wie die Homepage die Strava-Anbindung von
 der portfolio-garage übernimmt. Der Code ist aus der Garage portiert (`lib/strava/`, Routen
 `app/api/strava/*`, CLI `scripts/strava.mts`), nur an Next 16 angepasst und ohne den
-Fuelivo-Plan (`docs/OFFENE-PUNKTE.md`, Abschnitt "Strava").
+Fuelivo-Plan.
 
 ## Überblick
 
