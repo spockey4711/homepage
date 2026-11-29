@@ -1,93 +1,94 @@
-# homepage
+# ywOS
 
-Neue persönliche Homepage von Yannik Wünker, gebaut als kleines Betriebssystem: **ywOS**.
-Frosted Glass auf Korn, Clay-Icons, Dock, Menüleiste mit Kölner Uhr und Trainingslast,
-Tageszeit nach Kölner Sonnenzeiten, eine Katze, ein Papierkorb und eine Zeitmaschine mit
-allen bisherigen Homepages.
-Design-Grundlage: der Prototyp `yw-os` (nicht im Repo).
+Die persönliche Homepage von Yannik Wünker, gebaut als kleines Betriebssystem.
+Live auf **[yannikwuenker.de](https://yannikwuenker.de)**.
 
-## Entwicklung
+![ywOS am Desktop, mittags](docs/images/desktop-tag.jpg)
 
-Voraussetzungen: Node 24 (`.nvmrc`), pnpm.
+<p>
+  <img src="docs/images/desktop-nacht.jpg" alt="ywOS am Desktop, nachts" width="64%">
+  <img src="docs/images/mobil-tag.jpg" alt="ywOS mobil, mittags" width="17%">
+  <img src="docs/images/mobil-nacht.jpg" alt="ywOS mobil, nachts" width="17%">
+</p>
+
+## Was es kann
+
+- **Ein Desktop im Browser:** Fenster lassen sich ziehen, stapeln und minimieren, dazu ein
+  Dock, eine Menüleiste und ein Finder mit den Projekten. Case Studies öffnen als Fenster über
+  dem laufenden System und sind trotzdem eigene, serverseitig gerenderte Seiten.
+- **Tageszeit nach Köln:** Farben und Licht folgen den echten Sonnenzeiten in Köln (Morgen,
+  Tag, Abend, Nacht). Über die Uhr lässt sich der Tag vorspulen oder Hell und Dunkel
+  erzwingen, ohne dass etwas gespeichert wird.
+- **Systemmonitor mit echten Trainingsdaten:** Die Trainingslast der letzten 7 Tage kommt aus
+  Strava, aktualisiert per Webhook. Gezeigt werden nur zusammengefasste Werte: Sportart,
+  Dauer, Distanz, grobe Tageszeit.
+- **Mobil eine eigene Oberfläche** statt eines geschrumpften Desktops: derselbe DOM, neu
+  angeordnet, mit Suche ("Wohin?") und Sheets, die sich mit der Zurück-Geste schließen.
+- **Easter Eggs:** eine Katze, ein Papierkorb, der sich nicht leeren lässt, eine Zeitmaschine
+  durch alle früheren Homepages und yannikwuenker.de im Stand von 2001.
+
+## Technik
+
+- [Next.js 16](https://nextjs.org) (App Router, Cache Components), React 19, TypeScript strict
+- Plain CSS mit Custom Properties, keine UI-Bibliothek
+- Inhalte als MDX, Fakten typisiert in `src/content/`
+- Vitest (Unit, Coverage-Schwellen) und Playwright (8 Geräteprofile inkl. WebKit, axe für
+  Barrierefreiheit)
+- Docker-Image (Next standalone) hinter nginx auf einem eigenen Server, Analytics mit
+  selbst gehostetem Umami ohne Cookies
+
+Die wichtigsten Entscheidungen stehen als ADR in [`docs/adr/`](docs/adr/):
+
+| ADR                                                           | Thema                                                   |
+| ------------------------------------------------------------- | ------------------------------------------------------- |
+| [0001](docs/adr/0001-case-studies-als-intercepting-routes.md) | Case Study als Fenster über dem OS und als eigene Seite |
+| [0002](docs/adr/0002-shells-pro-formfaktor.md)                | Desktop- und Mobil-Shell hinter einem Interface         |
+| [0003](docs/adr/0003-inhalte-mdx-und-typisierte-daten.md)     | Inhalte als MDX, Fakten als typisierte Daten            |
+| [0005](docs/adr/0005-mobil-oberflaeche.md)                    | Die mobile Oberfläche                                   |
+| [0006](docs/adr/0006-trainingsdaten-zur-laufzeit.md)          | Statische Hülle, Trainingsdaten pro Aufruf              |
+
+## Lokal starten
+
+Voraussetzungen: Node 24 (`.nvmrc`) und pnpm.
 
 ```bash
 pnpm install
-pnpm dev            # http://localhost:3000
-pnpm check          # alles: env, lint, typecheck, unit tests, build, E2E
+pnpm dev     # http://localhost:3000
 ```
 
-Einzeln: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`, `pnpm test:e2e`
-(Playwright startet selbst `next start` auf Port 3100 gegen den Build; vorher `pnpm build`).
+Ohne Strava-Zugangsdaten zeigt der Systemmonitor markierte Beispieldaten. `?zeit=22:30` in der
+Adresse spult die Kölner Uhr vor.
 
-Zum Zeigen und Testen: `?zeit=22:30` spult die Kölner Uhr vor (Nacht), `?zeit=07:30` Morgen.
-Im Browser geht das auch über die Uhr oben rechts, mobil über den Uhr-Chip im Hero.
-
-Dort sitzt auch der Schalter "Tageszeit: Köln · Hell · Dunkel". "Köln" folgt der echten
-(oder vorgespulten) Kölner Zeit, "Hell" erzwingt die Tag-, "Dunkel" die Nacht-Phase. Die
-Wahl gilt nur für den Besuch: Sie lebt im OS-Zustand des Root-Layouts, übersteht also
-clientseitige Navigation, wird aber nirgends gespeichert (kein Storage, kein Cookie); nach
-einem Reload gilt wieder "Köln". Vorrang, stärkster zuerst (`src/lib/time/phase-mode.ts`):
-
-1. `?zeit=` gewinnt, solange es gilt. Der Schalter ist dann gesperrt und sagt, warum; der
-   Regler verschiebt die vorgegebene Zeit. "Echte Zeit" hebt `?zeit=` für den Besuch auf
-   und gibt den Schalter frei (ein Reload mit `?zeit=` in der Adresse setzt es wieder).
-2. "Hell" oder "Dunkel".
-3. "Köln": die Phase der Uhrzeit. Wer bei "Hell" oder "Dunkel" den Regler bewegt, schaltet
-   damit zurück auf "Köln", sonst hätte der Regler keine sichtbare Wirkung.
-
-## Wo Yannik schreibt
-
-Alle Texte stehen in [`content/`](content/). Alles in eckigen Klammern ist ein Platzhalter
-und erscheint gelb gestrichelt, z.B. `[Intro, 1-2 Sätze, Yannik]`: einfach überschreiben.
-
-| Datei                           | Erscheint                                                                            |
-| ------------------------------- | ------------------------------------------------------------------------------------ |
-| `content/seiten/intro.mdx`      | Willkommensfenster unter dem Namen                                                   |
-| `content/seiten/ueber-mich.mdx` | Fenster `ueber-mich.txt`                                                             |
-| `content/seiten/kontakt.mdx`    | Satz im Kontaktfenster                                                               |
-| `content/projekte/<slug>.mdx`   | Case Study unter `/projekte/<slug>`; `teaser` im Frontmatter steht im Arbeitsfenster |
-
-Fakten (Stack, Jahre, Links, Bilder, Ordner fertig/archiv) stehen in
-`src/content/projects.ts` und `src/content/profile.ts`, Impressum und Datenschutz in
-`src/content/legal.ts`. Der Name des OS steht nur in `src/config/site.ts`.
-Fragen und belegte Fakten zum Schreiben liegen in Yanniks Notizen außerhalb des Repos.
-`pnpm test` meckert bei Gedankenstrichen (Halbgeviert, Geviert) und Emoji.
-
-## Struktur
-
-```
-content/              Yanniks Texte (MDX)
-public/2001/          yannikwuenker.de, Stand 2001 (statisch, unter /2001)
-public/zeitmaschine/  Screenshots der früheren Homepages (AVIF) für die Zeitmaschine
-src/app/              Routen: /, /projekte/[slug], @modal (Case Study als Fenster), /zeitmaschine, Impressum, Datenschutz
-src/components/os/    OS: Fenster, schwebende Fenster, Menüleiste, Dock, Katze, Apps, Zustand
-src/components/desktop/  die Schreibtische: Start, Arbeit, Dateien (Finder), Über mich
-src/components/content/  Case Study, Rechtstexte, MDX-Platzhalter
-src/shells/           Desktop- und Mobil-Shell hinter einem Interface (docs/adr/0002)
-src/lib/              Kölner Uhr und Sonne, Fenster-Manager, Content-Loader, Trainingsdaten
-src/styles/           Tokens und Grundoptik (aus dem Prototyp)
-tests/unit, tests/e2e Vitest und Playwright
-assets/               Bilder als Quelle für next/image (live/: Screenshots, projects/: je Projekt)
-docs/                 ADRs, Deploy, Strava, Mobil-Planung
+```bash
+pnpm check   # env, lint, typecheck, Unit-Tests, Build, E2E gegen den Build
 ```
 
-Entscheidungen: [`docs/adr/`](docs/adr/). Für Agenten: [`AGENTS.md`](AGENTS.md).
+Einzeln: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`, `pnpm test:e2e`.
+Playwright startet selbst `next start` gegen den Build (Port 3100, änderbar mit `E2E_PORT`).
 
-## Trainingsdaten
+## Aufbau
 
-Systemmonitor und "Last" in der Menüleiste lesen `TrainingSource` aus `src/lib/training`.
-`index.ts` wählt pro Aufruf: Sind `STRAVA_CLIENT_ID` und `STRAVA_CLIENT_SECRET` gesetzt, liest
-`strava.ts` den Cache `DATA_DIR/activities.json` (Default `/data`), sonst liefert `demo.ts`
-feste Beispielwerte. Fehlt der Cache, zeigt auch die Strava-Quelle die Beispielwerte. Beide
-Fälle sind in der Oberfläche als Beispieldaten markiert.
+```
+content/                 Texte (MDX): Intro, Über mich, Kontakt, Case Studies
+public/2001/             yannikwuenker.de, Stand 2001 (statisch, unter /2001)
+public/zeitmaschine/     Screenshots der früheren Homepages
+src/app/                 Routen, @modal (Case Study als Fenster), API für Strava
+src/components/os/       Fenster, Menüleiste, Dock, Katze, Apps, OS-Zustand
+src/components/desktop/  die Bereiche: Home, Arbeit, Dateien (Finder), Über mich
+src/shells/              Desktop- und Mobil-Shell
+src/lib/                 Kölner Uhr und Sonne, Fenster-Manager, Content, Strava, Trainingsdaten
+src/styles/              Tokens und Grundoptik
+tests/                   Vitest (unit), Playwright (e2e), Deploy-Tests
+deploy/                  Docker-Deploy auf den Server, nginx-Vorlage
+docs/                    ADRs, Deploy, Strava, Mobil-Planung
+```
 
-Sync, Token und Webhook sind aus der portfolio-garage portiert (`src/lib/strava`, Routen unter
-`src/app/api/strava`, CLI `node scripts/strava.mts`). Einrichtung, Sportarten, Datenschutz und
-die Übernahme von der Garage: [`docs/STRAVA.md`](docs/STRAVA.md).
+Weiterführend: [`docs/DEPLOY.md`](docs/DEPLOY.md) (Build und Deploy),
+[`docs/STRAVA.md`](docs/STRAVA.md) (Trainingsdaten und Datenschutz),
+[`AGENTS.md`](AGENTS.md) (Regeln für Coding-Agents in diesem Repo).
 
-## Phasen
+## Inhalte
 
-1. Informationssammlung (nicht im Repo)
-2. Seitenstruktur (nicht im Repo)
-3. Design-Prototypen (nicht im Repo)
-4. Umsetzung - Next.js-App (dieser Stand)
+Alle sichtbaren Texte schreibt Yannik selbst, sie stehen in [`content/`](content/). Fakten wie
+Stack, Jahre und Links stehen in `src/content/*.ts`, der Name des Systems nur in
+`src/config/site.ts`. `pnpm test` lehnt Gedankenstriche und Emoji in sichtbarem Text ab.
