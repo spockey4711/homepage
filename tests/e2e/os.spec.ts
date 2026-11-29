@@ -2,6 +2,8 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 
 import { trashItems } from "@/content/profile";
 
+import { findForbiddenTerms } from "../support/forbidden-terms";
+
 // Core flows of the OS. Runs against the production build (playwright.config.ts).
 
 const desktopOnly = () =>
@@ -319,9 +321,9 @@ test.describe("easter eggs", () => {
     await expect(
       page.getByRole("heading", { level: 2, name: "Verzeichnis" }),
     ).toBeVisible();
-    await expect(page.locator("body")).not.toContainText(
-      /nda-projekt|privates-projekt|privates-projekt/i,
-    );
+    const text = await page.locator("body").innerText();
+    expect(text).not.toMatch(/privates-projekt|privates-projekt/i);
+    expect(findForbiddenTerms(text)).toEqual([]);
   });
 });
 

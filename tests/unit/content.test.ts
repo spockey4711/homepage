@@ -12,8 +12,11 @@ import {
 } from "@/content/projects";
 import { caseStudySchema, parseCaseStudy } from "@/lib/content/mdx";
 
-// Rules for every visible string (docs/research/07-technik.md, from portfolio-garage):
-// only the plain hyphen, no emoji, trimmed. Plus: the NDA capstone project is never named.
+import { findForbiddenTerms } from "../support/forbidden-terms";
+
+// Rules for every visible string (carried over from portfolio-garage):
+// only the plain hyphen, no emoji, trimmed. Plus: the NDA capstone project is never named
+// (tests/support/forbidden-terms.ts).
 
 const ROOT = process.cwd();
 
@@ -85,10 +88,12 @@ describe("visible text", () => {
   it("never mentions the NDA project", () => {
     for (const file of visibleFiles) {
       expect(
-        fs.readFileSync(file, "utf8"),
+        findForbiddenTerms(fs.readFileSync(file, "utf8")),
         path.relative(ROOT, file),
-      ).not.toMatch(/nda-projekt/i);
+      ).toEqual([]);
     }
+    for (const [where, text] of data)
+      expect(findForbiddenTerms(text), where).toEqual([]);
   });
 });
 

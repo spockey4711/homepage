@@ -40,3 +40,6 @@ next-env.d.ts
 
 # Strava token and activity cache in local development (DATA_DIR=data)
 /data/
+
+# Extra forbidden terms for tests/support/forbidden-terms.ts, never committed
+/.forbidden-terms
