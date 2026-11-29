@@ -2,6 +2,8 @@ import { expect, test, type Page } from "@playwright/test";
 
 import { zeitLabel, zeitVersions } from "@/content/zeitmaschine";
 
+import { findPrivateProjects } from "../support/forbidden-terms";
+
 // The time machine: the old browser as an archive of every homepage so far. Desktop: a
 // window over the OS. Mobile: the page /zeitmaschine (server-rendered).
 
@@ -268,9 +270,7 @@ test.describe("the 2001 page", { tag: "@mobile" }, () => {
     const dir = page.locator("table.dir tbody tr[data-folder]");
     await expect(dir.first()).toBeVisible();
     const body = page.locator("body");
-    await expect(body).not.toContainText(
-      /privates-projekt|privates-projekt|privates-projekt|faden\/|abend\/|privates-projekt|privates-projekt|privates-projekt|privates-projekt|privates-projekt|privates-projekt/i,
-    );
+    expect(findPrivateProjects((await body.textContent()) ?? "")).toEqual([]);
     await expect(body).not.toContainText(/pausiert/i);
     await expect(page.locator(".construction")).toHaveCount(0);
   });

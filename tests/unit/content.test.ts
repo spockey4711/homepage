@@ -12,7 +12,10 @@ import {
 } from "@/content/projects";
 import { caseStudySchema, parseCaseStudy } from "@/lib/content/mdx";
 
-import { findForbiddenTerms } from "../support/forbidden-terms";
+import {
+  findForbiddenTerms,
+  findPrivateProjects,
+} from "../support/forbidden-terms";
 
 // Rules for every visible string (carried over from portfolio-garage):
 // only the plain hyphen, no emoji, trimmed. Plus: the NDA capstone project is never named
@@ -134,21 +137,14 @@ describe("projects", () => {
 
   it("leaves out forks and projects on someone else's base", () => {
     const names = finderEntries.map((e) => e.name.toLowerCase()).join(" ");
-    for (const banned of [
-      "voiceink",
-      "privates-projekt",
-      "privates-projekt",
-      "privates-projekt",
-      "privates-projekt",
-      "privates-projekt",
-    ]) {
-      expect(names).not.toContain(banned);
-    }
+    expect(names).not.toContain("voiceink");
+    // The other forks are hashed, see tests/support/forbidden-terms.ts.
+    expect(findPrivateProjects(names)).toEqual([]);
   });
 
-  it("keeps projects Yannik has not released hidden", () => {
-    const names = finderEntries.map((e) => e.name.toLowerCase());
-    expect(names).not.toContain("privates-projekt");
+  it("keeps private and unreleased projects hidden", () => {
+    const all = JSON.stringify({ featuredProjects, finderEntries });
+    expect(findPrivateProjects(all)).toEqual([]);
   });
 
   it("links out over https only", () => {
