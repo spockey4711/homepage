@@ -14,7 +14,7 @@ push auf main ─▶ Gate (check:env, lint, typecheck, unit, build, Playwright)
 
 | Datei                                | Zweck                                                                                             |
 | ------------------------------------ | ------------------------------------------------------------------------------------------------- |
-| `Dockerfile`                         | Node 24 Alpine, Next standalone, User `homepage`, Healthcheck auf `/`, `/data` für Strava         |
+| `Dockerfile`                         | Node 26 Alpine, Next standalone, User `homepage`, Healthcheck auf `/`, `/data` für Strava         |
 | `compose.yaml`                       | `127.0.0.1:${HOST_PORT}:3000`, optionale `.env`, Volume `data:/data`, `restart: unless-stopped`   |
 | `deploy/deploy-remote.sh`            | pull, `up -d`, bis 90 s auf healthy warten, sonst automatischer Rollback auf `.deployed-tag`      |
 | `deploy/deploy-from-mac.sh`          | Deploy ohne Actions: `git archive` per SSH auf den Server, dort bauen, dann `deploy-remote.sh`    |
