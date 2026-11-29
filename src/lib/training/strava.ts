@@ -13,7 +13,7 @@ import { readCache } from "../strava/cache.ts";
 // (DATA_DIR/activities.json, docs/STRAVA.md) and turns it into what the
 // system monitor and the menu bar show. Never calls Strava itself.
 //
-// What leaves the server (docs/research/07-technik.md, "Datenschutz"): sport,
+// What leaves the server (docs/STRAVA.md, "Datenschutz"): sport,
 // load, distance and moving time of the last session, its day and a coarse
 // time of day. No heart rate, no relative effort, no activity name, no exact
 // start time, no place. Private activities count like any other, only ever in
@@ -27,13 +27,13 @@ export const HOME_ZONE = "Europe/Berlin";
 
 /**
  * Minutes of training in seven days that count as 100 % load. A plain,
- * tunable yardstick (docs/OFFENE-PUNKTE.md), not a physiological model.
+ * tunable yardstick, not a physiological model.
  */
 export const WEEK_REFERENCE_MINUTES = 360;
 
 /**
  * Minutes of training on one day that reach the top of the graph. A plain,
- * tunable yardstick like the weekly one (docs/OFFENE-PUNKTE.md).
+ * tunable yardstick like the weekly one.
  */
 export const DAY_REFERENCE_MINUTES = 120;
 

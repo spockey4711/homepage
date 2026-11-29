@@ -1,4 +1,4 @@
-/* Design tokens, taken 1:1 from prototypes/yw-os/styles.css. Day is the default; data-phase on <html> switches. */
+/* Design tokens, taken 1:1 from the yw-os prototype's styles.css (not in the repo). Day is the default; data-phase on <html> switches. */
 /* ---------------------------------------------------------------- Tokens */
 :root {
   --font-display:

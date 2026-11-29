@@ -6,7 +6,7 @@ import { readJsonFile, writeJsonFile } from "./json-file.ts";
 // The activity cache is one JSON file on the data volume (docs/STRAVA.md),
 // newest activity first. The format is portfolio-garage's, so its file
 // carries over unchanged: the garage stores a Fuelivo plan per activity id
-// under `plans`. The homepage does not compute plans (docs/OFFENE-PUNKTE.md),
+// under `plans`. The homepage does not compute plans,
 // it keeps the ones it finds and drops them with their activity.
 // Everything that reads training data reads this file; only the sync writes
 // it. Keeping a year plus margin bounds the file.

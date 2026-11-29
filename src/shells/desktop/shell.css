@@ -1,5 +1,5 @@
 /* Desktop shell: the actual OS. Desktops ("spaces") on the wallpaper with overlapping,
- * draggable windows, menu bar on top, dock at the bottom. Source: prototypes/yw-os.
+ * draggable windows, menu bar on top, dock at the bottom. Source: the yw-os prototype (not in the repo).
  */
 .shell-desktop,
 .shell-mobile {

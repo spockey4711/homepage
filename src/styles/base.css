@@ -1,5 +1,5 @@
 /* Shared look of the OS, independent of the shell (desktop or mobile).
- * Source: prototypes/yw-os/styles.css. Layout per form factor lives in src/shells/<shell>/shell.css.
+ * Source: the yw-os prototype's styles.css (not in the repo). Layout per form factor lives in src/shells/<shell>/shell.css.
  */
 
 /* ---------------------------------------------------------------- Base */

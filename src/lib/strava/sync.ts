@@ -21,7 +21,7 @@ import { type StravaApp, validTokens } from "./token.ts";
 // a fallback. Both end in the same read-modify-write of the cache file,
 // serialized per process so two webhook events arriving together cannot
 // overwrite each other's change. Ported from portfolio-garage without the
-// Fuelivo plan step (docs/OFFENE-PUNKTE.md).
+// Fuelivo plan step.
 
 export interface SyncContext {
   readonly dataDir: string;

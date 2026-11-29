@@ -1,7 +1,7 @@
 // All project facts in one typed place. Visible prose (teasers, case study bodies)
 // lives in content/projekte/<slug>.mdx and is written by Yannik.
 //
-// Rules (docs/STRUKTUR.md, docs/OFFENE-PUNKTE.md): no paused or abandoned projects,
+// Rules (AGENTS.md): no paused or abandoned projects,
 // no status labels, no forks or projects built on someone else's base, and the
 // NDA capstone project is never named.
 

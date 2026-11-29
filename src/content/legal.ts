@@ -3,7 +3,6 @@
 // no 3D scene, self-hosted fonts, Cloudflare in front of the domain, the 2001 easter egg
 // stores a few things in the visitor's browser, training data from Strava (docs/STRAVA.md). The Umami section is taken 1:1 from
 // Portfolio2-public/content/legal.ts (July 2026): same self-hosted, cookieless Umami.
-// Open points (hosting target, Cloudflare mode) are in docs/OFFENE-PUNKTE.md.
 //
 // Impressum under § 5 DDG and § 18 Abs. 2 MStV: the full postal address is required.
 

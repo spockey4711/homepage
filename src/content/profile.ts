@@ -1,4 +1,4 @@
-// Facts about Yannik (from docs/research/01-profil.md). Prose lives in content/seiten/*.mdx.
+// Facts about Yannik (from his research notes, kept outside the repo). Prose lives in content/seiten/*.mdx.
 
 import type { ZeitId } from "./zeitmaschine";
 

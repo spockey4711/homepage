@@ -4,7 +4,7 @@
 export const site = {
   /** Name of the desktop OS the homepage pretends to be. */
   osName: "ywOS",
-  /** Shown as "<osName> <osVersion>". No codename yet (docs/OFFENE-PUNKTE.md). */
+  /** Shown as "<osName> <osVersion>". No codename yet. */
   osVersion: "1.0",
   /** Title, metadata, footer and the "Über dieses System" window. */
   osTagline: "personal runtime",
