@@ -214,6 +214,54 @@ test.describe("dock", () => {
   });
 });
 
+test.describe("menu bar", { tag: "@layout" }, () => {
+  test("nothing in it moves when a popover opens or closes", async ({
+    page,
+  }) => {
+    test.skip(!isDesktop(), "desktop shell only");
+    const bar = shell(page).locator(".menubar");
+    const items = [
+      ".mb-logo",
+      ".mb-space",
+      ".mb-load",
+      ".mb-clock",
+      '[data-testid="clock"]',
+    ];
+    const boxes = () =>
+      bar.evaluate(
+        (el, sels) =>
+          sels.map((s) => {
+            const r = el.querySelector(s)!.getBoundingClientRect();
+            return { s, x: r.x, y: r.y, w: r.width, h: r.height };
+          }),
+        items,
+      );
+
+    for (const zeit of ["12:00", "22:30"]) {
+      await page.goto(`/?zeit=${zeit}`);
+      // The load streams in; measure the final button, not its placeholder.
+      await expect(bar.locator("button.mb-load")).toBeVisible();
+      const closed = await boxes();
+
+      for (const [name, button, popover] of [
+        ["clock", bar.locator(".mb-clock"), bar.getByRole("dialog")],
+        [
+          "system menu",
+          bar.getByRole("button", { name: "ywOS Systemmenü" }),
+          bar.getByRole("list", { name: "Systemmenü" }),
+        ],
+      ] as const) {
+        await button.click();
+        await expect(popover).toBeVisible();
+        expect(await boxes(), `${zeit}, ${name} open`).toEqual(closed);
+        await button.click();
+        await expect(popover).toBeHidden();
+        expect(await boxes(), `${zeit}, ${name} closed`).toEqual(closed);
+      }
+    }
+  });
+});
+
 test.describe("case studies", () => {
   test("open as a window over the running OS and close back to it", async ({
     page,

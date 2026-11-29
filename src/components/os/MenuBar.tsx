@@ -146,10 +146,14 @@ export function MenuBar({ load }: { load: ReactNode }) {
         </ul>
       </div>
 
+      {/* The popover itself is the header's child, no wrapper: an in-flow box here
+          would be a flex item and add a gap that shifts the right side. */}
       {open === "clock" ? (
-        <div ref={clockPop}>
-          <ClockPopover id={clockId} onClose={() => closeTo(clockBtn)} />
-        </div>
+        <ClockPopover
+          ref={clockPop}
+          id={clockId}
+          onClose={() => closeTo(clockBtn)}
+        />
       ) : null}
     </header>
   );
