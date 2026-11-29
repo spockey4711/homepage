@@ -12,14 +12,15 @@ push auf main ─▶ Gate (check:env, lint, typecheck, unit, build, Playwright)
                  dann IMAGE_TAG=sha-<7> HOST_PORT=<vars.HOST_PORT> bash deploy-remote.sh
 ```
 
-| Datei                                | Zweck                                                                                           |
-| ------------------------------------ | ----------------------------------------------------------------------------------------------- |
-| `Dockerfile`                         | Node 24 Alpine, Next standalone, User `homepage`, Healthcheck auf `/`, `/data` für Strava       |
-| `compose.yaml`                       | `127.0.0.1:${HOST_PORT}:3000`, optionale `.env`, Volume `data:/data`, `restart: unless-stopped` |
-| `deploy/deploy-remote.sh`            | pull, `up -d`, bis 90 s auf healthy warten, sonst automatischer Rollback auf `.deployed-tag`    |
-| `deploy/deploy-from-mac.sh`          | Deploy ohne Actions: `git archive` per SSH auf den Server, dort bauen, dann `deploy-remote.sh`  |
-| `deploy/nginx/yannikwuenker.de.conf` | Apex und www, Proxy auf 3002, Cloudflare-Real-IP, HSTS, Cache-Regeln                            |
-| `.github/workflows/ci.yml`           | Gate, Image, Deploy (nur `main` und `workflow_dispatch`)                                        |
+| Datei                                | Zweck                                                                                             |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------- |
+| `Dockerfile`                         | Node 24 Alpine, Next standalone, User `homepage`, Healthcheck auf `/`, `/data` für Strava         |
+| `compose.yaml`                       | `127.0.0.1:${HOST_PORT}:3000`, optionale `.env`, Volume `data:/data`, `restart: unless-stopped`   |
+| `deploy/deploy-remote.sh`            | pull, `up -d`, bis 90 s auf healthy warten, sonst automatischer Rollback auf `.deployed-tag`      |
+| `deploy/deploy-from-mac.sh`          | Deploy ohne Actions: `git archive` per SSH auf den Server, dort bauen, dann `deploy-remote.sh`    |
+| `deploy/nginx/yannikwuenker.de.conf` | Apex und www, Proxy auf 3002, Cloudflare-Real-IP, HSTS, Cache-Regeln                              |
+| `.github/workflows/ci.yml`           | Gate, Image, Deploy (nur `main` und `workflow_dispatch`)                                          |
+| `.github/workflows/uptime.yml`       | Uptime-Monitor alle 15 Minuten, Strava-Cache täglich, Issues `uptime` und `strava` (Abschnitt 12) |
 
 Konventionen in diesem Runbook: `ssh contabo` ist dein SSH-Alias für den VPS. Befehle mit
 `sudo` brauchen dein Passwort. Werte von Secrets werden nie ausgegeben; wo ein Befehl eine
@@ -450,3 +451,58 @@ Mac: sauberer Working Tree, optional pnpm check, Umami-Werte per gh variable get
 `/opt/containers/homepage` schreiben dürfen (das Verzeichnis gehört nach 11.1 `yannik`; ist der
 Deploy-User ein anderer, Gruppe und Modus angleichen), und `vars.HOST_PORT` muss zum aktuellen
 Port passen.
+
+## 12. Health-Check und Uptime
+
+`GET /api/health` (`src/lib/health.ts`) antwortet pro Request, nie aus dem Build, mit
+`Cache-Control: no-store` und immer HTTP 200, solange die App läuft:
+
+```json
+{
+  "status": "ok",
+  "version": "sha-1a2b3c4",
+  "strava": {
+    "configured": true,
+    "cacheAgeHours": 2.5,
+    "lastActivityAt": "2026-11-28"
+  }
+}
+```
+
+- `status` ist `degraded`, wenn die Strava-Schlüssel gesetzt sind, der Cache aber fehlt, nicht
+  lesbar ist oder der letzte Sync länger als 13 Stunden her ist (der Cron läuft alle 6 Stunden,
+  `docs/STRAVA.md`). Ohne Schlüssel ist er immer `ok`.
+- `version` ist der Image-Tag, den `compose.yaml` als `APP_VERSION` setzt, sonst die Version
+  aus `package.json`.
+- Keine Secrets, keine Aktivitätsdetails; `lastActivityAt` ist nur der Tag der neuesten
+  Aktivität, wie ihn die Seite ohnehin zeigt.
+
+`deploy-remote.sh` prüft weiter `/` (Docker-Healthcheck im Container und curl auf den
+Loopback-Port): Ein Rollback kann auf ein Image zurückgehen, das `/api/health` noch nicht
+kennt, und `/` prüft zusätzlich, dass die Seite rendert.
+
+Der Uptime-Monitor ist `.github/workflows/uptime.yml`, die Logik `scripts/uptime.sh`:
+
+| Check    | Wann              | Prüft                                                                       | Issue-Label |
+| -------- | ----------------- | --------------------------------------------------------------------------- | ----------- |
+| `site`   | alle 15 Minuten   | `/` mit 200 und "Yannik Wünker" im HTML, `/api/health` mit 200 und `status` | `uptime`    |
+| `strava` | täglich 06:17 UTC | `/api/health` ist nicht `degraded`                                          | `strava`    |
+
+Jeder Request bekommt einen Browser-User-Agent und zwei Wiederholungen (10 s, 30 s). Schlägt
+ein Check fehl, öffnet der Workflow ein Issue mit dem Label (das Label legt er bei Bedarf an)
+oder kommentiert das offene; besteht er wieder, schließt er es mit einem kurzen Kommentar. Ein
+`degraded` lässt den `site`-Check bestehen, dafür ist der `strava`-Check da. Fordert Cloudflare
+den Runner mit einer Challenge heraus, steht das als Warnung im Log, und die Issues bleiben
+unverändert: Die Seite wurde dann gar nicht erreicht. Häuft sich das, in Cloudflare eine
+WAF-Ausnahme für `/api/health` anlegen. Die Läufe bleiben grün, das Issue ist der Alarm.
+
+Benachrichtigung: GitHub meldet neue Issues und Kommentare nur, wenn du das Repo beobachtest
+(`Watch` auf "All Activity" oder "Custom" mit Issues). Lokal ohne Issues ausprobieren:
+
+```bash
+scripts/uptime.sh site
+BASE_URL=http://127.0.0.1:3000 scripts/uptime.sh strava
+```
+
+Schedules laufen nur auf `main`, starten oft einige Minuten später und pausieren nach 60 Tagen
+ohne Aktivität im Repo; dann in Actions wieder aktivieren. Manuell: `gh workflow run uptime.yml`.

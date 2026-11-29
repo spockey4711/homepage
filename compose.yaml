@@ -18,6 +18,8 @@ services:
       - "127.0.0.1:${HOST_PORT:?set by deploy-remote.sh}:3000"
     environment:
       - NODE_ENV=production
+      # Reported by GET /api/health, so the monitor sees which build runs.
+      - APP_VERSION=${IMAGE_TAG}
     # Server-only keys (Strava) live on the server only, mode 600.
     # Optional: without them the site runs with demo data (.env.schema).
     env_file:

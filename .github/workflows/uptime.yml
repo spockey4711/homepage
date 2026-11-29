@@ -1,0 +1,56 @@
+# Uptime monitor for https://yannikwuenker.de (docs/DEPLOY.md, "Health-Check
+# und Uptime"). Every 15 minutes the site check requests / and /api/health and
+# keeps one open issue labelled "uptime" while they fail; once a day the
+# Strava check opens one labelled "strava" while /api/health is "degraded".
+# A passing check closes its issue. The logic lives in scripts/uptime.sh,
+# which also runs locally without touching issues.
+#
+# GitHub runs schedules on the default branch only, may start them late, and
+# pauses them after 60 days without activity in the repository.
+name: Uptime
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+env:
+  BASE_URL: https://yannikwuenker.de
+  REPORT: "1"
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
+
+jobs:
+  site:
+    name: Site
+    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '*/15 * * * *'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # One run at a time, so two runs never open two issues.
+    concurrency:
+      group: uptime-site
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: scripts
+      - run: bash scripts/uptime.sh site
+
+  strava:
+    name: Strava cache
+    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '17 6 * * *'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    concurrency:
+      group: uptime-strava
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: scripts
+      - run: bash scripts/uptime.sh strava
