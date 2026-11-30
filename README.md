@@ -39,13 +39,14 @@ Live auf **[yannikwuenker.de](https://yannikwuenker.de)**.
 
 Die wichtigsten Entscheidungen stehen als ADR in [`docs/adr/`](docs/adr/):
 
-| ADR                                                           | Thema                                                   |
-| ------------------------------------------------------------- | ------------------------------------------------------- |
-| [0001](docs/adr/0001-case-studies-als-intercepting-routes.md) | Case Study als Fenster über dem OS und als eigene Seite |
-| [0002](docs/adr/0002-shells-pro-formfaktor.md)                | Desktop- und Mobil-Shell hinter einem Interface         |
-| [0003](docs/adr/0003-inhalte-mdx-und-typisierte-daten.md)     | Inhalte als MDX, Fakten als typisierte Daten            |
-| [0005](docs/adr/0005-mobil-oberflaeche.md)                    | Die mobile Oberfläche                                   |
-| [0006](docs/adr/0006-trainingsdaten-zur-laufzeit.md)          | Statische Hülle, Trainingsdaten pro Aufruf              |
+| ADR                                                           | Thema                                                        |
+| ------------------------------------------------------------- | ------------------------------------------------------------ |
+| [0001](docs/adr/0001-case-studies-als-intercepting-routes.md) | Case Study als Fenster über dem OS und als eigene Seite      |
+| [0002](docs/adr/0002-shells-pro-formfaktor.md)                | Desktop- und Mobil-Shell hinter einem Interface              |
+| [0003](docs/adr/0003-inhalte-mdx-und-typisierte-daten.md)     | Inhalte als MDX, Fakten als typisierte Daten                 |
+| [0005](docs/adr/0005-mobil-oberflaeche.md)                    | Die mobile Oberfläche                                        |
+| [0006](docs/adr/0006-trainingsdaten-zur-laufzeit.md)          | Statische Hülle, Trainingsdaten pro Aufruf                   |
+| [0007](docs/adr/0007-benutzer-wechseln.md)                    | Benutzer wechseln: Rollen in der URL, pro Rolle vorgerendert |
 
 ## Lokal starten
 
@@ -57,7 +58,9 @@ pnpm dev     # http://localhost:3000
 ```
 
 Ohne Strava-Zugangsdaten zeigt der Systemmonitor markierte Beispieldaten. `?zeit=22:30` in der
-Adresse spult die Kölner Uhr vor.
+Adresse spult die Kölner Uhr vor. `?als=recruiting` (oder `studium`, `hockey`) ordnet die
+Startseite für eine Rolle an, wie "Benutzer wechseln" im Systemmenü (ADR 0007); beides
+lässt sich kombinieren.
 
 ```bash
 pnpm check   # env, lint, typecheck, Unit-Tests, Build, E2E gegen den Build
