@@ -117,7 +117,7 @@ export function CaseStudyContent({
         </ul>
       ) : null}
       <ProjectShot project={project} sizes={IMAGE_SIZES.caseStudy} eager />
-      <div className="cs-body">
+      <div className="cs-body" data-level={sectionLevel}>
         <Body components={headings(sectionLevel)} />
       </div>
       <NextProject project={project} inWindow={sectionLevel === 3} />
