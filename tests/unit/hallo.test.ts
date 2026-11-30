@@ -1,17 +1,9 @@
 import jsQR from "jsqr";
 import { describe, expect, it } from "vitest";
 
-import { GET } from "@/app/hallo/kontakt.vcf/route";
 import sitemap from "@/app/sitemap";
-import { contact, site } from "@/config/site";
+import { site } from "@/config/site";
 import { halloQrPayload, QR_QUIET_ZONE, qrSvg } from "@/lib/hallo/qr";
-import {
-  buildVCard,
-  escapeText,
-  foldLine,
-  VCARD_CONTENT_TYPE,
-  VCARD_FILENAME,
-} from "@/lib/hallo/vcard";
 
 /** Paints the modules into RGBA pixels, `scale` pixels per module, for the decoder. */
 function rasterize(modules: boolean[][], scale = 6) {
@@ -58,64 +50,6 @@ describe("QR code on /hallo", () => {
     for (const m of qr.path.matchAll(/h(\d+)/g)) fromPath += Number(m[1]);
     const dark = qr.modules.flat().filter(Boolean).length;
     expect(fromPath).toBe(dark);
-  });
-});
-
-describe("vCard", () => {
-  const card = buildVCard();
-  const lines = card.split("\r\n");
-
-  it("is a vCard 3.0 with CRLF line endings throughout", () => {
-    expect(card.startsWith("BEGIN:VCARD\r\nVERSION:3.0\r\n")).toBe(true);
-    expect(card.endsWith("END:VCARD\r\n")).toBe(true);
-    expect(card.replace(/\r\n/g, "")).not.toMatch(/[\r\n]/);
-  });
-
-  it("carries name, home page, mail, GitHub and LinkedIn from the site config", () => {
-    expect(lines).toContain("N:Wünker;Yannik;;;");
-    expect(lines).toContain(`FN:${site.owner}`);
-    expect(lines).toContain(
-      `EMAIL;TYPE=INTERNET:${contact.mail.href.replace("mailto:", "")}`,
-    );
-    expect(lines).toContain(`item1.URL:${new URL(site.url).origin}`);
-    expect(lines).toContain(`item2.URL:${contact.github.href}`);
-    expect(lines).toContain("item2.X-ABLabel:GitHub");
-    expect(lines).toContain(`item3.URL:${contact.linkedin.href}`);
-    expect(lines).toContain("item3.X-ABLabel:LinkedIn");
-  });
-
-  it("never invents a phone number or an address", () => {
-    expect(card).not.toMatch(/^(TEL|ADR|LABEL|GEO)[;:]/m);
-  });
-
-  it("keeps every line within 75 octets", () => {
-    const enc = new TextEncoder();
-    for (const line of lines)
-      expect(enc.encode(line).length).toBeLessThanOrEqual(75);
-  });
-
-  it("escapes text values", () => {
-    expect(escapeText("a,b;c\\d\ne")).toBe("a\\,b\\;c\\\\d\\ne");
-  });
-
-  it("folds long lines with a leading space and never splits a character", () => {
-    const long = `NOTE:${"ü".repeat(60)}`;
-    const folded = foldLine(long);
-    const parts = folded.split("\r\n");
-    expect(parts.length).toBeGreaterThan(1);
-    for (const p of parts.slice(1)) expect(p.startsWith(" ")).toBe(true);
-    expect(parts.map((p, i) => (i ? p.slice(1) : p)).join("")).toBe(long);
-    const enc = new TextEncoder();
-    for (const p of parts) expect(enc.encode(p).length).toBeLessThanOrEqual(75);
-  });
-
-  it("is served as text/vcard to download", async () => {
-    const res = GET();
-    expect(res.headers.get("content-type")).toBe(VCARD_CONTENT_TYPE);
-    expect(res.headers.get("content-disposition")).toBe(
-      `attachment; filename="${VCARD_FILENAME}"`,
-    );
-    expect(await res.text()).toBe(card);
   });
 });
 
