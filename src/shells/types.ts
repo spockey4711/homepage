@@ -11,6 +11,8 @@ export interface ShellCapabilities {
   dragWindows: boolean;
   /** Windows overlap and are raised on click (z-order matters). */
   stacking: boolean;
+  /** Windows fold into their title bar (the button in the bar, a double click on it). */
+  shadeWindows: boolean;
   /** Windows opened over the page (case study, apps) are modal: page inert, scroll locked. */
   modalWindows: boolean;
   /** Overlays (panel, sheets, case study) add a history entry, so Back closes them. */

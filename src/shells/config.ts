@@ -29,6 +29,7 @@ export const SHELL_CAPABILITIES: Record<ShellId, ShellCapabilities> = {
   desktop: {
     dragWindows: true,
     stacking: true,
+    shadeWindows: true,
     modalWindows: false,
     historyLayers: false,
     catPerchMinWidth: 220,
@@ -36,6 +37,7 @@ export const SHELL_CAPABILITIES: Record<ShellId, ShellCapabilities> = {
   mobile: {
     dragWindows: false,
     stacking: false,
+    shadeWindows: false,
     modalWindows: true,
     historyLayers: true,
     // Mobile perches are small: the ledge by the clock chip (72) and the card tabs

@@ -40,7 +40,8 @@ export function useWindow(
   const z = entry?.z ?? initialZ;
   const dx = entry?.dx ?? 0;
   const dy = entry?.dy ?? 0;
-  const shaded = entry?.shaded ?? false;
+  // Where windows do not fold (mobile), a window folded on the desktop shows its body.
+  const shaded = caps.shadeWindows && (entry?.shaded ?? false);
   const isFront = wm.state.frontId === id;
 
   const drag = useRef<{
@@ -116,6 +117,18 @@ export function useWindow(
     [id, move, ref],
   );
 
+  const toggleShade = useCallback(() => {
+    if (!caps.shadeWindows) return;
+    const el = ref.current;
+    const body = el?.querySelector<HTMLElement>(":scope > .win-body");
+    // A folded window keeps its place on the desk: the body's height stays reserved
+    // below the title bar, so neither this window nor anything around it moves. While
+    // it still unfolds, the height from the last fold holds.
+    if (!shaded && el && body && body.getAnimations().length === 0)
+      el.style.setProperty("--fold-h", getComputedStyle(body).height);
+    shade(id);
+  }, [caps.shadeWindows, id, ref, shade, shaded]);
+
   return {
     z,
     dx,
@@ -123,7 +136,7 @@ export function useWindow(
     shaded,
     isFront,
     raise,
-    toggleShade: () => shade(id),
+    toggleShade,
     barHandlers: {
       onPointerDown: onBarPointerDown,
       onPointerMove: onBarPointerMove,

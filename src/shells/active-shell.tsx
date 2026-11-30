@@ -45,6 +45,7 @@ export function useActiveShell(): ShellId | null {
 const NONE: ShellCapabilities = {
   dragWindows: false,
   stacking: false,
+  shadeWindows: false,
   modalWindows: false,
   historyLayers: false,
   catPerchMinWidth: SHELL_CAPABILITIES.desktop.catPerchMinWidth,
