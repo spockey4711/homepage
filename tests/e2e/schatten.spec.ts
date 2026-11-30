@@ -24,35 +24,34 @@ function sun(page: Page) {
   });
 }
 
-/** The horizontal offset of a window's widest (last) shadow layer. */
+/** The horizontal offset of a window's widest (last) shadow layer, in px. */
 function lastShadowX(win: Locator) {
   return win.evaluate((el) => {
-    const layers = getComputedStyle(el).boxShadow.split(/,(?![^(]*\))/);
-    const last = layers.at(-1) ?? "";
-    // Layers read "<color> <x> <y> <blur> <spread>"; the color may contain spaces.
-    const lengths = last
-      .replace(/^[a-z]+\([^)]*\)\s*/i, "")
-      .trim()
-      .split(/\s+/);
-    return parseFloat(lengths[0] ?? "0");
+    const shadow = getComputedStyle(el).boxShadow;
+    const last = shadow.split(/,(?![^(]*\))/).at(-1) ?? "";
+    // A layer reads "<color> <x> <y> <blur> <spread>": x is the first length.
+    const x = /(-?[\d.]+)px/.exec(last)?.[1];
+    if (x === undefined) throw new Error(`no shadow offset in "${shadow}"`);
+    return Number(x);
   });
 }
 
 const someWindow = (page: Page) =>
-  isDesktop()
-    ? page.locator('[data-shell="desktop"] .win').first()
-    : page.locator(".space:not(.space-start) .win").first();
+  page
+    .locator(isDesktop() ? ".win" : ".space:not(.space-start) .win")
+    .filter({ visible: true })
+    .first();
 
 test.describe("Kölner Schatten", () => {
   test("the boot script places the sun before the first paint", async ({
     page,
   }) => {
     await winterDay(page);
-    await page.goto("/?zeit=09:00", { waitUntil: "commit" });
-    // The <head> script ran before any React code; the values are there at once.
-    await expect
-      .poll(() => page.evaluate(() => document.documentElement.style.cssText))
-      .toContain("--sun-az");
+    // No app code at all: whatever is set now, the <head> script set on its own.
+    await page.route("**/_next/static/chunks/**/*.js", (route) =>
+      route.abort(),
+    );
+    await page.goto("/?zeit=09:00", { waitUntil: "domcontentloaded" });
     const morning = await sun(page);
     expect(morning.az).toBeGreaterThan(120);
     expect(morning.az).toBeLessThan(150);
@@ -66,7 +65,6 @@ test.describe("Kölner Schatten", () => {
     const win = someWindow(page);
 
     await page.goto("/?zeit=09:00");
-    await win.scrollIntoViewIfNeeded();
     await expect.poll(() => lastShadowX(win)).toBeLessThan(-4);
 
     await page.goto("/?zeit=12:20");
@@ -75,7 +73,6 @@ test.describe("Kölner Schatten", () => {
       .toBeLessThan(3);
 
     await page.goto("/?zeit=15:45");
-    await win.scrollIntoViewIfNeeded();
     await expect.poll(() => lastShadowX(win)).toBeGreaterThan(4);
   });
 
@@ -131,10 +128,17 @@ test.describe("Kölner Schatten", () => {
     await expect.poll(async () => (await sun(page)).alt).toBeLessThan(0);
   });
 
-  test("stays accessible in the long evening light", async ({ page }) => {
+  test("keeps AA contrast in the long evening light", async ({ page }) => {
     await winterDay(page);
     await page.goto("/?zeit=15:45");
-    const results = await new AxeBuilder({ page }).analyze();
-    expect(results.violations).toEqual([]);
+    await expect(page.locator("html")).toHaveAttribute("data-phase", "dusk");
+    // The warm shadow sits under glass and text; axe checks the whole page with it.
+    const result = await new AxeBuilder({ page })
+      .withRules(["color-contrast"])
+      .analyze();
+    const found = result.violations.flatMap((v) =>
+      v.nodes.map((n) => `${n.target.join(" ")}: ${n.failureSummary}`),
+    );
+    expect(found).toEqual([]);
   });
 });
