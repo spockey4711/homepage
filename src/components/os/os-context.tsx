@@ -92,6 +92,7 @@ export type AppId =
   | "zimmer"
   | "tageszeit"
   | "benutzer"
+  | "werkbank"
   | "belegung"
   | "bedienung";
 

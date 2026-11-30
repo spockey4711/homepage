@@ -9,7 +9,7 @@ Kurzfassung:
 - **Case Study** bleibt bei den bestehenden Routen (`@modal`-Intercept und Direktaufruf). Mobil als Vollbild, das aus der Karte aufzieht, eigene CSS-Lösung statt React `<ViewTransition>`.
 - **Ladescreen** komplett im `<head>`-Skript und CSS, speichert nichts, endet nach höchstens 1 s selbst, kein Einfluss auf SSR/SEO.
 - **Breakpoint:** Desktop ab `1024 x 600`, darunter Mobil, ab 600 px Breite zweispaltig.
-- **Seitenlänge** bei 390 px: höchstens 4.200 px (Prototyp A geschätzt 6.000 bis 6.500 px).
+- **Seitenlänge** bei 390 px: höchstens 4.300 px, ursprünglich 4.200 (ADR 0005, Abweichungen; Prototyp A geschätzt 6.000 bis 6.500 px).
 
 ## 1. Ziele und Messkriterien
 
@@ -18,7 +18,7 @@ Kurzfassung:
 | 5-Sekunden-Test          | Bei 390 x 844 und 360 x 640 liegen h1, Faktenzeile und Pille ohne Scrollen vollständig im Viewport, ohne Überlappung       | Playwright (Bounding Boxes) plus manueller Test mit 3 fremden Personen |
 | Max. 2 Taps              | 4 Hauptprojekte mit 1 Tap (ganze Karte ist Link), alle 14 Finder-Einträge mit 2 Taps (Pille, Treffer oder Ordner, Eintrag) | Playwright `tap()`                                                     |
 | Daumenzone               | Pille, Suchfeld, Zurück-Pille mit Mittelpunkt bei y >= 0,66 x Viewport-Höhe, Trefferflächen >= 44 x 44 px                  | Playwright                                                             |
-| Seitenlänge              | `scrollHeight` <= 4.200 px bei 390 x 844 (Finder eingeklappt), <= 3.600 px bei 820 x 1180                                  | Playwright mit festem Budget                                           |
+| Seitenlänge              | `scrollHeight` <= 4.300 px bei 390 x 844 (Finder eingeklappt), <= 3.600 px bei 820 x 1180                                  | Playwright mit festem Budget                                           |
 | Kein horizontaler Scroll | bei 360, 390, 430, 820 und 844 quer                                                                                        | Playwright                                                             |
 | Zurück ohne Gesten       | jede Ansicht hat sichtbaren Zurück/Schließen-Knopf, Browser- und System-Zurück schließen sie                               | Playwright                                                             |
 | Performance              | Lighthouse mobil: LCP <= 2,5 s, CLS <= 0,05, TBT <= 200 ms, INP <= 200 ms, Mobil-JS zusätzlich <= 15 KB gz                 | Lighthouse, `next build`                                               |

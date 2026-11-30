@@ -1,6 +1,7 @@
 import { mdxComponents } from "@/components/content/mdx-components";
 import { HereChip } from "@/components/os/HereChip";
 import { Window } from "@/components/os/Window";
+import { WerkbankChip } from "@/components/werkbank/WerkbankChip";
 import { site } from "@/config/site";
 import { chips, facts } from "@/content/profile";
 import { getPage } from "@/lib/content/mdx";
@@ -37,11 +38,17 @@ export async function StartSpace() {
             <Intro components={mdxComponents} />
           </div>
           <ul className="chips" aria-label="Kurzinfo">
-            {chips.map((c) => (
-              <li key={c.text} className={c.live ? "chip chip-live" : "chip"}>
-                {c.text}
-              </li>
-            ))}
+            {chips.map((c) =>
+              c.live ? (
+                <li key={c.text} className="chips-live">
+                  <WerkbankChip text={c.text} />
+                </li>
+              ) : (
+                <li key={c.text} className="chip">
+                  {c.text}
+                </li>
+              ),
+            )}
           </ul>
           <div className="actions">
             <a className="btn btn-clay" href="#arbeit">

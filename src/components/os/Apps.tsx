@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 
 import { BelegungWindow } from "@/components/micropad/BelegungWindow";
+import { Werkbank } from "@/components/werkbank/Werkbank";
 import {
   ZeitAbout,
   ZeitAction,
@@ -44,6 +45,13 @@ interface AppProps {
   onClose(): void;
   /** Playing its closing animation (mobile sheet). */
   leaving: boolean;
+  /** Server-rendered parts of apps, passed in from the layout. */
+  slots: AppSlots;
+}
+
+export interface AppSlots {
+  /** The workbench's commit notes (WerkbankNotes). */
+  werkbankNotes?: React.ReactNode;
 }
 
 function Trash({ onClose, leaving }: AppProps) {
@@ -322,10 +330,13 @@ const APPS: Record<AppId, (props: AppProps) => React.ReactNode> = {
   zimmer: ({ onClose, leaving }) => (
     <DemoWindow id="zimmer" onClose={onClose} leaving={leaving} />
   ),
+  werkbank: ({ onClose, leaving, slots }) => (
+    <Werkbank notes={slots.werkbankNotes} onClose={onClose} leaving={leaving} />
+  ),
 };
 
 /** Renders the floating app windows that are currently open. */
-export function Apps() {
+export function Apps(slots: AppSlots) {
   const { openApps, leavingApps, closeApp } = useShell();
   return (
     <>
@@ -336,6 +347,7 @@ export function Apps() {
             key={id}
             onClose={() => closeApp(id)}
             leaving={leavingApps.includes(id)}
+            slots={slots}
           />
         );
       })}

@@ -285,3 +285,8 @@ kurze Seite, Navigation im Daumenbereich, Zurück ohne Gesten.
   Zeile hätte das Panel auf 390 x 844 zum Scrollen gebracht. Ein leiser Knopf rechts neben
   Impressum und Datenschutz; die Suche findet es als Programm (eigenes Symbol, eine Figur
   mit offenen Armen). Öffnet ein Sheet wie Über ywOS, mit History-Layer.
+- **Seitenbudget 4.300 statt 4.200 px bei 390 x 844** (mit Yanniks Zustimmung). Der
+  Live-Chip der Werkbank kommt mobil mit in den Start-Bereich und macht die Seite 52 px
+  länger. Mit den Schriften von CI (Linux) misst sie damit ca. 4.235 px, lokal am Mac
+  4.191 px. Der Chip ist der mobile Einstieg in die Werkbank; das Budget steigt, der
+  Start-Bereich bleibt, wie er ist. 820 x 1180 bleibt bei 3.600 px.

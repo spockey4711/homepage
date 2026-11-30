@@ -10,6 +10,7 @@ import { Footer } from "@/components/os/Footer";
 import { OsProvider } from "@/components/os/os-context";
 import { SkipLink } from "@/components/os/SkipLink";
 import { Wallpaper } from "@/components/os/Wallpaper";
+import { WerkbankNotes } from "@/components/werkbank/WerkbankNotes";
 import { osLabel, site } from "@/config/site";
 import { a11yBootScript } from "@/lib/a11y/settings";
 import { bootScript } from "@/lib/boot/boot-script";
@@ -27,6 +28,7 @@ import "@/styles/apps.css";
 import "@/styles/belegung.css";
 import "@/styles/pages.css";
 import "@/styles/boot.css";
+import "@/styles/werkbank.css";
 import "@/shells/desktop/shell.css";
 import "@/shells/mobile/shell.css";
 // After the shells: the blog's window and page restyle their generic window rules.
@@ -113,7 +115,8 @@ export default function RootLayout({
             <div className="desk">
               {children}
               {modal}
-              <Apps />
+              {/* The workbench's commit notes are cached on the server (docs/adr/0006). */}
+              <Apps werkbankNotes={<WerkbankNotes />} />
             </div>
             <Footer />
           </OsProvider>

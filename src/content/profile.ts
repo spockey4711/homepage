@@ -1,5 +1,6 @@
 // Facts about Yannik (from his research notes, kept outside the repo). Prose lives in content/seiten/*.mdx.
 
+import { werkbankChip } from "./werkbank";
 import type { ZeitId } from "./zeitmaschine";
 
 export const facts =
@@ -9,7 +10,8 @@ export const chips: readonly { text: string; live?: boolean }[] = [
   { text: "Köln" },
   { text: "B.Sc. 10/2024 bis 2027" },
   { text: "IW seit 03/2025" },
-  { text: "baut gerade: micro-pad", live: true },
+  // Opens the workbench; the project is set in src/content/werkbank.ts.
+  { text: werkbankChip, live: true },
 ];
 
 export interface CvEntry {
