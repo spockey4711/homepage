@@ -1,4 +1,4 @@
-// Blog posts from content/blog/*.mdx (docs/adr/0008). Like the other texts
+// Blog posts from content/blog/*.mdx (docs/adr/0009). Like the other texts
 // (src/lib/content/mdx.ts) they are read and compiled synchronously at build time, so
 // they belong to the prerendered shell (docs/adr/0006). Server-only.
 

@@ -1,4 +1,4 @@
-/* Blog (docs/adr/0008): the list and the posts, in the window over the desktop and on
+/* Blog (docs/adr/0009): the list and the posts, in the window over the desktop and on
  * their own pages. One reading surface for both: a text column of about 65 characters
  * in Instrument Sans, titles in Bricolage Grotesque, side notes in a margin column
  * once the window is wide enough (container query), otherwise right under their
@@ -685,10 +685,8 @@
   color: var(--ink-2);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .sn {
-    transition: none;
-  }
+:where([data-motion="reduce"]) .sn {
+  transition: none;
 }
 
 /* ---------------------------------------------------------------- Desktop */

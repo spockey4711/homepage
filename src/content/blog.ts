@@ -1,4 +1,4 @@
-// Facts around the blog (docs/adr/0008). The texts live in content/blog/*.mdx.
+// Facts around the blog (docs/adr/0009). The texts live in content/blog/*.mdx.
 
 import type { StaticImageData } from "next/image";
 

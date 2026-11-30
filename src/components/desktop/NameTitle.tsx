@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 
+import { reducedMotion } from "@/lib/a11y/settings";
 import { applyWave, clearWave, MOUSE_WAVE } from "@/lib/os/name-wave";
 import { WhenShell } from "@/shells/active-shell";
 import { NameTouch } from "@/shells/mobile/NameTouch";
@@ -19,10 +20,9 @@ export function NameTitle({ name, id }: { name: string; id: string }) {
     const win = vis?.closest<HTMLElement>(".win") ?? null;
     if (!vis || !win) return;
     const chars = Array.from(vis.querySelectorAll<HTMLElement>(".ch"));
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     let frame = 0;
     function onMove(e: PointerEvent) {
-      if (reduced.matches || e.pointerType !== "mouse") return;
+      if (reducedMotion() || e.pointerType !== "mouse") return;
       const p = { x: e.clientX, y: e.clientY };
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => applyWave(chars, p, MOUSE_WAVE));

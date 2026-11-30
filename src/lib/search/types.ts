@@ -51,7 +51,9 @@ export interface WohinEntry {
   /** Clay colour of the row's icon. */
   color?: ClayColor;
   /** Glyph of the row's icon; without one it shows the first letter of the label. */
-  glyph?: "browser" | "blog";
+  glyph?: "browser" | "blog" | "bedienung";
+  /** Listed in the panel's small footer row instead of under its kind; search finds it. */
+  quiet?: true;
   action: WohinAction;
 }
 

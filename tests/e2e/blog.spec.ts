@@ -3,7 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 import { cologneClock, type Phase } from "@/lib/time/cologne-clock";
 
-// The blog (docs/adr/0008): a window over the desktop when opened from the OS, its own
+// The blog (docs/adr/0009): a window over the desktop when opened from the OS, its own
 // server-rendered pages at /blog and /blog/<slug>, an Atom feed, side notes, drafts
 // reachable but listed nowhere.
 

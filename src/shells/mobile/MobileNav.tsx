@@ -17,6 +17,7 @@ import { byIdOnPage } from "@/components/os/on-page";
 import { useShell } from "@/components/os/os-context";
 import { useHistoryLayer } from "@/components/os/use-history-layer";
 import { site } from "@/config/site";
+import { reducedMotion } from "@/lib/a11y/settings";
 import { openFolder } from "@/lib/os/finder";
 import { searchWohin } from "@/lib/search/match";
 import type { WohinEntry, WohinHit } from "@/lib/search/types";
@@ -69,10 +70,6 @@ function focusOpenWindow() {
   document
     .querySelector<HTMLElement>('.fwin[aria-modal="true"] .win-title')
     ?.focus({ preventScroll: true });
-}
-
-function reducedMotion() {
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
 /** Scrolls to a section and puts focus on its heading (docs/MOBIL-FEINPLANUNG.md, 4). */
@@ -332,8 +329,9 @@ export function MobileNav({ index, finderCount }: MobileNavProps) {
   // The blog is a place, not a tool: a chip next to the sections, not a program row
   // (it also keeps the panel from scrolling on a phone). Search finds it as a program.
   const blog = index.find((e) => e.action.type === "blog");
-  const programs = of("program").filter((e) => e !== blog);
+  const programs = of("program").filter((e) => e !== blog && !e.quiet);
   const legal = of("legal");
+  const quiet = index.filter((e) => e.quiet);
 
   function row(
     entry: WohinEntry,
@@ -526,15 +524,28 @@ export function MobileNav({ index, finderCount }: MobileNavProps) {
                 <ul aria-labelledby="w-programme">
                   {programs.map((p) => row(p))}
                 </ul>
-                <ul className="w-legal" aria-label="Rechtliches">
-                  {legal.map((l) => (
-                    <li key={l.id}>
-                      <a href={hrefOf(l)} onClick={(e) => go(l, e)}>
-                        {l.label}
-                      </a>
-                    </li>
+                <div className="w-foot">
+                  <ul className="w-legal" aria-label="Rechtliches">
+                    {legal.map((l) => (
+                      <li key={l.id}>
+                        <a href={hrefOf(l)} onClick={(e) => go(l, e)}>
+                          {l.label}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                  {/* Settings ride along at the end of the row, set apart. */}
+                  {quiet.map((q) => (
+                    <button
+                      key={q.id}
+                      type="button"
+                      className="w-quiet"
+                      onClick={(e) => go(q, e)}
+                    >
+                      {q.label}
+                    </button>
                   ))}
-                </ul>
+                </div>
               </>
             )}
           </div>

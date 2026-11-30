@@ -303,7 +303,7 @@ export function renderShareImage({
               style={{
                 display: "flex",
                 fontFamily: "Bricolage",
-                // Post titles run longer than project names (blog, docs/adr/0008).
+                // Post titles run longer than project names (blog, docs/adr/0009).
                 fontSize: title.length > 40 ? 60 : title.length > 14 ? 84 : 104,
                 lineHeight: 0.95,
                 letterSpacing: "-0.035em",

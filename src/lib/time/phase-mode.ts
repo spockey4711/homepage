@@ -42,3 +42,21 @@ export function resolvePhase({ mode, zeit, minute, sun }: PhaseInput): Phase {
   if (zeit !== null) return cologneClock.phaseFor(zeit, sun);
   return FORCED[mode] ?? cologneClock.phaseFor(minute, sun);
 }
+
+/**
+ * The minute whose sun position lights the windows (src/styles/schatten.css). Same
+ * precedence as the phase, so light and palette never disagree: "Hell" stands the sun
+ * at today's solar noon, "Dunkel" at solar midnight.
+ */
+export function resolveSunMinute({
+  mode,
+  zeit,
+  minute,
+  sun,
+}: PhaseInput): number {
+  if (zeit !== null) return zeit;
+  const noon = (sun.rise + sun.set) / 2;
+  if (mode === "hell") return Math.round(noon);
+  if (mode === "dunkel") return Math.round((noon + 720) % 1440);
+  return minute;
+}

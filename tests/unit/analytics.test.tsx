@@ -48,5 +48,7 @@ describe("Analytics", () => {
     expect(script.getAttribute("src")).toBe(SRC);
     expect(script.getAttribute("data-website-id")).toBe(ID);
     expect(script.hasAttribute("defer")).toBe(true);
+    // Only the public host counts, never beta.yannikwuenker.de.
+    expect(script.getAttribute("data-domains")).toBe("yannikwuenker.de");
   });
 });

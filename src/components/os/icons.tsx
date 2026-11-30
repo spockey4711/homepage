@@ -57,6 +57,13 @@ const paths = {
       <path d="M15 6.4a3 3 0 1 1 0 5.2M16.8 14.6c1.9.5 3.2 2 3.7 4.4" />
     </>
   ),
+  /** A figure with open arms: "Bedienungshilfen". */
+  bedienung: (
+    <>
+      <circle cx="12" cy="4.8" r="1.8" />
+      <path d="M5 8.6c2.3.8 4.6 1.1 7 1.1s4.7-.3 7-1.1M12 9.7v4.8M12 14.5l-3 5.8M12 14.5l3 5.8" />
+    </>
+  ),
   trash: (
     <path d="M5 7h14M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10 10.5v6.5M14 10.5v6.5" />
   ),

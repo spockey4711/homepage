@@ -1,4 +1,4 @@
-// Two small rehype steps for blog posts (docs/adr/0008). Pure tree transforms, so
+// Two small rehype steps for blog posts (docs/adr/0009). Pure tree transforms, so
 // they run inside the synchronous MDX compile (src/lib/content/blog.ts).
 
 import type { Element, ElementContent, Root, RootContent } from "hast";
