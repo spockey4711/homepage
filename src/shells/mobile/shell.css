@@ -1645,7 +1645,7 @@
     min-height: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
-    padding: var(--sp-2) var(--sp-2) var(--sp-3);
+    padding: var(--sp-2);
   }
   .w-chips {
     display: flex;
@@ -1677,7 +1677,7 @@
     scale: 0.96;
   }
   .w-group {
-    padding: var(--sp-3) var(--sp-3) var(--sp-1);
+    padding: var(--sp-2) var(--sp-3) var(--sp-1);
     font-size: 0.75rem;
     font-weight: 700;
     letter-spacing: 0.04em;
@@ -1690,8 +1690,9 @@
     align-items: center;
     gap: var(--sp-3);
     width: 100%;
-    min-height: 48px;
-    padding: 6px var(--sp-3) 6px var(--sp-2);
+    /* 46 px (not 48) keeps five projects and four programs in view at 390 x 844. */
+    min-height: 46px;
+    padding: 5px var(--sp-3) 5px var(--sp-2);
     border: 0;
     border-radius: 14px;
     background: none;
