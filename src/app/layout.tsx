@@ -11,6 +11,7 @@ import { SkipLink } from "@/components/os/SkipLink";
 import { Wallpaper } from "@/components/os/Wallpaper";
 import { osLabel, site } from "@/config/site";
 import { bootScript } from "@/lib/boot/boot-script";
+import { feedAlternate } from "@/lib/seo/blog-metadata";
 import { baseOpenGraph } from "@/lib/seo/metadata";
 import { phaseBootScript } from "@/lib/time/phase-boot";
 import { ShellChrome } from "@/shells";
@@ -24,6 +25,8 @@ import "@/styles/pages.css";
 import "@/styles/boot.css";
 import "@/shells/desktop/shell.css";
 import "@/shells/mobile/shell.css";
+// After the shells: the blog's window and page restyle their generic window rules.
+import "@/styles/blog.css";
 
 const bricolage = localFont({
   src: "../fonts/bricolage-grotesque-latin.woff2",
@@ -61,7 +64,7 @@ export const metadata: Metadata = {
     url: "/",
   },
   twitter: { card: "summary_large_image" },
-  alternates: { canonical: "/" },
+  alternates: { canonical: "/", ...feedAlternate },
 };
 
 export const viewport: Viewport = {
