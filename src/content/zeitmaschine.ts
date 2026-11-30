@@ -44,8 +44,6 @@ export interface ZeitVersion {
   here?: boolean;
 }
 
-const LINE = "[1 Satz zu dieser Version, Yannik]";
-
 /** Desktop shots are 1440 px wide at 1x, mobile shots 390 px at 2x. */
 function shots(name: string, desktopHeight: number, mobileHeight: number) {
   return {
@@ -68,8 +66,8 @@ export const zeitVersions: readonly ZeitVersion[] = [
     year: "2001",
     title: "2001",
     url: "http://www.yannikwuenker.de/",
-    facts: ["fiktiv", "Yannik war damals minus 5"],
-    line: LINE,
+    facts: ["fiktiv", "ich war damals minus 5"],
+    line: "So hätte meine Homepage ausgesehen, wenn ich 2001 schon eine gehabt hätte.",
     // The window embeds the page itself; the page /zeitmaschine shows this shot.
     shot: {
       alt: "Die Homepage im Stil von 2001: Laufband, Navigation links, ausgewählte Arbeit, Verzeichnis, Gästebuch und Webring",
@@ -83,7 +81,7 @@ export const zeitVersions: readonly ZeitVersion[] = [
     title: "Webpage",
     url: "https://yannikwuenker.de/",
     facts: ["Vanilla JS", "englisch", "Ausschnitt"],
-    line: LINE,
+    line: "Meine erste eigene Seite, noch ohne Framework und auf Englisch.",
     shot: {
       alt: "Die Webpage von 2025: dunkle Seite mit großem YW-Logo, Begrüßung auf Englisch und drei Blogartikeln",
       ...shots("webpage", 2009, 4954),
@@ -95,7 +93,7 @@ export const zeitVersions: readonly ZeitVersion[] = [
     title: "Portfolio (Astro)",
     url: "http://localhost:4321/",
     facts: ["Astro", "nach 1 Tag abgebrochen"],
-    line: LINE,
+    line: "Sah aus wie jedes andere Portfolio, deshalb habe ich es liegen lassen.",
     shot: {
       alt: "Das Astro-Portfolio: Name groß in einem Drahtgitter-Raum, daneben eine gezeichnete Figur mit Laptop",
       ...shots("astro", 900, 1918),
@@ -106,8 +104,8 @@ export const zeitVersions: readonly ZeitVersion[] = [
     year: "2026",
     title: "Pressroom",
     url: "https://yannikwuenker.de/",
-    facts: ["Next.js", "live auf yannikwuenker.de"],
-    line: LINE,
+    facts: ["Next.js"],
+    line: "Meine Seite wie eine Zeitung, ruhig und auf Papier gedacht.",
     shot: {
       alt: "Pressroom: Name in Versalien auf beigem Papier, Projektkarten für Fuelivo, Aurelian und DevBlueprint, darunter Werdegang und Kontakt",
       ...shots("pressroom", 4400, 11574),
@@ -119,7 +117,7 @@ export const zeitVersions: readonly ZeitVersion[] = [
     title: "Garage",
     url: "https://garage.yannikwuenker.de/",
     facts: ["Next.js", "three.js", "3D-Werkstatt"],
-    line: LINE,
+    line: "Meine Werkstatt in 3D, mit dem Rennrad auf dem Montageständer.",
     shot: {
       alt: "Die Garage: eine 3D-Werkstatt mit Rennrad auf dem Montageständer, darunter Projekte, Blog und Über mich",
       ...shots("garage", 2719, 6318),
@@ -132,7 +130,7 @@ export const zeitVersions: readonly ZeitVersion[] = [
     title: site.osName,
     url: `${site.url.replace(/\/$/, "")}/`,
     facts: ["Next.js"],
-    line: LINE,
+    line: "Die Seite, auf der du gerade bist: meine Homepage als kleines Betriebssystem.",
     here: true,
   },
 ];

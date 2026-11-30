@@ -40,7 +40,7 @@ describe("time machine", () => {
 
   it("marks 2001 as a joke: Yannik was born in 2006", () => {
     const v = getZeitVersion("2001")!;
-    expect(v.facts).toContain(`Yannik war damals minus ${2006 - 2001}`);
+    expect(v.facts).toContain(`ich war damals minus ${2006 - 2001}`);
     expect(v.page).toBe("/2001");
   });
 
@@ -48,9 +48,11 @@ describe("time machine", () => {
     expect(getZeitVersion("astro")!.facts).toContain("nach 1 Tag abgebrochen");
   });
 
-  it("keeps Yannik's line a placeholder for every version", () => {
-    for (const v of zeitVersions)
-      expect(v.line, v.id).toBe("[1 Satz zu dieser Version, Yannik]");
+  it("has Yannik's line for every version, no placeholder left", () => {
+    for (const v of zeitVersions) {
+      expect(v.line, v.id).not.toBe("");
+      expect(v.line, v.id).not.toMatch(/^\[.*\]$/);
+    }
   });
 
   it("opens only the garage live, in a new tab of its own domain", () => {
