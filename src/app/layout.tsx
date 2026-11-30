@@ -37,24 +37,84 @@ import "@/styles/blog.css";
 // Last: the visitor's display settings override the phase and shell styles.
 import "@/styles/a11y.css";
 
+// Each font is split into a preloaded core (ASCII, German letters, the site's punctuation)
+// and a rest that loads only for other characters (scripts/font-subsets.py, HOME-5). Both
+// files form one family through font-family and unicode-range, as Google Fonts does it.
+// The ranges are the ones the script prints for each file.
 const bricolage = localFont({
-  src: "../fonts/bricolage-grotesque-latin.woff2",
+  src: "../fonts/bricolage-grotesque-latin-core.woff2",
   weight: "200 800",
   style: "normal",
   variable: "--font-bricolage",
   display: "swap",
   // Its fallback faces live in src/styles/fonts.css, scaled per width.
   adjustFontFallback: false,
-  declarations: [{ prop: "font-stretch", value: "75% 100%" }],
+  declarations: [
+    { prop: "font-family", value: "bricolage" },
+    { prop: "font-stretch", value: "75% 100%" },
+    {
+      prop: "unicode-range",
+      value:
+        "U+20-7E, U+A0, U+A7, U+A9, U+B7, U+C4, U+D6, U+DC, U+DF, U+E4, U+E9, U+F6, U+FC, U+2018-201A, U+201C-201E, U+2026, U+20AC",
+    },
+  ],
+});
+
+const bricolageRest = localFont({
+  src: "../fonts/bricolage-grotesque-latin-rest.woff2",
+  weight: "200 800",
+  style: "normal",
+  // Unused as such; set on <html> so the face's CSS ships.
+  variable: "--font-bricolage-rest",
+  display: "swap",
+  preload: false,
+  adjustFontFallback: false,
+  declarations: [
+    { prop: "font-family", value: "bricolage" },
+    { prop: "font-stretch", value: "75% 100%" },
+    {
+      prop: "unicode-range",
+      value:
+        "U+A1-A3, U+A5-A6, U+A8, U+AA-AC, U+AE-B6, U+B8-C3, U+C5-D5, U+D7-DB, U+DD-DE, U+E0-E3, U+E5-E8, U+EA-F5, U+F7-FB, U+FD-FF, U+102, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308-309, U+323, U+2002, U+2009, U+200B, U+2013-2014, U+2022, U+2032-2033, U+2039-203A, U+2044, U+2122, U+2191, U+2193, U+2212",
+    },
+  ],
 });
 
 const instrument = localFont({
-  src: "../fonts/instrument-sans-latin.woff2",
+  src: "../fonts/instrument-sans-latin-core.woff2",
   weight: "400 700",
   style: "normal",
   variable: "--font-instrument",
   display: "swap",
-  declarations: [{ prop: "font-stretch", value: "75% 100%" }],
+  declarations: [
+    { prop: "font-family", value: "instrument" },
+    { prop: "font-stretch", value: "75% 100%" },
+    {
+      prop: "unicode-range",
+      value:
+        "U+20-7E, U+A0, U+A7, U+A9, U+B7, U+C4, U+D6, U+DC, U+DF, U+E4, U+E9, U+F6, U+FC, U+2018-201A, U+201C-201E, U+2026, U+20AC",
+    },
+  ],
+});
+
+const instrumentRest = localFont({
+  src: "../fonts/instrument-sans-latin-rest.woff2",
+  weight: "400 700",
+  style: "normal",
+  // Unused as such; set on <html> so the face's CSS ships.
+  variable: "--font-instrument-rest",
+  display: "swap",
+  preload: false,
+  adjustFontFallback: false,
+  declarations: [
+    { prop: "font-family", value: "instrument" },
+    { prop: "font-stretch", value: "75% 100%" },
+    {
+      prop: "unicode-range",
+      value:
+        "U+A1-A3, U+A5, U+A8, U+AA-AB, U+AE-B0, U+B4, U+B6, U+B8, U+BA-BB, U+BF-C3, U+C5-D5, U+D7-DB, U+DD-DE, U+E0-E3, U+E5-E8, U+EA-F5, U+F7-FB, U+FD-FF, U+102, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308, U+2013-2014, U+2022, U+2039-203A, U+2122, U+2191, U+2193, U+2212",
+    },
+  ],
 });
 
 export const metadata: Metadata = {
@@ -92,7 +152,7 @@ export default function RootLayout({
   return (
     <html
       lang="de"
-      className={`${bricolage.variable} ${instrument.variable}`}
+      className={`${bricolage.variable} ${bricolageRest.variable} ${instrument.variable} ${instrumentRest.variable}`}
       suppressHydrationWarning
     >
       <head>
