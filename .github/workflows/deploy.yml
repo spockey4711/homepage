@@ -1,0 +1,91 @@
+# Deploys one GHCR image to one stack on the VPS (docs/DEPLOY.md). Called by
+# ci.yml (beta, after every green run on main) and release.yml (production,
+# after Yannik approves). Both deploy the same immutable tag, so production
+# gets exactly the image that ran on beta.
+#
+# The SSH secret and the host variables are repository-level; each GitHub
+# environment only sets HOST_PORT (beta 3014, production 3002) and its own
+# protection rules (production requires Yannik's approval).
+name: Deploy
+
+on:
+  workflow_call:
+    inputs:
+      environment:
+        description: GitHub environment, "beta" or "production"
+        required: true
+        type: string
+      url:
+        description: Public URL of the stack
+        required: true
+        type: string
+      stack-dir:
+        description: Stack directory on the VPS
+        required: true
+        type: string
+      image-tag:
+        description: Immutable image tag to run (sha-<7>)
+        required: true
+        type: string
+      ref:
+        description: Commit whose compose.yaml and deploy script are used
+        required: true
+        type: string
+
+jobs:
+  deploy:
+    name: Deploy ${{ inputs.environment }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    environment:
+      name: ${{ inputs.environment }}
+      url: ${{ inputs.url }}
+    # Two deploys of one stack must not interleave, and a running one is never
+    # cancelled.
+    concurrency:
+      group: deploy-${{ inputs.environment }}
+      cancel-in-progress: false
+    env:
+      DEPLOY: ${{ vars.DEPLOY_USER }}@${{ vars.DEPLOY_HOST }}
+      STACK_DIR: ${{ inputs.stack-dir }}
+      IMAGE_TAG: ${{ inputs.image-tag }}
+      HOST_PORT: ${{ vars.HOST_PORT }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+
+      # The host key is pinned so a changed server identity fails loudly.
+      - name: Prepare SSH
+        env:
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ vars.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          : "${HOST_PORT:?Set the variable HOST_PORT in the ${{ inputs.environment }} environment}"
+          : "${IMAGE_TAG:?No image tag}"
+          mkdir -p ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+
+      - name: Copy stack files
+        run: |
+          ssh -o BatchMode=yes "$DEPLOY" "mkdir -p $STACK_DIR"
+          scp -o BatchMode=yes compose.yaml deploy/deploy-remote.sh "$DEPLOY:$STACK_DIR/"
+
+      - name: Deploy
+        run: |
+          ssh -o BatchMode=yes "$DEPLOY" \
+            "cd $STACK_DIR && IMAGE_TAG='$IMAGE_TAG' HOST_PORT='$HOST_PORT' bash deploy-remote.sh"
+
+      - name: Check the public URL
+        run: |
+          for _ in $(seq 1 12); do
+            version=$(curl -fsS --max-time 10 "${{ inputs.url }}/api/health" | jq -r .version || true)
+            [ "$version" = "$IMAGE_TAG" ] && { echo "${{ inputs.url }} runs $version"; exit 0; }
+            sleep 5
+          done
+          echo "${{ inputs.url }} reports ${version:-nothing}, expected $IMAGE_TAG" >&2
+          exit 1

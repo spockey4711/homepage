@@ -1,17 +1,19 @@
 # Quality gate on every pull request and every push to main: checks and four
 # E2E shards in parallel, the image alongside them. On main the image is pushed
-# to GHCR (one tag per commit) and deployed to the VPS only once checks, every
-# shard and the image are green (docs/DEPLOY.md). workflow_dispatch on main runs the
-# same pipeline again, for example after changing HOST_PORT.
+# to GHCR (one tag per commit) and deployed to beta.yannikwuenker.de once
+# checks, every shard and the image are green; release.yml then ships the same
+# image to production after Yannik approves it (docs/DEPLOY.md, "Beta und
+# Freigabe"). workflow_dispatch on main runs the same pipeline again.
 #
-# Secrets and variables live in the GitHub environment "production":
+# Deploy secret and variables are repository-level (deploy.yml):
 #   secrets.DEPLOY_SSH_KEY     private key of the deploy user (ed25519)
 #   vars.DEPLOY_USER           SSH user on the VPS
 #   vars.DEPLOY_HOST           SSH host of the VPS
 #   vars.DEPLOY_KNOWN_HOSTS    pinned host key line(s) for DEPLOY_HOST
-#   vars.HOST_PORT             loopback port of the stack (3002 on the apex)
+# Each environment ("beta", "production") sets vars.HOST_PORT, the loopback
+# port of its stack (beta 3014, production 3002).
 #
-# Repository variables (the image job runs without an environment):
+# Repository variables for the image:
 #   vars.NEXT_PUBLIC_UMAMI_SRC         Umami script URL, inlined into the image
 #   vars.NEXT_PUBLIC_UMAMI_WEBSITE_ID  Umami website id; unset leaves analytics off
 name: CI
@@ -146,45 +148,17 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
-  deploy:
-    name: Deploy production
+  # Every green run on main goes to beta.yannikwuenker.de right away; production
+  # gets the same image once Yannik approves it in release.yml.
+  deploy-beta:
+    name: Deploy beta
     needs: [checks, e2e, image]
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      contents: read
-    environment:
-      name: production
-      url: https://yannikwuenker.de
-    # Two deploys must not interleave, and a running one is never cancelled.
-    concurrency:
-      group: deploy-production
-      cancel-in-progress: false
-    env:
-      DEPLOY: ${{ vars.DEPLOY_USER }}@${{ vars.DEPLOY_HOST }}
-      STACK_DIR: /opt/containers/homepage
-      IMAGE_TAG: ${{ needs.image.outputs.tag }}
-      HOST_PORT: ${{ vars.HOST_PORT }}
-    steps:
-      - uses: actions/checkout@v7
-
-      # The host key is pinned so a changed server identity fails loudly.
-      - name: Prepare SSH
-        env:
-          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
-          KNOWN_HOSTS: ${{ vars.DEPLOY_KNOWN_HOSTS }}
-        run: |
-          : "${HOST_PORT:?Set the variable HOST_PORT in the production environment}"
-          mkdir -p ~/.ssh
-          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_ed25519
-          chmod 600 ~/.ssh/id_ed25519
-          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
-
-      - name: Copy stack files
-        run: scp -o BatchMode=yes compose.yaml deploy/deploy-remote.sh "$DEPLOY:$STACK_DIR/"
-
-      - name: Deploy
-        run: |
-          ssh -o BatchMode=yes "$DEPLOY" \
-            "cd $STACK_DIR && IMAGE_TAG='$IMAGE_TAG' HOST_PORT='$HOST_PORT' bash deploy-remote.sh"
+    uses: ./.github/workflows/deploy.yml
+    with:
+      environment: beta
+      url: https://beta.yannikwuenker.de
+      stack-dir: /opt/containers/homepage-beta
+      image-tag: ${{ needs.image.outputs.tag }}
+      ref: ${{ github.sha }}
+    secrets: inherit
