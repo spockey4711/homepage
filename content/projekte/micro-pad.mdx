@@ -5,23 +5,37 @@ teaser: "Ein eigenes Macropad mit 14 Tasten, Drehregler und Joystick, mit dem ic
 zeitraum: "2026"
 kennzahlen:
   - 14 Tasten, Drehencoder, Joystick
+  - ca. 80 bis 120 € statt 200 €
   - Platine und Gehäuse aus Python generiert
-  - Vial-QMK auf RP2040
 ---
 
-## Ausgangslage
+## Problem
 
-Das Creator Micro fand ich richtig geil, es sieht so clean aus. Aber 200 € für ein System, mit dem man Custom-Sachen nicht gut umsetzen kann, wollte ich nicht ausgeben. Außerdem gibt es das gerade nur als Pre-Order, verschickt wird erst im Januar, ich verliere also nicht mal Zeit, wenn ich meins selbst baue. Ich habe eine Tastatur ohne Numpad und schon viel auf den Hyperkey gelegt, also auf Caps Lock, und den benutze ich häufig. Dann dachte ich mir, das kann man erweitern. Meine Agents laufen in herdr, und die Bedienung mit Ctrl-B, dann Workspace wechseln oder ein neuer Pane mit V, ist immer ein bisschen umständlich.
+Ich habe eine Tastatur ohne Numpad und schon viel auf den Hyperkey gelegt, also auf Caps Lock, und den benutze ich häufig. Dann dachte ich mir, das kann man erweitern. Meine Agents laufen in herdr, und die Bedienung mit Ctrl-B, dann Workspace wechseln oder ein neuer Pane mit V, ist immer ein bisschen umständlich.
 
-## Umsetzung
+## Meine Rolle
 
-Beim Recherchieren habe ich gemerkt, dass es gar nicht so schwer ist, sowas selbst zu bauen, weil Custom-PCBs und die Teile nicht so teuer sind. Die Platine habe ich mit Claude erstellt, weil ich davon nicht so viel Ahnung habe. Sie ist in KiCad, aber nur aus Python generiert, weil die KI das am besten kann, und das Gehäuse genauso. Ich habe alles geprüft, soweit ich konnte.
+Die Platine habe ich mit Claude erstellt, weil ich davon nicht so viel Ahnung habe. Ich habe alles geprüft, soweit ich konnte. Bis auf einen kleinen E-Ink-Reader aus einem ESP32 habe ich noch nichts gebaut, 3D-Druck und eigene Platine mache ich zum ersten Mal.
 
-Am schwersten war es, die richtigen Teile zu finden, weil alle ein bisschen andere Standards haben, und dann passt das nicht. Die KI sucht auch gern amerikanische Produkte raus, die in Deutschland unfassbar teuer sind. Das war noch recht viel manuelle Arbeit. In Summe komme ich auf ca. 80 bis 120 €. Billiger wird es, wenn ich fünf mache und vier verkaufe oder mit Kollegen teile. Bis auf einen kleinen E-Ink-Reader aus einem ESP32 habe ich noch nichts gebaut, 3D-Druck und eigene Platine mache ich zum ersten Mal.
+## Produktentscheidungen
+
+Das Creator Micro fand ich richtig geil, es sieht so clean aus. Aber 200 € für ein System, mit dem man Custom-Sachen nicht gut umsetzen kann, wollte ich nicht ausgeben. Außerdem gibt es das gerade nur als Pre-Order, verschickt wird erst im Januar, ich verliere also nicht mal Zeit, wenn ich meins selbst baue. Am wichtigsten ist mir, dass ich gut zwischen den Agents wechseln kann: Kommt eine Nachricht, leuchtet die Taste auf, ich drücke drauf und bin im richtigen Pane. Dazu Workspace- und Monitorwechsel, Spotify und ein Drehregler für alles.
+
+## Architektur
+
+Die Platine ist in KiCad, aber nur aus Python generiert, weil die KI das am besten kann, und das Gehäuse genauso. Auf dem RP2040 läuft Vial-QMK.
+
+## Technische Herausforderungen
+
+Am schwersten war es, die richtigen Teile zu finden, weil alle ein bisschen andere Standards haben, und dann passt das nicht. Die KI sucht auch gern amerikanische Produkte raus, die in Deutschland unfassbar teuer sind. Das war noch recht viel manuelle Arbeit. In Summe komme ich auf ca. 80 bis 120 €. Billiger wird es, wenn ich fünf mache und vier verkaufe oder mit Kollegen teile.
 
 ## Ergebnis
 
-Das Pad ist fertig geplant, die Teile sind rausgesucht. Mein Vater schaut noch drauf, dann bestelle ich und baue es selbst zusammen. Am wichtigsten ist mir, dass ich gut zwischen den Agents wechseln kann: Kommt eine Nachricht, leuchtet die Taste auf, ich drücke drauf und bin im richtigen Pane. Dazu Workspace- und Monitorwechsel, Spotify und ein Drehregler für alles. Diese Seite update ich, sobald es steht.
+Das Pad ist fertig geplant, die Teile sind rausgesucht. Mein Vater schaut noch drauf, dann bestelle ich und baue es selbst zusammen. Diese Seite update ich, sobald es steht.
+
+## Learnings
+
+Beim Recherchieren habe ich gemerkt, dass es gar nicht so schwer ist, sowas selbst zu bauen, weil Custom-PCBs und die Teile nicht so teuer sind.
 
 ## Belegung
 

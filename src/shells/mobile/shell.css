@@ -1423,9 +1423,10 @@
     width: auto;
     margin-bottom: var(--sp-3);
   }
+  /* Tall enough to tap; no side padding, the line is wide already and padding would
+   * push the "·" before the city further out than the one inside the button. */
   .foot-os {
     min-height: 44px;
-    padding: 0 var(--sp-2);
   }
   .foot a {
     display: inline-flex;

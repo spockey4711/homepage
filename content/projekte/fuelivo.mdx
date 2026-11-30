@@ -4,27 +4,37 @@ beschreibung: Fuelivo ist ein regelbasierter Rechner für Sporternährung, Web u
 teaser: "Ein Rechner, der dir sagt, wie viel Kohlenhydrate, Flüssigkeit und Natrium du vor, während und nach dem Training brauchst. Die Zahlen kommen aus Studien, gerechnet wird mit festen Regeln."
 zeitraum: 03/2026 bis 10/2026
 kennzahlen:
-  - 971 Commits
-  - ein Backend für Web, Mobile-API und iOS-App
-  - ca. 21.800 Zeilen Python, 70 Testdateien
+  - Werte aus 8 bis 10 Studien
+  - 48 Rechenszenarien fest im Test
+  - bei einem Ironman im Einsatz
 ---
 
-## Ausgangslage
+## Problem
 
 Ich wollte wissen, was ich im Training zu mir nehmen soll. Am Ende habe ich meistens ein, zwei Getränke gemischt, Zucker und vielleicht ein Gel. Das war nicht optimal, und ich dachte, da kann man mehr rausholen. Beim Recherchieren habe ich dann gemerkt, dass das viele falsch machen.
 
-## Umsetzung
+## Meine Rolle
+
+Programmiert hat das meiste die KI, damals noch in kleinen Schritten: Ich habe gesagt, was ich will, und nach jedem Schritt geprüft, ob es richtig ist. Design und Prototypen hat auch die KI gebaut, mit meinem Input. Stripe, Accounts und das Deployen auf den Server habe ich größtenteils von Hand gemacht.
+
+## Produktentscheidungen
 
 Die erste Frage war, ob man das immer mit einer KI macht oder ob es auch deterministisch geht. Deterministisch ist schnell und liefert das Richtige nach wissenschaftlichen Prinzipien, also bin ich dabei geblieben. Ich habe acht bis zehn Studien durchgelesen, alle Werte aufgeschrieben, die drinstanden, und die übernommen.
 
-Programmiert hat das meiste die KI, damals noch in kleinen Schritten: Ich habe gesagt, was ich will, und nach jedem Schritt geprüft, ob es richtig ist. Design und Prototypen hat auch die KI gebaut, mit meinem Input. Stripe, Accounts und das Deployen auf den Server habe ich größtenteils von Hand gemacht. Am schwersten war Stripe. Ich hatte eine Production-, eine Test- und eine Develop-Domain plus localhost, und für jede müssen Pfade und Webhooks passen. Da bin ich ziemlich durcheinander gekommen und habe viel gelernt.
+## Architektur
+
+Ein Backend in FastAPI mit PostgreSQL bedient drei Oberflächen: die Web-App in React, eine Mobile-API und die iOS-App in SwiftUI. Bezahlt wird über Stripe und in der App über Apple. Damit sich an den Regeln nichts aus Versehen verschiebt, sind 48 Rechenszenarien in Tests festgeschrieben: 30 Grenzfälle und jede Kombination aus Sportart und Intensität.
+
+## Technische Herausforderungen
+
+Am schwersten war Stripe. Ich hatte eine Production-, eine Test- und eine Develop-Domain plus localhost, und für jede müssen Pfade und Webhooks passen. Da bin ich ziemlich durcheinander gekommen und habe viel gelernt.
 
 Im September war ich im Urlaub ohne Rechner. Vorher habe ich einen großen Redesign-Plan geschrieben, so genau, dass der Agent nicht zu sehr abdriftet, und ihn daran arbeiten lassen. Danach habe ich ein paar Stellen geändert. Insgesamt hat es gut funktioniert, nur der Planungsaufwand war hoch.
 
 ## Ergebnis
 
-Fuelivo ist fertig und läuft auf fuelivo.de. Ich habe es ein paar Mal im Training benutzt, ein richtiges Rennen kam seitdem leider nicht, das muss ich unbedingt nachholen. Ein guter Kollege hat es für seinen Ironman benutzt und war sehr zufrieden. Inzwischen gibt es ähnliche Apps, die das gut machen. Gelernt habe ich viel über Pricing-Modelle, Stripe, iOS- und Web-Apps, Accounts und Datenspeicherung. Ein sehr, sehr cooles Projekt.
+Fuelivo ist fertig und läuft auf fuelivo.de. Ich habe es ein paar Mal im Training benutzt, ein richtiges Rennen kam seitdem leider nicht, das muss ich unbedingt nachholen. Ein guter Kollege hat es für seinen Ironman benutzt und war sehr zufrieden. Inzwischen gibt es ähnliche Apps, die das gut machen. Ein sehr, sehr cooles Projekt.
 
-## Was ich heute anders machen würde
+## Learnings
 
-Ich würde mir vorher überlegen, ob eine App eine Bezahl-App wird. Bei Fuelivo wäre gratis besser gewesen, ohne Accounts, einfach ein Rechner, den man teilen kann. Dafür bekommt man GitHub-Stars oder ein bisschen Reputation auf Instagram. Die Pro-Version hat viel Zeit gekostet, und ich glaube, sie würde kaum gekauft werden.
+Gelernt habe ich viel über Pricing-Modelle, Stripe, iOS- und Web-Apps, Accounts und Datenspeicherung. Und ich würde mir vorher überlegen, ob eine App eine Bezahl-App wird. Bei Fuelivo wäre gratis besser gewesen, ohne Accounts, einfach ein Rechner, den man teilen kann. Dafür bekommt man GitHub-Stars oder ein bisschen Reputation auf Instagram. Die Pro-Version hat viel Zeit gekostet, und ich glaube, sie würde kaum gekauft werden.

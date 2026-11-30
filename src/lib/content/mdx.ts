@@ -29,6 +29,38 @@ export const caseStudySchema = z.object({
 
 export type CaseStudyMeta = z.infer<typeof caseStudySchema>;
 
+/**
+ * The scaffold every case study follows: these `##` sections, in this order.
+ * Further sections (e.g. micro-pad's "Belegung") may follow or sit in between.
+ */
+export const CASE_STUDY_SECTIONS = [
+  "Problem",
+  "Meine Rolle",
+  "Produktentscheidungen",
+  "Architektur",
+  "Technische Herausforderungen",
+  "Ergebnis",
+  "Learnings",
+] as const;
+
+/** The `##` headings of a case study body, in order. */
+export function sectionHeadings(body: string): string[] {
+  return [...body.matchAll(/^## +(.+?)\s*$/gm)].map((m) => m[1]!);
+}
+
+/** Scaffold sections missing from `body` or out of order, empty if it follows the scaffold. */
+export function missingSections(body: string): string[] {
+  const headings = sectionHeadings(body);
+  let at = 0;
+  const missing: string[] = [];
+  for (const section of CASE_STUDY_SECTIONS) {
+    const found = headings.indexOf(section, at);
+    if (found === -1) missing.push(section);
+    else at = found + 1;
+  }
+  return missing;
+}
+
 export interface CaseStudy {
   slug: FeaturedSlug;
   meta: CaseStudyMeta;
