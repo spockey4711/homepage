@@ -19,7 +19,7 @@ export const POST_COLORS = [
 ] as const satisfies readonly ClayColor[];
 
 /** Colour of the blog itself: desktop icon, index window, share image. */
-export const BLOG_COLOR: ClayColor = "mint";
+export const BLOG_COLOR: ClayColor = "sand";
 
 /**
  * Pictures a post can show, by name: `![Alt](micro-pad-render "Unterschrift")`.

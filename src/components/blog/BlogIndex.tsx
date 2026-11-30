@@ -27,7 +27,7 @@ export async function BlogIndex({
   const Item = inWindow ? "h3" : "h2";
   return (
     <div className="blog">
-      <header className="blog-head">
+      <div className="blog-head">
         {title}
         <div className="blog-intro">
           <Intro components={mdxComponents} />
@@ -35,7 +35,7 @@ export async function BlogIndex({
         <a className="blog-feed" href={FEED_PATH}>
           Feed abonnieren
         </a>
-      </header>
+      </div>
       {posts.length === 0 ? (
         <p className="blog-empty">Noch keine Texte.</p>
       ) : (

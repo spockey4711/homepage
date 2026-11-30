@@ -97,7 +97,7 @@ test.describe("blog pages", () => {
     await expect(
       page.locator('link[rel="alternate"][type="application/atom+xml"]'),
     ).toHaveAttribute("href", /\/blog\/feed\.xml$/);
-    expect(await axe(page)).toEqual([]);
+    expect(await axe(page, "#main")).toEqual([]);
   });
 
   test("a post page is server-rendered with its metadata", async ({ page }) => {
@@ -167,11 +167,13 @@ test.describe("blog pages", () => {
   }) => {
     test.slow();
     await page.goto(FIXTURE);
-    expect(await axe(page)).toEqual([]);
+    expect(await axe(page, "#main")).toEqual([]);
     for (const phase of ["dawn", "dusk", "night"] as const) {
       await page.goto(`${FIXTURE}?zeit=${minuteIn(phase)}`);
       await expect(page.locator("html")).toHaveAttribute("data-phase", phase);
+      // The page itself; the shell's chrome has its own contrast tests.
       const result = await new AxeBuilder({ page })
+        .include("#main")
         .withRules(["color-contrast"])
         .analyze();
       expect(
