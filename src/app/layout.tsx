@@ -12,7 +12,7 @@ import { OsProvider } from "@/components/os/os-context";
 import { SkipLink } from "@/components/os/SkipLink";
 import { Wallpaper } from "@/components/os/Wallpaper";
 import { WerkbankNotes } from "@/components/werkbank/WerkbankNotes";
-import { homeTitle, osLabel, site, siteDescription } from "@/config/site";
+import { homeTitle, osLabel, site } from "@/config/site";
 import { a11yBootScript } from "@/lib/a11y/settings";
 import { bootScript } from "@/lib/boot/boot-script";
 import { feedAlternate } from "@/lib/seo/blog-metadata";
@@ -123,13 +123,13 @@ export const metadata: Metadata = {
     default: homeTitle,
     template: `%s · ${osLabel}`,
   },
-  description: siteDescription,
+  description: site.description,
   applicationName: osLabel,
   authors: [{ name: site.owner }],
   openGraph: {
     ...baseOpenGraph,
     title: site.owner,
-    description: siteDescription,
+    description: site.description,
     url: "/",
   },
   twitter: { card: "summary_large_image" },

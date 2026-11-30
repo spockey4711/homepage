@@ -5,15 +5,9 @@ import { describe, expect, it } from "vitest";
 import robots from "@/app/robots";
 import sitemap from "@/app/sitemap";
 import { legacyRedirects } from "@/config/legacy-redirects";
-import {
-  contact,
-  homeTitle,
-  osLabel,
-  site,
-  siteDescription,
-} from "@/config/site";
+import { contact, homeTitle, osLabel, site } from "@/config/site";
 import { job, university } from "@/content/profile";
-import { featuredProjects } from "@/content/projects";
+import { featuredProjects, finderEntries } from "@/content/projects";
 import { ZEIT_IDS, zeitHref } from "@/content/zeitmaschine";
 import { homeJsonLd, jsonLdHtml } from "@/lib/seo/json-ld";
 import { absoluteUrl, pageMetadata } from "@/lib/seo/metadata";
@@ -84,8 +78,19 @@ describe("home page title and description", () => {
     expect(homeTitle.length).toBeLessThanOrEqual(60);
   });
 
-  it("uses the facts line until a positioning line is set", () => {
-    expect(siteDescription).toBe(site.positioning ?? site.description);
+  it("keeps the meta description long enough for a search result snippet", () => {
+    expect(site.description.length).toBeGreaterThanOrEqual(110);
+    expect(site.description.length).toBeLessThanOrEqual(160);
+    expect(site.description).toContain(site.owner);
+    expect(site.description).not.toContain(site.positioning);
+  });
+
+  it("names only projects that the site shows", () => {
+    const names = finderEntries.map((e) => e.name.toLowerCase());
+    for (const named of ["Fuelivo", "Hockey-Videoanalyse", "Musikarchiv"]) {
+      expect(site.description).toContain(named);
+      expect(names).toContain(named.toLowerCase());
+    }
   });
 });
 
@@ -121,7 +126,7 @@ describe("JSON-LD", () => {
     expect(byType("WebSite")).toMatchObject({
       url: `${site.url}/`,
       name: site.owner,
-      description: siteDescription,
+      description: site.description,
       author: { "@id": `${site.url}/#person` },
     });
   });

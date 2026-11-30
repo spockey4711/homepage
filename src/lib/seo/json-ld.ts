@@ -4,7 +4,7 @@
 
 import type { Graph, PersonLeaf, WebSiteLeaf } from "schema-dts";
 
-import { contact, osLabel, site, siteDescription } from "@/config/site";
+import { contact, osLabel, site } from "@/config/site";
 import { job, school, university } from "@/content/profile";
 import { absoluteUrl } from "@/lib/seo/metadata";
 
@@ -35,7 +35,7 @@ export const website = {
   url: home,
   name: site.owner,
   alternateName: osLabel,
-  description: siteDescription,
+  description: site.description,
   inLanguage: site.locale,
   author: { "@id": personId },
   publisher: { "@id": personId },
