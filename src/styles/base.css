@@ -945,8 +945,44 @@ span.ph {
 .win-body {
   padding: var(--sp-5);
 }
-.win-body[hidden] {
-  display: none;
+/* Folded into the title bar: the bar stays where it is and the body folds away below
+   it. The window keeps its place on the desk (--fold-h, the body's height, reserved as
+   margin), so nothing around it moves either. */
+.win.is-shaded {
+  align-self: start;
+  margin-block-end: var(--fold-h, 0px);
+}
+.win.is-shaded > .win-body {
+  height: 0;
+  padding-block: 0;
+  overflow: clip;
+  visibility: hidden;
+}
+@supports (interpolate-size: allow-keywords) {
+  /* Body and reserved margin run in step, so the window's footprint stays constant
+     while it folds. Without interpolate-size both jump together. */
+  .win {
+    transition:
+      box-shadow var(--dur-2) var(--ease-out),
+      margin-block-end var(--dur-2) var(--ease-out);
+  }
+  /* Unfolding shows the body at once and clips it until it has its full height;
+     folding clips at once and hides the body once it is gone. */
+  .win-body {
+    interpolate-size: allow-keywords;
+    transition:
+      height var(--dur-2) var(--ease-out),
+      padding-block var(--dur-2) var(--ease-out),
+      overflow 0s var(--dur-2) allow-discrete,
+      visibility 0s;
+  }
+  .win.is-shaded > .win-body {
+    transition:
+      height var(--dur-2) var(--ease-out),
+      padding-block var(--dur-2) var(--ease-out),
+      overflow 0s allow-discrete,
+      visibility 0s var(--dur-2);
+  }
 }
 
 /* Schwebende Fenster (Case Study, Papierkorb, Browser, Über dieses System) */
@@ -1998,6 +2034,12 @@ span.ph {
     animation-duration: 1ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 120ms !important;
+  }
+  /* Folding a window is instant: no sliding body. */
+  .win,
+  .win-body,
+  .win.is-shaded > .win-body {
+    transition: none !important;
   }
   .blob {
     transition: background-color 120ms linear !important;

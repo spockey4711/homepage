@@ -120,7 +120,7 @@ export function Window({
       <div
         className={["win-body", bodyClassName].filter(Boolean).join(" ")}
         id={bodyId}
-        hidden={win.shaded}
+        inert={win.shaded}
       >
         {children}
       </div>
