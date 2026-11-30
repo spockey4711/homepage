@@ -10,7 +10,7 @@ const origin = new URL(site.url).origin;
 const host = new URL(site.url).host;
 
 test.describe("/hallo", () => {
-  test("shows the name, the code to the home page and the contact button", async ({
+  test("shows the name, the code to the home page and nothing to save", async ({
     page,
   }) => {
     await page.goto("/hallo?zeit=12:00");
@@ -21,9 +21,8 @@ test.describe("/hallo", () => {
     await expect(qr).toBeVisible();
     await expect(qr).toHaveAttribute("data-payload", origin);
     await expect(page.getByText(host, { exact: true })).toBeVisible();
-    await expect(
-      page.getByRole("link", { name: "Kontakt sichern" }),
-    ).toHaveAttribute("href", "/hallo/kontakt.vcf");
+    // The phone is shown to someone else: nothing on it saves a contact to itself.
+    await expect(page.locator("a[download]")).toHaveCount(0);
   });
 
   test("hides menu bar, pill, dock and footer", async ({ page }) => {
@@ -51,33 +50,6 @@ test.describe("/hallo", () => {
     );
     await page.goto("/");
     await expect(page.locator('a[href^="/hallo"]')).toHaveCount(0);
-  });
-
-  test("downloads the contact card", async ({ page }) => {
-    await page.goto("/hallo");
-    const [download] = await Promise.all([
-      page.waitForEvent("download"),
-      page.getByRole("link", { name: "Kontakt sichern" }).click(),
-    ]);
-    expect(download.suggestedFilename()).toBe("Yannik-Wuenker.vcf");
-  });
-
-  test("serves the vCard with the right headers", async ({ request }) => {
-    test.skip(
-      test.info().project.name !== "desktop",
-      "a plain request, desktop runs it",
-    );
-    const res = await request.get("/hallo/kontakt.vcf");
-    expect(res.status()).toBe(200);
-    expect(res.headers()["content-type"]).toBe("text/vcard; charset=utf-8");
-    expect(res.headers()["content-disposition"]).toBe(
-      'attachment; filename="Yannik-Wuenker.vcf"',
-    );
-    const body = await res.text();
-    expect(body).toMatch(/^BEGIN:VCARD\r\nVERSION:3\.0\r\n/);
-    expect(body).toContain(`FN:${site.owner}\r\n`);
-    expect(body).toContain("EMAIL;TYPE=INTERNET:mail@yannikwuenker.de\r\n");
-    expect(body).toMatch(/END:VCARD\r\n$/);
   });
 
   for (const zeit of ["12:00", "22:30"]) {

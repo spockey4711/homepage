@@ -6,7 +6,6 @@ import { RouteStyle } from "@/components/os/RouteStyle";
 import { site } from "@/config/site";
 import { getPage } from "@/lib/content/mdx";
 import { halloQrPayload, qrSvg } from "@/lib/hallo/qr";
-import { VCARD_FILENAME, VCARD_PATH } from "@/lib/hallo/vcard";
 
 export const metadata: Metadata = {
   title: "Hallo",
@@ -20,8 +19,8 @@ const host = new URL(halloQrPayload).host;
 
 /**
  * The phone as a business card: Yannik opens /hallo, the other person scans the code and
- * lands on the home page, or he saves the contact card right there. Full screen on the
- * wallpaper of the current day phase; menu bar, pill, dock and footer step aside.
+ * lands on the home page. Full screen on the wallpaper of the current day phase; menu
+ * bar, pill, dock and footer step aside.
  */
 export default async function HalloPage() {
   const Greeting = await getPage("hallo");
@@ -51,13 +50,6 @@ export default async function HalloPage() {
           </svg>
           <figcaption className="hallo-host">{host}</figcaption>
         </figure>
-        <a
-          className="btn btn-clay hallo-save"
-          href={VCARD_PATH}
-          download={VCARD_FILENAME}
-        >
-          Kontakt sichern
-        </a>
       </div>
     </main>
   );
