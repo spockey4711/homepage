@@ -1,0 +1,576 @@
+/* ---------------------------------------------------------------- Werkbank
+ * The live chip "baut gerade: ..." opens a workbench seen from above: the stations of
+ * the current project as clay objects on a wooden top (done ones lie there, the current
+ * one glows, open ones are painted outlines like on a shadow board), a tape measure
+ * pulled out as far as the work is, and the latest public commits as paper notes.
+ * Wood, clay and paper are material: they keep their colours in every day phase, so
+ * text on them uses the fixed clay inks, never --ink.
+ */
+:root {
+  --wb-wood: oklch(85% 0.055 72);
+  --wb-wood-lo: oklch(74% 0.065 62);
+  --wb-wood-grain: oklch(62% 0.07 58 / 0.13);
+  --wb-ink: var(--clay-glyph);
+  --wb-ink-2: oklch(36% 0.035 60);
+  --wb-paint: oklch(52% 0.06 60);
+  --wb-glow: oklch(76% 0.17 155);
+  --wb-paper: oklch(98.6% 0.012 95);
+  --wb-paper-ink-2: oklch(44% 0.02 275);
+  --wb-stamp: oklch(50% 0.16 32);
+  --wb-tape: oklch(86% 0.13 92);
+
+  --o-pcb: oklch(56% 0.09 165);
+  --o-trace: oklch(70% 0.1 160);
+  --o-pad: oklch(84% 0.11 85);
+  --o-metal: oklch(80% 0.012 260);
+  --o-case: oklch(29% 0.02 275);
+  --o-case-in: oklch(39% 0.022 275);
+  --o-tray: oklch(66% 0.035 255);
+  --o-tray-in: oklch(58% 0.035 255);
+  --o-rim: oklch(33% 0.03 275);
+  --o-lens: oklch(88% 0.05 215);
+  --o-box: oklch(70% 0.08 62);
+  --o-tape: oklch(80% 0.06 75);
+  --o-coil: oklch(58% 0.14 36);
+  --o-hub: var(--clay-sand);
+  --o-hole: oklch(30% 0.02 275);
+  --o-tip: oklch(46% 0.03 60);
+}
+:root[data-phase="night"] {
+  /* The desk lamp is off: the same wood, a little darker, still AA for its labels. */
+  --wb-wood: oklch(80% 0.05 68);
+  --wb-wood-lo: oklch(68% 0.06 60);
+  --wb-paper: oklch(95% 0.012 95);
+}
+
+/* ------------------------------------------------ the chip */
+.chips-live {
+  display: flex;
+}
+.chip-werkbank {
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+  transition:
+    background-color var(--dur-1) var(--ease-out),
+    border-color var(--dur-1) var(--ease-out),
+    translate var(--dur-1) var(--ease-out);
+}
+/* A small arrow says the chip opens something. */
+.chip-werkbank::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  margin-left: 8px;
+  border-top: 1.6px solid currentColor;
+  border-right: 1.6px solid currentColor;
+  rotate: 45deg;
+  opacity: 0.6;
+  transition: translate var(--dur-1) var(--ease-out);
+}
+.chip-werkbank:hover {
+  background: var(--glass-strong);
+  border-color: color-mix(in oklab, var(--live) 55%, transparent);
+}
+.chip-werkbank:hover::after {
+  translate: 2px 0;
+  opacity: 1;
+}
+.chip-werkbank:active {
+  translate: 0 1px;
+}
+.chip-werkbank.chip-live::before {
+  animation: wb-live 2.4s var(--ease-in-out) infinite;
+}
+@keyframes wb-live {
+  50% {
+    box-shadow: 0 0 0 4px color-mix(in oklab, var(--live) 22%, transparent);
+  }
+}
+
+/* ------------------------------------------------ the window */
+.fwin-werkbank .fwin-body {
+  padding-bottom: var(--sp-2);
+}
+.wb-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding: var(--sp-4) var(--sp-5) var(--sp-2);
+}
+.wb-step {
+  font-size: 0.875rem;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+.wb-step b {
+  color: var(--ink);
+  font-weight: 700;
+}
+.wb-case {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 var(--sp-3);
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  background: var(--card);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--ink);
+  text-decoration: none;
+}
+.wb-case::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  margin-left: 8px;
+  border-top: 1.6px solid currentColor;
+  border-right: 1.6px solid currentColor;
+  rotate: 45deg;
+}
+.wb-case:hover {
+  background: var(--glass-strong);
+}
+.wb-now {
+  margin: 0 var(--sp-5) var(--sp-4);
+  font-size: 0.9375rem;
+}
+
+/* ------------------------------------------------ the bench */
+.wb-bench {
+  position: relative;
+  margin: 0 var(--sp-5);
+  padding: var(--sp-5) var(--sp-4) var(--sp-5);
+  border-radius: var(--r-l);
+  background:
+    radial-gradient(
+      120% 90% at 20% 0%,
+      oklch(100% 0 0 / 0.28),
+      transparent 60%
+    ),
+    repeating-linear-gradient(
+      177deg,
+      transparent 0 11px,
+      var(--wb-wood-grain) 11px 12px,
+      transparent 12px 19px,
+      var(--wb-wood-grain) 19px 19.6px,
+      transparent 19.6px 31px
+    ),
+    var(--wb-wood);
+  box-shadow:
+    inset 0 1.5px 0 oklch(100% 0 0 / 0.45),
+    inset 0 -7px 0 var(--wb-wood-lo),
+    0 16px 26px -16px var(--shadow-c);
+  color: var(--wb-ink);
+}
+
+/* The tape measure, pulled out as far as the work is. */
+.wb-progress {
+  position: relative;
+  height: 14px;
+  margin: 0 var(--sp-2) var(--sp-5) 30px;
+}
+.wb-progress::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(var(--done, 0) * 100%);
+  min-width: 8px;
+  border-radius: 0 2px 2px 0;
+  background:
+    repeating-linear-gradient(90deg, var(--wb-ink) 0 1px, transparent 1px 8px) 0
+      0 / 100% 4px no-repeat,
+    repeating-linear-gradient(90deg, var(--wb-ink) 0 1px, transparent 1px 40px)
+      0 0 / 100% 8px no-repeat,
+    var(--wb-tape);
+  box-shadow: 0 2px 2px -1px oklch(30% 0.05 60 / 0.35);
+  transform-origin: left;
+}
+/* Its housing, a clay puck at the start. */
+.wb-progress::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: -28px;
+  width: 30px;
+  height: 30px;
+  translate: 0 -50%;
+  border-radius: 9px;
+  background:
+    radial-gradient(
+      circle,
+      color-mix(in oklab, var(--clay-coral) 60%, var(--clay-lo)) 0 3px,
+      transparent 3.5px
+    ),
+    var(--clay-coral);
+  box-shadow:
+    inset 3px 3px 5px color-mix(in oklab, var(--clay-coral) 42%, var(--clay-hi)),
+    inset -3px -4px 6px
+      color-mix(in oklab, var(--clay-coral) 72%, var(--clay-lo)),
+    0 4px 6px -2px oklch(30% 0.05 60 / 0.4);
+}
+
+.wb-stations {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--sp-5) var(--sp-2);
+}
+.wb-st {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-2);
+  text-align: center;
+}
+.wb-spot {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 84px;
+  height: 76px;
+}
+.wb-obj {
+  position: relative;
+  width: 68px;
+  height: 68px;
+  overflow: visible;
+}
+.wb-label {
+  max-width: min(13ch, 100%);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+/* Done: lies there, with a soft shadow and a tick. */
+.wb-st[data-state="done"] .wb-obj {
+  filter: drop-shadow(1px 4px 2.5px oklch(32% 0.06 55 / 0.38));
+}
+.wb-st[data-state="done"] .wb-spot::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  right: 6px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background:
+    linear-gradient(var(--clay-glyph), var(--clay-glyph)) 5.5px 9px / 2px 5px
+      no-repeat,
+    linear-gradient(var(--clay-glyph), var(--clay-glyph)) 7px 12px / 6.5px 2px
+      no-repeat,
+    var(--clay-mint);
+  rotate: -45deg;
+  box-shadow:
+    inset 1px 1px 2px oklch(100% 0 0 / 0.5),
+    0 2px 3px oklch(30% 0.05 60 / 0.3);
+}
+
+/* Current: the one under the lamp. */
+.wb-st[data-state="now"] .wb-spot::before {
+  content: "";
+  position: absolute;
+  inset: -10px -4px;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in oklab, var(--wb-glow) 70%, transparent),
+    color-mix(in oklab, var(--wb-glow) 26%, transparent) 55%,
+    transparent
+  );
+  animation: wb-glow 2.8s var(--ease-in-out) infinite;
+}
+.wb-st[data-state="now"] .wb-obj {
+  filter: drop-shadow(0 0 6px color-mix(in oklab, var(--wb-glow) 90%, white))
+    drop-shadow(1px 4px 2.5px oklch(32% 0.06 55 / 0.3));
+  animation: wb-lift 2.8s var(--ease-in-out) infinite;
+}
+.wb-st[data-state="now"] .wb-label {
+  font-weight: 750;
+}
+/* Where done ones have their tick, the current one has its tag. */
+.wb-st[data-state="now"] .wb-spot::after {
+  content: "jetzt" / "";
+  position: absolute;
+  top: -4px;
+  right: -6px;
+  padding: 1px 7px;
+  border-radius: 99px;
+  background: var(--clay-glyph);
+  color: var(--wb-glow);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+@keyframes wb-glow {
+  50% {
+    opacity: 0.55;
+    scale: 0.92;
+  }
+}
+@keyframes wb-lift {
+  50% {
+    translate: 0 -2px;
+  }
+}
+
+/* Open: only its painted outline on the wood, like a shadow board. */
+.wb-st[data-state="open"] .o-det {
+  display: none;
+}
+.wb-st[data-state="open"] .o-sil {
+  fill: color-mix(in oklab, var(--wb-paint) 14%, transparent);
+  stroke: var(--wb-paint);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+  stroke-linejoin: round;
+}
+.wb-st[data-state="open"] .wb-label {
+  color: var(--wb-ink-2);
+  font-weight: 500;
+}
+
+/* ------------------------------------------------ the notes */
+.wb-notes {
+  padding: var(--sp-6) var(--sp-5) var(--sp-4);
+}
+.wb-notes-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-3);
+}
+.wb-notes-head h3 {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+.wb-repo {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+.wb-paper {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: var(--sp-4);
+  padding: var(--sp-2) var(--sp-1) 0;
+}
+.wb-note {
+  --tilt: -1.4deg;
+  position: relative;
+  border-radius: 3px;
+  background:
+    linear-gradient(170deg, oklch(100% 0 0 / 0.6), transparent 40%),
+    var(--wb-paper);
+  color: var(--wb-ink);
+  box-shadow:
+    0 1px 1px oklch(30% 0.03 60 / 0.12),
+    0 10px 16px -10px var(--shadow-c);
+  rotate: var(--tilt);
+  transition:
+    rotate var(--dur-2) var(--ease-out),
+    translate var(--dur-2) var(--ease-out);
+  /* Placeholders on paper keep their day colours. */
+  --ph-bg: oklch(95% 0.07 98 / 0.85);
+  --ph-edge: oklch(62% 0.12 80);
+  --ph-ink: oklch(40% 0.08 70);
+  --link: oklch(47% 0.15 38);
+  --focus: oklch(48% 0.2 265);
+}
+.wb-note:nth-child(2) {
+  --tilt: 1.1deg;
+}
+.wb-note:nth-child(3) {
+  --tilt: -0.5deg;
+}
+.wb-note:nth-child(4) {
+  --tilt: 1.7deg;
+}
+/* A strip of tape holds it down. */
+.wb-note::before {
+  content: "";
+  position: absolute;
+  top: -7px;
+  left: 50%;
+  width: 46px;
+  height: 14px;
+  translate: -50% 0;
+  rotate: -3deg;
+  background: oklch(92% 0.05 92 / 0.72);
+  box-shadow: 0 1px 1px oklch(30% 0.03 60 / 0.12);
+}
+.wb-note > a,
+.wb-note-alone {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-2);
+  height: 100%;
+  padding: var(--sp-4) var(--sp-3) var(--sp-3);
+  color: inherit;
+  text-decoration: none;
+  border-radius: inherit;
+}
+.wb-note:has(> a:hover) {
+  rotate: 0deg;
+  translate: 0 -3px;
+}
+.wb-stamp {
+  padding: 0 5px;
+  border: 1.5px solid currentColor;
+  border-radius: 4px;
+  color: var(--wb-stamp);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  rotate: -4deg;
+}
+.wb-subject {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 20px;
+  overflow-wrap: anywhere;
+}
+.wb-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  width: 100%;
+  margin-top: auto;
+  padding-top: var(--sp-1);
+  font-size: 0.75rem;
+  color: var(--wb-paper-ink-2);
+  font-variant-numeric: tabular-nums;
+}
+.wb-foot code {
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 0.6875rem;
+}
+.wb-paper:not(ol) {
+  grid-template-columns: minmax(0, 360px);
+}
+.wb-note-alone {
+  gap: var(--sp-2);
+  padding-block: var(--sp-5) var(--sp-4);
+}
+.wb-note-k {
+  color: var(--wb-ink);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.9375rem;
+}
+.wb-note-t {
+  font-size: 0.875rem;
+}
+.wb-note-t a {
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chip-werkbank.chip-live::before,
+  .wb-st[data-state="now"] .wb-spot::before,
+  .wb-st[data-state="now"] .wb-obj {
+    animation: none;
+  }
+  .wb-note,
+  .chip-werkbank::after {
+    transition: none;
+  }
+}
+
+/* ------------------------------------------------ phone: the hero chip and the sheet */
+@media (width < 1024px), (height < 600px) {
+  /* Of the desktop chips only the live one comes along: it opens the workbench. */
+  .space-start .chips:has(> .chips-live) {
+    display: flex;
+  }
+  .space-start .chips > li:not(.chips-live) {
+    display: none;
+  }
+  .chip-werkbank {
+    position: relative;
+    min-height: 36px;
+    padding: 6px var(--sp-3) 6px 12px;
+    border: 1px solid var(--glass-edge);
+    background: var(--glass);
+    -webkit-backdrop-filter: blur(16px) saturate(1.5);
+    backdrop-filter: blur(16px) saturate(1.5);
+    touch-action: manipulation;
+  }
+  /* 44 px hit area, like the clock chip. */
+  .chips-live {
+    position: relative;
+  }
+  .chips-live::after {
+    content: "";
+    position: absolute;
+    inset: -4px 0;
+    pointer-events: none;
+  }
+  .fwin-werkbank.fwin-sheet .fwin-body {
+    padding-bottom: var(--sp-4);
+  }
+  .wb-head {
+    padding-inline: var(--sp-5);
+  }
+  .wb-bench {
+    margin-inline: var(--sp-4);
+    padding: var(--sp-4) var(--sp-2) var(--sp-5);
+  }
+  .wb-progress {
+    margin-right: var(--sp-3);
+  }
+  .wb-stations {
+    gap: var(--sp-4) 0;
+  }
+  .wb-spot {
+    width: 64px;
+    height: 60px;
+  }
+  .wb-obj {
+    width: 52px;
+    height: 52px;
+  }
+  .wb-st[data-state="done"] .wb-spot::after {
+    top: 0;
+    right: 0;
+    scale: 0.85;
+  }
+  .wb-label {
+    font-size: 0.75rem;
+  }
+  .wb-notes {
+    padding-inline: var(--sp-4);
+  }
+  ol.wb-paper {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--sp-3);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .chip-werkbank {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}

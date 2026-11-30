@@ -42,8 +42,14 @@ test.describe("hero", { tag: "@mobile" }, () => {
     page,
   }) => {
     await page.goto("/");
+    // Of the chips only the live one comes along: it opens the workbench.
+    const chips = page.locator(".space-start .chips > li");
+    for (const li of await chips.all()) {
+      if (await li.evaluate((el) => el.classList.contains("chips-live")))
+        await expect(li).toBeVisible();
+      else await expect(li).toBeHidden();
+    }
     for (const selector of [
-      ".space-start .chips",
       ".space-start .actions",
       ".space-start .icons",
       '[data-win="monitor"]',
