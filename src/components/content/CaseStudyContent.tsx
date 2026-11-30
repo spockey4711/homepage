@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { ProjectShot } from "@/components/desktop/ProjectShot";
+import { PadKeymap } from "@/components/micropad/PadKeymap";
 import { featuredProjects, type FeaturedProject } from "@/content/projects";
 import type { CaseStudy } from "@/lib/content/mdx";
 import { IMAGE_SIZES } from "@/shells/config";
@@ -10,11 +11,17 @@ import { IMAGE_SIZES } from "@/shells/config";
 import { mdxComponents } from "./mdx-components";
 import { Text } from "./Text";
 
+/** What a case study's MDX may use besides Markdown, e.g. `<Belegung />`. */
+const caseStudyComponents: MDXComponents = {
+  ...mdxComponents,
+  Belegung: PadKeymap,
+};
+
 /** Section headings one level below the case study title. */
 function headings(level: 2 | 3): MDXComponents {
-  if (level === 2) return mdxComponents;
+  if (level === 2) return caseStudyComponents;
   return {
-    ...mdxComponents,
+    ...caseStudyComponents,
     h2: ({ children }: { children?: ReactNode }) => <h3>{children}</h3>,
     h3: ({ children }: { children?: ReactNode }) => <h4>{children}</h4>,
   };

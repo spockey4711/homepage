@@ -93,7 +93,6 @@ export type AppId =
   | "tageszeit"
   | "benutzer"
   | "werkbank"
-  | "belegung"
   | "bedienung";
 
 export interface OsShell {

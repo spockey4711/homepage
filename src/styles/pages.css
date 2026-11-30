@@ -61,9 +61,12 @@
   flex-wrap: wrap;
   gap: var(--sp-4);
 }
+/* Text keeps a reading measure; a .cs-wide block (an illustration) takes the column. */
 .cs-body {
   display: grid;
   gap: var(--sp-4);
+}
+.cs-body > :not(.cs-wide) {
   max-width: 64ch;
 }
 .cs-body h2,
