@@ -1,0 +1,43 @@
+// Facts around the blog (docs/adr/0008). The texts live in content/blog/*.mdx.
+
+import type { StaticImageData } from "next/image";
+
+import type { ClayColor } from "@/config/navigation";
+
+import fuelivoDesktop from "../../assets/live/fuelivo.de-desktop.png";
+import micropadHero from "../../assets/projects/micro-pad/case-render-hero.png";
+
+/** Clay colours a post may carry (dot, list markers, share image). */
+export const POST_COLORS = [
+  "coral",
+  "yellow",
+  "mint",
+  "blue",
+  "rose",
+  "sand",
+  "lilac",
+] as const satisfies readonly ClayColor[];
+
+/** Colour of the blog itself: desktop icon, index window, share image. */
+export const BLOG_COLOR: ClayColor = "mint";
+
+/**
+ * Pictures a post can show, by name: `![Alt](micro-pad-render "Unterschrift")`.
+ * Statically imported from assets/ (docs/adr/0003), so next/image knows their size.
+ * A post naming a picture that is not here fails the build.
+ */
+export const blogImages = {
+  "fuelivo-desktop": fuelivoDesktop,
+  "micro-pad-render": micropadHero,
+} as const satisfies Record<string, StaticImageData>;
+
+export type BlogImageName = keyof typeof blogImages;
+
+export function blogImage(name: string): StaticImageData | null {
+  return Object.hasOwn(blogImages, name)
+    ? blogImages[name as BlogImageName]
+    : null;
+}
+
+/** Words a reader gets through per minute, for the reading time. */
+export const WORDS_PER_MINUTE = 200;
