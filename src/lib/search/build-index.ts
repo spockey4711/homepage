@@ -157,6 +157,8 @@ export function buildWohinIndex(): WohinEntry[] {
       ],
       color: "mint",
       glyph: "bedienung",
+      // A setting, not a destination: beside the legal links, so the panel still fits.
+      quiet: true,
       action: { type: "app", app: "bedienung" },
     },
   ];

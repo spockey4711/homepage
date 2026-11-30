@@ -307,8 +307,9 @@ export function MobileNav({ index, finderCount }: MobileNavProps) {
   const of = (kind: WohinEntry["kind"]) => index.filter((e) => e.kind === kind);
   const sections = of("section");
   const projects = of("project");
-  const programs = of("program");
+  const programs = of("program").filter((e) => !e.quiet);
   const legal = of("legal");
+  const quiet = index.filter((e) => e.quiet);
 
   function row(
     entry: WohinEntry,
@@ -489,15 +490,28 @@ export function MobileNav({ index, finderCount }: MobileNavProps) {
                 <ul aria-labelledby="w-programme">
                   {programs.map((p) => row(p))}
                 </ul>
-                <ul className="w-legal" aria-label="Rechtliches">
-                  {legal.map((l) => (
-                    <li key={l.id}>
-                      <a href={hrefOf(l)} onClick={(e) => go(l, e)}>
-                        {l.label}
-                      </a>
-                    </li>
+                <div className="w-foot">
+                  <ul className="w-legal" aria-label="Rechtliches">
+                    {legal.map((l) => (
+                      <li key={l.id}>
+                        <a href={hrefOf(l)} onClick={(e) => go(l, e)}>
+                          {l.label}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                  {/* Settings ride along at the end of the row, set apart. */}
+                  {quiet.map((q) => (
+                    <button
+                      key={q.id}
+                      type="button"
+                      className="w-quiet"
+                      onClick={(e) => go(q, e)}
+                    >
+                      {q.label}
+                    </button>
                   ))}
-                </ul>
+                </div>
               </>
             )}
           </div>

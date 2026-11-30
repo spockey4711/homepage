@@ -50,6 +50,14 @@ async function openPanel(page: Page): Promise<Locator> {
   return pill;
 }
 
+/** Closes it with its own button: WebKit does not focus a tapped radio, so no Escape. */
+async function closePanel(page: Page) {
+  await panel(page)
+    .getByRole("button", { name: "Bedienungshilfen schließen" })
+    .click();
+  await expect(panel(page)).toHaveCount(0);
+}
+
 /** Resolves once every transition and finite animation has ended. */
 async function transitionsDone(page: Page) {
   await page.evaluate(() =>
@@ -236,8 +244,7 @@ test.describe("Bedienungshilfen", { tag: "@mobile" }, () => {
     await expect(page.locator("#a11y-deuteranopia feColorMatrix")).toHaveCount(
       1,
     );
-    await page.keyboard.press("Escape");
-    await expect(panel(page)).toHaveCount(0);
+    await closePanel(page);
 
     // The filter sits on the root element: fixed chrome stays fixed while scrolling.
     const chrome = page.locator(isDesktop() ? ".menubar" : ".pill-nav").first();
@@ -257,7 +264,7 @@ test.describe("Bedienungshilfen", { tag: "@mobile" }, () => {
     await openPanel(page);
     await toggle(page, "Größere Schrift").click();
     await filter(page, /^Graustufen/).check();
-    await page.keyboard.press("Escape");
+    await closePanel(page);
 
     // A client-side navigation keeps the settings: the root layout stays.
     await page.locator('#arbeit a[href^="/projekte/"]').first().click();
