@@ -68,16 +68,25 @@ export function startBoot(
 
     // The tap that skips must not reach the page: WebKit fires its click only after the
     // screen has faded, onto whatever lies beneath, so that one click is swallowed.
+    // Only that tap's click: a swipe or a dropped tap brings none, and the next
+    // pointerdown starts a new gesture whose click must count.
     const swallow = (e: Event) => {
       e.preventDefault();
       e.stopPropagation();
+      stopSwallowing();
+    };
+    const stopSwallowing = () => {
+      removeEventListener("click", swallow, true);
+      removeEventListener("pointerdown", stopSwallowing, true);
     };
     const skip = (e: Event) => {
       if (root.dataset.boot !== "on") return;
       root.dataset.boot = "done";
       if (e.type !== "pointerdown") return;
-      addEventListener("click", swallow, { capture: true, once: true });
-      setTimeout(() => removeEventListener("click", swallow, true), 600);
+      addEventListener("click", swallow, true);
+      // Added while this pointerdown is dispatched, so it first runs on the next one.
+      addEventListener("pointerdown", stopSwallowing, true);
+      setTimeout(stopSwallowing, 600);
     };
     const finish = () => {
       delete root.dataset.boot;

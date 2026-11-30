@@ -6,6 +6,7 @@ import { A11yFilters } from "@/components/os/A11yFilters";
 import { Analytics } from "@/components/os/Analytics";
 import { Apps } from "@/components/os/Apps";
 import { BootScreen } from "@/components/os/BootScreen";
+import { CatKeeper } from "@/components/os/Cat";
 import { Footer } from "@/components/os/Footer";
 import { OsProvider } from "@/components/os/os-context";
 import { SkipLink } from "@/components/os/SkipLink";
@@ -117,6 +118,8 @@ export default function RootLayout({
               {modal}
               {/* The workbench's commit notes are cached on the server (docs/adr/0006). */}
               <Apps werkbankNotes={<WerkbankNotes />} />
+              {/* After the apps, see CatKeeper. */}
+              <CatKeeper />
             </div>
             <Footer />
           </OsProvider>
