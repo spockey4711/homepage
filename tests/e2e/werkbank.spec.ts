@@ -72,6 +72,26 @@ test.describe("Werkbank", { tag: "@mobile" }, () => {
           return Math.round(box.y + box.height);
         })
         .toBe(page.viewportSize()!.height);
+      // Glass budget (docs/MOBIL-FEINPLANUNG.md, section 8): at most 3 blurred elements.
+      const blurred = await page.evaluate(
+        () =>
+          Array.from(document.querySelectorAll("*")).filter((el) => {
+            const s = getComputedStyle(el);
+            const bf =
+              s.backdropFilter ||
+              s.getPropertyValue("-webkit-backdrop-filter") ||
+              "none";
+            const r = el.getBoundingClientRect();
+            return (
+              bf !== "none" &&
+              s.visibility !== "hidden" &&
+              r.width > 0 &&
+              r.bottom > 0 &&
+              r.top < innerHeight
+            );
+          }).length,
+      );
+      expect(blurred).toBeLessThanOrEqual(3);
       await page.goBack();
       await expect(page).toHaveURL(/\/\?zeit=12:00$/);
     }
@@ -118,7 +138,8 @@ test.describe("Werkbank contrast", () => {
             .filter(
               (a) => a.effect?.getComputedTiming().iterations !== Infinity,
             )
-            .map((a) => a.finished),
+            // A cancelled animation rejects; it is done all the same.
+            .map((a) => a.finished.catch(() => undefined)),
         ),
       );
       const result = await new AxeBuilder({ page })

@@ -513,20 +513,9 @@
     min-height: 36px;
     padding: 6px var(--sp-3) 6px 12px;
     border: 1px solid var(--glass-edge);
-    background: var(--glass);
-    -webkit-backdrop-filter: blur(16px) saturate(1.5);
-    backdrop-filter: blur(16px) saturate(1.5);
+    /* Dense glass without a backdrop blur: the hero already spends the glass budget. */
+    background: var(--glass-card);
     touch-action: manipulation;
-  }
-  /* 44 px hit area, like the clock chip. */
-  .chips-live {
-    position: relative;
-  }
-  .chips-live::after {
-    content: "";
-    position: absolute;
-    inset: -4px 0;
-    pointer-events: none;
   }
   .fwin-werkbank.fwin-sheet .fwin-body {
     padding-bottom: var(--sp-4);
@@ -566,11 +555,5 @@
   ol.wb-paper {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--sp-3);
-  }
-}
-@media (prefers-reduced-transparency: reduce) {
-  .chip-werkbank {
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
   }
 }
