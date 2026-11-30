@@ -100,3 +100,27 @@ Strava-Env, startet es auf 127.0.0.1:3315 mit Dummy-Keys und einem Beispiel-Cach
 temporären `DATA_DIR` und prüft, dass schon der erste Aufruf die Zahlen des Caches zeigt und
 keine Demo-Daten, dass weder Namen noch Herzfrequenz oder Relative Effort im HTML stehen, und
 ohne Keys die markierten Demo-Daten. Gegen den Stand vor dieser Entscheidung schlägt er fehl.
+
+## Nachtrag: Commits der Werkbank (2026-11-30)
+
+Die Werkbank (Live-Chip "baut gerade: ...", `src/content/werkbank.ts`) zeigt die letzten
+öffentlichen Commits des aktuellen Projekts. Anders als die Trainingsdaten sind sie kein
+Laufzeit-Loch, sondern Teil der statischen Hülle:
+
+- `readCommits()` (`src/lib/werkbank/read-commits.ts`) ist eine `"use cache"`-Funktion. Der
+  Build holt die Commits (der Docker-Build hat Netz, braucht keine Secrets), danach erneuert
+  der Server sie im Hintergrund: `cacheLife("hours")` nach einer guten Antwort,
+  fünf Minuten nach einem Fehler, `"max"` ohne Repo. Kein `<Suspense>` nötig,
+  kein Request wartet je auf GitHub, und keine IP eines Besuchers geht an GitHub.
+- Das Layout reicht die gerenderten Zettel als Slot an `Apps` (`werkbankNotes`); das
+  Fenster ist eine Client-Komponente, die Zettel bleiben Server-HTML.
+- Fehler (offline, Timeout nach 4 s, Rate Limit 403/429, leere oder kaputte Antwort) werden
+  zu `unavailable`: ein Zettel "GitHub gerade nicht erreichbar" mit Link aufs Repo. Ohne
+  öffentliches Repo liegt ein Zettel mit Yanniks Satz da. Ohne Token: höchstens zwölf Anfragen
+  pro Stunde, auch während GitHub ausfällt, weit unter dem Limit von 60 pro Stunde und IP.
+- Folge: Weil das Layout auf jeder Seite die Werkbank trägt, revalidiert die Hülle jeder Seite
+  höchstens im Takt dieses Caches (mit Repo stündlich, sonst 30 Tage). Eine Neuberechnung
+  kostet einen Render im Hintergrund, für die Homepage unerheblich.
+- Verworfen: Commits im Browser von der GitHub-API laden (IP der Besucher, Rate Limit pro
+  Besucher, Platzhalter bis nach der Hydration) und ein `<Suspense>`-Loch mit `connection()`
+  (jeder Seitenaufruf würde auf GitHub warten oder einen eigenen Cache brauchen).
