@@ -36,6 +36,7 @@ import {
 } from "@/lib/time/phase-mode";
 import { useShellCapabilities } from "@/shells/active-shell";
 
+import { trackFocusOrigin } from "./focus-origin";
 import { currentLayer, isLayerLeft, pushLayer } from "./use-history-layer";
 
 /* ------------------------------------------------------------------ window manager */
@@ -280,6 +281,8 @@ export function OsProvider({ children }: { children: ReactNode }) {
   }, [now, override, mode, zeitLocked]);
 
   /* shell */
+  // Windows and dialogs return focus to where it came from (focus-origin.ts).
+  useEffect(() => trackFocusOrigin(), []);
   const [catOn, setCatOn] = useState("welcome");
   const catFromRef = useRef<DOMRect | null>(null);
   const moveCat = useCallback((to: string, from: DOMRect | null) => {

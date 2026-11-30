@@ -138,6 +138,53 @@ test.describe("sheets", { tag: "@mobile" }, () => {
     await expect(page).toHaveURL(/\/\?zeit=12:00$/);
   });
 
+  test("focus returns to the pill even when the opening commit forces a layout", async ({
+    page,
+  }) => {
+    // Anything that measures while React inserts the sheet (a layout effect calling
+    // getBoundingClientRect, say) makes Chrome apply the rule that hides the focused
+    // pill and blur it before the sheet notes where focus came from.
+    await page.addInitScript(() => {
+      const measure = (node: Node) => {
+        if (
+          node instanceof Element &&
+          (node.matches(".fwin-sheet") || node.querySelector(".fwin-sheet"))
+        )
+          document.body.getBoundingClientRect();
+      };
+      const insertBefore = Node.prototype.insertBefore;
+      Node.prototype.insertBefore = function <T extends Node>(
+        this: Node,
+        node: T,
+        child: Node | null,
+      ): T {
+        const done = insertBefore.call(this, node, child) as T;
+        measure(node);
+        return done;
+      };
+      const appendChild = Node.prototype.appendChild;
+      Node.prototype.appendChild = function <T extends Node>(
+        this: Node,
+        node: T,
+      ): T {
+        const done = appendChild.call(this, node) as T;
+        measure(node);
+        return done;
+      };
+    });
+    await page.goto("/?zeit=12:00");
+    const pill = page.getByRole("button", { name: /^ywOS, Wohin\?/ });
+    await pill.tap();
+    await page
+      .getByRole("dialog", { name: "Wohin?" })
+      .getByRole("button", { name: "Über ywOS" })
+      .tap();
+    await expect(systemSheet(page)).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(systemSheet(page)).toHaveCount(0);
+    await expect(pill).toBeFocused();
+  });
+
   test("an old site from the trash replaces the sheet, Back leads home", async ({
     page,
   }) => {

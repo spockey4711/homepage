@@ -235,9 +235,8 @@ export function Cat() {
  * place. Lives outside every window and, after such a change, seats the cat on the first
  * fitting place if no cat is visible anymore.
  *
- * A passive effect, rendered after the apps: measuring forces a layout, and a layout in
- * the commit that opens a sheet would move focus off the opener it hides (the pill)
- * before the sheet has noted where to return focus to.
+ * A passive effect, rendered after the apps: measuring forces a layout, which has no
+ * reason to hold up the commit that opens a window.
  */
 export function CatKeeper() {
   const { catOn, moveCat, openApps } = useShell();
