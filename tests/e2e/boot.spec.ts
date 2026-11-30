@@ -193,6 +193,31 @@ test.describe("loading screen", { tag: "@mobile" }, () => {
     await expect(pill).toHaveAttribute("aria-expanded", "true");
   });
 
+  test("a skip without a click does not swallow the next tap", async ({
+    page,
+  }) => {
+    onShell("mobile");
+    // A swipe, or a tap WebKit drops because the screen fades under the finger, skips
+    // the screen with a pointerdown but brings no click. The next tap is a new gesture
+    // and must count, however quickly it follows.
+    await probeBoot(page, { holdFade: true });
+    await page.goto("/?boot=1", { waitUntil: "commit" });
+    await expect(page.locator(".boot-screen")).toBeVisible();
+    await page.waitForLoadState();
+    await page.evaluate(() =>
+      document.body.dispatchEvent(
+        new PointerEvent("pointerdown", {
+          bubbles: true,
+          pointerType: "touch",
+        }),
+      ),
+    );
+    await expect(page.locator("html")).not.toHaveAttribute("data-boot");
+    const pill = page.locator('[data-shell="mobile"] .pill');
+    await pill.tap();
+    await expect(pill).toHaveAttribute("aria-expanded", "true");
+  });
+
   test("does not show on reload, deep links or coming from the site", async ({
     page,
     baseURL,
