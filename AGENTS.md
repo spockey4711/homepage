@@ -19,7 +19,8 @@ App Router, TypeScript strict, plain CSS with custom properties, pnpm. Design so
   become work items there; move an item to In Progress when you start, note the PR in it,
   and set it to Done once merged.
 - **Branch per task**, never commit to `main` directly. Push the branch and open a PR to
-  `main`; Yannik merges, and every merge deploys (docs/DEPLOY.md).
+  `main`; Yannik merges. Every merge deploys to beta.yannikwuenker.de, production
+  follows once Yannik approves the release (docs/DEPLOY.md, section 13).
 - **Yannik writes all prose.** Never write or "improve" visible copy in `content/`; keep
   `[...]` placeholders. Facts go into `src/content/*.ts`.
 - **No en or em dashes, no emoji** in anything visible. `tests/unit/content.test.ts` enforces it.

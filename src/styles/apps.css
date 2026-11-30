@@ -906,15 +906,13 @@
     padding-bottom: var(--sp-3);
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .login::backdrop,
-  .login-in {
-    transition: none;
-  }
-  .login-in {
-    scale: none;
-  }
-  .login-role:hover .login-ava {
-    transform: none;
-  }
+:where([data-motion="reduce"]) .login::backdrop,
+:where([data-motion="reduce"]) .login-in {
+  transition: none;
+}
+:where([data-motion="reduce"]) .login-in {
+  scale: none;
+}
+:where([data-motion="reduce"]) .login-role:hover .login-ava {
+  transform: none;
 }

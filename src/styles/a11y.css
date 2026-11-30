@@ -1,0 +1,203 @@
+/* Bedienungshilfen (docs/adr/0008): the visitor's display settings as attributes on
+ * <html>, set by src/lib/a11y/settings.ts. Loaded last, so they win over phase and shell.
+ * Reduced motion and reduced transparency live where the effects are (base.css and the
+ * shells); this file holds contrast, text size, colour filters and the panel itself. */
+
+/* ---------------------------------------------------------------- Kontrast erhöhen
+ * Secondary text moves towards the main ink, lines and glass edges become visible
+ * borders; the glass is opaque (base.css, "Glas ohne Blur"). Per phase, because the
+ * night phase swaps light and dark. */
+:root[data-contrast="more"]:not([data-phase="night"]) {
+  --ink: oklch(16% 0.025 275);
+  --ink-2: oklch(27% 0.025 275);
+  --line: oklch(30% 0.03 275 / 0.38);
+  --glass-edge: oklch(30% 0.03 275 / 0.55);
+  --glass-hi: oklch(100% 0 0 / 0);
+  --link: oklch(40% 0.15 38);
+  --ph-ink: oklch(32% 0.08 70);
+  --ph-edge: oklch(48% 0.12 80);
+  --bar-track: oklch(30% 0.03 275 / 0.22);
+}
+:root[data-contrast="more"][data-phase="night"] {
+  --ink: oklch(99% 0.005 270);
+  --ink-2: oklch(91% 0.015 270);
+  --line: oklch(100% 0 0 / 0.34);
+  --glass-edge: oklch(100% 0 0 / 0.5);
+  --glass-hi: oklch(100% 0 0 / 0);
+  --link: oklch(88% 0.1 62);
+  --ph-ink: oklch(96% 0.06 90);
+  --ph-edge: oklch(86% 0.11 85);
+  --bar-track: oklch(100% 0 0 / 0.24);
+}
+
+/* ---------------------------------------------------------------- Größere Schrift
+ * Type is set in rem throughout, spacing in px: the text grows, the layout keeps its
+ * proportions. */
+:root[data-text="large"] {
+  font-size: 112.5%;
+}
+
+/* ---------------------------------------------------------------- Farbfilter
+ * On the root element a filter creates no containing block, so fixed elements (menu
+ * bar, dock, pill, sheets) stay where they are. The SVG filters are in A11yFilters. */
+:root[data-filter="protanopia"] {
+  filter: url(#a11y-protanopia);
+}
+:root[data-filter="deuteranopia"] {
+  filter: url(#a11y-deuteranopia);
+}
+:root[data-filter="tritanopia"] {
+  filter: url(#a11y-tritanopia);
+}
+:root[data-filter="grayscale"] {
+  filter: grayscale(1);
+}
+.a11y-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* ---------------------------------------------------------------- Das Fenster */
+.fwin-a11y .a11y {
+  padding: var(--sp-2) var(--sp-5) var(--sp-5);
+}
+.a11y-filters {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.a11y-group {
+  display: block;
+  padding: var(--sp-4) var(--sp-1) var(--sp-2);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+.a11y-filters .a11y-group {
+  /* A legend sits on the fieldset's border otherwise; there is none. */
+  float: left;
+  width: 100%;
+}
+.a11y-filters .a11y-list {
+  clear: both;
+}
+.a11y-list {
+  border-radius: var(--r-m);
+  background: var(--card);
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+.a11y-list li + li {
+  border-top: 1px solid var(--line);
+}
+.a11y-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  min-height: 48px;
+  padding: var(--sp-2) var(--sp-3) var(--sp-2) var(--sp-4);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+@media (hover: hover) {
+  .a11y-row:hover {
+    background: color-mix(in oklab, var(--ink) 5%, transparent);
+  }
+}
+.a11y-hint {
+  margin-left: var(--sp-2);
+  font-weight: 400;
+  color: var(--ink-2);
+}
+.a11y-foot {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: var(--sp-5);
+}
+
+/* A switch: a native checkbox with role="switch", drawn as track and knob. The knob's
+ * side and the filled track both say "on", not the colour alone. */
+.switch {
+  flex: none;
+  position: relative;
+  width: 44px;
+  height: 26px;
+  margin: 0;
+  border-radius: 13px;
+  appearance: none;
+  background: color-mix(in oklab, var(--ink) 10%, transparent);
+  box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--ink) 55%, transparent);
+  cursor: pointer;
+  transition: background-color 160ms var(--ease-out);
+}
+.switch::before {
+  content: "";
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: color-mix(in oklab, var(--ink) 70%, transparent);
+  transition:
+    translate 200ms var(--ease-out),
+    background-color 160ms var(--ease-out);
+}
+.switch:checked {
+  background: var(--ink);
+  box-shadow: none;
+}
+.switch:checked::before {
+  translate: 18px 0;
+  background: var(--glass-solid);
+}
+
+/* A radio: a ring, filled with a dot when chosen. */
+.a11y-radio input {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  border-radius: 50%;
+  appearance: none;
+  box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--ink) 55%, transparent);
+  cursor: pointer;
+}
+.a11y-radio input::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--glass-solid);
+  scale: 0;
+  transition: scale 160ms var(--ease-out);
+}
+.a11y-radio input:checked {
+  background: var(--ink);
+  box-shadow: none;
+}
+.a11y-radio input:checked::before {
+  scale: 1;
+}
+.switch:focus-visible,
+.a11y-radio input:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px var(--focus-halo);
+}
+:where([data-motion="reduce"]) .switch,
+:where([data-motion="reduce"]) .switch::before,
+:where([data-motion="reduce"]) .a11y-radio input::before {
+  transition: none;
+}

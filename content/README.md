@@ -11,6 +11,30 @@ Klammern weg, fertig.
 | `seiten/kontakt.mdx` | Kontaktfenster, Satz unter den Links |
 | `seiten/hallo.mdx` | `/hallo` (Visitenkarte fürs Handy), Satz unter dem Namen |
 | `projekte/<slug>.mdx` | Case Study unter `/projekte/<slug>`; `teaser` im Frontmatter steht im Arbeitsfenster |
+| `seiten/blog.mdx` | Blog-Übersicht, Satz über der Liste |
+| `blog/<slug>.mdx` | Ein Text unter `/blog/<slug>` (Dateiname = Adresse), in der Liste, im Feed |
+
+## Blog
+
+Neuer Text: Datei `blog/<slug>.mdx` anlegen, Kleinbuchstaben und Bindestriche im Namen.
+
+```yaml
+---
+titel: Der Titel
+beschreibung: Vorspann, 1-2 Sätze. Steht unter dem Titel, in der Liste und in Suchmaschinen.
+datum: 2026-12-01
+aktualisiert: 2026-12-03   # optional, nur bei echten Änderungen
+farbe: coral               # coral, yellow, mint, blue, rose, sand, lilac
+entwurf: true              # optional: erreichbar, aber nirgends gelistet
+---
+```
+
+Im Text geht normales Markdown: `## Zwischenüberschrift`, Listen, `> Zitat`, `*kursiv*`,
+`**fett**`, Tabellen, Code mit drei Backticks und Sprache (z.B. ` ```ts `), Fußnoten mit
+`[^1]` im Text und `[^1]: Die Notiz.` am Ende (erscheinen als Randnotiz), `---` als Trenner.
+Bilder: `![Beschreibung für Screenreader](name "Bildunterschrift")`, `name` aus
+`src/content/blog.ts` (dort neue Bilder aus `assets/` eintragen). Alle Elemente zeigt
+`blog/typografie.mdx` (Entwurf, unter `/blog/typografie`).
 
 Fakten (Stack, Jahre, Links, Bilder) stehen nicht hier, sondern in `src/content/projects.ts`
 und `src/content/profile.ts`. Schreibbögen mit Fragen und belegten Fakten liegen außerhalb des Repos.

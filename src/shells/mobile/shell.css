@@ -5,6 +5,12 @@
  * are full screens, trash and system info bottom sheets.
  */
 @media (width < 1024px), (height < 600px) {
+  /* Kölner Schatten: cards sit close together in a narrow column, so the sun only leans
+     their shadows a little. */
+  :root {
+    --sun-k: 0.4;
+  }
+
   .shell-desktop {
     display: none;
   }
@@ -163,10 +169,8 @@
   .here:active {
     scale: 0.97;
   }
-  @media (prefers-reduced-motion: reduce) {
-    .here:active {
-      scale: none;
-    }
+  :where([data-motion="reduce"]) .here:active {
+    scale: none;
   }
   /* Fixed box, so "--:--" before hydration and the real time take the same room. */
   .here-time {
@@ -275,10 +279,7 @@
     background: var(--glass-card);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
-    box-shadow:
-      inset 0 1px 0 var(--glass-hi),
-      0 2px 6px -2px var(--shadow-c),
-      0 24px 48px -28px var(--shadow-c);
+    box-shadow: var(--card-shadow);
   }
   .space:not(.space-start) .grip {
     opacity: 0;
@@ -385,9 +386,7 @@
     }
     .space:not(.space-start) :is(.win-proj, .win-finder, .win-about) {
       border-top-color: transparent;
-      box-shadow:
-        0 2px 6px -2px var(--shadow-c),
-        0 24px 48px -28px var(--shadow-c);
+      box-shadow: var(--card-shadow-flat);
     }
     :is(.win-proj, .win-finder, .win-about)::after {
       content: "";
@@ -943,10 +942,7 @@
     border: 1px solid var(--glass-edge);
     border-radius: var(--r-l);
     background: var(--glass-card);
-    box-shadow:
-      inset 0 1px 0 var(--glass-hi),
-      0 2px 6px -2px var(--shadow-c),
-      0 24px 48px -28px var(--shadow-c);
+    box-shadow: var(--card-shadow);
   }
   .contact li {
     grid-template-columns: 6.5em minmax(0, 1fr);
@@ -1069,11 +1065,9 @@
       opacity: 0;
     }
   }
-  @media (prefers-reduced-motion: reduce) {
-    .fwin-sheet[data-opening],
-    .fwin-scrim {
-      animation: fade-in 120ms linear;
-    }
+  :where([data-motion="reduce"]) .fwin-sheet[data-opening],
+  :where([data-motion="reduce"]) .fwin-scrim {
+    animation: fade-in 120ms linear;
   }
   /* "Tageszeit": the clock popover's content in a sheet. */
   .fwin-tageszeit .tz-body {
@@ -1394,11 +1388,9 @@
       translate: 0 32px;
     }
   }
-  @media (prefers-reduced-motion: reduce) {
-    .fwin-case[data-opening],
-    :root[data-cs-from] .fwin-case[data-opening] {
-      animation: fade-in 120ms linear;
-    }
+  :where([data-motion="reduce"]) .fwin-case[data-opening],
+  :where([data-motion="reduce"]):root[data-cs-from] .fwin-case[data-opening] {
+    animation: fade-in 120ms linear;
   }
   @keyframes fade-in {
     from {
@@ -1748,14 +1740,28 @@
     border-width: 2px 2px 0 0;
     rotate: 45deg;
   }
-  .w-legal {
+  .w-foot {
     display: flex;
+    flex-wrap: wrap;
+    align-items: center;
     gap: var(--sp-2);
     padding: var(--sp-2) var(--sp-2) 0;
     margin-top: var(--sp-2);
     border-top: 1px solid var(--line);
   }
-  .w-legal a {
+  .w-legal {
+    display: flex;
+    gap: var(--sp-2);
+  }
+  /* "Bedienungshilfen": a setting, not a place; quiet at the end of the row. */
+  .w-quiet {
+    margin-left: auto;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+  .w-legal a,
+  .w-quiet {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
@@ -1832,14 +1838,12 @@
     -webkit-appearance: none;
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .wohin-panel,
-    .wohin.is-shown .wohin-panel {
-      transform: none;
-      transition: opacity 120ms linear;
-    }
-    .pill-label {
-      animation: none;
-    }
+  :where([data-motion="reduce"]) .wohin-panel,
+  :where([data-motion="reduce"]) .wohin.is-shown .wohin-panel {
+    transform: none;
+    transition: opacity 120ms linear;
+  }
+  :where([data-motion="reduce"]) .pill-label {
+    animation: none;
   }
 }

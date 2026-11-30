@@ -18,7 +18,9 @@ Live auf **[yannikwuenker.de](https://yannikwuenker.de)**.
   dem laufenden System und sind trotzdem eigene, serverseitig gerenderte Seiten.
 - **Tageszeit nach Köln:** Farben und Licht folgen den echten Sonnenzeiten in Köln (Morgen,
   Tag, Abend, Nacht). Über die Uhr lässt sich der Tag vorspulen oder Hell und Dunkel
-  erzwingen, ohne dass etwas gespeichert wird.
+  erzwingen, ohne dass etwas gespeichert wird. Die Fenster werfen den Schatten der Kölner
+  Sonne: Azimut und Höhe kommen aus derselben Rechnung wie die Sonnenzeiten, morgens fällt
+  der Schatten nach Westen, abends warm nach Osten, nachts weich und bläulich.
 - **Systemmonitor mit echten Trainingsdaten:** Die Trainingslast der letzten 7 Tage kommt aus
   Strava, aktualisiert per Webhook. Gezeigt werden nur zusammengefasste Werte: Sportart,
   Dauer, Distanz, grobe Tageszeit.
@@ -47,6 +49,8 @@ Die wichtigsten Entscheidungen stehen als ADR in [`docs/adr/`](docs/adr/):
 | [0005](docs/adr/0005-mobil-oberflaeche.md)                    | Die mobile Oberfläche                                        |
 | [0006](docs/adr/0006-trainingsdaten-zur-laufzeit.md)          | Statische Hülle, Trainingsdaten pro Aufruf                   |
 | [0007](docs/adr/0007-benutzer-wechseln.md)                    | Benutzer wechseln: Rollen in der URL, pro Rolle vorgerendert |
+| [0008](docs/adr/0008-bedienungshilfen.md)                     | Bedienungshilfen: Anzeige-Einstellungen für diesen Besuch    |
+| [0009](docs/adr/0009-blog.md)                                 | Blog: Fenster und eigene Seiten, Randnotizen, Feed           |
 
 ## Lokal starten
 

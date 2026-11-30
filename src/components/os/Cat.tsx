@@ -2,6 +2,7 @@
 
 import { useLayoutEffect, useRef, useState } from "react";
 
+import { reducedMotion } from "@/lib/a11y/settings";
 import {
   pickPerch,
   settlePerch,
@@ -100,10 +101,6 @@ function perchCandidates(): PerchCandidate[] {
     });
   }
   return candidates;
-}
-
-function reducedMotion() {
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
 /**

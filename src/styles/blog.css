@@ -1,0 +1,819 @@
+/* Blog (docs/adr/0009): the list and the posts, in the window over the desktop and on
+ * their own pages. One reading surface for both: a text column of about 65 characters
+ * in Instrument Sans, titles in Bricolage Grotesque, side notes in a margin column
+ * once the window is wide enough (container query), otherwise right under their
+ * paragraph. Colours come from the day phase; the post's clay colour (--dot) marks
+ * bullets, quotes and notes.
+ */
+
+:root {
+  --font-mono:
+    ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono",
+    monospace;
+  /* Code on the reading surface: a faint ink wash, tokens dark by day, light at night.
+     Each token keeps AA contrast on the wash in every phase. */
+  --code-bg: oklch(30% 0.03 275 / 0.055);
+  --code-kw: oklch(47% 0.17 305);
+  --code-str: oklch(46% 0.12 150);
+  --code-num: oklch(50% 0.15 42);
+  --code-fn: oklch(47% 0.14 258);
+  --code-attr: oklch(47% 0.1 205);
+  --code-com: oklch(46% 0.02 275);
+}
+:root[data-phase="night"] {
+  --code-bg: oklch(100% 0 0 / 0.06);
+  --code-kw: oklch(82% 0.11 305);
+  --code-str: oklch(84% 0.12 150);
+  --code-num: oklch(84% 0.11 60);
+  --code-fn: oklch(83% 0.09 250);
+  --code-attr: oklch(84% 0.08 200);
+  --code-com: oklch(76% 0.02 270);
+}
+
+/* ---------------------------------------------------------------- Rahmen */
+.fwin-blog {
+  background: var(--glass-strong);
+}
+/* The reading width follows the window, not the screen. */
+.blog-scroll,
+.blog-win .win-body {
+  container: blog / inline-size;
+}
+.blog-win {
+  max-width: 1000px;
+  margin: 0 auto;
+  background: var(--glass-strong);
+}
+.blog-win:not(.blog-win-post) {
+  max-width: 840px;
+}
+.blog-win .win-body {
+  padding: 0;
+}
+.blog-page {
+  min-height: 100svh;
+}
+
+/* ---------------------------------------------------------------- Text */
+.post {
+  --text-w: 38rem;
+  --note-w: 13.5rem;
+  --note-gap: 2.75rem;
+  --col: var(--text-w);
+  padding: clamp(var(--sp-8), 6cqi, var(--sp-16)) clamp(var(--sp-5), 5cqi, 56px)
+    var(--sp-12);
+}
+.post > * {
+  width: min(100%, var(--col));
+  margin-inline: auto;
+}
+
+.post-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  margin-bottom: clamp(var(--sp-8), 5cqi, var(--sp-12));
+}
+.post-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(2.25rem, 1rem + 4.4cqi, 4.25rem);
+  line-height: 1;
+  letter-spacing: -0.035em;
+  font-stretch: 88%;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+.post-title .ph {
+  font-size: max(0.45em, 1.125rem);
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+.post-kicker,
+.blog-item-kicker {
+  order: -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-1) var(--sp-3);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+.post-kicker::before {
+  --c: var(--dot, var(--clay-mint));
+  content: "";
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow:
+    inset 1px 1px 2px color-mix(in oklab, var(--c) 40%, var(--clay-hi)),
+    inset -2px -2px 2px color-mix(in oklab, var(--c) 70%, var(--clay-lo));
+}
+.post-sep {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.7;
+}
+.post-draft {
+  padding: 0 var(--sp-2);
+  border: 1.5px dashed var(--ph-edge);
+  border-radius: 99px;
+  background: var(--ph-bg);
+  color: var(--ph-ink);
+  font-size: 0.75rem;
+  line-height: 1.6;
+}
+.post-dek {
+  max-width: var(--text-w);
+  font-size: 1.25rem;
+  line-height: 1.45;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+.post-dek.ph {
+  font-size: 0.9375rem;
+}
+
+/* The running text. Rhythm from the grid's row gap; headings take more room above. */
+.post-prose {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 1.15em;
+  font-size: 1.125rem;
+  line-height: 1.65;
+  hyphens: auto;
+  text-wrap: pretty;
+  overflow-wrap: break-word;
+  font-synthesis: none;
+}
+.post-prose > * {
+  grid-column: 1;
+  min-width: 0;
+}
+.post-prose :is(h2, h3, h4, h5) {
+  margin-bottom: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  hyphens: manual;
+  text-wrap: balance;
+}
+.post-prose :is(h2, h4) {
+  margin-top: 0.9em;
+  font-size: 1.5em;
+  line-height: 1.12;
+  letter-spacing: -0.022em;
+  font-stretch: 92%;
+}
+.post-prose :is(h3, h5) {
+  margin-top: 0.5em;
+  font-size: 1.1875em;
+  line-height: 1.25;
+  letter-spacing: -0.012em;
+}
+/* A heading pulls the text after it closer. */
+.post-prose :is(h2, h3, h4, h5) + *,
+.post-prose .sn-group:has(> :is(h2, h3, h4, h5)) + * {
+  margin-top: -0.45em;
+}
+.post-prose .ph {
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+.post-prose :is(h2, h3, h4, h5) .ph {
+  font-family: var(--font-body);
+  letter-spacing: 0;
+}
+.post-prose em {
+  font-family: var(--font-instrument-italic), var(--font-body);
+  font-style: italic;
+}
+.post-prose strong {
+  font-weight: 650;
+}
+.post-prose del {
+  text-decoration-thickness: 1.5px;
+  color: var(--ink-2);
+}
+.post-prose a {
+  overflow-wrap: anywhere;
+}
+
+/* Lists: clay dots, rings one level down, figures right-aligned for ordered lists. */
+.post-prose :is(ul, ol) {
+  display: grid;
+  row-gap: 0.45em;
+  padding-left: 1.5em;
+}
+.post-prose li > :is(ul, ol) {
+  margin-top: 0.45em;
+}
+.post-prose ul > li {
+  position: relative;
+}
+.post-prose ul > li::before {
+  --c: var(--dot, var(--clay-mint));
+  content: "";
+  position: absolute;
+  left: -1.05em;
+  top: 0.62em;
+  width: 0.42em;
+  height: 0.42em;
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow:
+    inset 1px 1px 1.5px color-mix(in oklab, var(--c) 40%, var(--clay-hi)),
+    inset -1.5px -1.5px 1.5px color-mix(in oklab, var(--c) 70%, var(--clay-lo));
+}
+.post-prose ul ul > li::before {
+  background: none;
+  box-shadow: inset 0 0 0 1.5px var(--c);
+}
+.post-prose ol {
+  list-style: decimal;
+}
+.post-prose ol > li::marker {
+  color: var(--ink-2);
+  font-size: 0.875em;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.post-prose blockquote {
+  margin: 0;
+  padding: 0.15em 0 0.15em 1.1em;
+  border-left: 3px solid var(--dot, var(--clay-mint));
+  font-family: var(--font-display);
+  font-size: 1.25em;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: -0.012em;
+  hyphens: manual;
+}
+.post-prose blockquote p + p {
+  margin-top: 0.6em;
+}
+
+/* Three clay dots instead of a line. */
+.post-prose hr {
+  height: 10px;
+  margin: 0.6em 0;
+  border: 0;
+  background:
+    radial-gradient(circle, var(--clay-coral) 3.5px, transparent 4px)
+      calc(50% - 22px) 50% / 10px 10px no-repeat,
+    radial-gradient(circle, var(--clay-yellow) 3.5px, transparent 4px) 50% 50% /
+      10px 10px no-repeat,
+    radial-gradient(circle, var(--clay-mint) 3.5px, transparent 4px)
+      calc(50% + 22px) 50% / 10px 10px no-repeat;
+}
+
+/* Code */
+.post-prose code {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  hyphens: none;
+}
+.post-prose :not(pre) > code {
+  padding: 0.1em 0.35em;
+  border-radius: 6px;
+  background: var(--code-bg);
+  box-shadow: inset 0 0 0 1px var(--line);
+  overflow-wrap: anywhere;
+}
+.code {
+  display: grid;
+  border-radius: var(--r-m);
+  background: var(--code-bg);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.code-lang {
+  padding: 0.7rem 1.25rem 0;
+  font-size: 0.6875rem;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+.code pre {
+  margin: 0;
+  padding: 1rem 1.25rem 1.1rem;
+  overflow-x: auto;
+  border-radius: var(--r-m);
+  font-size: 0.875em;
+  line-height: 1.6;
+  tab-size: 2;
+  hyphens: none;
+  text-wrap: nowrap;
+  white-space: pre;
+}
+.code-lang + pre {
+  padding-top: 0.45rem;
+}
+.code pre code {
+  font-size: 1em;
+}
+.hljs-keyword,
+.hljs-built_in,
+.hljs-literal,
+.hljs-selector-tag,
+.hljs-meta {
+  color: var(--code-kw);
+}
+.hljs-string,
+.hljs-regexp,
+.hljs-template-tag,
+.hljs-addition {
+  color: var(--code-str);
+}
+.hljs-number,
+.hljs-symbol,
+.hljs-variable.language_,
+.hljs-deletion {
+  color: var(--code-num);
+}
+.hljs-title,
+.hljs-title.function_,
+.hljs-section,
+.hljs-selector-class,
+.hljs-selector-id {
+  color: var(--code-fn);
+}
+.hljs-attr,
+.hljs-attribute,
+.hljs-property,
+.hljs-type,
+.hljs-params {
+  color: var(--code-attr);
+}
+.hljs-comment,
+.hljs-quote {
+  color: var(--code-com);
+  font-style: italic;
+}
+
+/* Pictures: across text and margin, caption below. */
+.post-prose figure {
+  display: grid;
+  gap: 0.75em;
+  margin-block: 0.4em;
+}
+.post-prose figure img {
+  width: 100%;
+  height: auto;
+  border-radius: var(--r-m);
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 18px 40px -26px var(--shadow-c);
+}
+.post-prose figcaption {
+  max-width: var(--text-w);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--ink-2);
+  hyphens: manual;
+}
+
+/* Tables scroll sideways when they do not fit. */
+.post-prose .table {
+  overflow-x: auto;
+}
+.post-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9375em;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+.post-prose th {
+  padding: 0 1em 0.5em 0;
+  border-bottom: 1.5px solid var(--ink-2);
+  font-size: 0.8125rem;
+  font-weight: 650;
+  color: var(--ink-2);
+  text-align: left;
+  white-space: nowrap;
+}
+.post-prose td {
+  padding: 0.55em 1em 0.55em 0;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+.post-prose :is(th, td):last-child {
+  padding-right: 0;
+}
+
+/* Footnote references and side notes (src/lib/content/rehype-blog.ts). */
+.post-prose sup {
+  font-size: 0.7em;
+  line-height: 0;
+  vertical-align: 0.6em;
+}
+.sn-ref {
+  padding: 0 0.12em;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+}
+.sn-ref:hover {
+  text-decoration: underline;
+}
+.sn-group {
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-column: 1 / -1;
+  row-gap: 0.75em;
+}
+.sn-group > :first-child {
+  grid-column: 1;
+  min-width: 0;
+}
+.sn-col {
+  display: grid;
+  gap: 0.6em;
+  align-content: start;
+}
+.sn {
+  padding: 0.75em 1em;
+  border-left: 2px solid var(--dot, var(--clay-mint));
+  border-radius: 0 var(--r-s) var(--r-s) 0;
+  background: var(--code-bg);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--ink-2);
+  hyphens: manual;
+  scroll-margin-block: var(--sp-16);
+  transition: background-color var(--dur-3) var(--ease-out);
+}
+.sn p + p {
+  margin-top: 0.4em;
+}
+.sn-n {
+  margin-right: 0.1em;
+  font-weight: 700;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.sn:target {
+  background: color-mix(
+    in oklab,
+    var(--dot, var(--clay-mint)) 30%,
+    transparent
+  );
+}
+
+/* Wide window: text column plus margin column for notes; pictures span both. */
+@container blog (width >= 58rem) {
+  .post {
+    --col: calc(var(--text-w) + var(--note-gap) + var(--note-w));
+  }
+  .post-prose {
+    grid-template-columns: var(--text-w) var(--note-w);
+    column-gap: var(--note-gap);
+  }
+  .post-prose > figure {
+    grid-column: 1 / -1;
+  }
+  .sn-col {
+    grid-column: 2;
+    grid-row: 1;
+    gap: 1em;
+    /* Level with the first line of the paragraph. */
+    padding-top: 0.2em;
+  }
+  .sn {
+    padding: 0 0 0 0.85em;
+    border-radius: 0;
+    background: none;
+    font-size: 0.8125rem;
+  }
+  .sn:target {
+    background: color-mix(
+      in oklab,
+      var(--dot, var(--clay-mint)) 26%,
+      transparent
+    );
+  }
+  .post-foot {
+    padding-right: calc(var(--note-gap) + var(--note-w));
+  }
+}
+
+/* End of a post: neighbours, all posts, feed. */
+.post-foot {
+  display: grid;
+  gap: var(--sp-5);
+  margin-top: var(--sp-12);
+  padding-top: var(--sp-6);
+  border-top: 1px solid var(--line);
+}
+.post-nbs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: var(--sp-3);
+}
+.post-nb {
+  display: grid;
+  gap: 2px;
+  padding: var(--sp-4) var(--sp-5);
+  border: 1px solid var(--line);
+  border-radius: var(--r-l);
+  background: var(--card);
+  color: var(--ink);
+  text-decoration: none;
+}
+.post-nb:hover .post-nb-t {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.15em;
+}
+.post-nb-next {
+  text-align: right;
+}
+.post-nb-l {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.post-nb-t {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+.post-end {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2) var(--sp-6);
+  font-weight: 600;
+}
+.post-end a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+/* ---------------------------------------------------------------- Liste */
+.blog {
+  padding: clamp(var(--sp-8), 6cqi, var(--sp-16)) clamp(var(--sp-5), 5cqi, 56px)
+    var(--sp-12);
+}
+.blog > * {
+  width: min(100%, 44rem);
+  margin-inline: auto;
+}
+.blog-head {
+  display: grid;
+  gap: var(--sp-4);
+  margin-bottom: var(--sp-8);
+}
+.blog-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(3.25rem, 1rem + 8cqi, 5.5rem);
+  line-height: 0.9;
+  letter-spacing: -0.045em;
+  font-stretch: 85%;
+}
+.blog-intro p {
+  font-size: 1.25rem;
+  line-height: 1.45;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+.blog-intro .ph {
+  font-size: 0.9375rem;
+}
+.blog-feed {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: 44px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+/* The usual feed sign: a dot and two arcs. */
+.blog-feed::before {
+  content: "";
+  width: 14px;
+  height: 14px;
+  background:
+    radial-gradient(circle at 0 100%, currentColor 2.6px, transparent 3.2px),
+    radial-gradient(
+      circle at 0 100%,
+      transparent 5.4px,
+      currentColor 5.6px 7.4px,
+      transparent 7.6px
+    ),
+    radial-gradient(
+      circle at 0 100%,
+      transparent 10.2px,
+      currentColor 10.4px 12.2px,
+      transparent 12.4px
+    );
+}
+.blog-list {
+  display: grid;
+  border-top: 1px solid var(--line);
+}
+.blog-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding: var(--sp-6) 0 var(--sp-6);
+  border-bottom: 1px solid var(--line);
+}
+.blog-item-kicker {
+  font-size: 0.8125rem;
+}
+.blog-item-kicker::before {
+  --c: var(--dot, var(--clay-mint));
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--c);
+}
+.blog-item-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.5rem, 1rem + 1.6cqi, 2.125rem);
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  font-stretch: 92%;
+  text-wrap: balance;
+}
+.blog-item-title a {
+  color: var(--ink);
+  text-decoration: none;
+}
+/* The whole entry is the link; the title carries its name. */
+.blog-item-title a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.blog-item:hover .blog-item-title a {
+  text-decoration: underline;
+  text-decoration-thickness: 2.5px;
+  text-underline-offset: 0.12em;
+}
+.blog-item-title .ph {
+  font-size: 1rem;
+  letter-spacing: 0;
+}
+.blog-item-dek {
+  max-width: 38rem;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+.blog-item-dek.ph {
+  font-size: 0.9375rem;
+}
+.blog-empty {
+  color: var(--ink-2);
+}
+
+:where([data-motion="reduce"]) .sn {
+  transition: none;
+}
+
+/* ---------------------------------------------------------------- Desktop */
+@media (width >= 1024px) and (height >= 600px) {
+  .blog-page {
+    padding: calc(var(--bar-h) + var(--sp-12)) clamp(var(--sp-8), 5vw, 96px)
+      140px;
+  }
+}
+
+/* ---------------------------------------------------------------- Mobil
+ * Like a case study: one full screen on an opaque glass ground. The title bar becomes
+ * a tab with the blog's dot; "Zurück" (window) or "Alle Texte" (post page) takes the
+ * place of the ywOS pill. The list page keeps the pill: it is a place of its own.
+ */
+@media (width < 1024px), (height < 600px) {
+  .fwin.fwin-blog,
+  .blog-win {
+    border: 0;
+    border-radius: 0;
+    background:
+      linear-gradient(var(--glass-strong), var(--glass-strong)),
+      var(--wall-base);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
+  }
+  .fwin.fwin-blog {
+    inset: 0;
+    width: auto;
+    max-height: none;
+  }
+  .fwin-blog .blog-scroll {
+    flex: 1;
+    padding-bottom: calc(var(--pill-h) + var(--safe-b) + var(--sp-8));
+  }
+  .blog-page {
+    min-height: 0;
+  }
+  .blog-win {
+    min-height: 100svh;
+    border-radius: 0 0 var(--r-xl) var(--r-xl);
+  }
+  .blog-win-post {
+    padding-bottom: var(--sp-10);
+  }
+  :is(.fwin-blog, .blog-win) .win-bar {
+    min-height: 0;
+    padding: calc(var(--safe-t) + var(--sp-3)) var(--gutter) var(--sp-2);
+    border-bottom: 1px solid transparent;
+    transition: border-color var(--dur-2) var(--ease-out);
+  }
+  .fwin-blog.is-scrolled .win-bar {
+    border-bottom-color: var(--line);
+  }
+  :is(.fwin-blog, .blog-win) :is(.shade, .grip, .win-meta) {
+    display: none;
+  }
+  /* The tab: the blog's or the post's dot and "Blog". */
+  :is(.fwin-blog, .blog-win) .win-title {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-2);
+    height: 32px;
+    padding: 0 var(--sp-3);
+    border: 1px solid var(--glass-edge);
+    border-radius: 99px;
+    background: var(--glass-card);
+    font-family: var(--font-body);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--ink-2);
+  }
+  :is(.fwin-blog, .blog-win) .win-title::before {
+    --c: var(--dot, var(--clay-mint));
+    content: "";
+    flex: none;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--c);
+    box-shadow:
+      inset 1px 1px 2px color-mix(in oklab, var(--c) 40%, var(--clay-hi)),
+      inset -2px -2px 2px color-mix(in oklab, var(--c) 70%, var(--clay-lo));
+  }
+  /* Focus lands on the title on open: a start point, not a control. */
+  .fwin-blog .win-title:focus {
+    outline: none;
+    box-shadow: none;
+  }
+  .post,
+  .blog {
+    padding: var(--sp-6) var(--gutter) var(--sp-8);
+  }
+  .post-head {
+    gap: var(--sp-3);
+    margin-bottom: var(--sp-8);
+  }
+  .post-title {
+    font-size: clamp(2.25rem, 11vw, 3.25rem);
+    letter-spacing: -0.04em;
+  }
+  .post-dek {
+    font-size: 1.125rem;
+  }
+  .post-prose {
+    font-size: 1.0625rem;
+    line-height: 1.62;
+  }
+  .post-prose :is(h2, h4) {
+    font-size: 1.4em;
+  }
+  .code {
+    margin-inline: calc(-1 * var(--gutter));
+    border-radius: 0;
+    box-shadow:
+      inset 0 1px 0 var(--line),
+      inset 0 -1px 0 var(--line);
+  }
+  .code-lang,
+  .code pre {
+    padding-inline: var(--gutter);
+  }
+  .post-prose figure img {
+    border-radius: var(--r-s);
+  }
+  .blog-title {
+    font-size: clamp(3.25rem, 17vw, 4.5rem);
+  }
+}
