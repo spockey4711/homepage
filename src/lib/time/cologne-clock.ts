@@ -25,19 +25,41 @@ export interface SunTimes {
   set: number;
 }
 
+/** Where the sun stands over Cologne, in degrees. */
+export interface SunPosition {
+  /** Compass bearing: 90 east, 180 south, 270 west. */
+  azimuth: number;
+  /** Above the horizon, negative below it (geometric, without refraction). */
+  altitude: number;
+}
+
 export interface CologneClock {
   readonly tz: string;
   readonly lat: number;
   readonly lon: number;
   cologneDay(date: Date): CologneDay;
   sunTimes(day: Pick<CologneDay, "y" | "m" | "d" | "utcOffsetMin">): SunTimes;
+  /** Sun position at a local minute of the given day. */
+  sunPosition(
+    day: Pick<CologneDay, "y" | "m" | "d" | "utcOffsetMin">,
+    min: number,
+  ): SunPosition;
+  /**
+   * Writes the sun position to `--sun-az` and `--sun-alt` on <html>, rounded to whole
+   * degrees and only when they changed. The window shadows are pure CSS on top of these
+   * two numbers (src/styles/schatten.css).
+   */
+  applySun(pos: SunPosition): void;
   phaseFor(min: number, sun: SunTimes): Phase;
   hhmm(min: number): string;
   /** Reads `?zeit=22:30` from a query string; null if absent or invalid. */
   parseZeit(search: string): number | null;
   /** Phase for a moment, honouring an optional override in minutes. */
   phaseAt(date: Date, overrideMin: number | null): Phase;
-  /** Sets <html data-phase> from the current URL and clock. Used by the boot script. */
+  /**
+   * Sets <html data-phase> and the sun position from the current URL and clock. Used by
+   * the boot script.
+   */
   boot(): void;
 }
 
@@ -78,10 +100,14 @@ export function createCologneClock(): CologneClock {
     };
   }
 
-  // NOAA approximation, accurate to a few minutes, which is plenty for day and night.
-  function sunTimes(
-    day: Pick<CologneDay, "y" | "m" | "d" | "utcOffsetMin">,
-  ): SunTimes {
+  const rad = Math.PI / 180;
+
+  // NOAA approximation of the equation of time (minutes) and the solar declination
+  // (radians) for a calendar day, accurate to a few minutes and a fraction of a degree.
+  function solar(day: Pick<CologneDay, "y" | "m" | "d">): {
+    eq: number;
+    decl: number;
+  } {
     const start = Date.UTC(day.y, 0, 1);
     const n =
       Math.floor((Date.UTC(day.y, day.m - 1, day.d) - start) / 864e5) + 1;
@@ -101,18 +127,56 @@ export function createCologneClock(): CologneClock {
       0.000907 * Math.sin(2 * g) -
       0.002697 * Math.cos(3 * g) +
       0.00148 * Math.sin(3 * g);
-    const phi = (lat * Math.PI) / 180;
+    return { eq, decl };
+  }
+
+  function sunTimes(
+    day: Pick<CologneDay, "y" | "m" | "d" | "utcOffsetMin">,
+  ): SunTimes {
+    const { eq, decl } = solar(day);
+    const phi = lat * rad;
     const ha =
-      (Math.acos(
-        Math.cos((90.833 * Math.PI) / 180) / (Math.cos(phi) * Math.cos(decl)) -
+      Math.acos(
+        Math.cos(90.833 * rad) / (Math.cos(phi) * Math.cos(decl)) -
           Math.tan(phi) * Math.tan(decl),
-      ) *
-        180) /
-      Math.PI;
+      ) / rad;
     return {
       rise: Math.round(720 - 4 * (lon + ha) - eq + day.utcOffsetMin),
       set: Math.round(720 - 4 * (lon - ha) - eq + day.utcOffsetMin),
     };
+  }
+
+  function sunPosition(
+    day: Pick<CologneDay, "y" | "m" | "d" | "utcOffsetMin">,
+    min: number,
+  ): SunPosition {
+    const { eq, decl } = solar(day);
+    const phi = lat * rad;
+    // True solar time in minutes, then the hour angle: 0 at solar noon, 15 deg per hour.
+    const solarMin = min - day.utcOffsetMin + eq + 4 * lon;
+    const h = (solarMin / 4 - 180) * rad;
+    const sinAlt =
+      Math.sin(phi) * Math.sin(decl) +
+      Math.cos(phi) * Math.cos(decl) * Math.cos(h);
+    const altitude = Math.asin(Math.max(-1, Math.min(1, sinAlt))) / rad;
+    const fromSouth = Math.atan2(
+      Math.sin(h),
+      Math.cos(h) * Math.sin(phi) - Math.tan(decl) * Math.cos(phi),
+    );
+    const azimuth = (((fromSouth / rad + 180) % 360) + 360) % 360;
+    return { azimuth, altitude };
+  }
+
+  function applySun(pos: SunPosition): void {
+    const style = document.documentElement.style;
+    const az = String(Math.round(pos.azimuth) % 360);
+    const alt = String(Math.round(pos.altitude));
+    if (style.getPropertyValue("--sun-az") !== az) {
+      style.setProperty("--sun-az", az);
+    }
+    if (style.getPropertyValue("--sun-alt") !== alt) {
+      style.setProperty("--sun-alt", alt);
+    }
   }
 
   function phaseFor(min: number, sun: SunTimes): Phase {
@@ -143,10 +207,10 @@ export function createCologneClock(): CologneClock {
 
   function boot(): void {
     try {
-      document.documentElement.dataset.phase = phaseAt(
-        new Date(),
-        parseZeit(location.search),
-      );
+      const day = cologneDay(new Date());
+      const min = parseZeit(location.search) ?? day.min;
+      document.documentElement.dataset.phase = phaseFor(min, sunTimes(day));
+      applySun(sunPosition(day, min));
     } catch {
       // Without Intl the page simply stays in the default day phase.
     }
@@ -158,6 +222,8 @@ export function createCologneClock(): CologneClock {
     lon,
     cologneDay,
     sunTimes,
+    sunPosition,
+    applySun,
     phaseFor,
     hhmm,
     parseZeit,

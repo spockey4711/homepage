@@ -29,7 +29,11 @@ import {
   type Phase,
   type SunTimes,
 } from "@/lib/time/cologne-clock";
-import { resolvePhase, type PhaseMode } from "@/lib/time/phase-mode";
+import {
+  resolvePhase,
+  resolveSunMinute,
+  type PhaseMode,
+} from "@/lib/time/phase-mode";
 import { useShellCapabilities } from "@/shells/active-shell";
 
 import { currentLayer, isLayerLeft, pushLayer } from "./use-history-layer";
@@ -258,6 +262,20 @@ export function OsProvider({ children }: { children: ReactNode }) {
       document.documentElement.dataset.phase = time.phase;
     }
   }, [time.phase]);
+
+  // Kölner Schatten: the sun position behind the window shadows. applySun writes only
+  // whole degrees that changed, so the real clock touches the styles every few minutes.
+  useEffect(() => {
+    if (!now) return;
+    const day = cologneClock.cologneDay(now);
+    const min = resolveSunMinute({
+      mode,
+      zeit: zeitLocked ? override : null,
+      minute: override ?? day.min,
+      sun: cologneClock.sunTimes(day),
+    });
+    cologneClock.applySun(cologneClock.sunPosition(day, min));
+  }, [now, override, mode, zeitLocked]);
 
   /* shell */
   const [catOn, setCatOn] = useState("welcome");

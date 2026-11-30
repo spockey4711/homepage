@@ -20,6 +20,7 @@ import { ActiveShellProvider } from "@/shells/active-shell";
 
 import "@/styles/fonts.css";
 import "@/styles/tokens.css";
+import "@/styles/schatten.css";
 import "@/styles/base.css";
 import "@/styles/apps.css";
 import "@/styles/pages.css";
