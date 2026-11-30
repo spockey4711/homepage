@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import { contact, site } from "@/config/site";
 import { imprint, legalEntity, privacy } from "@/content/legal";
-import { chips, cv, facts, sports, trashItems } from "@/content/profile";
+import { chips, cv, sports, trashItems } from "@/content/profile";
 import {
   FEATURED_SLUGS,
   featuredProjects,
@@ -54,7 +54,7 @@ const visibleFiles = [
 const data: [string, string][] = [
   ...strings(site, "site"),
   ...strings(contact, "contact"),
-  ...strings({ facts, chips, cv, sports, trashItems }, "profile"),
+  ...strings({ chips, cv, sports, trashItems }, "profile"),
   ...strings(featuredProjects, "featuredProjects"),
   ...strings(finderEntries, "finderEntries"),
   ...strings({ imprint, privacy }, "legal"),

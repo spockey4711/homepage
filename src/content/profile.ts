@@ -5,11 +5,13 @@ import { site } from "@/config/site";
 import { werkbankChip } from "./werkbank";
 import type { ZeitId } from "./zeitmaschine";
 
-export const facts =
-  "Wirtschaftsinformatik an der Uni Köln. Werkstudent am Institut der deutschen Wirtschaft.";
-
-export const chips: readonly { text: string; live?: boolean }[] = [
-  { text: "Köln" },
+export const chips: readonly {
+  text: string;
+  live?: boolean;
+  /** Left out on the phone, where the clock chip above the name already says it. */
+  desktopOnly?: boolean;
+}[] = [
+  { text: "Köln", desktopOnly: true },
   { text: "B.Sc. 10/2024 bis 2027" },
   { text: "IW seit 03/2025" },
   // Opens the workbench; the project is set in src/content/werkbank.ts.

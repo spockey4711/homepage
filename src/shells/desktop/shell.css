@@ -81,7 +81,7 @@
   .name {
     font-size: clamp(4.5rem, 8.4vw, 8rem);
   }
-  .facts {
+  .positioning {
     font-size: 1.1875rem;
   }
   .win-monitor {

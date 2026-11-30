@@ -17,38 +17,40 @@ async function box(page: Page, selector: string) {
 }
 
 test.describe("hero", { tag: "@mobile" }, () => {
-  test("shows name, facts and pill without scrolling and without overlap", async ({
+  test("shows name, positioning line, chips and pill without scrolling or overlap", async ({
     page,
   }) => {
     const { width, height } = page.viewportSize()!;
     test.skip(width >= 600 || height < 600, "portrait phones");
     await page.goto("/?zeit=12:00");
     const name = await box(page, "#name-h");
-    const facts = await box(page, ".space-start .facts");
+    const positioning = await box(page, ".space-start .positioning");
+    const chips = await box(page, ".space-start .chips");
     const pill = await box(page, ".shell-mobile .pill");
-    for (const b of [name, facts, pill]) {
+    for (const b of [name, positioning, chips, pill]) {
       expect(b.y).toBeGreaterThanOrEqual(0);
       expect(b.y + b.height).toBeLessThanOrEqual(height);
       expect(b.x).toBeGreaterThanOrEqual(0);
       expect(b.x + b.width).toBeLessThanOrEqual(width);
     }
-    expect(name.y + name.height).toBeLessThanOrEqual(facts.y);
-    expect(facts.y + facts.height).toBeLessThanOrEqual(pill.y);
+    expect(name.y + name.height).toBeLessThanOrEqual(positioning.y);
+    expect(positioning.y + positioning.height).toBeLessThanOrEqual(chips.y);
+    expect(chips.y + chips.height).toBeLessThanOrEqual(pill.y);
     // The name starts near the top, not below a full-height hero.
     expect(name.y).toBeLessThan(140);
   });
 
-  test("keeps the desktop chips, buttons and icons off the phone", async ({
+  test("keeps study and job chips, leaves buttons and icons off the phone", async ({
     page,
   }) => {
     await page.goto("/");
-    // Of the chips only the live one comes along: it opens the workbench.
-    const chips = page.locator(".space-start .chips > li");
-    for (const li of await chips.all()) {
-      if (await li.evaluate((el) => el.classList.contains("chips-live")))
-        await expect(li).toBeVisible();
-      else await expect(li).toBeHidden();
-    }
+    // Study and job stay visible under the positioning line; "Köln" is left out, the
+    // clock chip above the name already says it.
+    const chips = page.locator(".space-start .chips");
+    await expect(chips.getByText(/^B\.Sc\. /)).toBeVisible();
+    await expect(chips.getByText(/^IW seit /)).toBeVisible();
+    await expect(chips.locator(".chips-live")).toBeVisible();
+    await expect(chips.getByText("Köln", { exact: true })).toBeHidden();
     for (const selector of [
       ".space-start .actions",
       ".space-start .icons",
