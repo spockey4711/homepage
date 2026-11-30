@@ -68,7 +68,7 @@
 
   /* ---------------------------------------------------------------- Start: kompakter Hero
    * Directly on the wallpaper (no window chrome): status chip, the name in two lines,
-   * facts, intro. Chips, buttons, monitor and desktop icons stay desktop only.
+   * positioning line, intro, chips. Buttons, monitor and desktop icons stay desktop only.
    */
   .space-start {
     padding: calc(var(--safe-t) + var(--sp-4)) var(--gutter) var(--sp-10);
@@ -125,7 +125,7 @@
   .win-welcome .win-body {
     padding: 0;
   }
-  .space-start .chips,
+  .only-desktop,
   .space-start .actions,
   .win-monitor,
   .space-start .icons {
@@ -218,11 +218,19 @@
     font-stretch: 86%;
     font-weight: var(--wg, 700);
   }
-  .space-start .facts {
+  .space-start .positioning {
     max-width: 34ch;
     font-size: 1.125rem;
     font-weight: 500;
     text-wrap: pretty;
+  }
+  /* Study and job under the positioning line, in the same glass as the Werkbank chip. */
+  .space-start .chip {
+    /* 36 px like the Werkbank chip: 22 px line, 6 px padding, 1 px border. */
+    padding: 6px var(--sp-3);
+    line-height: 22px;
+    border-color: var(--glass-edge);
+    background: var(--glass-card);
   }
 
   /* From 600 px: wider gutter, content centred at most 960 px, a bigger name. */
@@ -241,7 +249,7 @@
     .space-start .name {
       font-size: clamp(3.5rem, min(24vw, 24svh), 13rem);
     }
-    .space-start .facts {
+    .space-start .positioning {
       font-size: 1.25rem;
     }
   }

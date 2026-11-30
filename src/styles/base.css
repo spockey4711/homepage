@@ -1199,7 +1199,7 @@ span.ph {
     font-variation-settings 220ms var(--ease-out),
     font-weight 220ms var(--ease-out);
 }
-.facts {
+.positioning {
   font-size: 1.0625rem;
   line-height: 1.45;
   max-width: 46ch;
