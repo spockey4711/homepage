@@ -23,7 +23,7 @@ export interface Role {
   label: string;
   /** What comes first, as a short neutral label (no sentence). */
   hint: string;
-  /** One sentence for the login screen; "[...]" until Yannik writes it. */
+  /** One sentence for the login screen, by Yannik. */
   description: string;
   /** Clay colour of the avatar. */
   color: ClayColor;
@@ -35,14 +35,12 @@ export interface Role {
   finderFirst: readonly string[];
 }
 
-const DESCRIPTION = "[1 Satz zu dieser Ansicht, Yannik]";
-
 export const roles: readonly Role[] = [
   {
     id: "neugierig",
     label: "Neugierig",
     hint: "Alles",
-    description: DESCRIPTION,
+    description: "Für alle, die einfach mal reinschauen wollen.",
     color: "coral",
     spaces: ["arbeit", "dateien", "ueber"],
     projects: ["fuelivo", "devblueprint", "hockey-videoanalyse", "micro-pad"],
@@ -52,7 +50,7 @@ export const roles: readonly Role[] = [
     id: "recruiting",
     label: "Recruiting",
     hint: "Werdegang, Case Studies",
-    description: DESCRIPTION,
+    description: "Für alle, die mich vielleicht ins Team holen wollen.",
     color: "blue",
     spaces: ["ueber", "arbeit", "dateien"],
     projects: ["fuelivo", "devblueprint", "hockey-videoanalyse", "micro-pad"],
@@ -62,7 +60,8 @@ export const roles: readonly Role[] = [
     id: "studium",
     label: "Studium",
     hint: "Projekte, Stack",
-    description: DESCRIPTION,
+    description:
+      "Für alle aus der Uni, die sehen wollen, was ich neben dem Studium baue.",
     color: "yellow",
     spaces: ["dateien", "arbeit", "ueber"],
     projects: ["hockey-videoanalyse", "devblueprint", "micro-pad", "fuelivo"],
@@ -72,7 +71,8 @@ export const roles: readonly Role[] = [
     id: "hockey",
     label: "Hockey",
     hint: "Videoanalyse, Training",
-    description: DESCRIPTION,
+    description:
+      "Für alle aus dem Verein, die sehen wollen, wie wir unsere Spiele analysieren.",
     color: "mint",
     spaces: ["arbeit", "ueber", "dateien"],
     projects: ["hockey-videoanalyse", "fuelivo", "devblueprint", "micro-pad"],
