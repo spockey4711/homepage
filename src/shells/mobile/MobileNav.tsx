@@ -396,9 +396,12 @@ export function MobileNav({ index, finderCount }: MobileNavProps) {
           aria-haspopup="dialog"
           aria-expanded={isOpen}
           aria-controls="wohin"
-          aria-label={`${site.osName}, Wohin? Aktuell: ${spaceLabel}`}
           onClick={() => layer.open()}
         >
+          {/* Named by its content, not aria-label, so the visible words stay in
+              the name (WCAG 2.5.3): "ywOS, Wohin? Aktuell: Home". The OS name sits
+              in the hidden part because a separate flex item would put a space
+              before the comma. */}
           <span
             className="logo-blob"
             data-mono={site.monogram}
@@ -407,8 +410,9 @@ export function MobileNav({ index, finderCount }: MobileNavProps) {
           <span className="pill-os" aria-hidden="true">
             {site.osName}
           </span>
+          <span className="sr-only">{`${site.osName}, Wohin? Aktuell:`}</span>
           <span className="pill-sep" aria-hidden="true" />
-          <span className="pill-where" aria-hidden="true">
+          <span className="pill-where">
             <span key={spaceLabel} className="pill-label">
               {spaceLabel}
             </span>

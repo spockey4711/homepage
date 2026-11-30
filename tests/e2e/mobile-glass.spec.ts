@@ -146,11 +146,13 @@ test.describe("contrast", { tag: "@mobile" }, () => {
     test(`AA in the ${phase} phase`, async ({ page }) => {
       await page.goto(`/?zeit=${minuteIn(phase)}`);
       await expect(page.locator("html")).toHaveAttribute("data-phase", phase);
-      const result = await new AxeBuilder({ page })
-        .withRules(["color-contrast"])
-        .analyze();
+      // Every rule, not only contrast: label-content-name-mismatch on the pill and
+      // the Finder's time machine link went unnoticed while this checked contrast only.
+      const result = await new AxeBuilder({ page }).analyze();
       const found = result.violations.flatMap((v) =>
-        v.nodes.map((n) => `${n.target.join(" ")}: ${n.failureSummary}`),
+        v.nodes.map(
+          (n) => `${v.id} ${n.target.join(" ")}: ${n.failureSummary}`,
+        ),
       );
       expect(found).toEqual([]);
     });

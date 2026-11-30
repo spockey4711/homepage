@@ -73,16 +73,22 @@ export function Finder({ entries }: { entries: readonly FinderEntry[] }) {
           </li>
         ))}
         <li>
-          <Link
-            className="f-tile"
-            href="/zeitmaschine"
-            aria-label={`Zeitmaschine, ${zeitVersions.length} Versionen`}
-          >
+          {/* Named by its content, not aria-label, so the visible words stay in
+              the name (WCAG 2.5.3). Visible and spoken parts are separate: a
+              comma between two of the tile's blocks would get a space before it. */}
+          <Link className="f-tile" href="/zeitmaschine">
             <span className="ico f-web" aria-hidden="true">
               <Glyph name="browser" />
             </span>
-            <span className="f-l">Zeitmaschine</span>
-            <span className="f-n">{zeitVersions.length}</span>
+            <span className="f-l" aria-hidden="true">
+              Zeitmaschine
+            </span>
+            <span className="f-n" aria-hidden="true">
+              {zeitVersions.length}
+            </span>
+            <span className="sr-only">
+              {`Zeitmaschine, ${zeitVersions.length} Versionen`}
+            </span>
           </Link>
         </li>
       </ul>
