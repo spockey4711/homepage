@@ -290,3 +290,9 @@ kurze Seite, Navigation im Daumenbereich, Zurück ohne Gesten.
   länger. Mit den Schriften von CI (Linux) misst sie damit ca. 4.235 px, lokal am Mac
   4.191 px. Der Chip ist der mobile Einstieg in die Werkbank; das Budget steigt, der
   Start-Bereich bleibt, wie er ist. 820 x 1180 bleibt bei 3.600 px.
+- **Seitenbudget 4.750 px bei 390 x 844 und 3.750 px bei 820 x 1180, "Arbeit" 2.300 px**
+  (HOME-31, Yannik entscheidet beim Merge). Die Case Study zur Werkstudentenarbeit am IW
+  ist die fünfte Karte auf "Arbeit", wie jede Case Study. Eine Karte misst bei 390 x 844
+  ca. 450 px: "Arbeit" 2.275 px, die Seite lokal am Mac 4.638 px, bei 820 x 1180
+  3.669 px. Die Karten bleiben, wie sie sind; das Budget wächst mit der Zahl der Case
+  Studies.

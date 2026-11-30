@@ -26,7 +26,7 @@ greift ohne Aufblitzen und ohne Layout Shift, mobil funktionieren dieselben Link
 - **Neugierig ist der Standard** und hat keine eigene Seite: `/` ohne `als` sieht aus wie
   vorher, ein unbekannter Wert ebenso (kein Rewrite).
 - **Arbeit nach Position statt nach Projekt.** Die Fenster liegen in Plätzen `slot-lead`,
-  `slot-2` bis `slot-4` (`desktop/shell.css`), das erste Projekt einer Rolle bekommt den
+  `slot-2` bis `slot-5` (`desktop/shell.css`), das erste Projekt einer Rolle bekommt den
   großen Platz. `FeaturedProject.initialZ` und `.layout` entfallen, die Stapelfolge folgt
   der Position.
 - **Anmeldebildschirm** `UserSwitch` als Programm (`openApp("benutzer")`): natives

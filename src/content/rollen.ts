@@ -43,7 +43,7 @@ export const roles: readonly Role[] = [
     description: "Für alle, die einfach mal reinschauen wollen.",
     color: "coral",
     spaces: ["arbeit", "dateien", "ueber"],
-    projects: ["fuelivo", "devblueprint", "hockey-videoanalyse", "micro-pad"],
+    projects: ["fuelivo", "devblueprint", "hockey-videoanalyse", "micro-pad", "iw-patentdaten"],
     finderFirst: [],
   },
   {
@@ -53,8 +53,8 @@ export const roles: readonly Role[] = [
     description: "Für alle, die mich vielleicht ins Team holen wollen.",
     color: "blue",
     spaces: ["ueber", "arbeit", "dateien"],
-    projects: ["fuelivo", "devblueprint", "hockey-videoanalyse", "micro-pad"],
-    finderFirst: [],
+    projects: ["iw-patentdaten", "fuelivo", "devblueprint", "hockey-videoanalyse", "micro-pad"],
+    finderFirst: ["Patentdaten am IW"],
   },
   {
     id: "studium",
@@ -64,7 +64,7 @@ export const roles: readonly Role[] = [
       "Für alle aus der Uni, die sehen wollen, was ich neben dem Studium baue.",
     color: "yellow",
     spaces: ["dateien", "arbeit", "ueber"],
-    projects: ["hockey-videoanalyse", "devblueprint", "micro-pad", "fuelivo"],
+    projects: ["hockey-videoanalyse", "devblueprint", "micro-pad", "fuelivo", "iw-patentdaten"],
     finderFirst: [],
   },
   {
@@ -75,7 +75,7 @@ export const roles: readonly Role[] = [
       "Für alle aus dem Verein, die sehen wollen, wie wir unsere Spiele analysieren.",
     color: "mint",
     spaces: ["arbeit", "ueber", "dateien"],
-    projects: ["hockey-videoanalyse", "fuelivo", "devblueprint", "micro-pad"],
+    projects: ["hockey-videoanalyse", "fuelivo", "devblueprint", "micro-pad", "iw-patentdaten"],
     finderFirst: ["Hockey-Videoanalyse"],
   },
 ];
