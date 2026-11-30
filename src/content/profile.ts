@@ -1,5 +1,7 @@
 // Facts about Yannik (from his research notes, kept outside the repo). Prose lives in content/seiten/*.mdx.
 
+import { site } from "@/config/site";
+
 import { werkbankChip } from "./werkbank";
 import type { ZeitId } from "./zeitmaschine";
 
@@ -22,23 +24,38 @@ export interface CvEntry {
   detail?: string;
 }
 
+/** Current job, as data for the CV and the structured data (JSON-LD). */
+export const job = {
+  title: "Werkstudent",
+  employer: "Institut der deutschen Wirtschaft",
+} as const;
+
+/** Current university, enrolled. */
+export const university = {
+  name: "Universität zu Köln",
+  degree: `B.Sc. ${site.field}`,
+} as const;
+
+/** School, finished with the Abitur. */
+export const school = { name: "Gymnasium Odenthal" } as const;
+
 export const cv: readonly CvEntry[] = [
   {
     kind: "arbeit",
     when: "seit 03/2025",
-    what: "Werkstudent, Institut der deutschen Wirtschaft, Köln",
+    what: `${job.title}, ${job.employer}, ${site.city}`,
     detail: "Patentdatenbank, Matching, Python-Automatisierung",
   },
   {
     kind: "ausbildung",
     when: "seit 10/2024",
-    what: "B.Sc. Wirtschaftsinformatik, Universität zu Köln",
+    what: `${university.degree}, ${university.name}`,
     detail: "voraussichtlich bis 10/2027",
   },
   {
     kind: "ausbildung",
     when: "2016 bis 2024",
-    what: "Gymnasium Odenthal, Abitur",
+    what: `${school.name}, Abitur`,
   },
 ];
 

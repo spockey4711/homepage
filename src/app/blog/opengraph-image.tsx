@@ -1,4 +1,4 @@
-import { site } from "@/config/site";
+import { site, siteDescription } from "@/config/site";
 import { BLOG_COLOR } from "@/content/blog";
 import {
   renderShareImage,
@@ -16,7 +16,7 @@ export default function Image() {
     windowTitle: "Blog",
     windowMeta: site.owner,
     title: "Blog",
-    text: site.description,
+    text: siteDescription,
     color: BLOG_COLOR,
   });
 }
