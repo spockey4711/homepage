@@ -113,7 +113,7 @@ export function MenuBar({ load }: { load: ReactNode }) {
               type="button"
               className="sm-item"
               onClick={() => {
-                setOpen("none");
+                closeTo(sysBtn);
                 openApp("system");
               }}
             >
