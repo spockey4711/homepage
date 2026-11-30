@@ -35,7 +35,7 @@ export interface CaseStudy {
   Body: MDXContent;
 }
 
-export const PAGES = ["intro", "ueber-mich", "kontakt"] as const;
+export const PAGES = ["intro", "ueber-mich", "kontakt", "hallo"] as const;
 export type PageName = (typeof PAGES)[number];
 
 function compile(source: string): MDXContent {
