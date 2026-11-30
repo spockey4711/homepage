@@ -487,16 +487,14 @@
   font-weight: 700;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .chip-werkbank.chip-live::before,
-  .wb-st[data-state="now"] .wb-spot::before,
-  .wb-st[data-state="now"] .wb-obj {
-    animation: none;
-  }
-  .wb-note,
-  .chip-werkbank::after {
-    transition: none;
-  }
+:where([data-motion="reduce"]) .chip-werkbank.chip-live::before,
+:where([data-motion="reduce"]) .wb-st[data-state="now"] .wb-spot::before,
+:where([data-motion="reduce"]) .wb-st[data-state="now"] .wb-obj {
+  animation: none;
+}
+:where([data-motion="reduce"]) .wb-note,
+:where([data-motion="reduce"]) .chip-werkbank::after {
+  transition: none;
 }
 
 /* ------------------------------------------------ phone: the hero chip and the sheet */
