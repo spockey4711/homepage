@@ -1,0 +1,64 @@
+# Production release (docs/DEPLOY.md, "Beta und Freigabe"). After every green
+# CI run on main, which already put the image on beta.yannikwuenker.de, this
+# workflow waits in the GitHub environment "production" until Yannik approves
+# it ("Review deployments"), then deploys the very same image to the apex.
+#
+# Several merges in a row: only the newest waiting release is kept (GitHub
+# replaces a pending run in the same concurrency group), so one approval ships
+# everything merged so far.
+#
+# workflow_dispatch redeploys any earlier tag, for example as a rollback
+# (also behind the approval).
+name: Release
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      image-tag:
+        description: Image tag to release (sha-<7>), e.g. for a rollback
+        required: true
+        type: string
+
+concurrency:
+  group: release-production
+  cancel-in-progress: false
+
+jobs:
+  # The tag ci.yml gave the image: sha-<first 7 of the commit>.
+  tag:
+    name: Pick image
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event != 'pull_request')
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions: {}
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+      ref: ${{ steps.tag.outputs.ref }}
+    steps:
+      - id: tag
+        env:
+          INPUT_TAG: ${{ inputs.image-tag }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+        run: |
+          tag=${INPUT_TAG:-sha-${HEAD_SHA::7}}
+          [[ $tag =~ ^sha-[0-9a-f]{7}$ ]] || { echo "Not an image tag: $tag" >&2; exit 1; }
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "ref=$HEAD_SHA" >> "$GITHUB_OUTPUT"
+
+  release:
+    needs: tag
+    uses: ./.github/workflows/deploy.yml
+    with:
+      environment: production
+      url: https://yannikwuenker.de
+      stack-dir: /opt/containers/homepage
+      image-tag: ${{ needs.tag.outputs.tag }}
+      ref: ${{ needs.tag.outputs.ref }}
+    secrets: inherit
