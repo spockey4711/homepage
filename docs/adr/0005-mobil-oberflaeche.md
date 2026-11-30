@@ -275,3 +275,8 @@ kurze Seite, Navigation im Daumenbereich, Zurück ohne Gesten.
   Katze daneben bleibt, wo sie ist; seine Trefferfläche reicht per `::after` je 4 px
   darüber und darunter (44 px), nicht seitlich zu ihr. Zusammenspiel mit `?zeit=` im
   README.
+- **"Benutzer wechseln" als Programm in "Wohin?"** (ADR 0007). Mobil gibt es kein
+  Systemmenü; der Anmeldebildschirm steht deshalb unter "Programme" neben Papierkorb und
+  Über ywOS, öffnet wie deren Sheets mit History-Layer (Zurück schließt ihn), ist aber
+  kein Sheet, sondern derselbe Vollbild-Dialog wie am Desktop. Die Rollen ordnen mobil
+  dieselben Abschnitte um, weil es dasselbe DOM ist.

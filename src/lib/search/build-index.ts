@@ -130,6 +130,15 @@ export function buildWohinIndex(): WohinEntry[] {
       color: "coral",
       action: { type: "app", app: "system" },
     },
+    {
+      id: "program:benutzer",
+      kind: "program",
+      label: "Benutzer wechseln",
+      // Not the role names: "Hockey" or "Studium" should find the projects first.
+      keywords: ["Rolle", "Ansicht", "Anmelden", "Login"],
+      color: "blue",
+      action: { type: "app", app: "benutzer" },
+    },
   ];
 
   const legal: WohinEntry[] = legalLinks.map((l) => ({

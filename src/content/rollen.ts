@@ -1,0 +1,126 @@
+// "Benutzer wechseln" (docs/adr/0007): each role arranges the same desktops differently.
+// The role lives only in the URL (`/?als=<id>`), never in a cookie or web storage.
+// next.config.ts imports this file for its rewrite, so it has type imports only.
+
+import type { ClayColor } from "@/config/navigation";
+import type { FeaturedSlug } from "@/content/projects";
+
+export const ROLE_IDS = ["neugierig", "recruiting", "studium", "hockey"] as const;
+export type RoleId = (typeof ROLE_IDS)[number];
+
+/** The role without `?als=`: the home page exactly as before. */
+export const DEFAULT_ROLE: RoleId = "neugierig";
+
+/** Query parameter that carries the role. */
+export const ROLE_PARAM = "als";
+
+/** Desktops after "Home", which always comes first. */
+export type SpaceId = "arbeit" | "dateien" | "ueber";
+
+export interface Role {
+  id: RoleId;
+  /** Name on the login screen. Short and neutral. */
+  label: string;
+  /** What comes first, as a short neutral label (no sentence). */
+  hint: string;
+  /** One sentence for the login screen; "[...]" until Yannik writes it. */
+  description: string;
+  /** Clay colour of the avatar. */
+  color: ClayColor;
+  /** Order of the desktops after "Home". */
+  spaces: readonly [SpaceId, SpaceId, SpaceId];
+  /** Order of the project windows on "Arbeit"; the first one gets the big slot. */
+  projects: readonly FeaturedSlug[];
+  /** Finder entries (by name) moved to the top of their folder, in this order. */
+  finderFirst: readonly string[];
+}
+
+const DESCRIPTION = "[1 Satz zu dieser Ansicht, Yannik]";
+
+export const roles: readonly Role[] = [
+  {
+    id: "neugierig",
+    label: "Neugierig",
+    hint: "Alles",
+    description: DESCRIPTION,
+    color: "coral",
+    spaces: ["arbeit", "dateien", "ueber"],
+    projects: ["fuelivo", "devblueprint", "hockey-videoanalyse", "micro-pad"],
+    finderFirst: [],
+  },
+  {
+    id: "recruiting",
+    label: "Recruiting",
+    hint: "Werdegang, Case Studies",
+    description: DESCRIPTION,
+    color: "blue",
+    spaces: ["ueber", "arbeit", "dateien"],
+    projects: ["fuelivo", "devblueprint", "hockey-videoanalyse", "micro-pad"],
+    finderFirst: [],
+  },
+  {
+    id: "studium",
+    label: "Studium",
+    hint: "Projekte, Stack",
+    description: DESCRIPTION,
+    color: "yellow",
+    spaces: ["dateien", "arbeit", "ueber"],
+    projects: ["hockey-videoanalyse", "devblueprint", "micro-pad", "fuelivo"],
+    finderFirst: [],
+  },
+  {
+    id: "hockey",
+    label: "Hockey",
+    hint: "Videoanalyse, Training",
+    description: DESCRIPTION,
+    color: "mint",
+    spaces: ["arbeit", "ueber", "dateien"],
+    projects: ["hockey-videoanalyse", "fuelivo", "devblueprint", "micro-pad"],
+    finderFirst: ["Hockey-Videoanalyse"],
+  },
+];
+
+export function isRoleId(value: string | null | undefined): value is RoleId {
+  return (ROLE_IDS as readonly string[]).includes(value ?? "");
+}
+
+export function getRole(id: RoleId): Role {
+  return roles.find((r) => r.id === id)!;
+}
+
+/** The role in a query string; unknown or missing values mean the default role. */
+export function roleFromSearch(search: string): RoleId {
+  const value = new URLSearchParams(search).get(ROLE_PARAM);
+  return isRoleId(value) ? value : DEFAULT_ROLE;
+}
+
+/**
+ * Link to the home page as a role, keeping the other parameters of `search` (e.g.
+ * `?zeit=`). The default role drops `als`, so its link is the plain home page.
+ */
+export function roleHref(id: RoleId, search = ""): string {
+  const params = new URLSearchParams(search);
+  if (id === DEFAULT_ROLE) params.delete(ROLE_PARAM);
+  else params.set(ROLE_PARAM, id);
+  const query = params.toString();
+  return query ? `/?${query}` : "/";
+}
+
+/** Items in the role's order; items it does not name keep their order after them. */
+export function orderBy<T>(
+  items: readonly T[],
+  key: (item: T) => string,
+  first: readonly string[],
+): T[] {
+  const rank = (item: T) => {
+    const i = first.indexOf(key(item));
+    return i === -1 ? first.length : i;
+  };
+  return items
+    .map((item, i) => ({ item, i }))
+    .sort((a, b) => rank(a.item) - rank(b.item) || a.i - b.i)
+    .map(({ item }) => item);
+}
+
+/** Rewrite condition for next.config.ts: `/?als=<id>` serves the prerendered `/als/<id>`. */
+export const ROLE_REWRITE_VALUE = `(?<rolle>${ROLE_IDS.filter((id) => id !== DEFAULT_ROLE).join("|")})`;

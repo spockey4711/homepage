@@ -45,10 +45,6 @@ export interface FeaturedProject {
   links: ProjectLink[];
   /** null = no picture yet, the window shows a drawn placeholder. */
   shot: ProjectShot | null;
-  /** Stacking order of the overlapping windows on the "Arbeit" desktop. */
-  initialZ: number;
-  /** CSS hook for the desktop layout of the window. */
-  layout: "fuelivo" | "devbp" | "hockey" | "micropad";
   /** Extra search terms for "Wohin?" beyond stack and tags. Never shown. */
   keywords?: readonly string[];
 }
@@ -67,8 +63,6 @@ export const featuredProjects: readonly FeaturedProject[] = [
       src: fuelivoDesktop,
       alt: "Startseite von fuelivo.de mit dem Rechner für Kohlenhydrate pro Stunde",
     },
-    initialZ: 4,
-    layout: "fuelivo",
   },
   {
     slug: "devblueprint",
@@ -83,8 +77,6 @@ export const featuredProjects: readonly FeaturedProject[] = [
       src: devblueprintLanding,
       alt: "Landingpage von DevBlueprint, dunkles Raster mit großer Überschrift",
     },
-    initialZ: 3,
-    layout: "devbp",
   },
   {
     slug: "hockey-videoanalyse",
@@ -95,8 +87,6 @@ export const featuredProjects: readonly FeaturedProject[] = [
     stack: "Next.js, Postgres, ffmpeg, Swift, Python (Doppelpfiff-Erkennung)",
     links: [{ label: "GitHub", href: "https://github.com/spockey4711/hockey-video-analysis" }],
     shot: null,
-    initialZ: 2,
-    layout: "hockey",
   },
   {
     slug: "micro-pad",
@@ -112,8 +102,6 @@ export const featuredProjects: readonly FeaturedProject[] = [
       exploded: micropadExploded,
       alt: "Render des micro-pad: 14 Tasten, Drehregler und Joystick im schwarzen Gehäuse",
     },
-    initialZ: 1,
-    layout: "micropad",
   },
 ];
 

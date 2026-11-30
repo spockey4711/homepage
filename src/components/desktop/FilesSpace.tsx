@@ -1,9 +1,11 @@
 import { Window } from "@/components/os/Window";
 import { finderEntries } from "@/content/projects";
+import { orderBy, type Role } from "@/content/rollen";
 
 import { Finder } from "./Finder";
 
-export function FilesSpace() {
+export function FilesSpace({ role }: { role: Role }) {
+  const entries = orderBy(finderEntries, (e) => e.name, role.finderFirst);
   return (
     <section
       className="space space-files"
@@ -26,7 +28,7 @@ export function FilesSpace() {
         className="win-finder"
         bodyClassName="finder-body"
       >
-        <Finder entries={finderEntries} />
+        <Finder entries={entries} />
       </Window>
     </section>
   );

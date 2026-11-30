@@ -116,22 +116,24 @@
   .win-proj {
     align-self: start;
   }
-  .p-fuelivo {
+  /* Slots by position, so a role (src/content/rollen.ts) can put any project first. */
+  .slot-lead {
     grid-column: 1 / span 7;
     grid-row: 2;
   }
-  .p-fuelivo .shot {
+  /* Wider for screenshots; the drawn hockey sketch is a fixed 16:10 picture. */
+  .slot-lead .shot:not(.shot-sketch) {
     aspect-ratio: 16 / 8.6;
   }
-  .p-devbp {
+  .slot-2 {
     grid-column: 8 / span 5;
     grid-row: 2;
   }
-  .p-hockey {
+  .slot-3 {
     grid-column: 2 / span 5;
     grid-row: 3;
   }
-  .p-micropad {
+  .slot-4 {
     grid-column: 8 / span 5;
     grid-row: 3;
   }
