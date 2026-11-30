@@ -310,7 +310,7 @@ export function MobileNav({ index, finderCount }: MobileNavProps) {
   const of = (kind: WohinEntry["kind"]) => index.filter((e) => e.kind === kind);
   const sections = of("section");
   const projects = of("project");
-  const programs = of("program");
+  const programs = of("program").filter((e) => !e.searchOnly);
   const legal = of("legal");
 
   function row(

@@ -139,6 +139,15 @@ export function buildWohinIndex(): WohinEntry[] {
       color: "blue",
       action: { type: "app", app: "benutzer" },
     },
+    {
+      id: "program:belegung",
+      kind: "program",
+      label: "Tastenbelegung",
+      keywords: ["micro-pad", "Belegung", "Shortcuts", "Tastenkürzel", "Layer"],
+      searchOnly: true,
+      color: "mint",
+      action: { type: "app", app: "belegung" },
+    },
   ];
 
   const legal: WohinEntry[] = legalLinks.map((l) => ({

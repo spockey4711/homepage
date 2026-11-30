@@ -20,7 +20,7 @@ import "@/styles/fonts.css";
 import "@/styles/tokens.css";
 import "@/styles/base.css";
 import "@/styles/apps.css";
-import "@/styles/kuerzel.css";
+import "@/styles/belegung.css";
 import "@/styles/pages.css";
 import "@/styles/boot.css";
 import "@/shells/desktop/shell.css";

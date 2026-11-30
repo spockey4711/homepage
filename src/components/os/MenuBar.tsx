@@ -150,16 +150,12 @@ export function MenuBar({ load }: { load: ReactNode }) {
             <button
               type="button"
               className="sm-item"
-              aria-keyshortcuts="?"
               onClick={() => {
                 closeTo(sysBtn);
-                openApp("kuerzel");
+                openApp("belegung");
               }}
             >
-              Tastaturkürzel
-              <kbd className="sm-kbd" aria-hidden="true">
-                ?
-              </kbd>
+              Tastenbelegung
             </button>
           </li>
           {legalLinks.map(({ label, href }, i) => (

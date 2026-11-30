@@ -86,7 +86,7 @@ export type AppId =
   | "zimmer"
   | "tageszeit"
   | "benutzer"
-  | "kuerzel";
+  | "belegung";
 
 export interface OsShell {
   catOn: string;
