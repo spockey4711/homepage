@@ -3,6 +3,8 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 
 import { cologneClock, type Phase } from "@/lib/time/cologne-clock";
 
+import { showLoadPlaceholder } from "../support/menu-load";
+
 // The time of day switch "Tageszeit: Köln · Hell · Dunkel" (src/lib/time/phase-mode.ts):
 // in the menu bar's clock popover on the desktop, in the sheet behind the hero's clock
 // chip on the phone. Only for this visit: nothing is stored, a reload is "Köln" again.
@@ -309,7 +311,29 @@ test.describe("contrast on the desktop", { tag: "@mobile" }, () => {
       await page.goto(`/?zeit=${zeitIn(phase)}`);
       await expect(html(page)).toHaveAttribute("data-phase", phase);
       await transitionsDone(page);
+      // Every rule, not only contrast: the menu bar is only checked here.
+      const result = await new AxeBuilder({ page }).analyze();
+      const found = result.violations.flatMap((v) =>
+        v.nodes.map(
+          (n) => `${v.id} ${n.target.join(" ")}: ${n.failureSummary}`,
+        ),
+      );
+      expect(found).toEqual([]);
+    });
+
+    // "Last --" while the training load streams in: at half opacity it fell to 3.2:1.
+    test(`AA on the training load placeholder in the ${phase} phase`, async ({
+      page,
+    }) => {
+      test.skip(!isDesktop(), "the menu bar is desktop only");
+      const url = `/?zeit=${zeitIn(phase)}`;
+      await page.goto(url);
+      await expect(html(page)).toHaveAttribute("data-phase", phase);
+      await transitionsDone(page);
+      await showLoadPlaceholder(page, url);
+      await expect(page.locator(".menubar .mb-load-txt")).toHaveText("Last --");
       const result = await new AxeBuilder({ page })
+        .include(".menubar")
         .withRules(["color-contrast"])
         .analyze();
       const found = result.violations.flatMap((v) =>

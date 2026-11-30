@@ -290,11 +290,15 @@ button {
 .mb-clock[aria-expanded="true"] {
   background: var(--glass-strong);
 }
-/* Placeholder while the numbers stream in: same box, nothing to press. */
+/* Placeholder while the numbers stream in: same box, nothing to press. Quiet through
+   the secondary ink, not opacity: half the main ink fell below AA in the light phases. */
 .mb-load-wait,
 .mb-load-wait:hover {
   cursor: default;
   background: transparent;
+  color: var(--ink-2);
+}
+.mb-load-wait .mini-bars {
   opacity: 0.5;
 }
 .mb-load-txt {
