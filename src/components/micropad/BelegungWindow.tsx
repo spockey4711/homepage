@@ -20,6 +20,7 @@ import {
   layers,
   type ControlId,
 } from "@/content/micropad";
+import { reducedMotion } from "@/lib/a11y/settings";
 import { isPlaceholder } from "@/lib/content/placeholder";
 import { arrangeCallouts } from "@/lib/micropad/geometry";
 import { inheritedKeys, lineCode, offKeys } from "@/lib/micropad/keycodes";
@@ -56,9 +57,6 @@ interface Badge {
   x: number;
   y: number;
 }
-
-const reducedMotion = () =>
-  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /**
  * "Tastenbelegung": the micro-pad's real keymap (src/content/micropad.ts) as an

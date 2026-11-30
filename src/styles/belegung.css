@@ -366,14 +366,9 @@
   font-weight: 600;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .bl-tab,
-  .bl-glass,
-  .bl-glow,
-  .bl-layer,
-  .bl-lines {
-    transition: none;
-  }
+:where([data-motion="reduce"])
+  :is(.bl-tab, .bl-glass, .bl-glow, .bl-layer, .bl-lines) {
+  transition: none;
 }
 
 /* The phone (SHELL_MEDIA.mobile): an illustration in a sheet. Stack on top, the
