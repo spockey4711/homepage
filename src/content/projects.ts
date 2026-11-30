@@ -55,7 +55,7 @@ export const featuredProjects: readonly FeaturedProject[] = [
     name: "Fuelivo",
     windowMeta: "fuelivo.de",
     color: "coral",
-    tags: ["live", "Web + iOS", "2026", "971 Commits"],
+    tags: ["live", "Web + iOS", "2026", "48 Rechenszenarien im Test"],
     stack: "FastAPI, PostgreSQL, React, SwiftUI, Stripe",
     links: [{ label: "fuelivo.de", href: "https://fuelivo.de" }],
     shot: {
@@ -83,7 +83,7 @@ export const featuredProjects: readonly FeaturedProject[] = [
     name: "Hockey-Videoanalyse",
     windowMeta: "Web + Mac",
     color: "mint",
-    tags: ["Web + macOS + Pipeline", "2026", "950 Commits, 16 ADRs"],
+    tags: ["Web + macOS + Pipeline", "2026", "30 bis 60 GB Video pro Spiel"],
     stack: "Next.js, Postgres, ffmpeg, Swift, Python (Doppelpfiff-Erkennung)",
     links: [{ label: "GitHub", href: "https://github.com/spockey4711/hockey-video-analysis" }],
     shot: null,

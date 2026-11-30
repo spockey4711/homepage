@@ -3,7 +3,7 @@ import { HereChip } from "@/components/os/HereChip";
 import { Window } from "@/components/os/Window";
 import { WerkbankChip } from "@/components/werkbank/WerkbankChip";
 import { site } from "@/config/site";
-import { chips, facts } from "@/content/profile";
+import { chips } from "@/content/profile";
 import { getPage } from "@/lib/content/mdx";
 
 import { DesktopIcons } from "./DesktopIcons";
@@ -33,7 +33,7 @@ export async function StartSpace() {
         <div className="hello">
           <HereChip />
           <NameTitle name={site.owner} id="name-h" />
-          <p className="facts">{facts}</p>
+          <p className="positioning">{site.positioning}</p>
           <div className="intro">
             <Intro components={mdxComponents} />
           </div>
@@ -44,7 +44,10 @@ export async function StartSpace() {
                   <WerkbankChip text={c.text} />
                 </li>
               ) : (
-                <li key={c.text} className="chip">
+                <li
+                  key={c.text}
+                  className={c.desktopOnly ? "chip only-desktop" : "chip"}
+                >
                   {c.text}
                 </li>
               ),

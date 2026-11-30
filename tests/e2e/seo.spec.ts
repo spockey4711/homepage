@@ -88,3 +88,15 @@ for (const { path, image } of pages) {
     );
   });
 }
+
+test("the home page shows the positioning line and describes itself at length", async ({
+  request,
+}) => {
+  const html = await (await request.get("/")).text();
+  const meta = (attr: string, key: string) =>
+    html.match(new RegExp(`<meta ${attr}="${key}" content="([^"]*)"`))?.[1];
+  expect(html).toContain(`<p class="positioning">${site.positioning}</p>`);
+  expect(meta("name", "description")).toBe(site.description);
+  expect(meta("property", "og:description")).toBe(site.description);
+  expect(html).toContain(`"description":"${site.description}"`);
+});

@@ -4,14 +4,18 @@ import { describe, expect, it } from "vitest";
 
 import { contact, site } from "@/config/site";
 import { imprint, legalEntity, privacy } from "@/content/legal";
-import { chips, cv, facts, sports, trashItems } from "@/content/profile";
+import { chips, cv, sports, trashItems } from "@/content/profile";
 import {
   FEATURED_SLUGS,
   featuredProjects,
   finderEntries,
 } from "@/content/projects";
 import { roles } from "@/content/rollen";
-import { caseStudySchema, parseCaseStudy } from "@/lib/content/mdx";
+import {
+  caseStudySchema,
+  missingSections,
+  parseCaseStudy,
+} from "@/lib/content/mdx";
 
 import {
   findForbiddenTerms,
@@ -54,7 +58,7 @@ const visibleFiles = [
 const data: [string, string][] = [
   ...strings(site, "site"),
   ...strings(contact, "contact"),
-  ...strings({ facts, chips, cv, sports, trashItems }, "profile"),
+  ...strings({ chips, cv, sports, trashItems }, "profile"),
   ...strings(featuredProjects, "featuredProjects"),
   ...strings(finderEntries, "finderEntries"),
   ...strings({ imprint, privacy }, "legal"),
@@ -121,6 +125,32 @@ describe("projects", () => {
         expect(text, where).not.toMatch(/[–—]/);
       }
     }
+  });
+
+  it("follows the case study scaffold in every case study", () => {
+    for (const slug of FEATURED_SLUGS) {
+      const file = `content/projekte/${slug}.mdx`;
+      const { body } = parseCaseStudy(
+        fs.readFileSync(path.join(ROOT, file), "utf8"),
+        file,
+      );
+      expect(missingSections(body), file).toEqual([]);
+    }
+  });
+
+  it("measures projects by impact, not by commits or lines of code", () => {
+    // With agents writing the code, commit and line counts say little.
+    const output = /\b(commits?|zeilen|lines|loc)\b/i;
+    for (const slug of FEATURED_SLUGS) {
+      const file = `content/projekte/${slug}.mdx`;
+      const { meta } = parseCaseStudy(
+        fs.readFileSync(path.join(ROOT, file), "utf8"),
+        file,
+      );
+      for (const k of meta.kennzahlen) expect(k, file).not.toMatch(output);
+    }
+    for (const p of featuredProjects)
+      for (const tag of p.tags) expect(tag, p.slug).not.toMatch(output);
   });
 
   it("shows only finished projects in two folders, without status labels", () => {

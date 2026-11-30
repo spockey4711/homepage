@@ -89,8 +89,8 @@ test.describe("page length", { tag: "@mobile" }, () => {
   // budget grew from 4200 for the Werkbank live chip, both grew for the fifth work card
   // (ADR 0005, Abweichungen).
   const BUDGET: Record<string, number> = {
-    mobile: 4750,
-    "tablet-portrait": 3750,
+    mobile: 4700,
+    "tablet-portrait": 3700,
   };
 
   test("stays within its budget", async ({ page }) => {

@@ -16,14 +16,28 @@ export const site = {
   /** Monogram on the logo blob in the menu bar. */
   monogram: "yw",
   city: "Köln",
+  /** Field of study; with the city it tells searchers who this is (home page title). */
+  field: "Wirtschaftsinformatik",
+  /**
+   * Yannik's positioning line (HOME-32), written by him. Shown under the name on the
+   * start page and as the text of the share images of the home page and the blog.
+   */
+  positioning: "Ich baue, was mir im Alltag fehlt.",
+  /**
+   * Meta description, Open Graph description and JSON-LD description of the site.
+   * Longer than the positioning line: it names the projects and the field for searchers.
+   */
   description:
-    "Yannik Wünker, Köln. Wirtschaftsinformatik an der Uni Köln, Werkstudent am Institut der deutschen Wirtschaft.",
+    "Yannik Wünker aus Köln baut Tools, die er selbst benutzt: Fuelivo für Sporternährung, eine Hockey-Videoanalyse, ein Musikarchiv. Studiert Wirtschaftsinformatik.",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://yannikwuenker.de",
   locale: "de-DE",
 } as const;
 
 /** "ywOS 1.0" */
 export const osLabel = `${site.osName} ${site.osVersion}`;
+
+/** Home page title: "Yannik Wünker · Wirtschaftsinformatik, Köln · ywOS 1.0" */
+export const homeTitle = `${site.owner} · ${site.field}, ${site.city} · ${osLabel}`;
 
 /** "ywOS 1.0 · personal runtime of Yannik Wünker" */
 export const osSignature = `${osLabel} · ${site.osTagline} of ${site.owner}`;

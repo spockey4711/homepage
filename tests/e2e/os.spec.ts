@@ -276,9 +276,7 @@ test.describe("case studies", () => {
     await expect(page).toHaveURL(/\/projekte\/fuelivo$/);
     const win = page.getByRole("dialog", { name: "Fuelivo" });
     await expect(win).toBeVisible();
-    await expect(
-      win.getByRole("heading", { name: "Ausgangslage" }),
-    ).toBeVisible();
+    await expect(win.getByRole("heading", { name: "Problem" })).toBeVisible();
     // The desktop is still there underneath.
     await expect(
       page.getByRole("heading", { level: 1, name: "Yannik Wünker" }),
@@ -307,7 +305,7 @@ test.describe("case studies", () => {
       page.getByRole("heading", { level: 1, name: "Hockey-Videoanalyse" }),
     ).toBeVisible();
     await expect(
-      page.getByRole("heading", { level: 2, name: "Ausgangslage" }),
+      page.getByRole("heading", { level: 2, name: "Problem" }),
     ).toBeVisible();
     await expect(page.locator('meta[name="description"]')).toHaveAttribute(
       "content",

@@ -290,9 +290,17 @@ kurze Seite, Navigation im Daumenbereich, Zurück ohne Gesten.
   länger. Mit den Schriften von CI (Linux) misst sie damit ca. 4.235 px, lokal am Mac
   4.191 px. Der Chip ist der mobile Einstieg in die Werkbank; das Budget steigt, der
   Start-Bereich bleibt, wie er ist. 820 x 1180 bleibt bei 3.600 px.
-- **Seitenbudget 4.750 px bei 390 x 844 und 3.750 px bei 820 x 1180, "Arbeit" 2.300 px**
+- **Studium und IW als Chips im Hero** (HOME-32, Frage 4 neu beantwortet). Unter dem Namen
+  steht jetzt Yanniks Positionierungszeile statt der Faktenzeile; Studium und Werkstudentenjob
+  zeigt der Desktop schon als Chips. Damit sie mobil nicht aus dem Hero fallen, kommen die
+  Chips "B.Sc. ..." und "IW seit ..." neben dem Werkbank-Chip mit, im selben Glas und
+  36 px hoch. "Köln" bleibt mobil weg (`desktopOnly`), das sagt der Uhr-Chip über dem Namen.
+  Die einzeilige Positionierung ist kürzer als die Faktenzeile, die Seite bleibt bei
+  390 x 844 mit ca. 4.183 px (Mac) etwa so lang wie vorher (4.191 px).
+- **Seitenbudget 4.700 px bei 390 x 844 und 3.700 px bei 820 x 1180, "Arbeit" 2.300 px**
   (HOME-31, Yannik entscheidet beim Merge). Die Case Study zur Werkstudentenarbeit am IW
   ist die fünfte Karte auf "Arbeit", wie jede Case Study. Eine Karte misst bei 390 x 844
-  ca. 450 px: "Arbeit" 2.275 px, die Seite lokal am Mac 4.638 px, bei 820 x 1180
-  3.669 px. Die Karten bleiben, wie sie sind; das Budget wächst mit der Zahl der Case
-  Studies.
+  ca. 450 px. Gemessen mit den Hero-Chips (HOME-32) lokal am Mac: "Arbeit" 2.275 px, die
+  Seite 4.630 px, bei 820 x 1180 3.611 px. Die Karten bleiben, wie sie sind; das Budget
+  wächst mit der Zahl der Case Studies. "Wohin?" zeigt alle fünf Projekte ohne Scrollen,
+  dafür sind die Zeilen 46 statt 48 px hoch.

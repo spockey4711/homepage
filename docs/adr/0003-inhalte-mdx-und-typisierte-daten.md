@@ -15,6 +15,11 @@ Status: angenommen, 2026-11-28
   Kein Client-JS für Inhalte.
 - Bilder werden aus `assets/` statisch importiert (`next/image` mit bekannten Maßen, kein
   Layout-Sprung, automatische AVIF/WebP-Varianten). `assets/` bleibt die einzige Quelle.
+- Jede Case Study folgt einem Gerüst aus `##`-Abschnitten in fester Reihenfolge: Problem,
+  Meine Rolle, Produktentscheidungen, Architektur, Technische Herausforderungen, Ergebnis,
+  Learnings (`CASE_STUDY_SECTIONS` in `src/lib/content/mdx.ts`). Weitere Abschnitte dürfen
+  dazukommen. Kennzahlen und Projekt-Tags zeigen Wirkung, keine Commit- oder Zeilenzahlen;
+  beides prüft `tests/unit/content.test.ts`.
 - `tests/unit/content.test.ts` prüft alle sichtbaren Texte (Daten, MDX, 2001-Seite): keine
   Halbgeviert- und Geviertstriche, keine Emoji, kein NDA-Projekt, Projektregeln (nur
   fertig/archiv, keine Forks, keine Statusangaben).

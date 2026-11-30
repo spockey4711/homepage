@@ -10,13 +10,13 @@ export const alt = `Blog · ${site.owner}`;
 export const size = shareImageSize;
 export const contentType = shareImageType;
 
-/** The list of posts: the blog's name, the owner's existing description. */
+/** The list of posts: the blog's name and the owner's positioning line. */
 export default function Image() {
   return renderShareImage({
     windowTitle: "Blog",
     windowMeta: site.owner,
     title: "Blog",
-    text: site.description,
+    text: site.positioning,
     color: BLOG_COLOR,
   });
 }

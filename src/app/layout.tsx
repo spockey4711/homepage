@@ -12,7 +12,7 @@ import { OsProvider } from "@/components/os/os-context";
 import { SkipLink } from "@/components/os/SkipLink";
 import { Wallpaper } from "@/components/os/Wallpaper";
 import { WerkbankNotes } from "@/components/werkbank/WerkbankNotes";
-import { osLabel, site } from "@/config/site";
+import { homeTitle, osLabel, site } from "@/config/site";
 import { a11yBootScript } from "@/lib/a11y/settings";
 import { bootScript } from "@/lib/boot/boot-script";
 import { feedAlternate } from "@/lib/seo/blog-metadata";
@@ -120,7 +120,7 @@ const instrumentRest = localFont({
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
-    default: `${site.owner} · ${osLabel} · ${site.osTagline}`,
+    default: homeTitle,
     template: `%s · ${osLabel}`,
   },
   description: site.description,

@@ -15,7 +15,7 @@ export default function Image() {
     windowTitle: `${osLabel} · ${site.osTagline}`,
     windowMeta: new URL(site.url).host,
     title: site.owner,
-    text: site.description,
+    text: site.positioning,
     color: "coral",
   });
 }
