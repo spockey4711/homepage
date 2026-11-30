@@ -29,7 +29,7 @@ export type WohinAction =
   /** A document of the site (the CV), opened in a new tab. */
   | { type: "document"; href: string }
   /** Open an OS program (trash, about). Demo windows (src/content/demos.ts) open from the Finder. */
-  | { type: "app"; app: Exclude<AppId, "zimmer" | "tageszeit"> }
+  | { type: "app"; app: Exclude<AppId, "zimmer" | "tageszeit" | "bericht"> }
   /** Another page of the site (legal pages, the time machine, a demo). */
   | {
       type: "page";

@@ -131,20 +131,6 @@ export function buildWohinIndex(): WohinEntry[] {
       action: { type: "app", app: "system" },
     },
     {
-      id: "program:bericht",
-      kind: "program",
-      label: "Systembericht",
-      keywords: [
-        "Lebenslauf",
-        "Werdegang",
-        "Ausbildung",
-        "Sprachen",
-        "Werkzeuge",
-      ],
-      color: "mint",
-      action: { type: "app", app: "bericht" },
-    },
-    {
       id: "program:benutzer",
       kind: "program",
       label: "Benutzer wechseln",
