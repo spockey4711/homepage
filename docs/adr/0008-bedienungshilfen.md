@@ -47,14 +47,15 @@ Tageszeit, am Desktop wie mobil.
   Dock, Pille und Sheets bleiben fixiert. Graustufen ist `grayscale(1)`.
 - **Ein Programmfenster**, kein Untermenü: `openApp("bedienung")`, ein `FloatingWindow`
   wie "Über dieses System". Am Desktop nicht modal, damit man die Wirkung sieht, während es
-  offen ist; mobil ein Sheet aus "Wohin?" unter "Programme" mit History-Layer (ADR 0005,
+  offen ist; mobil ein Sheet aus der Fußzeile von "Wohin?" (neben Impressum und
+  Datenschutz, die Suche findet es als Programm) mit History-Layer (ADR 0005,
   "Abweichungen"). Schalter sind native Checkboxen mit `role="switch"`, die Farbfilter eine
   native Radiogruppe.
 
 ## Verworfene Wege
 
 - **Media Query und Attribut nebeneinander** (`@media (...) { :root:not([data-motion=full])
-  ... }` plus `[data-motion=reduce] ...`). Hätte jede Regel doppelt gebraucht, nur damit
+... }` plus `[data-motion=reduce] ...`). Hätte jede Regel doppelt gebraucht, nur damit
   sie ohne JavaScript greift; ohne JavaScript läuft das OS ohnehin nicht.
 - **Simulationsfilter** (zeigen, wie eine Farbsehschwäche die Seite sieht). Für Menschen
   mit der Schwäche nutzlos; das System bietet Korrekturfilter, also die Seite auch.
