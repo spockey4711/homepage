@@ -1,6 +1,7 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { reducedMotion } from "@/lib/a11y/settings";
 import {
@@ -226,6 +227,42 @@ export function Cat() {
       </span>
     </button>
   );
+}
+
+/**
+ * Keeps the cat in the OS. The cat only exists inside the window it sits on, so when that
+ * window goes (an app or a case study closed, a page left), no cat is left to find a new
+ * place. Lives outside every window and, after such a change, seats the cat on the first
+ * fitting place if no cat is visible anymore.
+ *
+ * A passive effect, rendered after the apps: measuring forces a layout, and a layout in
+ * the commit that opens a sheet would move focus off the opener it hides (the pill)
+ * before the sheet has noted where to return focus to.
+ */
+export function CatKeeper() {
+  const { catOn, moveCat, openApps } = useShell();
+  const { catPerchMinWidth } = useShellCapabilities();
+  const shell = useActiveShell();
+  const pathname = usePathname();
+
+  useEffect(() => {
+    if (!shell) return;
+    const visible = Array.from(
+      document.querySelectorAll<HTMLElement>(".cat"),
+    ).some((el) => {
+      const r = el.getBoundingClientRect();
+      return r.width > 0 && r.height > 0;
+    });
+    if (visible) return;
+    const to = settlePerch(
+      perchCandidates(),
+      perchViewport(shell, catPerchMinWidth),
+      catOn,
+    );
+    if (to !== catOn) moveCat(to, null);
+  }, [shell, catPerchMinWidth, catOn, moveCat, openApps, pathname]);
+
+  return null;
 }
 
 /** Where the cat sits in a window's bar, or an empty stand-in the cat can be measured by. */

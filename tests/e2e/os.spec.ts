@@ -366,6 +366,58 @@ test.describe("easter eggs", () => {
     ).toHaveAttribute("data-win", "welcome");
   });
 
+  test("the cat stays when the window it sits on closes", async ({ page }) => {
+    desktopOnly();
+    // No jump delay: each tap lands at once.
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const perch = () =>
+      page.getByTestId("cat").locator("xpath=ancestor::*[@data-win][1]");
+
+    /** Taps the cat until it sits on `id`; the target is random. */
+    async function jumpOnto(id: string) {
+      for (let i = 0; i < 30; i++) {
+        const on = await perch().getAttribute("data-win");
+        if (on === id) return;
+        // By keyboard: the window it should land on may cover it.
+        await page.getByTestId("cat").press("Enter");
+        await expect(perch()).not.toHaveAttribute("data-win", on!);
+      }
+      await expect(perch()).toHaveAttribute("data-win", id);
+    }
+
+    await page.goto("/?zeit=12:00");
+    await expect(perch()).toHaveAttribute("data-win", "welcome");
+
+    // An app: the trash, dragged clear of the menu bar so the cat fits on it.
+    await page
+      .getByRole("button", { name: /^Papierkorb/ })
+      .first()
+      .click();
+    const trash = page.locator('[data-win="trash"]');
+    await dragBy(page, trash.locator(".win-bar"), 150, 200);
+    await jumpOnto("trash");
+    await trash.getByRole("button", { name: "Papierkorb schließen" }).click();
+    await expect(trash).toHaveCount(0);
+    await expect(page.getByTestId("cat")).toBeVisible();
+
+    // A case study, a window that is a route.
+    await page
+      .locator('[data-win="fuelivo"]')
+      .getByRole("link", { name: /Case Study/ })
+      .click();
+    const caseWin = page.locator('[data-win="case-fuelivo"]');
+    await expect(caseWin).toBeVisible();
+    await dragBy(page, caseWin.locator(".win-bar"), 0, 150);
+    await jumpOnto("case-fuelivo");
+    await caseWin
+      .getByRole("button", { name: "Case Study Fuelivo schließen" })
+      .click();
+    await expect(page).toHaveURL(/\/\?zeit=12:00$|\/$/);
+    // The router keeps the closed window in the DOM, hidden (docs/adr/0006).
+    await expect(caseWin).toBeHidden();
+    await expect(page.getByTestId("cat")).toBeVisible();
+  });
+
   test("the 2001 page also works on its own URL", async ({ page }) => {
     await page.goto("/2001");
     await expect(page).toHaveTitle("Yannik Wünker (Stand 2001)");
