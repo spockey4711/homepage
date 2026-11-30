@@ -49,3 +49,32 @@ test("the fallback fonts keep the hero in place", async ({ page }) => {
     expect(fb?.height, `${box.s} height`).toBeCloseTo(box.height ?? NaN, -1);
   }
 });
+
+// The web fonts are split into a preloaded core and a rest for other characters
+// (scripts/font-subsets.py). The start page must get by with the core: a rest file here
+// means its text gained a character outside the core, which then waits for a second font
+// download. Add the character to CORE in the script instead.
+test("the start page loads only the core of each web font", async ({
+  page,
+}) => {
+  const fonts = new Map<string, number>();
+  page.on("response", async (response) => {
+    if (!response.url().endsWith(".woff2")) return;
+    const body = await response.body().catch(() => Buffer.alloc(0));
+    fonts.set(new URL(response.url()).pathname, body.length);
+  });
+  await page.goto("/");
+  await page.evaluate(() => document.fonts.ready);
+  await expect
+    .poll(() => [...fonts.keys()].filter((f) => f.includes("_core")).length)
+    .toBe(2);
+
+  const files = [...fonts.keys()];
+  expect(
+    files.filter((f) => f.includes("_rest")),
+    "rest files",
+  ).toEqual([]);
+  // Both cores together, measured as served (HOME-5: 186 KB before the split).
+  const bytes = [...fonts.values()].reduce((a, b) => a + b, 0);
+  expect(bytes, "font bytes on the start page").toBeLessThan(150 * 1024);
+});
