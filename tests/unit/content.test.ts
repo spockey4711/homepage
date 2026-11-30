@@ -11,7 +11,11 @@ import {
   finderEntries,
 } from "@/content/projects";
 import { roles } from "@/content/rollen";
-import { caseStudySchema, parseCaseStudy } from "@/lib/content/mdx";
+import {
+  caseStudySchema,
+  missingSections,
+  parseCaseStudy,
+} from "@/lib/content/mdx";
 
 import {
   findForbiddenTerms,
@@ -121,6 +125,32 @@ describe("projects", () => {
         expect(text, where).not.toMatch(/[–—]/);
       }
     }
+  });
+
+  it("follows the case study scaffold in every case study", () => {
+    for (const slug of FEATURED_SLUGS) {
+      const file = `content/projekte/${slug}.mdx`;
+      const { body } = parseCaseStudy(
+        fs.readFileSync(path.join(ROOT, file), "utf8"),
+        file,
+      );
+      expect(missingSections(body), file).toEqual([]);
+    }
+  });
+
+  it("measures projects by impact, not by commits or lines of code", () => {
+    // With agents writing the code, commit and line counts say little.
+    const output = /\b(commits?|zeilen|lines|loc)\b/i;
+    for (const slug of FEATURED_SLUGS) {
+      const file = `content/projekte/${slug}.mdx`;
+      const { meta } = parseCaseStudy(
+        fs.readFileSync(path.join(ROOT, file), "utf8"),
+        file,
+      );
+      for (const k of meta.kennzahlen) expect(k, file).not.toMatch(output);
+    }
+    for (const p of featuredProjects)
+      for (const tag of p.tags) expect(tag, p.slug).not.toMatch(output);
   });
 
   it("shows only finished projects in two folders, without status labels", () => {
