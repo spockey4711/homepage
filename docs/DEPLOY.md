@@ -8,19 +8,27 @@ der das Image auf dem Server baut: Abschnitt 11.
 ```
 push auf main ─▶ Gate (check:env, lint, typecheck, unit, build, Playwright)
               ─▶ Image ghcr.io/spockey4711/homepage:sha-<7> und :latest
-              ─▶ Deploy (Environment "production"): scp compose.yaml + deploy-remote.sh,
-                 dann IMAGE_TAG=sha-<7> HOST_PORT=<vars.HOST_PORT> bash deploy-remote.sh
+              ─▶ Deploy beta (Environment "beta", sofort): beta.yannikwuenker.de
+              ─▶ Release (Environment "production", nach Freigabe durch Yannik):
+                 dasselbe Image auf yannikwuenker.de
+Deploy = scp compose.yaml + deploy-remote.sh, dann
+         IMAGE_TAG=sha-<7> HOST_PORT=<vars.HOST_PORT> bash deploy-remote.sh
 ```
 
-| Datei                                | Zweck                                                                                             |
-| ------------------------------------ | ------------------------------------------------------------------------------------------------- |
-| `Dockerfile`                         | Node 26 Alpine, Next standalone, User `homepage`, Healthcheck auf `/`, `/data` für Strava         |
-| `compose.yaml`                       | `127.0.0.1:${HOST_PORT}:3000`, optionale `.env`, Volume `data:/data`, `restart: unless-stopped`   |
-| `deploy/deploy-remote.sh`            | pull, `up -d`, bis 90 s auf healthy warten, sonst automatischer Rollback auf `.deployed-tag`      |
-| `deploy/deploy-from-mac.sh`          | Deploy ohne Actions: `git archive` per SSH auf den Server, dort bauen, dann `deploy-remote.sh`    |
-| `deploy/nginx/yannikwuenker.de.conf` | Apex und www, Proxy auf 3002, Cloudflare-Real-IP, HSTS, Cache-Regeln                              |
-| `.github/workflows/ci.yml`           | Gate, Image, Deploy (nur `main` und `workflow_dispatch`)                                          |
-| `.github/workflows/uptime.yml`       | Uptime-Monitor alle 15 Minuten, Strava-Cache täglich, Issues `uptime` und `strava` (Abschnitt 12) |
+Seit 30.11.2026 geht ein Merge nicht mehr direkt live, sondern erst auf die Beta (Abschnitt 13).
+
+| Datei                                     | Zweck                                                                                             |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `Dockerfile`                              | Node 26 Alpine, Next standalone, User `homepage`, Healthcheck auf `/`, `/data` für Strava         |
+| `compose.yaml`                            | `127.0.0.1:${HOST_PORT}:3000`, optionale `.env`, Volume `data:/data`, `restart: unless-stopped`   |
+| `deploy/deploy-remote.sh`                 | pull, `up -d`, bis 90 s auf healthy warten, sonst automatischer Rollback auf `.deployed-tag`      |
+| `deploy/deploy-from-mac.sh`               | Deploy ohne Actions: `git archive` per SSH auf den Server, dort bauen, dann `deploy-remote.sh`    |
+| `deploy/nginx/yannikwuenker.de.conf`      | Apex und www, Proxy auf 3002, Cloudflare-Real-IP, HSTS, Cache-Regeln                              |
+| `deploy/nginx/beta.yannikwuenker.de.conf` | Beta, Proxy auf 3014, noindex, kein HTML-Cache                                                    |
+| `.github/workflows/ci.yml`                | Gate, Image, Deploy auf die Beta (nur `main` und `workflow_dispatch`)                             |
+| `.github/workflows/release.yml`           | Produktion: wartet auf Freigabe, deployt dann das Beta-Image; per Hand auch für Rollbacks         |
+| `.github/workflows/deploy.yml`            | Gemeinsamer Deploy-Job für Beta und Produktion                                                    |
+| `.github/workflows/uptime.yml`            | Uptime-Monitor alle 15 Minuten, Strava-Cache täglich, Issues `uptime` und `strava` (Abschnitt 12) |
 
 Konventionen in diesem Runbook: `ssh contabo` ist dein SSH-Alias für den VPS. Befehle mit
 `sudo` brauchen dein Passwort. Werte von Secrets werden nie ausgegeben; wo ein Befehl eine
@@ -506,3 +514,62 @@ BASE_URL=http://127.0.0.1:3000 scripts/uptime.sh strava
 
 Schedules laufen nur auf `main`, starten oft einige Minuten später und pausieren nach 60 Tagen
 ohne Aktivität im Repo; dann in Actions wieder aktivieren. Manuell: `gh workflow run uptime.yml`.
+
+## 13. Beta und Freigabe
+
+Jeder grüne Lauf auf `main` deployt sofort auf **beta.yannikwuenker.de** (Stack
+`/opt/containers/homepage-beta`, Port 3014). Danach startet `release.yml` und wartet im
+Environment "production" auf Yanniks Freigabe. Erst dann geht **dasselbe Image** auf den Apex.
+Kommen mehrere Merges, bevor freigegeben ist, bleibt nur der neueste wartende Release übrig:
+eine Freigabe bringt alles bis dahin live.
+
+Freigeben: GitHub schickt eine Benachrichtigung (Mail, GitHub-App), im Lauf "Release" auf
+"Review deployments", "production" anhaken, "Approve and deploy". Oder im Terminal:
+
+```bash
+gh run list --workflow release.yml --limit 3        # wartender Lauf
+gh run view <id>                                    # zeigt "Waiting for review"
+```
+
+Rollback der Produktion auf ein älteres Image (läuft auch durch die Freigabe):
+
+```bash
+gh workflow run release.yml -f image-tag=sha-<7>
+```
+
+Was die Beta anders macht:
+
+- `X-Robots-Tag: noindex` auf jeder Antwort und ein `robots.txt`, das alles sperrt
+  (`deploy/nginx/beta.yannikwuenker.de.conf`). Canonicals zeigen ohnehin auf den Apex.
+- Umami zählt nur `yannikwuenker.de` (`data-domains` im Tag), Beta-Besuche zählen nicht.
+- Keine Strava-Schlüssel, keine `.env`: die Beta zeigt die markierten Beispieldaten. Zwei
+  Stacks mit einem Strava-Token würden sich gegenseitig die Refresh-Tokens ungültig machen.
+- HTML wird nie gecacht, ein neuer Deploy ist beim nächsten Neuladen da.
+
+### 13.1 Einrichtung (einmalig)
+
+1. **DNS** in Cloudflare: `A beta -> <Server-IP>`, zuerst "DNS only" (graue Wolke), damit
+   certbot das Zertifikat über Port 80 holen kann.
+2. **Environments** (GitHub, Settings > Environments):
+   - "beta": Variable `HOST_PORT=3014`, keine Schutzregeln.
+   - "production": Variable `HOST_PORT=3002` bleibt als Repo-Variable; Schutzregel "Required
+     reviewers" mit Yannik, Deployment-Branches nur `main`.
+3. **nginx und Zertifikat** auf dem Server:
+
+   ```bash
+   # erst nur der Port-80-Block, damit nginx ohne Zertifikat startet
+   sudo tee /etc/nginx/sites-available/beta.yannikwuenker.de >/dev/null <<'NGINX'
+   server { listen 80; listen [::]:80; server_name beta.yannikwuenker.de; }
+   NGINX
+   sudo ln -sf /etc/nginx/sites-available/beta.yannikwuenker.de /etc/nginx/sites-enabled/
+   sudo nginx -t && sudo systemctl reload nginx
+   sudo certbot certonly --nginx -d beta.yannikwuenker.de
+   # dann die Vorlage aus dem Repo einspielen
+   sudo cp beta.yannikwuenker.de.conf /etc/nginx/sites-available/beta.yannikwuenker.de
+   sudo nginx -t && sudo systemctl reload nginx
+   ```
+
+4. Danach in Cloudflare die Wolke auf "Proxied" stellen (SSL-Modus "Full (strict)" gilt für
+   die ganze Zone). Die Erneuerung läuft wie beim Apex über den Port-80-Block.
+5. Den ersten Beta-Deploy macht der nächste Merge; das Stack-Verzeichnis legt `deploy.yml`
+   selbst an.
