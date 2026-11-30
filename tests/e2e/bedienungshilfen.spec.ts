@@ -3,6 +3,8 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 
 import { cologneClock, type Phase } from "@/lib/time/cologne-clock";
 
+import { showLoadPlaceholder } from "../support/menu-load";
+
 // "Bedienungshilfen" (docs/adr/0008): display settings for this visit, as attributes on
 // <html>. Motion, transparency and contrast start from the system's media queries.
 
@@ -323,6 +325,11 @@ test.describe("Bedienungshilfen", { tag: "@mobile" }, () => {
       await toggle(page, "Größere Schrift").click();
       await transitionsDone(page);
       expect(await contrastViolations(page)).toEqual([]);
+      if (isDesktop()) {
+        // The training load's placeholder ("Last --") as well.
+        await showLoadPlaceholder(page, `/?zeit=${zeitIn(phase)}`);
+        expect(await contrastViolations(page)).toEqual([]);
+      }
       // Nothing spills sideways at the larger size.
       expect(
         await page.evaluate(
