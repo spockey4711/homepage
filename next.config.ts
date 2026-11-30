@@ -1,5 +1,7 @@
 import type { NextConfig } from "next";
 
+import { ROLE_PARAM, ROLE_REWRITE_VALUE } from "./src/content/rollen";
+
 const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
@@ -27,8 +29,21 @@ const nextConfig: NextConfig = {
     formats: ["image/avif", "image/webp"],
   },
   async rewrites() {
-    // The early-web easter egg is a static page under public/2001.
-    return [{ source: "/2001", destination: "/2001/index.html" }];
+    return {
+      // "Benutzer wechseln" (docs/adr/0007): `/?als=<id>` serves the prerendered
+      // desktops of that role, the address stays as it is. Before the filesystem,
+      // since "/" itself is a page.
+      beforeFiles: [
+        {
+          source: "/",
+          has: [{ type: "query", key: ROLE_PARAM, value: ROLE_REWRITE_VALUE }],
+          destination: "/als/:rolle",
+        },
+      ],
+      // The early-web easter egg is a static page under public/2001.
+      afterFiles: [{ source: "/2001", destination: "/2001/index.html" }],
+      fallback: [],
+    };
   },
   async headers() {
     return [

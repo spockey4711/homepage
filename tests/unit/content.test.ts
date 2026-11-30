@@ -10,6 +10,7 @@ import {
   featuredProjects,
   finderEntries,
 } from "@/content/projects";
+import { roles } from "@/content/rollen";
 import { caseStudySchema, parseCaseStudy } from "@/lib/content/mdx";
 
 import {
@@ -57,6 +58,7 @@ const data: [string, string][] = [
   ...strings(featuredProjects, "featuredProjects"),
   ...strings(finderEntries, "finderEntries"),
   ...strings({ imprint, privacy }, "legal"),
+  ...strings(roles, "roles"),
 ];
 
 describe("visible text", () => {

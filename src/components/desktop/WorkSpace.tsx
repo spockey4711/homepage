@@ -4,12 +4,17 @@ import type { CSSProperties } from "react";
 import { Text } from "@/components/content/Text";
 import { Window } from "@/components/os/Window";
 import { featuredProjects } from "@/content/projects";
+import { orderBy, type Role } from "@/content/rollen";
 import { getAllCaseStudies } from "@/lib/content/mdx";
 import { IMAGE_SIZES } from "@/shells/config";
 
 import { ProjectShot } from "./ProjectShot";
 
-export async function WorkSpace() {
+/** Grid slot per position on the desktop (desktop/shell.css); the first is the big one. */
+const SLOTS = ["slot-lead", "slot-2", "slot-3", "slot-4"] as const;
+
+export async function WorkSpace({ role }: { role: Role }) {
+  const projects = orderBy(featuredProjects, (p) => p.slug, role.projects);
   const studies = await getAllCaseStudies();
   const teaser = new Map(studies.map((s) => [s.slug, s.meta.teaser]));
   return (
@@ -24,17 +29,17 @@ export async function WorkSpace() {
         Arbeit{" "}
         <span className="space-n">{featuredProjects.length} Fenster</span>
       </h2>
-      {featuredProjects.map((p, i) => (
+      {projects.map((p, i) => (
         <Window
           key={p.slug}
           id={p.slug}
           group="arbeit"
           order={i}
-          initialZ={p.initialZ}
+          initialZ={projects.length - i}
           title={p.name}
           titleAs="h3"
           meta={p.windowMeta}
-          className={`win-proj p-${p.layout}`}
+          className={`win-proj ${SLOTS[i] ?? ""}`}
           style={{ "--dot": `var(--clay-${p.color})` } as CSSProperties}
         >
           <ProjectShot project={p} sizes={IMAGE_SIZES.work} eager={i === 0} />
