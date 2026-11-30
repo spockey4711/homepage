@@ -1,0 +1,502 @@
+/* ---------------------------------------------------------------- Tastaturkürzel */
+/* The micro-pad seen from above (src/components/kuerzel/KuerzelWindow.tsx), after the
+   case study render: black top plate on a clear acrylic base, 4 x 4 grid with three cream
+   keys and the knurled encoder in the back row, a pink 2u key in front, joystick and an
+   oval recess on the left. The materials stay the same in every day phase. */
+
+.fwin-kuerzel {
+  --fw: 800px;
+}
+.kz {
+  padding: var(--sp-6);
+}
+.kz-in {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--sp-8);
+  align-items: start;
+}
+
+/* ------------------------------------------------ the pad */
+.kz-pad {
+  --u: 76px;
+  --gap: 10px;
+  --plate: oklch(19% 0.006 275);
+  --plate-hi: oklch(30% 0.008 275);
+  --acrylic: oklch(88% 0.01 230 / 0.75);
+  --black-skirt: oklch(17% 0.004 275);
+  --black-top: oklch(26% 0.005 275);
+  --black-ink: oklch(94% 0.005 90);
+  --black-ink-2: oklch(80% 0.006 90);
+  --cream-skirt: oklch(80% 0.02 88);
+  --cream-top: oklch(91% 0.022 88);
+  --cream-ink: oklch(24% 0.02 275);
+  --cream-ink-2: oklch(38% 0.02 275);
+  --pink-skirt: oklch(54% 0.14 357);
+  --pink-top: oklch(68% 0.14 357);
+  --pink-ink: oklch(20% 0.04 357);
+  --pink-ink-2: oklch(26% 0.05 357);
+  --led: oklch(90% 0.16 95);
+  position: relative;
+  display: grid;
+  grid-template-columns: calc(var(--u) * 0.95) auto;
+  gap: 18px;
+  padding: 22px 22px 22px 18px;
+  border-radius: 24px;
+  background:
+    linear-gradient(
+      155deg,
+      oklch(100% 0 0 / 0.07),
+      transparent 40%,
+      oklch(0% 0 0 / 0.18)
+    ),
+    var(--plate);
+  box-shadow:
+    inset 0 1px 0 var(--plate-hi),
+    inset 0 -2px 0 oklch(0% 0 0 / 0.35),
+    /* the clear acrylic base below the plate */ 0 7px 0 -1px var(--acrylic),
+    0 7px 0 0 oklch(60% 0.01 230 / 0.5),
+    0 22px 34px -14px var(--shadow-c);
+  touch-action: manipulation;
+  user-select: none;
+}
+
+/* Joystick top left, the oval recess below it. */
+.kz-left {
+  display: grid;
+  grid-template-rows: var(--u) 1fr;
+  justify-items: center;
+  gap: 18px;
+}
+.kz-stick {
+  position: relative;
+  align-self: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  /* the socket */
+  background: radial-gradient(
+    circle,
+    oklch(12% 0.004 275) 58%,
+    oklch(24% 0.006 275) 60%,
+    oklch(15% 0.005 275) 72%
+  );
+  cursor: pointer;
+}
+.kz-stick::before {
+  /* the cream thumb cap */
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 38% 32%,
+    oklch(96% 0.015 88),
+    oklch(86% 0.022 85) 55%,
+    oklch(72% 0.02 80)
+  );
+  box-shadow:
+    0 3px 5px oklch(0% 0 0 / 0.5),
+    inset 0 -2px 3px oklch(55% 0.02 80 / 0.6);
+  transition: translate var(--dur-1) var(--ease-out);
+}
+.kz-stick:hover::before {
+  translate: 0 -1px;
+}
+.kz-stick:active::before {
+  translate: 0 1px;
+}
+.kz-slot {
+  align-self: end;
+  width: 36px;
+  height: calc(var(--u) * 2 + var(--gap) - 8px);
+  margin-bottom: 4px;
+  border-radius: 999px;
+  background: oklch(17% 0.006 275);
+  box-shadow:
+    inset 0 2px 4px oklch(0% 0 0 / 0.45),
+    inset 0 -1px 0 oklch(100% 0 0 / 0.07),
+    0 0 0 1px oklch(0% 0 0 / 0.25);
+}
+
+.kz-grid {
+  display: grid;
+  grid-template-columns: repeat(4, var(--u));
+  grid-template-rows: repeat(4, var(--u));
+  gap: var(--gap);
+}
+
+/* A key cap from above: the skirt around, the dished top face (::before) inside. */
+.kz-key {
+  --skirt: var(--black-skirt);
+  --top: var(--black-top);
+  --k-ink: var(--black-ink);
+  --k-ink-2: var(--black-ink-2);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  min-width: 0;
+  padding: 9px 10px 11px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--skirt);
+  color: var(--k-ink);
+  text-align: left;
+  cursor: pointer;
+  isolation: isolate;
+  transition: translate 90ms var(--ease-out);
+}
+.kz-key::before {
+  content: "";
+  position: absolute;
+  inset: 4px 4px 7px;
+  z-index: -1;
+  border-radius: 7px;
+  background:
+    radial-gradient(
+      ellipse 80% 70% at 50% 45%,
+      oklch(100% 0 0 / 0.05),
+      transparent 70%
+    ),
+    var(--top);
+  box-shadow:
+    inset 0 1px 0 oklch(100% 0 0 / 0.14),
+    0 1px 2px oklch(0% 0 0 / 0.35);
+}
+.kz-key::after {
+  /* the light, see .is-lit */
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: 12px;
+  box-shadow:
+    0 0 0 2px var(--led),
+    0 0 18px 3px color-mix(in oklab, var(--led) 70%, transparent);
+  opacity: 0;
+  pointer-events: none;
+}
+.kz-cream {
+  --skirt: var(--cream-skirt);
+  --top: var(--cream-top);
+  --k-ink: var(--cream-ink);
+  --k-ink-2: var(--cream-ink-2);
+}
+.kz-cream::before {
+  box-shadow:
+    inset 0 1px 0 oklch(100% 0 0 / 0.6),
+    0 1px 2px oklch(40% 0.02 80 / 0.4);
+}
+.kz-pink {
+  --skirt: var(--pink-skirt);
+  --top: var(--pink-top);
+  --k-ink: var(--pink-ink);
+  --k-ink-2: var(--pink-ink-2);
+}
+.kz-pink::before {
+  box-shadow:
+    inset 0 1px 0 oklch(100% 0 0 / 0.35),
+    0 1px 2px oklch(20% 0.05 357 / 0.5);
+}
+.kz-key:hover {
+  translate: 0 -1px;
+}
+.kz-key:active {
+  translate: 0 1px;
+}
+.kz-char {
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1;
+}
+.kz-cap {
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--k-ink-2);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1.15;
+  overflow-wrap: break-word;
+  -webkit-hyphens: manual;
+  hyphens: manual;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+/* The encoder in the fourth column of the back row: knurled ring, brushed cap, marker. */
+.kz-encoder {
+  grid-row: 1;
+  grid-column: 4;
+  position: relative;
+  place-self: center;
+  width: calc(var(--u) + 2px);
+  height: calc(var(--u) + 2px);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, transparent 64%, oklch(0% 0 0 / 0.35) 72%),
+    repeating-conic-gradient(
+      oklch(56% 0.004 250) 0deg 5deg,
+      oklch(42% 0.004 250) 5deg 10deg
+    );
+  box-shadow:
+    0 4px 8px oklch(0% 0 0 / 0.55),
+    0 0 0 2px oklch(12% 0.004 275);
+  cursor: grab;
+  touch-action: none;
+}
+.kz-encoder:active {
+  cursor: grabbing;
+}
+.kz-encoder:focus-visible {
+  border-radius: 50%;
+}
+.kz-knob {
+  position: absolute;
+  inset: 8px;
+  border-radius: 50%;
+  background:
+    radial-gradient(
+      circle at 50% 50%,
+      transparent 52%,
+      oklch(0% 0 0 / 0.06) 53% 54%,
+      transparent 55%
+    ),
+    radial-gradient(
+      circle at 40% 30%,
+      oklch(86% 0.004 250),
+      oklch(70% 0.004 250) 70%,
+      oklch(62% 0.004 250)
+    );
+  box-shadow:
+    inset 0 1px 0 oklch(100% 0 0 / 0.5),
+    inset 0 -2px 3px oklch(30% 0.004 250 / 0.35);
+  rotate: var(--turn, 0deg);
+  transition: rotate 120ms var(--ease-out);
+}
+.kz-knob::after {
+  /* the marker dot */
+  content: "";
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  margin-left: -3px;
+  border-radius: 50%;
+  background: oklch(25% 0.004 250);
+  box-shadow: inset 0 1px 1px oklch(0% 0 0 / 0.6);
+}
+.kz-encoder::after,
+.kz-stick::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 2px var(--led),
+    0 0 18px 3px color-mix(in oklab, var(--led) 70%, transparent);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* A shortcut ran: its key goes down and lights up, like the pad's LEDs will. */
+.kz-pad .is-lit {
+  animation: kz-press 220ms var(--ease-out);
+}
+.kz-pad .is-lit::after {
+  animation: kz-led 900ms var(--ease-out);
+}
+@keyframes kz-press {
+  30% {
+    translate: 0 2px;
+  }
+}
+@keyframes kz-led {
+  0%,
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+/* The encoder already turns; it only lights up. */
+.kz-encoder.is-lit {
+  animation: none;
+}
+
+/* ------------------------------------------------ beside the pad */
+.kz-side {
+  display: grid;
+  gap: var(--sp-4);
+  align-content: start;
+  font-size: 0.875rem;
+}
+.kz-legend h3 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-2);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.kz-now {
+  color: var(--ink-2);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.kz-legend ul {
+  display: grid;
+  gap: 6px;
+}
+.kz-legend li {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  color: var(--ink);
+}
+.kz-side kbd,
+.sm-kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 26px;
+  height: 24px;
+  padding: 0 6px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--glass-strong);
+  box-shadow: 0 1px 0 var(--line);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.kz-legend li.is-lit kbd {
+  animation: kz-kbd 900ms var(--ease-out);
+}
+@keyframes kz-kbd {
+  0%,
+  25% {
+    background: var(--clay-yellow);
+    border-color: color-mix(in oklab, var(--clay-yellow) 60%, var(--clay-lo));
+    color: var(--clay-glyph);
+  }
+}
+
+/* On or off: single key shortcuts can be switched off (WCAG 2.1.4). */
+.kz-switch {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding-top: var(--sp-4);
+  border-top: 1px solid var(--line);
+  font-weight: 600;
+}
+.kz-switch input {
+  appearance: none;
+  position: relative;
+  flex: none;
+  width: 42px;
+  height: 26px;
+  margin: 0;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--ink) 22%, transparent);
+  box-shadow: inset 0 1px 2px var(--shadow-c);
+  cursor: pointer;
+  transition: background-color var(--dur-1) var(--ease-out);
+}
+.kz-switch input::before {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--clay-hi);
+  box-shadow: 0 1px 3px oklch(0% 0 0 / 0.3);
+  transition: translate var(--dur-1) var(--ease-out);
+}
+.kz-switch input:checked {
+  background: var(--live);
+}
+.kz-switch input:checked::before {
+  translate: 16px 0;
+}
+.kz-switch input:focus-visible {
+  border-radius: 999px;
+}
+.kz-switch label {
+  cursor: pointer;
+}
+.kz-note.ph {
+  font-size: 0.8125rem;
+}
+.kz-case {
+  justify-self: start;
+  font-weight: 600;
+}
+
+/* In the system menu: the key next to the item. */
+.sm-kbd {
+  margin-left: auto;
+  min-width: 22px;
+  height: 22px;
+  background: transparent;
+  color: var(--ink-2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kz-key,
+  .kz-knob,
+  .kz-stick::before,
+  .kz-switch input,
+  .kz-switch input::before {
+    transition: none;
+  }
+  .kz-key:hover,
+  .kz-key:active,
+  .kz-stick:hover::before,
+  .kz-stick:active::before {
+    translate: none;
+  }
+  /* No travel; the light still comes and goes. */
+  .kz-pad .is-lit {
+    animation: none;
+  }
+}
+
+/* Narrow windows (the mobile sheet): the pad on top, smaller, the rest below it. */
+@media (width < 1024px), (height < 600px) {
+  .kz {
+    padding: var(--sp-4);
+  }
+  .kz-in {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    gap: var(--sp-6);
+  }
+  .kz-pad {
+    --u: clamp(40px, calc((100vw - 140px) / 5.6), 76px);
+    --gap: 7px;
+    gap: 12px;
+    padding: 16px 16px 16px 12px;
+  }
+  .kz-side {
+    width: 100%;
+  }
+  .kz-char {
+    font-size: 0.9375rem;
+  }
+  .kz-cap {
+    font-size: 0.625rem;
+  }
+}

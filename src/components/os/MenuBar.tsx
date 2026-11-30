@@ -146,6 +146,22 @@ export function MenuBar({ load }: { load: ReactNode }) {
               Benutzer wechseln
             </button>
           </li>
+          <li>
+            <button
+              type="button"
+              className="sm-item"
+              aria-keyshortcuts="?"
+              onClick={() => {
+                closeTo(sysBtn);
+                openApp("kuerzel");
+              }}
+            >
+              Tastaturkürzel
+              <kbd className="sm-kbd" aria-hidden="true">
+                ?
+              </kbd>
+            </button>
+          </li>
           {legalLinks.map(({ label, href }, i) => (
             <li key={href} className={i === 0 ? "sep" : undefined}>
               <Link

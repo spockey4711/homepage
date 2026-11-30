@@ -1,3 +1,4 @@
+import { KuerzelKeys } from "@/components/kuerzel/KuerzelKeys";
 import { Dock } from "@/components/os/Dock";
 import { MenuBar } from "@/components/os/MenuBar";
 import { TrainingLoad } from "@/components/os/TrainingLoad";
@@ -15,10 +16,20 @@ function DesktopChrome() {
   );
 }
 
+/** Desktop only: the wallpaper follows the mouse, the keyboard shortcuts work. */
+function DesktopBehaviors() {
+  return (
+    <>
+      <WallpaperFollow />
+      <KuerzelKeys />
+    </>
+  );
+}
+
 export const desktopShell: ShellDefinition = {
   id: "desktop",
   media: SHELL_MEDIA.desktop,
   capabilities: SHELL_CAPABILITIES.desktop,
   Chrome: DesktopChrome,
-  Behaviors: WallpaperFollow,
+  Behaviors: DesktopBehaviors,
 };

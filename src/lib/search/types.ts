@@ -28,8 +28,11 @@ export type WohinAction =
   | { type: "finder"; folder: Folder }
   /** A document of the site (the CV), opened in a new tab. */
   | { type: "document"; href: string }
-  /** Open an OS program (trash, about). Demo windows (src/content/demos.ts) open from the Finder. */
-  | { type: "app"; app: Exclude<AppId, "zimmer" | "tageszeit"> }
+  /**
+   * Open an OS program (trash, about). Demo windows (src/content/demos.ts) open from the
+   * Finder; the keyboard shortcuts are desktop only.
+   */
+  | { type: "app"; app: Exclude<AppId, "zimmer" | "tageszeit" | "kuerzel"> }
   /** Another page of the site (legal pages, the time machine, a demo). */
   | {
       type: "page";

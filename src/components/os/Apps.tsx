@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 
+import { KuerzelWindow } from "@/components/kuerzel/KuerzelWindow";
 import {
   ZeitAbout,
   ZeitAction,
@@ -289,6 +290,7 @@ const APPS: Record<AppId, (props: AppProps) => React.ReactNode> = {
   system: About,
   tageszeit: Tageszeit,
   benutzer: UserSwitch,
+  kuerzel: KuerzelWindow,
   zimmer: ({ onClose, leaving }) => (
     <DemoWindow id="zimmer" onClose={onClose} leaving={leaving} />
   ),
