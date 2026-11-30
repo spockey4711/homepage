@@ -85,9 +85,10 @@ test.describe("about and contact", { tag: "@mobile" }, () => {
 });
 
 test.describe("page length", { tag: "@mobile" }, () => {
-  // Finder folded, as the page loads (docs/MOBIL-FEINPLANUNG.md, section 1).
+  // Finder folded, as the page loads (docs/MOBIL-FEINPLANUNG.md, section 1). The phone's
+  // budget grew from 4200 for the Werkbank live chip (ADR 0005, Abweichungen).
   const BUDGET: Record<string, number> = {
-    mobile: 4200,
+    mobile: 4300,
     "tablet-portrait": 3600,
   };
 
