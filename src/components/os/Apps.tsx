@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 
+import { BelegungWindow } from "@/components/micropad/BelegungWindow";
 import { Werkbank } from "@/components/werkbank/Werkbank";
 import {
   ZeitAbout,
@@ -23,6 +24,7 @@ import {
 import { PHASE_NAME } from "@/lib/time/cologne-clock";
 import { useShellCapabilities } from "@/shells/active-shell";
 
+import { Bedienungshilfen } from "./Bedienungshilfen";
 import { DemoWindow } from "./DemoWindow";
 import { FloatingWindow } from "./FloatingWindow";
 import { useOsTime, useShell, useWm, type AppId } from "./os-context";
@@ -297,6 +299,8 @@ const APPS: Record<AppId, (props: AppProps) => React.ReactNode> = {
   system: About,
   tageszeit: Tageszeit,
   benutzer: UserSwitch,
+  belegung: BelegungWindow,
+  bedienung: Bedienungshilfen,
   zimmer: ({ onClose, leaving }) => (
     <DemoWindow id="zimmer" onClose={onClose} leaving={leaving} />
   ),

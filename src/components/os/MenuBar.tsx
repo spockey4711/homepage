@@ -113,11 +113,24 @@ export function MenuBar({ load }: { load: ReactNode }) {
               type="button"
               className="sm-item"
               onClick={() => {
-                setOpen("none");
+                closeTo(sysBtn);
                 openApp("system");
               }}
             >
               Über dieses System
+            </button>
+          </li>
+          <li>
+            <button
+              type="button"
+              className="sm-item"
+              onClick={() => {
+                // The window gives focus back to the menu button, not the hidden item.
+                closeTo(sysBtn);
+                openApp("bedienung");
+              }}
+            >
+              Bedienungshilfen
             </button>
           </li>
           <li>
@@ -144,6 +157,18 @@ export function MenuBar({ load }: { load: ReactNode }) {
               }}
             >
               Benutzer wechseln
+            </button>
+          </li>
+          <li>
+            <button
+              type="button"
+              className="sm-item"
+              onClick={() => {
+                closeTo(sysBtn);
+                openApp("belegung");
+              }}
+            >
+              Tastenbelegung
             </button>
           </li>
           {legalLinks.map(({ label, href }, i) => (

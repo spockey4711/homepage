@@ -35,7 +35,7 @@ export interface CaseStudy {
   Body: MDXContent;
 }
 
-export const PAGES = ["intro", "ueber-mich", "kontakt", "hallo"] as const;
+export const PAGES = ["intro", "ueber-mich", "kontakt", "hallo", "blog"] as const;
 export type PageName = (typeof PAGES)[number];
 
 function compile(source: string): MDXContent {
@@ -49,12 +49,17 @@ function compile(source: string): MDXContent {
  * still picks up an edit.
  */
 const built = new Map<string, { raw: string; value: unknown }>();
-function fromFile<T>(file: string, build: (raw: string) => T): T {
+export function fromFile<T>(
+  file: string,
+  build: (raw: string) => T,
+  /** Separates several results built from one file (e.g. frontmatter and body). */
+  key = file,
+): T {
   const raw = fs.readFileSync(file, "utf8");
-  const hit = built.get(file);
+  const hit = built.get(key);
   if (hit?.raw === raw) return hit.value as T;
   const value = build(raw);
-  built.set(file, { raw, value });
+  built.set(key, { raw, value });
   return value;
 }
 

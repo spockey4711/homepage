@@ -1,0 +1,84 @@
+---
+titel: Typografie-Testseite mit allen Elementen eines Texts
+beschreibung: Blindtext für Bildschirmfotos. Jedes Element, das ein Text haben kann, einmal untereinander, damit Abstände, Größen und Farben in jeder Tageszeit geprüft werden können.
+datum: 2026-11-29
+farbe: mint
+entwurf: true
+---
+
+Weit hinten, hinter den Wortbergen, fern der Länder Vokalien und Konsonantien leben die Blindtexte. Abgeschieden wohnen sie in Buchstabhausen an der Küste des Semantik, eines großen Sprachozeans. Ein kleines Bächlein namens Duden fließt durch ihren Ort und versorgt sie mit den nötigen Regelialien.[^1]
+
+Es ist ein paradiesmatisches Land, in dem einem gebratene Satzteile in den Mund fliegen. Nicht einmal von der allmächtigen Interpunktion werden die Blindtexte beherrscht, ein geradezu unorthographisches Leben. Eines Tages aber beschloss eine kleine Zeile Blindtext, ihr Name war *Lorem Ipsum*, hinaus zu gehen in die weite **Grammatik**. Der große `Oxmox` riet ihr davon ab, da es dort wimmele von bösen Kommata, wilden Fragezeichen und hinterhältigen Semikoli.
+
+## Eine Überschrift zweiter Ebene, die auch einmal umbricht
+
+Doch das Blindtextchen ließ sich nicht beirren. Es packte seine sieben Versalien, schob sich sein Initial in den Gürtel und machte sich auf den Weg. Als es die ersten Hügel des Kursivgebirges erklommen hatte, warf es einen letzten Blick zurück auf die Skyline seiner Heimatstadt Buchstabhausen.[^2] Zahlen im Fließtext: 1.234 Wörter, 56 Absätze, 7,8 Minuten, 2026 und 0,25 Prozent.
+
+Ein Link zur [Zeitmaschine](/zeitmaschine) und einer nach [draußen](https://example.org), dazu ~~durchgestrichener Text~~ und ein sehr langes Wort wie Donaudampfschifffahrtsgesellschaftskapitänsmütze, das auf schmalen Bildschirmen trennen muss.
+
+### Eine Überschrift dritter Ebene
+
+- Wehmütig lief ihm eine rhetorische Frage über die Wange.
+- Dann setzte es seinen Weg fort. Unterwegs traf es eine Copy, die es warnte, da, wo sie herkäme, wäre sie zigmal umgeschrieben worden.
+  - Eine eingerückte Zeile.
+  - Und noch eine.
+- Und alles, was von ihrem Ursprung noch übrig wäre, sei das Wort *und*.
+
+1. Erstens die Versalien.
+2. Zweitens das Initial, sicher im Gürtel.
+3. Drittens die Hügel des Kursivgebirges.
+4. Viertens die Skyline von Buchstabhausen.
+5. Fünftens der Weg.
+6. Sechstens die Copy.
+7. Siebtens die Wange.
+8. Achtens die Frage.
+9. Neuntens die Regelialien.
+10. Zehntens der Duden, zweistellig für die Ausrichtung.
+
+> Das Blindtextchen solle umkehren und wieder in sein eigenes, sicheres Land zurückkehren. Doch alles Gutzureden konnte es nicht überzeugen.
+
+![Ein gerendertes Bild als Beispiel für eine Abbildung mit Bildunterschrift](micro-pad-render "Eine Bildunterschrift. Sie darf ruhig über zwei Zeilen laufen, damit man sieht, wie sie umbricht und wie viel Luft sie zum Bild hat.")
+
+Und so dauerte es nicht lange, bis ihm ein paar heimtückische Werbetexter auflauerten, es mit Longe und Parole betrunken machten und es dann in ihre Agentur schleppten, wo sie es für ihre Projekte wieder und wieder missbrauchten.[^lang]
+
+```ts
+// Ein Codeblock mit Hervorhebung.
+export function readingMinutes(markdown: string): number {
+  const words = markdown.match(/\p{L}+/gu)?.length ?? 0;
+  return Math.max(1, Math.round(words / 200)); // 200 Wörter pro Minute
+}
+```
+
+Ein Codeblock ohne Sprache und mit einer sehr langen Zeile, die waagerecht scrollen muss:
+
+```
+pnpm test:e2e tests/e2e/blog.spec.ts --project=desktop --project=mobile --reporter=list --workers=1
+```
+
+```css
+.post-prose {
+  max-width: 65ch;
+  font-size: 1.125rem;
+  line-height: 1.65;
+}
+```
+
+## Tabellen und Trennlinien
+
+| Element      | Schrift              | Größe     |
+| ------------ | -------------------- | --------: |
+| Titel        | Bricolage Grotesque  | 64 px     |
+| Fließtext    | Instrument Sans      | 18 px     |
+| Code         | Systemschrift, mono  | 15,3 px   |
+
+---
+
+![Ein Bildschirmfoto einer Webseite](fuelivo-desktop "Ein breites Bildschirmfoto.")
+
+Und wenn es nicht umgebracht wurde, dann lebt es noch heute.[^1]
+
+[^1]: Eine kurze Anmerkung. Sie steht auf breiten Fenstern am Rand, auf schmalen direkt unter dem Absatz.
+
+[^2]: Eine längere Anmerkung mit einem [Link](https://example.org) und `Code`, die auch über mehrere Zeilen laufen darf, ohne den Text daneben zu verschieben.
+
+[^lang]: Anmerkungen dürfen auch Namen statt Zahlen haben. Gezählt wird trotzdem.

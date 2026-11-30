@@ -57,8 +57,27 @@ const paths = {
       <path d="M15 6.4a3 3 0 1 1 0 5.2M16.8 14.6c1.9.5 3.2 2 3.7 4.4" />
     </>
   ),
+  /** The micro-pad from above: keys and the dial. "Tastenbelegung". */
+  belegung: (
+    <>
+      <rect x="3" y="5" width="18" height="14" rx="3" />
+      <path d="M8 9.5h2M12 9.5h2M8 13.5h2M12 13.5h2M8 16.5h6" />
+      <circle cx="17.2" cy="9.5" r="1.4" />
+    </>
+  ),
+  /** A figure with open arms: "Bedienungshilfen". */
+  bedienung: (
+    <>
+      <circle cx="12" cy="4.8" r="1.8" />
+      <path d="M5 8.6c2.3.8 4.6 1.1 7 1.1s4.7-.3 7-1.1M12 9.7v4.8M12 14.5l-3 5.8M12 14.5l3 5.8" />
+    </>
+  ),
   trash: (
     <path d="M5 7h14M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10 10.5v6.5M14 10.5v6.5" />
+  ),
+  /** An open book: the blog. */
+  blog: (
+    <path d="M12 6.8C10 5.2 7.2 4.7 3.5 5.1v13.5c3.7-.4 6.5.1 8.5 1.6 2-1.5 4.8-2 8.5-1.6V5.1c-3.7-.4-6.5.1-8.5 1.7zM12 6.8v13.4" />
   ),
   /** Old browser: a globe with a shooting star, no real brand. */
   browser: (

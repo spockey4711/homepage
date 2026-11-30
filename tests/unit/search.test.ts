@@ -44,8 +44,11 @@ describe("Wohin index", () => {
     expect(of("program")).toEqual([
       "Papierkorb",
       "Zeitmaschine",
+      "Blog",
       "Über ywOS",
       "Benutzer wechseln",
+      "Tastenbelegung",
+      "Bedienungshilfen",
     ]);
     expect(of("legal")).toEqual(["Impressum", "Datenschutz"]);
   });
@@ -88,6 +91,8 @@ describe("Wohin index", () => {
       expect.arrayContaining(["Fuelivo", "Aurelian", "firstapp"]),
     );
     expect(labels("kicad")).toEqual(["micro-pad"]);
+    expect(labels("tastenbelegung")).toEqual(["Tastenbelegung"]);
+    expect(labels("micro-pad")).toContain("Tastenbelegung");
     expect(labels("archiv")).toContain("dartsanalyser");
     expect(labels("portfolio-garage")).toEqual(["Papierkorb"]);
     expect(labels("pressroom")).toEqual(["Zeitmaschine"]);

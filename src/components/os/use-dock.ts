@@ -2,16 +2,13 @@
 
 import { useCallback } from "react";
 
+import { reducedMotion } from "@/lib/a11y/settings";
 import type { DockGroup } from "@/lib/os/windows";
 import { useActiveShell } from "@/shells/active-shell";
 
 import { byIdOnPage } from "./on-page";
 import { useWm } from "./os-context";
 import { menuBarHeight } from "./use-window";
-
-function reducedMotion() {
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-}
 
 /** Restarts the little "here I am" bounce on a window. */
 export function ping(el: HTMLElement) {

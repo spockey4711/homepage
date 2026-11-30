@@ -280,3 +280,8 @@ kurze Seite, Navigation im Daumenbereich, Zurück ohne Gesten.
   Über ywOS, öffnet wie deren Sheets mit History-Layer (Zurück schließt ihn), ist aber
   kein Sheet, sondern derselbe Vollbild-Dialog wie am Desktop. Die Rollen ordnen mobil
   dieselben Abschnitte um, weil es dasselbe DOM ist.
+- **"Bedienungshilfen" in der Fußzeile von "Wohin?"** (ADR 0008). Aus demselben Grund in
+  "Wohin?", aber nicht unter "Programme": eine Einstellung, kein Ziel, und eine weitere
+  Zeile hätte das Panel auf 390 x 844 zum Scrollen gebracht. Ein leiser Knopf rechts neben
+  Impressum und Datenschutz; die Suche findet es als Programm (eigenes Symbol, eine Figur
+  mit offenen Armen). Öffnet ein Sheet wie Über ywOS, mit History-Layer.

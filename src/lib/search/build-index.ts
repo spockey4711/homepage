@@ -1,9 +1,12 @@
 import { dockItems, legalLinks } from "@/config/navigation";
 import { contact, cvPdf, kernelLabel, site } from "@/config/site";
+import { BLOG_COLOR } from "@/content/blog";
 import { demoPage } from "@/content/demos";
 import { trashItems } from "@/content/profile";
 import { FOLDERS, featuredProjects, finderEntries } from "@/content/projects";
 import { zeitVersions } from "@/content/zeitmaschine";
+import { listPosts } from "@/lib/content/blog";
+import { isPlaceholder } from "@/lib/content/placeholder";
 
 import type { WohinEntry } from "./types";
 
@@ -123,6 +126,23 @@ export function buildWohinIndex(): WohinEntry[] {
       action: { type: "page", href: "/zeitmaschine" },
     },
     {
+      id: "program:blog",
+      kind: "program",
+      label: "Blog",
+      // Post titles find the blog; placeholders are no search terms.
+      keywords: [
+        "Texte",
+        "Artikel",
+        "Feed",
+        ...listPosts()
+          .map((p) => p.meta.titel)
+          .filter((t) => !isPlaceholder(t)),
+      ],
+      color: BLOG_COLOR,
+      glyph: "blog",
+      action: { type: "blog" },
+    },
+    {
       id: "program:system",
       kind: "program",
       label: `Über ${site.osName}`,
@@ -138,6 +158,37 @@ export function buildWohinIndex(): WohinEntry[] {
       keywords: ["Rolle", "Ansicht", "Anmelden", "Login"],
       color: "blue",
       action: { type: "app", app: "benutzer" },
+    },
+    {
+      id: "program:belegung",
+      kind: "program",
+      label: "Tastenbelegung",
+      keywords: ["micro-pad", "Belegung", "Shortcuts", "Tastenkürzel", "Layer"],
+      searchOnly: true,
+      color: "mint",
+      action: { type: "app", app: "belegung" },
+    },
+    {
+      id: "program:bedienung",
+      kind: "program",
+      label: "Bedienungshilfen",
+      keywords: [
+        "Barrierefreiheit",
+        "Einstellungen",
+        "Schrift",
+        "Kontrast",
+        "Transparenz",
+        "Bewegung",
+        "Farbfilter",
+        "Farbblind",
+        "Farbenblind",
+        "Accessibility",
+      ],
+      color: "mint",
+      glyph: "bedienung",
+      // A setting, not a destination: beside the legal links, so the panel still fits.
+      quiet: true,
+      action: { type: "app", app: "bedienung" },
     },
   ];
 

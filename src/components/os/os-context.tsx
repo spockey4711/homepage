@@ -15,6 +15,7 @@ import {
 } from "react";
 
 import { ZEIT_IDS, type ZeitId } from "@/content/zeitmaschine";
+import { reducedMotion } from "@/lib/a11y/settings";
 import {
   initialWmState,
   nextDockTarget,
@@ -90,7 +91,9 @@ export type AppId =
   | "zimmer"
   | "tageszeit"
   | "benutzer"
-  | "werkbank";
+  | "werkbank"
+  | "belegung"
+  | "bedienung";
 
 export interface OsShell {
   catOn: string;
@@ -127,10 +130,6 @@ const ShellContext = createContext<OsShell | null>(null);
 
 /** Closing animation of a mobile sheet (docs/MOBIL-FEINPLANUNG.md, section 8). */
 const SHEET_CLOSE_MS = 240;
-
-function reducedMotion() {
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-}
 
 function readZeit(): number | null {
   if (typeof window === "undefined") return null;
