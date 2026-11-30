@@ -163,10 +163,8 @@
   .here:active {
     scale: 0.97;
   }
-  @media (prefers-reduced-motion: reduce) {
-    .here:active {
-      scale: none;
-    }
+  :where([data-motion="reduce"]) .here:active {
+    scale: none;
   }
   /* Fixed box, so "--:--" before hydration and the real time take the same room. */
   .here-time {
@@ -1069,11 +1067,9 @@
       opacity: 0;
     }
   }
-  @media (prefers-reduced-motion: reduce) {
-    .fwin-sheet[data-opening],
-    .fwin-scrim {
-      animation: fade-in 120ms linear;
-    }
+  :where([data-motion="reduce"]) .fwin-sheet[data-opening],
+  :where([data-motion="reduce"]) .fwin-scrim {
+    animation: fade-in 120ms linear;
   }
   /* "Tageszeit": the clock popover's content in a sheet. */
   .fwin-tageszeit .tz-body {
@@ -1394,11 +1390,9 @@
       translate: 0 32px;
     }
   }
-  @media (prefers-reduced-motion: reduce) {
-    .fwin-case[data-opening],
-    :root[data-cs-from] .fwin-case[data-opening] {
-      animation: fade-in 120ms linear;
-    }
+  :where([data-motion="reduce"]) .fwin-case[data-opening],
+  :where([data-motion="reduce"]):root[data-cs-from] .fwin-case[data-opening] {
+    animation: fade-in 120ms linear;
   }
   @keyframes fade-in {
     from {
@@ -1832,14 +1826,12 @@
     -webkit-appearance: none;
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .wohin-panel,
-    .wohin.is-shown .wohin-panel {
-      transform: none;
-      transition: opacity 120ms linear;
-    }
-    .pill-label {
-      animation: none;
-    }
+  :where([data-motion="reduce"]) .wohin-panel,
+  :where([data-motion="reduce"]) .wohin.is-shown .wohin-panel {
+    transform: none;
+    transition: opacity 120ms linear;
+  }
+  :where([data-motion="reduce"]) .pill-label {
+    animation: none;
   }
 }

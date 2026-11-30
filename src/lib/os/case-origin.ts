@@ -3,13 +3,11 @@
 // rectangle, given as `--cs-from` on <html> (an inset() argument) while `data-cs-from`
 // is set. Without it the window rises from below.
 
+import { reducedMotion } from "@/lib/a11y/settings";
+
 const ATTR = "data-cs-from";
 /** Set while Back or Forward restores a case study: no animation, the system animates. */
 export const INSTANT_ATTR = "data-cs-instant";
-
-function reducedMotion(): boolean {
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-}
 
 /** inset() of a rectangle in the viewport, clamped to the viewport. */
 export function insetOf(r: DOMRect, width: number, height: number): string {

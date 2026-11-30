@@ -46,6 +46,7 @@ describe("Wohin index", () => {
       "Zeitmaschine",
       "Über ywOS",
       "Benutzer wechseln",
+      "Bedienungshilfen",
     ]);
     expect(of("legal")).toEqual(["Impressum", "Datenschutz"]);
   });

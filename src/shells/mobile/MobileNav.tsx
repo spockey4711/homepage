@@ -17,6 +17,7 @@ import { byIdOnPage } from "@/components/os/on-page";
 import { useShell } from "@/components/os/os-context";
 import { useHistoryLayer } from "@/components/os/use-history-layer";
 import { site } from "@/config/site";
+import { reducedMotion } from "@/lib/a11y/settings";
 import { openFolder } from "@/lib/os/finder";
 import { searchWohin } from "@/lib/search/match";
 import type { WohinEntry, WohinHit } from "@/lib/search/types";
@@ -58,10 +59,6 @@ function Marked({ hit }: { hit: WohinHit }) {
   }
   if (at < label.length) parts.push(label.slice(at));
   return <>{parts}</>;
-}
-
-function reducedMotion() {
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
 /** Scrolls to a section and puts focus on its heading (docs/MOBIL-FEINPLANUNG.md, 4). */

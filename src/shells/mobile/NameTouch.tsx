@@ -2,6 +2,7 @@
 
 import { useEffect, type RefObject } from "react";
 
+import { reducedMotion } from "@/lib/a11y/settings";
 import { applyWave, clearWave, TOUCH_WAVE } from "@/lib/os/name-wave";
 
 /**
@@ -21,12 +22,11 @@ export function NameTouch({
     const area = vis?.closest<HTMLElement>(".win") ?? null;
     if (!vis || !area) return;
     const chars = Array.from(vis.querySelectorAll<HTMLElement>(".ch"));
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     let frame = 0;
 
     function onTouch(e: TouchEvent) {
       const t = e.touches[0];
-      if (!t || reduced.matches) return;
+      if (!t || reducedMotion()) return;
       const p = { x: t.clientX, y: t.clientY };
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => applyWave(chars, p, TOUCH_WAVE));
