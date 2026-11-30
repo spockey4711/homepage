@@ -6,6 +6,8 @@ import { osLabel, site } from "@/config/site";
 import { roleFromSearch, roleHref, roles, type RoleId } from "@/content/rollen";
 import { isPlaceholder } from "@/lib/content/placeholder";
 
+import { focusOrigin } from "./focus-origin";
+
 /** Fallback for focus on close: the system menu button or the mobile pill. */
 const RETURN_FOCUS = ".mb-logo, .pill";
 
@@ -40,7 +42,7 @@ export function UserSwitch({
   useEffect(() => {
     const dialog = ref.current;
     if (!dialog) return;
-    const opener = document.activeElement;
+    const opener = focusOrigin();
     if (!dialog.open) dialog.showModal();
     currentRef.current?.focus();
     const frame = requestAnimationFrame(() => dialog.classList.add("is-shown"));
