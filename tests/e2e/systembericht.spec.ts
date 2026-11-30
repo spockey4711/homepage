@@ -85,7 +85,7 @@ test.describe("Systembericht", () => {
     // Type-ahead: "sp" lands on Sprachen, a second "s" moves on to Sport.
     await page.keyboard.type("sp");
     await expect(option("Sprachen")).toBeFocused();
-    await expect(report(page).locator(".ph").first()).toHaveText("[Sprache]");
+    await expect(report(page)).toContainText("Französisch");
     await page.waitForTimeout(700);
     await page.keyboard.press("s");
     await expect(option("Sport")).toBeFocused();

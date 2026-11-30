@@ -50,7 +50,9 @@ async function axe(page: Page, include?: string) {
 }
 
 test.describe("blog window", () => {
-  test("opens from the OS, leads to a post and closes back to the desktop", async ({
+  // Nothing is published yet, so the list is empty. Once the first post is out, test
+  // here again that a click on it opens the post in the window.
+  test("opens from the OS, shows the empty list and closes back to the desktop", async ({
     page,
   }) => {
     await page.goto("/");
@@ -61,19 +63,10 @@ test.describe("blog window", () => {
     ).toBeFocused();
     await expect(page.getByTestId("space-label")).toHaveText("Blog");
     // Drafts never appear in the list.
-    await expect(win.locator(".blog-item")).toHaveCount(1);
+    await expect(win.locator(".blog-item")).toHaveCount(0);
+    await expect(win.getByText("Noch keine Texte.")).toBeVisible();
     await expect(win.getByText("Typografie-Testseite")).toHaveCount(0);
 
-    await win.locator(".blog-item-title a").click();
-    await expect(page).toHaveURL(new RegExp(`${SAMPLE}$`));
-    const post = page.getByRole("dialog", { name: "Blog" }).locator(".post");
-    await expect(post).toBeVisible();
-    await expect(post.getByRole("heading", { level: 3 })).toBeVisible();
-    await expect(post.locator("time").first()).toHaveText("30. November 2026");
-    await expect(post.getByText("1 Min. Lesezeit")).toBeVisible();
-    await expect(page.getByTestId("space-label")).toHaveText("Blog");
-
-    // The window took over the list's history entry: closing leads home.
     await page.keyboard.press("Escape");
     await expect(page).toHaveURL(/\/$/);
     await expect(page.getByRole("dialog", { name: "Blog" })).toHaveCount(0);
@@ -87,20 +80,22 @@ test.describe("blog window", () => {
 });
 
 test.describe("blog pages", () => {
-  test("list page: h1, the published post, feed link", async ({ page }) => {
+  test("list page: h1, no drafts listed, feed link", async ({ page }) => {
     await page.goto("/blog");
     await expect(
       page.getByRole("heading", { name: "Blog", level: 1 }),
     ).toBeVisible();
-    await expect(page.locator(".blog-item")).toHaveCount(1);
-    await expect(page.locator(`.blog-item a[href="${SAMPLE}"]`)).toBeVisible();
+    await expect(page.locator(".blog-item")).toHaveCount(0);
+    await expect(page.getByText("Noch keine Texte.")).toBeVisible();
     await expect(
       page.locator('link[rel="alternate"][type="application/atom+xml"]'),
     ).toHaveAttribute("href", /\/blog\/feed\.xml$/);
     expect(await axe(page, "#main")).toEqual([]);
   });
 
-  test("a post page is server-rendered with its metadata", async ({ page }) => {
+  test("a draft post page is server-rendered with its metadata, not indexed", async ({
+    page,
+  }) => {
     await page.goto(SAMPLE);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await expect(page.locator('meta[property="og:type"]')).toHaveAttribute(
@@ -111,7 +106,10 @@ test.describe("blog pages", () => {
       "content",
       new RegExp(`${SAMPLE}/opengraph-image`),
     );
-    await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+      "content",
+      /noindex/,
+    );
   });
 
   test("the draft fixture renders every element and is not indexed", async ({
@@ -197,7 +195,7 @@ test.describe("feed and sitemap", () => {
     expect(res.headers()["content-type"]).toContain("application/atom+xml");
     const xml = await res.text();
     expect(xml).toContain('<feed xmlns="http://www.w3.org/2005/Atom"');
-    expect(xml).toContain(`${SAMPLE}"/>`);
+    expect(xml).not.toContain("erster-text");
     expect(xml).not.toContain("typografie");
   });
 
@@ -206,7 +204,7 @@ test.describe("feed and sitemap", () => {
   }) => {
     const xml = await (await request.get("/sitemap.xml")).text();
     expect(xml).toMatch(/\/blog<\/loc>/);
-    expect(xml).toContain(`${SAMPLE}</loc>`);
+    expect(xml).not.toContain("erster-text");
     expect(xml).not.toContain("typografie");
   });
 

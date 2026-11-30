@@ -1,6 +1,6 @@
 // The workbench behind the live chip "baut gerade: ...": what Yannik is building right
 // now, station by station. Change the project here and the chip and the bench follow.
-// Labels are short facts; every sentence is Yannik's ("[...]" until he writes it).
+// Labels are short facts; every sentence is Yannik's.
 
 /** The objects that can lie on the bench, drawn from above (src/components/werkbank/objects.tsx). */
 export const STATION_OBJECTS = [
@@ -44,8 +44,9 @@ export interface WerkbankProject {
 export const werkbank: WerkbankProject = {
   name: "micro-pad",
   caseStudy: "micro-pad",
-  now: "[Was gerade an der Werkbank passiert, ein Satz von Yannik]",
-  noRepo: "[Warum es noch kein öffentliches Repo gibt, ein Satz von Yannik]",
+  now: "Gerade prüfe ich, ob wirklich alles passt, damit die erste Bestellung auch die letzte ist.",
+  noRepo:
+    "Noch ist alles Entwurf, ein öffentliches Repo gibt es, wenn die erste Platine läuft.",
   stations: [
     { label: "Platine generiert", object: "platine", done: true },
     { label: "Gehäuse generiert", object: "gehaeuse", done: true },

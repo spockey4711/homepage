@@ -46,14 +46,13 @@ export interface RaceResult {
   distance: string;
   time: string;
   place: string;
-  /** A placeholder like "[Jahr]" until Yannik fills it in. */
   year: string;
 }
 
 /** Race results from content/seiten/ueber-mich.mdx, as data for the Systembericht. */
 export const raceResults: readonly RaceResult[] = [
   { distance: "Marathon", time: "3:55 h", place: "Köln", year: "2024" },
-  { distance: "Halbmarathon", time: "1:38 h", place: "Köln", year: "[Jahr]" },
+  { distance: "Halbmarathon", time: "1:38 h", place: "Köln", year: "2025" },
 ];
 
 export interface Language {
@@ -61,9 +60,11 @@ export interface Language {
   level: string;
 }
 
-/** No languages are on record yet: placeholders until Yannik fills them in. */
+/** Languages as in the CV (public/lebenslauf). */
 export const languages: readonly Language[] = [
-  { name: "[Sprache]", level: "[Niveau]" },
+  { name: "Deutsch", level: "Muttersprache" },
+  { name: "Englisch", level: "fließend" },
+  { name: "Französisch", level: "Grundkenntnisse" },
 ];
 
 export interface SportChip {

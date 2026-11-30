@@ -55,16 +55,21 @@ describe("Systembericht", () => {
     ]);
   });
 
-  it("shows the marathon and keeps unknown facts as placeholders", () => {
+  it("shows both races and the languages from the CV, no placeholders", () => {
     const sport = cells(byId("sport"));
     expect(sport).toEqual(
       expect.arrayContaining(["Marathon", "3:55 h", "Köln", "2024"]),
     );
+    expect(sport).toEqual(
+      expect.arrayContaining(["Halbmarathon", "1:38 h", "2025"]),
+    );
     for (const s of sports) expect(sport).toContain(s.name);
-    // No language is on record: placeholders, nothing made up.
     const sprachen = byId("sprachen").sections[0]!;
     expect(sprachen.kind).toBe("table");
-    expect(sprachen.rows.flat().every(isPlaceholder)).toBe(true);
+    expect(cells(byId("sprachen"))).toEqual(
+      expect.arrayContaining(["Deutsch", "Muttersprache", "Englisch"]),
+    );
+    expect(sprachen.rows.flat().some(isPlaceholder)).toBe(false);
   });
 
   it("names the owner and counts programs and tools in the overview", () => {

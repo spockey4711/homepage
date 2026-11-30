@@ -43,7 +43,7 @@ test.describe("time machine window", () => {
         .frameLocator('iframe[title="yannikwuenker.de, Stand 2001"]')
         .getByRole("heading", { level: 1, name: "Yannik Wünker" }),
     ).toBeVisible();
-    await expect(win.getByText("Yannik war damals minus 5")).toBeVisible();
+    await expect(win.getByText("ich war damals minus 5")).toBeVisible();
     // No frame points anywhere but this site.
     const srcs = await win
       .locator("iframe")
@@ -69,7 +69,9 @@ test.describe("time machine window", () => {
     await expect(win.locator(".zm-year")).toHaveText(", Stand 2026");
     await expect(win.getByRole("img", { name: /^Pressroom:/ })).toBeVisible();
     await expect(
-      win.getByText("[1 Satz zu dieser Version, Yannik]"),
+      win.getByText(
+        "Meine Seite wie eine Zeitung, ruhig und auf Papier gedacht.",
+      ),
     ).toBeVisible();
     await expect(win.locator("iframe")).toHaveCount(0);
 
