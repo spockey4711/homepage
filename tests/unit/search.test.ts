@@ -44,6 +44,7 @@ describe("Wohin index", () => {
     expect(of("program")).toEqual([
       "Papierkorb",
       "Zeitmaschine",
+      "Blog",
       "Über ywOS",
       "Benutzer wechseln",
       "Bedienungshilfen",

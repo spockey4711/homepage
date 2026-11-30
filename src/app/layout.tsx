@@ -13,6 +13,7 @@ import { Wallpaper } from "@/components/os/Wallpaper";
 import { osLabel, site } from "@/config/site";
 import { a11yBootScript } from "@/lib/a11y/settings";
 import { bootScript } from "@/lib/boot/boot-script";
+import { feedAlternate } from "@/lib/seo/blog-metadata";
 import { baseOpenGraph } from "@/lib/seo/metadata";
 import { phaseBootScript } from "@/lib/time/phase-boot";
 import { ShellChrome } from "@/shells";
@@ -27,6 +28,8 @@ import "@/styles/pages.css";
 import "@/styles/boot.css";
 import "@/shells/desktop/shell.css";
 import "@/shells/mobile/shell.css";
+// After the shells: the blog's window and page restyle their generic window rules.
+import "@/styles/blog.css";
 // Last: the visitor's display settings override the phase and shell styles.
 import "@/styles/a11y.css";
 
@@ -66,7 +69,7 @@ export const metadata: Metadata = {
     url: "/",
   },
   twitter: { card: "summary_large_image" },
-  alternates: { canonical: "/" },
+  alternates: { canonical: "/", ...feedAlternate },
 };
 
 export const viewport: Viewport = {

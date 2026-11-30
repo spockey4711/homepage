@@ -1,8 +1,10 @@
 import Image from "next/image";
+import Link from "next/link";
 import type { CSSProperties } from "react";
 
 import { Glyph, type IconName } from "@/components/os/icons";
 import { contact } from "@/config/site";
+import { BLOG_COLOR } from "@/content/blog";
 import { trashItems } from "@/content/profile";
 import { fuelivoAppIcon } from "@/content/projects";
 import { zeitVersions } from "@/content/zeitmaschine";
@@ -91,6 +93,13 @@ export function DesktopIcons() {
           </span>
           <span className="icon-l">Fuelivo</span>
         </a>
+      </li>
+      <li>
+        {/* Opens the blog as a window over the desktop (intercepted route). */}
+        <Link className="icon" href="/blog" scroll={false}>
+          <Clay name="blog" color={BLOG_COLOR} />
+          <span className="icon-l">Blog</span>
+        </Link>
       </li>
       <li>
         <AppLauncher
