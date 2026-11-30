@@ -9,6 +9,7 @@ Klammern weg, fertig.
 | `seiten/intro.mdx` | Willkommensfenster, unter dem Namen |
 | `seiten/ueber-mich.mdx` | Fenster `ueber-mich.txt` |
 | `seiten/kontakt.mdx` | Kontaktfenster, Satz unter den Links |
+| `seiten/hallo.mdx` | `/hallo` (Visitenkarte fürs Handy), Satz unter dem Namen |
 | `projekte/<slug>.mdx` | Case Study unter `/projekte/<slug>`; `teaser` im Frontmatter steht im Arbeitsfenster |
 
 Fakten (Stack, Jahre, Links, Bilder) stehen nicht hier, sondern in `src/content/projects.ts`

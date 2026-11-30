@@ -126,3 +126,81 @@
   font-size: 0.875rem;
   color: var(--ink-2);
 }
+
+/* /hallo: the phone as a business card (src/app/hallo/page.tsx). One centred column
+ * straight on the wallpaper; the shells' chrome is hidden by the page's RouteStyle. */
+.hallo-page {
+  display: grid;
+  place-items: center;
+  min-height: 100svh;
+  padding: calc(var(--safe-t) + var(--sp-8)) var(--gutter)
+    calc(var(--safe-b) + var(--sp-8));
+}
+.hallo-card {
+  /* Whole CSS pixels per module keep every module the same size on screen. The page
+     sets --qr-modules (quiet zone included). */
+  --qr-px: 9px;
+  --qr-w: calc(var(--qr-modules, 33) * var(--qr-px));
+  display: grid;
+  justify-items: center;
+  gap: var(--sp-5);
+  width: min(100%, 640px);
+  text-align: center;
+}
+@media (height < 720px), (width < 340px) {
+  .hallo-page {
+    padding-block: calc(var(--safe-t) + var(--sp-5))
+      calc(var(--safe-b) + var(--sp-5));
+  }
+  .hallo-card {
+    --qr-px: 8px;
+    gap: var(--sp-4);
+  }
+}
+/* Two classes: the desktop shell sizes .name for the welcome window. */
+.hallo-page .hallo-name {
+  font-size: clamp(2.75rem, 15vw, 5rem);
+  text-wrap: balance;
+}
+.hallo-greeting {
+  width: min(100%, var(--qr-w));
+  font-size: 1.0625rem;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+.hallo-greeting .ph {
+  margin-inline: auto;
+}
+.hallo-qr {
+  display: grid;
+  justify-items: center;
+  gap: var(--sp-3);
+  width: 100%;
+  margin-top: var(--sp-1);
+}
+/* The code stays dark on white in every phase: inverted codes are not read by every
+ * camera app. The quiet zone is part of the SVG, the white tile only rounds it off. */
+.hallo-qr svg {
+  width: min(100%, var(--qr-w));
+  aspect-ratio: 1;
+  border-radius: var(--r-l);
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 18px 36px -16px var(--shadow-c);
+}
+.hallo-qr-bg {
+  fill: oklch(100% 0 0);
+}
+.hallo-qr-fg {
+  fill: oklch(18% 0.02 275);
+}
+.hallo-host {
+  font-weight: 600;
+  font-size: 1.0625rem;
+  letter-spacing: 0.01em;
+}
+.hallo-save {
+  width: min(100%, var(--qr-w));
+  min-height: 52px;
+  font-size: 1.0625rem;
+}
