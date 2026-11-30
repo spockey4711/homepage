@@ -518,10 +518,8 @@ button {
   font-size: 0.8125rem;
   color: var(--ink-2);
 }
-@media (prefers-reduced-motion: reduce) {
-  .seg-opt {
-    transition: none;
-  }
+:where([data-motion="reduce"]) .seg-opt {
+  transition: none;
 }
 .pop-row {
   display: flex;
@@ -807,18 +805,13 @@ span.ph {
   border: 1px solid var(--glass-edge);
   -webkit-backdrop-filter: blur(22px) saturate(1.6);
   backdrop-filter: blur(22px) saturate(1.6);
-  box-shadow:
-    inset 0 1px 0 var(--glass-hi),
-    0 2px 6px -2px var(--shadow-c),
-    0 30px 60px -24px var(--shadow-c);
+  /* Cast by the sun over Cologne, see src/styles/schatten.css. */
+  box-shadow: var(--win-shadow);
   translate: var(--dx, 0px) var(--dy, 0px);
   transition: box-shadow var(--dur-2) var(--ease-out);
 }
 .win.is-front {
-  box-shadow:
-    inset 0 1px 0 var(--glass-hi),
-    0 4px 10px -2px var(--shadow-c),
-    0 40px 80px -24px var(--shadow-c);
+  box-shadow: var(--win-shadow-front);
 }
 .win.is-pinged {
   animation: ping 700ms var(--ease-out);
@@ -2007,50 +2000,49 @@ span.ph {
     --glass-card: var(--glass-strong);
   }
 }
-@media (prefers-reduced-transparency: reduce) {
-  :root,
-  :root[data-phase] {
-    --glass: var(--glass-solid);
-    --glass-strong: var(--glass-solid);
-    --glass-card: var(--glass-solid);
-    --card: var(--card-solid);
-  }
-  *,
-  *::before,
-  *::after {
-    -webkit-backdrop-filter: none !important;
-    backdrop-filter: none !important;
-  }
+/* The attributes on <html> follow the system settings until the visitor changes them in
+   "Bedienungshilfen" (src/lib/a11y/settings.ts). :where() keeps each rule's specificity
+   as it was inside the former media query. More contrast includes opaque glass. */
+:where([data-transparency="reduce"], [data-contrast="more"]):root,
+:where([data-transparency="reduce"], [data-contrast="more"]):root[data-phase] {
+  --glass: var(--glass-solid);
+  --glass-strong: var(--glass-solid);
+  --glass-card: var(--glass-solid);
+  --card: var(--card-solid);
+}
+:where([data-transparency="reduce"], [data-contrast="more"]) *,
+:where([data-transparency="reduce"], [data-contrast="more"]) *::before,
+:where([data-transparency="reduce"], [data-contrast="more"]) *::after {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
 }
 
 /* ---------------------------------------------------------------- Bewegung reduzieren */
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-  *,
-  *::before,
-  *::after {
-    animation-duration: 1ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 120ms !important;
-  }
-  /* Folding a window is instant: no sliding body. */
-  .win,
-  .win-body,
-  .win.is-shaded > .win-body {
-    transition: none !important;
-  }
-  .blob {
-    transition: background-color 120ms linear !important;
-  }
-  .cat-tail {
-    animation: none;
-  }
-  .d-app:hover .ico-s,
-  .d-app:focus-visible .ico-s,
-  .icon:hover .ico,
-  .btn-clay:hover {
-    transform: none;
-  }
+:where([data-motion="reduce"]):root {
+  scroll-behavior: auto;
+}
+:where([data-motion="reduce"]) *,
+:where([data-motion="reduce"]) *::before,
+:where([data-motion="reduce"]) *::after {
+  animation-duration: 1ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 120ms !important;
+}
+/* Folding a window is instant: no sliding body. */
+:where([data-motion="reduce"]) .win,
+:where([data-motion="reduce"]) .win-body,
+:where([data-motion="reduce"]) .win.is-shaded > .win-body {
+  transition: none !important;
+}
+:where([data-motion="reduce"]) .blob {
+  transition: background-color 120ms linear !important;
+}
+:where([data-motion="reduce"]) .cat-tail {
+  animation: none;
+}
+:where([data-motion="reduce"]) .d-app:hover .ico-s,
+:where([data-motion="reduce"]) .d-app:focus-visible .ico-s,
+:where([data-motion="reduce"]) .icon:hover .ico,
+:where([data-motion="reduce"]) .btn-clay:hover {
+  transform: none;
 }

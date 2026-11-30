@@ -15,6 +15,7 @@ import {
 } from "react";
 
 import { ZEIT_IDS, type ZeitId } from "@/content/zeitmaschine";
+import { reducedMotion } from "@/lib/a11y/settings";
 import {
   initialWmState,
   nextDockTarget,
@@ -28,7 +29,11 @@ import {
   type Phase,
   type SunTimes,
 } from "@/lib/time/cologne-clock";
-import { resolvePhase, type PhaseMode } from "@/lib/time/phase-mode";
+import {
+  resolvePhase,
+  resolveSunMinute,
+  type PhaseMode,
+} from "@/lib/time/phase-mode";
 import { useShellCapabilities } from "@/shells/active-shell";
 
 import { currentLayer, isLayerLeft, pushLayer } from "./use-history-layer";
@@ -86,7 +91,8 @@ export type AppId =
   | "zimmer"
   | "tageszeit"
   | "benutzer"
-  | "belegung";
+  | "belegung"
+  | "bedienung";
 
 export interface OsShell {
   catOn: string;
@@ -123,10 +129,6 @@ const ShellContext = createContext<OsShell | null>(null);
 
 /** Closing animation of a mobile sheet (docs/MOBIL-FEINPLANUNG.md, section 8). */
 const SHEET_CLOSE_MS = 240;
-
-function reducedMotion() {
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-}
 
 function readZeit(): number | null {
   if (typeof window === "undefined") return null;
@@ -261,6 +263,20 @@ export function OsProvider({ children }: { children: ReactNode }) {
       document.documentElement.dataset.phase = time.phase;
     }
   }, [time.phase]);
+
+  // Kölner Schatten: the sun position behind the window shadows. applySun writes only
+  // whole degrees that changed, so the real clock touches the styles every few minutes.
+  useEffect(() => {
+    if (!now) return;
+    const day = cologneClock.cologneDay(now);
+    const min = resolveSunMinute({
+      mode,
+      zeit: zeitLocked ? override : null,
+      minute: override ?? day.min,
+      sun: cologneClock.sunTimes(day),
+    });
+    cologneClock.applySun(cologneClock.sunPosition(day, min));
+  }, [now, override, mode, zeitLocked]);
 
   /* shell */
   const [catOn, setCatOn] = useState("welcome");
