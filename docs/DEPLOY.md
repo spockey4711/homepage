@@ -523,6 +523,9 @@ Environment "production" auf Yanniks Freigabe. Erst dann geht **dasselbe Image**
 Kommen mehrere Merges, bevor freigegeben ist, bleibt nur der neueste wartende Release übrig:
 eine Freigabe bringt alles bis dahin live.
 
+Die Zusammenfassung des wartenden Release-Laufs listet, was er bringt: alle PRs seit der
+Version, die gerade live ist (`scripts/release-notes.sh`, Stand aus `/api/health`).
+
 Freigeben: GitHub schickt eine Benachrichtigung (Mail, GitHub-App), im Lauf "Release" auf
 "Review deployments", "production" anhaken, "Approve and deploy". Oder im Terminal:
 
