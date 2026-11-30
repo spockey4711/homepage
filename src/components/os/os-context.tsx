@@ -91,6 +91,7 @@ export type AppId =
   | "zimmer"
   | "tageszeit"
   | "benutzer"
+  | "belegung"
   | "bedienung";
 
 export interface OsShell {

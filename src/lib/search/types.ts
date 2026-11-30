@@ -52,6 +52,8 @@ export interface WohinEntry {
   color?: ClayColor;
   /** Glyph of the row's icon; without one it shows the first letter of the label. */
   glyph?: "browser" | "blog" | "bedienung";
+  /** Found by the search only, not listed in the resting panel, which must fit a phone. */
+  searchOnly?: boolean;
   /** Listed in the panel's small footer row instead of under its kind; search finds it. */
   quiet?: true;
   action: WohinAction;

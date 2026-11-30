@@ -160,6 +160,15 @@ export function buildWohinIndex(): WohinEntry[] {
       action: { type: "app", app: "benutzer" },
     },
     {
+      id: "program:belegung",
+      kind: "program",
+      label: "Tastenbelegung",
+      keywords: ["micro-pad", "Belegung", "Shortcuts", "Tastenkürzel", "Layer"],
+      searchOnly: true,
+      color: "mint",
+      action: { type: "app", app: "belegung" },
+    },
+    {
       id: "program:bedienung",
       kind: "program",
       label: "Bedienungshilfen",

@@ -57,6 +57,14 @@ const paths = {
       <path d="M15 6.4a3 3 0 1 1 0 5.2M16.8 14.6c1.9.5 3.2 2 3.7 4.4" />
     </>
   ),
+  /** The micro-pad from above: keys and the dial. "Tastenbelegung". */
+  belegung: (
+    <>
+      <rect x="3" y="5" width="18" height="14" rx="3" />
+      <path d="M8 9.5h2M12 9.5h2M8 13.5h2M12 13.5h2M8 16.5h6" />
+      <circle cx="17.2" cy="9.5" r="1.4" />
+    </>
+  ),
   /** A figure with open arms: "Bedienungshilfen". */
   bedienung: (
     <>

@@ -329,7 +329,9 @@ export function MobileNav({ index, finderCount }: MobileNavProps) {
   // The blog is a place, not a tool: a chip next to the sections, not a program row
   // (it also keeps the panel from scrolling on a phone). Search finds it as a program.
   const blog = index.find((e) => e.action.type === "blog");
-  const programs = of("program").filter((e) => e !== blog && !e.quiet);
+  const programs = of("program").filter(
+    (e) => e !== blog && !e.quiet && !e.searchOnly,
+  );
   const legal = of("legal");
   const quiet = index.filter((e) => e.quiet);
 

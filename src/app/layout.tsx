@@ -24,6 +24,7 @@ import "@/styles/tokens.css";
 import "@/styles/schatten.css";
 import "@/styles/base.css";
 import "@/styles/apps.css";
+import "@/styles/belegung.css";
 import "@/styles/pages.css";
 import "@/styles/boot.css";
 import "@/shells/desktop/shell.css";

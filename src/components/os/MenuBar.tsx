@@ -159,6 +159,18 @@ export function MenuBar({ load }: { load: ReactNode }) {
               Benutzer wechseln
             </button>
           </li>
+          <li>
+            <button
+              type="button"
+              className="sm-item"
+              onClick={() => {
+                closeTo(sysBtn);
+                openApp("belegung");
+              }}
+            >
+              Tastenbelegung
+            </button>
+          </li>
           {legalLinks.map(({ label, href }, i) => (
             <li key={href} className={i === 0 ? "sep" : undefined}>
               <Link
