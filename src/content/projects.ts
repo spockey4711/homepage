@@ -110,7 +110,7 @@ export const featuredProjects: readonly FeaturedProject[] = [
     name: "Patentdaten am IW",
     windowMeta: "IW Köln",
     color: "lilac",
-    tags: ["Werkstudent", "seit 2025", "50.000 bis 300.000 Zeilen je Datei"],
+    tags: ["Werkstudent", "seit 2025", "50.000 bis 300.000 Datensätze je Datei"],
     stack: "Python",
     links: [],
     shot: null,

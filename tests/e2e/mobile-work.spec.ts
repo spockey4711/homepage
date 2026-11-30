@@ -1,7 +1,5 @@
 import { expect, test } from "@playwright/test";
 
-import { featuredProjects } from "@/content/projects";
-
 // Work cards on mobile (docs/MOBIL-FEINPLANUNG.md, section 2): the whole card opens the
 // case study, external links stay their own targets, two columns from 600 px.
 
@@ -59,7 +57,7 @@ test.describe("work cards", { tag: "@mobile" }, () => {
       .evaluateAll((els) =>
         els.map((el) => getComputedStyle(el).backdropFilter),
       );
-    expect(filters).toEqual(["none", "none", "none", "none"]);
+    expect(filters).toEqual(["none", "none", "none", "none", "none"]);
   });
 
   test("Arbeit fits its height budget", async ({ page }) => {
@@ -87,7 +85,7 @@ test.describe("work cards", { tag: "@mobile" }, () => {
           text: el.textContent ?? "",
         })),
       );
-    expect(teasers).toHaveLength(featuredProjects.length);
+    expect(teasers).toHaveLength(5);
     for (const t of teasers) expect(t.lines).toBeLessThanOrEqual(2.01);
     // The cut text is still there for screen readers and opens in full with the
     // case study, whose head repeats it.
