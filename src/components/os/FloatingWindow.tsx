@@ -46,6 +46,17 @@ export interface FloatingWindowProps {
 /** Everything outside the desk's windows that a modal window locks. */
 const INERT_WHEN_MODAL = ["#main", ".shell-mobile", ".foot"];
 
+/** Modal windows open right now; the page stays locked while any is. */
+let modalCount = 0;
+
+function lockPage(lock: boolean) {
+  for (const s of INERT_WHEN_MODAL)
+    for (const el of document.querySelectorAll<HTMLElement>(s)) el.inert = lock;
+  // Own class, not "is-locked": the Wohin panel releases that one a moment after it
+  // hands over to a case study.
+  document.documentElement.classList.toggle("has-modal", lock);
+}
+
 /**
  * A window that opens on top of the desktop (case study, trash, browser, system info).
  * Non-modal like a real OS window on the desktop: the desktop and the dock stay usable
@@ -83,17 +94,11 @@ export function FloatingWindow({
   // goes back to it.
   useEffect(() => {
     if (!isModal) return;
-    const root = document.documentElement;
-    const locked = INERT_WHEN_MODAL.flatMap((s) =>
-      Array.from(document.querySelectorAll<HTMLElement>(s)),
-    );
-    for (const el of locked) el.inert = true;
-    // Own class, not "is-locked": the Wohin panel releases that one a moment after it
-    // hands over to a case study.
-    root.classList.add("has-modal");
+    // Counted: one sheet may hand over to the next (Über dieses System to the
+    // Systembericht), and the leaving one must not unlock the page under the new one.
+    if (modalCount++ === 0) lockPage(true);
     return () => {
-      for (const el of locked) el.inert = false;
-      root.classList.remove("has-modal");
+      if (--modalCount === 0) lockPage(false);
     };
   }, [isModal]);
 
@@ -104,7 +109,17 @@ export function FloatingWindow({
         ? document.activeElement
         : null;
     titleRef.current?.focus({ preventScroll: true });
+    const self = ref.current;
     return () => {
+      // Focus already moved on into another window (a sheet handing over to the
+      // next): leave it there.
+      const active = document.activeElement;
+      if (
+        active instanceof HTMLElement &&
+        !self?.contains(active) &&
+        active.closest('[role="dialog"]')
+      )
+        return;
       const target =
         // Safari does not focus a tapped link: then the opener is <body>.
         opener &&
