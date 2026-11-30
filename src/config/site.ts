@@ -16,14 +16,28 @@ export const site = {
   /** Monogram on the logo blob in the menu bar. */
   monogram: "yw",
   city: "Köln",
+  /** Field of study; with the city it tells searchers who this is (home page title). */
+  field: "Wirtschaftsinformatik",
+  /** The facts line. Pages read `siteDescription`, which prefers `positioning`. */
   description:
     "Yannik Wünker, Köln. Wirtschaftsinformatik an der Uni Köln, Werkstudent am Institut der deutschen Wirtschaft.",
+  /**
+   * Yannik's positioning line (HOME-32), written by him. Once set it replaces the facts
+   * line as meta description, share text and JSON-LD description everywhere.
+   */
+  positioning: null as string | null,
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://yannikwuenker.de",
   locale: "de-DE",
 } as const;
 
 /** "ywOS 1.0" */
 export const osLabel = `${site.osName} ${site.osVersion}`;
+
+/** Meta description, share text and JSON-LD description of the site. */
+export const siteDescription = site.positioning ?? site.description;
+
+/** Home page title: "Yannik Wünker · Wirtschaftsinformatik, Köln · ywOS 1.0" */
+export const homeTitle = `${site.owner} · ${site.field}, ${site.city} · ${osLabel}`;
 
 /** "ywOS 1.0 · personal runtime of Yannik Wünker" */
 export const osSignature = `${osLabel} · ${site.osTagline} of ${site.owner}`;

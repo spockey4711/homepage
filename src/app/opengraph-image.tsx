@@ -1,4 +1,4 @@
-import { osLabel, site } from "@/config/site";
+import { osLabel, site, siteDescription } from "@/config/site";
 import {
   renderShareImage,
   shareImageSize,
@@ -15,7 +15,7 @@ export default function Image() {
     windowTitle: `${osLabel} · ${site.osTagline}`,
     windowMeta: new URL(site.url).host,
     title: site.owner,
-    text: site.description,
+    text: siteDescription,
     color: "coral",
   });
 }
