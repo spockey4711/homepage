@@ -22,6 +22,8 @@ export type WohinAction =
   | { type: "section"; anchor: string }
   /** Open a case study (/projekte/<slug>). */
   | { type: "caseStudy"; slug: FeaturedSlug }
+  /** Open the blog's window (/blog). */
+  | { type: "blog" }
   /** Leave the site: live site or repository of a Finder entry. */
   | { type: "external"; href: string }
   /** A Finder entry without a page of its own: show it in its folder. */
@@ -49,7 +51,7 @@ export interface WohinEntry {
   /** Clay colour of the row's icon. */
   color?: ClayColor;
   /** Glyph of the row's icon; without one it shows the first letter of the label. */
-  glyph?: "browser";
+  glyph?: "browser" | "blog";
   action: WohinAction;
 }
 

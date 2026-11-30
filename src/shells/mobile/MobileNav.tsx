@@ -88,6 +88,8 @@ export function hrefOf(entry: WohinEntry): string {
       return `/#${a.anchor}`;
     case "caseStudy":
       return `/projekte/${a.slug}`;
+    case "blog":
+      return "/blog";
     case "external":
     case "document":
       return a.href;
@@ -255,6 +257,12 @@ export function MobileNav({ index, finderCount }: MobileNavProps) {
         after.current = noop;
         layer.release();
         router.replace(`/projekte/${a.slug}`, { scroll: false });
+        return;
+      case "blog":
+        // Like a case study: the blog's window takes over the panel's entry.
+        after.current = noop;
+        layer.release();
+        router.replace("/blog", { scroll: false });
         return;
       case "page":
         after.current = noop;
