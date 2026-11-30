@@ -60,6 +60,17 @@ function Marked({ hit }: { hit: WohinHit }) {
   return <>{parts}</>;
 }
 
+/**
+ * A window that opened while the panel was still a modal dialog could not take focus
+ * (everything outside was inert), and closing the dialog leaves it on <body>: hand it
+ * to the window's title, where it lands when the window opens any other way.
+ */
+function focusOpenWindow() {
+  document
+    .querySelector<HTMLElement>('.fwin[aria-modal="true"] .win-title')
+    ?.focus({ preventScroll: true });
+}
+
 function reducedMotion() {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
@@ -254,13 +265,13 @@ export function MobileNav({ index, finderCount }: MobileNavProps) {
       }
       case "caseStudy":
         // The case study takes over the panel's history entry: Back leads home.
-        after.current = noop;
+        after.current = focusOpenWindow;
         layer.release();
         router.replace(`/projekte/${a.slug}`, { scroll: false });
         return;
       case "blog":
         // Like a case study: the blog's window takes over the panel's entry.
-        after.current = noop;
+        after.current = focusOpenWindow;
         layer.release();
         router.replace("/blog", { scroll: false });
         return;
@@ -318,7 +329,10 @@ export function MobileNav({ index, finderCount }: MobileNavProps) {
   const of = (kind: WohinEntry["kind"]) => index.filter((e) => e.kind === kind);
   const sections = of("section");
   const projects = of("project");
-  const programs = of("program");
+  // The blog is a place, not a tool: a chip next to the sections, not a program row
+  // (it also keeps the panel from scrolling on a phone). Search finds it as a program.
+  const blog = index.find((e) => e.action.type === "blog");
+  const programs = of("program").filter((e) => e !== blog);
   const legal = of("legal");
 
   function row(
@@ -486,6 +500,18 @@ export function MobileNav({ index, finderCount }: MobileNavProps) {
                       </li>
                     );
                   })}
+                  {blog ? (
+                    <li>
+                      <a
+                        className="w-chip"
+                        href={hrefOf(blog)}
+                        style={clay(blog.color)}
+                        onClick={(e) => go(blog, e)}
+                      >
+                        {blog.label}
+                      </a>
+                    </li>
+                  ) : null}
                 </ul>
                 <h3 className="w-group" id="w-projekte">
                   Projekte
