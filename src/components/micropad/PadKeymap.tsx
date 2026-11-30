@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import {
   useCallback,
   useEffect,
@@ -13,15 +12,8 @@ import {
   type KeyboardEvent,
 } from "react";
 
-import { FloatingWindow } from "@/components/os/FloatingWindow";
-import {
-  belegungNote,
-  CONTROL_NAME,
-  layers,
-  type ControlId,
-} from "@/content/micropad";
+import { CONTROL_NAME, layers, type ControlId } from "@/content/micropad";
 import { reducedMotion } from "@/lib/a11y/settings";
-import { isPlaceholder } from "@/lib/content/placeholder";
 import { arrangeCallouts } from "@/lib/micropad/geometry";
 import { inheritedKeys, lineCode, offKeys } from "@/lib/micropad/keycodes";
 
@@ -59,19 +51,14 @@ interface Badge {
 }
 
 /**
- * "Tastenbelegung": the micro-pad's real keymap (src/content/micropad.ts) as an
- * exploded stack, one translucent plate per firmware layer above the pad. The chosen
- * layer comes forward; numbered callouts around it, tied to its keys by leader lines,
- * say what each key does on the Mac. Tabs switch layers (arrow keys), so does a click
- * on a plate. On the phone the callouts form one list below the stack.
+ * `<Belegung />` in the micro-pad case study: the pad's real keymap
+ * (src/content/micropad.ts) as an exploded stack, one translucent plate per firmware
+ * layer above the pad. The chosen layer comes forward; numbered callouts around it,
+ * tied to its keys by leader lines, say what each key does on the Mac. Tabs switch
+ * layers (arrow keys), so does a click on a plate. Where the column is narrow (the
+ * phone) the callouts form one list below the stack.
  */
-export function BelegungWindow({
-  onClose,
-  leaving,
-}: {
-  onClose(): void;
-  leaving: boolean;
-}) {
+export function PadKeymap() {
   const [active, setActive] = useState(0);
   const [lines, setLines] = useState<Line[]>([]);
   const [badges, setBadges] = useState<Badge[]>([]);
@@ -145,7 +132,8 @@ export function BelegungWindow({
       }
     }
     stage.addEventListener("transitionend", onEnd);
-    // The window scales in when it opens, and the fonts may arrive late: measure again.
+    // The case study window scales in when it opens, and the fonts may arrive late:
+    // measure again.
     const win = stage.closest(".fwin");
     const again = () => measure();
     win?.addEventListener("animationend", again);
@@ -188,20 +176,7 @@ export function BelegungWindow({
   }
 
   return (
-    <FloatingWindow
-      id="belegung"
-      group={null}
-      title="Tastenbelegung"
-      meta="micro-pad"
-      width={1120}
-      className="fwin-belegung"
-      bodyClassName="bl"
-      onClose={onClose}
-      modal
-      sheet
-      leaving={leaving}
-      returnFocusTo=".mb-logo, .pill"
-    >
+    <div className="bl cs-wide">
       <div className="bl-tabs" role="tablist" aria-label="Layer">
         {layers.map((l, i) => (
           <button
@@ -313,33 +288,25 @@ export function BelegungWindow({
       </div>
 
       {inherited.length > 0 || off.length > 0 ? (
-        <p className="bl-same">
+        <div className="bl-same">
           {inherited.length > 0 ? (
             <span>
               Wie {layers[0]!.name}: {keyList(inherited)}
             </span>
           ) : null}
           {off.length > 0 ? <span>Aus: {keyList(off)}</span> : null}
-        </p>
+        </div>
       ) : null}
 
-      <div className="bl-foot">
-        <p className="bl-legend">
-          <span>
-            <kbd className="bl-kbd">⌥1</kbd> Tastenkürzel, sendet das Pad selbst
-          </span>
-          <span>
-            <span className="bl-host">micropadd</span> Aktion des Daemons auf
-            dem Mac
-          </span>
-        </p>
-        <p className={isPlaceholder(belegungNote) ? "bl-note ph" : "bl-note"}>
-          {belegungNote}
-        </p>
-        <Link className="bl-case" href="/projekte/micro-pad">
-          Case Study micro-pad
-        </Link>
+      <div className="bl-legend">
+        <span>
+          <kbd className="bl-kbd">⌥1</kbd> Tastenkürzel, sendet das Pad selbst
+        </span>
+        <span>
+          <span className="bl-host">micropadd</span> Aktion des Daemons auf dem
+          Mac
+        </span>
       </div>
-    </FloatingWindow>
+    </div>
   );
 }

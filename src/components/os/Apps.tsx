@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 
-import { BelegungWindow } from "@/components/micropad/BelegungWindow";
 import { Werkbank } from "@/components/werkbank/Werkbank";
 import {
   ZeitAbout,
@@ -325,7 +324,6 @@ const APPS: Record<AppId, (props: AppProps) => React.ReactNode> = {
   bericht: Systembericht,
   tageszeit: Tageszeit,
   benutzer: UserSwitch,
-  belegung: BelegungWindow,
   bedienung: Bedienungshilfen,
   zimmer: ({ onClose, leaving }) => (
     <DemoWindow id="zimmer" onClose={onClose} leaving={leaving} />

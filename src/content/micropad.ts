@@ -3,7 +3,8 @@
 // code below is copied from there; the descriptions of the HOST keys come from the
 // layer table in micro-pad/PLAN.md (section 6). HOST hands the key to the Mac daemon
 // micropadd, every other code is a plain key code that works without it.
-// The pad is not built yet; the window says what each key will do on the Mac.
+// The pad is not built yet; the section "Belegung" of its case study
+// (content/projekte/micro-pad.mdx, <Belegung />) says what each key will do on the Mac.
 
 /** Physical controls, named like the layout in the firmware's keyboard.json. */
 export const CONTROL_IDS = [
@@ -709,7 +710,3 @@ export const layers: readonly PadLayer[] = [
     ],
   },
 ];
-
-/** Yannik's words about the pad; a placeholder until he writes them. */
-export const belegungNote =
-  "[1-2 Sätze zur Belegung und dazu, dass das Pad noch nicht gebaut ist, Yannik]";
