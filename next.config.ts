@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 
+import { legacyRedirects } from "./src/config/legacy-redirects";
 import { ROLE_PARAM, ROLE_REWRITE_VALUE } from "./src/content/rollen";
 
 const securityHeaders = [
@@ -27,6 +28,12 @@ const nextConfig: NextConfig = {
   output: "standalone",
   images: {
     formats: ["image/avif", "image/webp"],
+  },
+  // Addresses of the earlier sites on this domain (src/config/legacy-redirects.ts).
+  // 301 rather than Next's 308: the classic permanent redirect every crawler and
+  // old client knows.
+  async redirects() {
+    return legacyRedirects.map((r) => ({ ...r, statusCode: 301 }));
   },
   async rewrites() {
     return {
