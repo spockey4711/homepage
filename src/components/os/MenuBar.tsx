@@ -125,6 +125,19 @@ export function MenuBar({ load }: { load: ReactNode }) {
               type="button"
               className="sm-item"
               onClick={() => {
+                // The window gives focus back to the menu button, not the hidden item.
+                closeTo(sysBtn);
+                openApp("bedienung");
+              }}
+            >
+              Bedienungshilfen
+            </button>
+          </li>
+          <li>
+            <button
+              type="button"
+              className="sm-item"
+              onClick={() => {
                 reset();
                 closeTo(sysBtn);
               }}
