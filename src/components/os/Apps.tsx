@@ -26,6 +26,7 @@ import { DemoWindow } from "./DemoWindow";
 import { FloatingWindow } from "./FloatingWindow";
 import { useOsTime, useShell, useWm, type AppId } from "./os-context";
 import { TimeControls } from "./TimeControls";
+import { UserSwitch } from "./UserSwitch";
 
 function restartClass(el: HTMLElement | null, cls: string) {
   if (!el) return;
@@ -287,6 +288,7 @@ const APPS: Record<AppId, (props: AppProps) => React.ReactNode> = {
   browser: Zeitmaschine,
   system: About,
   tageszeit: Tageszeit,
+  benutzer: UserSwitch,
   zimmer: ({ onClose, leaving }) => (
     <DemoWindow id="zimmer" onClose={onClose} leaving={leaving} />
   ),

@@ -132,6 +132,20 @@ export function MenuBar({ load }: { load: ReactNode }) {
               Fenster anordnen
             </button>
           </li>
+          <li>
+            <button
+              type="button"
+              className="sm-item"
+              aria-haspopup="dialog"
+              onClick={() => {
+                // Focus the menu button first, so the dialog gives focus back to it.
+                closeTo(sysBtn);
+                openApp("benutzer");
+              }}
+            >
+              Benutzer wechseln
+            </button>
+          </li>
           {legalLinks.map(({ label, href }, i) => (
             <li key={href} className={i === 0 ? "sep" : undefined}>
               <Link

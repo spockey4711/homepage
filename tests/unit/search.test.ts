@@ -41,7 +41,12 @@ describe("Wohin index", () => {
       index.filter((e) => e.kind === kind).map((e) => e.label);
     expect(of("section")).toEqual(dockItems.map((d) => d.label));
     expect(of("project")).toEqual(featuredProjects.map((p) => p.name));
-    expect(of("program")).toEqual(["Papierkorb", "Zeitmaschine", "Über ywOS"]);
+    expect(of("program")).toEqual([
+      "Papierkorb",
+      "Zeitmaschine",
+      "Über ywOS",
+      "Benutzer wechseln",
+    ]);
     expect(of("legal")).toEqual(["Impressum", "Datenschutz"]);
   });
 
