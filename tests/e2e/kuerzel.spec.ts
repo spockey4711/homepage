@@ -194,5 +194,8 @@ test("mobile has no shortcuts and no entry", async ({ page }) => {
   await page.keyboard.press("?");
   await page.keyboard.press(".");
   await expect(win(page)).toHaveCount(0);
-  await expect(page.getByText("Tastaturkürzel")).toHaveCount(0);
+  // The desktop chrome is in the HTML too, hidden by CSS: nothing of it shows here.
+  await expect(
+    page.getByText("Tastaturkürzel").filter({ visible: true }),
+  ).toHaveCount(0);
 });
