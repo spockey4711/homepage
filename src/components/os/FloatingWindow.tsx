@@ -6,6 +6,7 @@ import type { DockGroup } from "@/lib/os/windows";
 import { useShellCapabilities } from "@/shells/active-shell";
 
 import { CatSeat } from "./Cat";
+import { focusOrigin } from "./focus-origin";
 import { useShell } from "./os-context";
 import { useWindow } from "./use-window";
 
@@ -104,10 +105,9 @@ export function FloatingWindow({
 
   // Open on top of everything else and take focus; give it back on close.
   useEffect(() => {
-    const opener =
-      document.activeElement instanceof HTMLElement
-        ? document.activeElement
-        : null;
+    // Not document.activeElement: the sheet may already have blurred the opener it
+    // hides (the mobile pill).
+    const opener = focusOrigin();
     titleRef.current?.focus({ preventScroll: true });
     const self = ref.current;
     return () => {
@@ -121,11 +121,8 @@ export function FloatingWindow({
       )
         return;
       const target =
-        // Safari does not focus a tapped link: then the opener is <body>.
-        opener &&
-        opener !== document.body &&
-        opener.isConnected &&
-        opener.getClientRects().length > 0
+        // Safari does not focus a tapped link: then the opener is unknown.
+        opener && opener.isConnected && opener.getClientRects().length > 0
           ? opener
           : returnFocusTo
             ? document.querySelector<HTMLElement>(returnFocusTo)
