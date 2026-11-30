@@ -68,6 +68,13 @@ const paths = {
       <path d="M16.5 3.5l4-1M18.5 6l2.5-.5" />
     </>
   ),
+  /** Systembericht: a window with a source list and table rows. */
+  bericht: (
+    <>
+      <rect x="3.5" y="5" width="17" height="14" rx="2" />
+      <path d="M9 5v14M12 9.5h5.5M12 12.5h5.5M12 15.5h3.5" />
+    </>
+  ),
 } as const;
 
 export type IconName = keyof typeof paths;

@@ -45,6 +45,7 @@ describe("Wohin index", () => {
       "Papierkorb",
       "Zeitmaschine",
       "Über ywOS",
+      "Systembericht",
       "Benutzer wechseln",
     ]);
     expect(of("legal")).toEqual(["Impressum", "Datenschutz"]);
