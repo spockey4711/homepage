@@ -139,6 +139,28 @@ export function buildWohinIndex(): WohinEntry[] {
       color: "blue",
       action: { type: "app", app: "benutzer" },
     },
+    {
+      id: "program:bedienung",
+      kind: "program",
+      label: "Bedienungshilfen",
+      keywords: [
+        "Barrierefreiheit",
+        "Einstellungen",
+        "Schrift",
+        "Kontrast",
+        "Transparenz",
+        "Bewegung",
+        "Farbfilter",
+        "Farbblind",
+        "Farbenblind",
+        "Accessibility",
+      ],
+      color: "mint",
+      glyph: "bedienung",
+      // A setting, not a destination: beside the legal links, so the panel still fits.
+      quiet: true,
+      action: { type: "app", app: "bedienung" },
+    },
   ];
 
   const legal: WohinEntry[] = legalLinks.map((l) => ({

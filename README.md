@@ -49,6 +49,7 @@ Die wichtigsten Entscheidungen stehen als ADR in [`docs/adr/`](docs/adr/):
 | [0005](docs/adr/0005-mobil-oberflaeche.md)                    | Die mobile Oberfläche                                        |
 | [0006](docs/adr/0006-trainingsdaten-zur-laufzeit.md)          | Statische Hülle, Trainingsdaten pro Aufruf                   |
 | [0007](docs/adr/0007-benutzer-wechseln.md)                    | Benutzer wechseln: Rollen in der URL, pro Rolle vorgerendert |
+| [0008](docs/adr/0008-bedienungshilfen.md)                     | Bedienungshilfen: Anzeige-Einstellungen für diesen Besuch    |
 
 ## Lokal starten
 
