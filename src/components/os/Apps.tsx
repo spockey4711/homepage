@@ -28,6 +28,7 @@ import { Bedienungshilfen } from "./Bedienungshilfen";
 import { DemoWindow } from "./DemoWindow";
 import { FloatingWindow } from "./FloatingWindow";
 import { useOsTime, useShell, useWm, type AppId } from "./os-context";
+import { Systembericht } from "./Systembericht";
 import { TimeControls } from "./TimeControls";
 import { UserSwitch } from "./UserSwitch";
 
@@ -210,7 +211,21 @@ function Zeitmaschine({ onClose, leaving }: AppProps) {
 function About({ onClose, leaving }: AppProps) {
   const { phase } = useOsTime();
   const { state, reset } = useWm();
+  const { openApp, closeApp } = useShell();
+  const { modalWindows } = useShellCapabilities();
   const open = Object.keys(state.windows).length;
+  // Like "Weitere Infos" on a Mac: the desktop keeps this window open next to the
+  // report; the phone's one sheet hands its history entry over to the report's sheet.
+  function openReport(e: React.MouseEvent<HTMLButtonElement>) {
+    if (modalWindows) {
+      closeApp("system", { release: true });
+      openApp("bericht", null, { replace: true });
+      return;
+    }
+    // Safari does not focus a clicked button; the report gives focus back to it.
+    e.currentTarget.focus({ preventScroll: true });
+    openApp("bericht", e.currentTarget);
+  }
   return (
     <FloatingWindow
       id="system"
@@ -256,13 +271,23 @@ function About({ onClose, leaving }: AppProps) {
             <dd>{open} offen</dd>
           </div>
         </dl>
-        <button
-          type="button"
-          className="btn btn-ghost btn-s about-wins"
-          onClick={reset}
-        >
-          Fenster anordnen
-        </button>
+        <div className="about-acts">
+          <button
+            type="button"
+            className="btn btn-ghost btn-s"
+            aria-haspopup="dialog"
+            onClick={openReport}
+          >
+            Systembericht …
+          </button>
+          <button
+            type="button"
+            className="btn btn-ghost btn-s about-wins"
+            onClick={reset}
+          >
+            Fenster anordnen
+          </button>
+        </div>
       </div>
     </FloatingWindow>
   );
@@ -297,6 +322,7 @@ const APPS: Record<AppId, (props: AppProps) => React.ReactNode> = {
   trash: Trash,
   browser: Zeitmaschine,
   system: About,
+  bericht: Systembericht,
   tageszeit: Tageszeit,
   benutzer: UserSwitch,
   belegung: BelegungWindow,

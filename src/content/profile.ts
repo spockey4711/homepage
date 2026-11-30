@@ -15,6 +15,8 @@ export const chips: readonly { text: string; live?: boolean }[] = [
 ];
 
 export interface CvEntry {
+  /** Its category in the Systembericht. */
+  kind: "arbeit" | "ausbildung";
   when: string;
   what: string;
   detail?: string;
@@ -22,16 +24,46 @@ export interface CvEntry {
 
 export const cv: readonly CvEntry[] = [
   {
+    kind: "arbeit",
     when: "seit 03/2025",
     what: "Werkstudent, Institut der deutschen Wirtschaft, Köln",
     detail: "Patentdatenbank, Matching, Python-Automatisierung",
   },
   {
+    kind: "ausbildung",
     when: "seit 10/2024",
     what: "B.Sc. Wirtschaftsinformatik, Universität zu Köln",
     detail: "voraussichtlich bis 10/2027",
   },
-  { when: "2016 bis 2024", what: "Gymnasium Odenthal, Abitur" },
+  {
+    kind: "ausbildung",
+    when: "2016 bis 2024",
+    what: "Gymnasium Odenthal, Abitur",
+  },
+];
+
+export interface RaceResult {
+  distance: string;
+  time: string;
+  place: string;
+  /** A placeholder like "[Jahr]" until Yannik fills it in. */
+  year: string;
+}
+
+/** Race results from content/seiten/ueber-mich.mdx, as data for the Systembericht. */
+export const raceResults: readonly RaceResult[] = [
+  { distance: "Marathon", time: "3:55 h", place: "Köln", year: "2024" },
+  { distance: "Halbmarathon", time: "1:38 h", place: "Köln", year: "[Jahr]" },
+];
+
+export interface Language {
+  name: string;
+  level: string;
+}
+
+/** No languages are on record yet: placeholders until Yannik fills them in. */
+export const languages: readonly Language[] = [
+  { name: "[Sprache]", level: "[Niveau]" },
 ];
 
 export interface SportChip {

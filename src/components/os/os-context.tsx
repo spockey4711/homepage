@@ -88,6 +88,7 @@ export type AppId =
   | "trash"
   | "browser"
   | "system"
+  | "bericht"
   | "zimmer"
   | "tageszeit"
   | "benutzer"
