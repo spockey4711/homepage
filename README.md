@@ -18,7 +18,9 @@ Live auf **[yannikwuenker.de](https://yannikwuenker.de)**.
   dem laufenden System und sind trotzdem eigene, serverseitig gerenderte Seiten.
 - **Tageszeit nach Köln:** Farben und Licht folgen den echten Sonnenzeiten in Köln (Morgen,
   Tag, Abend, Nacht). Über die Uhr lässt sich der Tag vorspulen oder Hell und Dunkel
-  erzwingen, ohne dass etwas gespeichert wird.
+  erzwingen, ohne dass etwas gespeichert wird. Die Fenster werfen den Schatten der Kölner
+  Sonne: Azimut und Höhe kommen aus derselben Rechnung wie die Sonnenzeiten, morgens fällt
+  der Schatten nach Westen, abends warm nach Osten, nachts weich und bläulich.
 - **Systemmonitor mit echten Trainingsdaten:** Die Trainingslast der letzten 7 Tage kommt aus
   Strava, aktualisiert per Webhook. Gezeigt werden nur zusammengefasste Werte: Sportart,
   Dauer, Distanz, grobe Tageszeit.
