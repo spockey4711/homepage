@@ -15,6 +15,9 @@ App Router, TypeScript strict, plain CSS with custom properties, pnpm. Design so
 
 - **Commit after every small fix or task.** One logical change per commit, Conventional
   Commits, imperative summary. No co-author lines.
+- **Tasks live in Plane**, project "Homepage" (`HOME`). New work, follow-ups and ideas
+  become work items there; move an item to In Progress when you start, note the PR in it,
+  and set it to Done once merged.
 - **Branch per task**, never commit to `main` directly. Push the branch and open a PR to
   `main`; Yannik merges, and every merge deploys (docs/DEPLOY.md).
 - **Yannik writes all prose.** Never write or "improve" visible copy in `content/`; keep
