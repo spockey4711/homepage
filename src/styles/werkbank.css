@@ -61,9 +61,10 @@
     border-color var(--dur-1) var(--ease-out),
     translate var(--dur-1) var(--ease-out);
 }
-/* A small arrow says the chip opens something. */
-.chip-werkbank::after {
-  content: "";
+/* A small arrow says the chip opens something. An element, not ::after: on the phone
+   ::after is the chip's touch area (src/shells/mobile/shell.css). */
+.wb-chip-arrow {
+  flex: none;
   width: 6px;
   height: 6px;
   margin-left: 8px;
@@ -77,7 +78,7 @@
   background: var(--glass-strong);
   border-color: color-mix(in oklab, var(--live) 55%, transparent);
 }
-.chip-werkbank:hover::after {
+.chip-werkbank:hover .wb-chip-arrow {
   translate: 2px 0;
   opacity: 1;
 }
@@ -493,7 +494,7 @@
   animation: none;
 }
 :where([data-motion="reduce"]) .wb-note,
-:where([data-motion="reduce"]) .chip-werkbank::after {
+:where([data-motion="reduce"]) .wb-chip-arrow {
   transition: none;
 }
 

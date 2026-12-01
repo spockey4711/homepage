@@ -159,12 +159,12 @@
     position: relative;
   }
   /* The chip opens the "Tageszeit" sheet. It keeps its 36 px, so the cat beside it does
-   * not move; the hit area reaches 4 px above and below it (44 px), never sideways onto
-   * her. */
+   * not move; the hit area reaches 4 px above and below its border (44 px), never
+   * sideways onto her. The pseudo-element starts inside the 1 px border, hence 5 px. */
   .here::after {
     content: "";
     position: absolute;
-    inset: -4px 0;
+    inset: -5px 0;
   }
   .here:active {
     scale: 0.97;
@@ -1868,5 +1868,31 @@
   }
   .nf-stage {
     margin-top: var(--sp-6);
+  }
+}
+
+/* Touch targets (docs/QUALITAET.md, U2; tests/e2e/mobile-targets.spec.ts): at least
+ * 44 x 44 on touch screens, without changing how a control looks. An invisible
+ * pseudo-element grows the hit area around the painted box: its inset in percent is
+ * taken of the control's own box, so 50% - 22px centres a 44 px area on it and leaves
+ * anything larger alone. Each control uses the pseudo-element it has free. */
+@media (width < 1024px), (height < 600px) {
+  :is(.w-chip, .zm-mark, .zm-act, .post-feed, .contact a) {
+    position: relative;
+  }
+  :is(
+    .cat,
+    .chip-werkbank,
+    .explode,
+    .w-chip,
+    .zm-mark,
+    .zm-act,
+    .zm-nav,
+    .post-feed,
+    .contact a
+  )::after {
+    content: "";
+    position: absolute;
+    inset: min(0px, calc(50% - 22px));
   }
 }
