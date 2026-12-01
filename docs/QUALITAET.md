@@ -6,6 +6,9 @@ aber so formuliert, dass man sie mit Ja oder Nein beantworten kann. Was hier ste
 für jede Richtung der Seite: Die Grundsatzfrage Desktop-Metapher oder One-Pager (HOME-75)
 ist offen, und kein Kriterium setzt eine der beiden voraus.
 
+Die Datei geht über das Awwwards-Raster hinaus: Der Abschnitt "Betrieb" deckt ab, was
+eine Jury nicht sieht, Besucher aber merken (Verfügbarkeit, Datenschutz, Sicherheit).
+
 Einzelbefunde (konkrete Fehler, Ideen) stehen als Work Items in Plane, nicht hier. Regeln,
 die schon an anderer Stelle festgelegt sind, werden nur verlinkt: `AGENTS.md`, die ADRs in
 `docs/adr/` und `docs/MOBIL-FEINPLANUNG.md`.
@@ -115,6 +118,16 @@ Die Grenzfälle `mobile-small` (360 x 640), `phone-landscape`, `tablet-portrait`
   beim Fokus auf Eingabefelder, höchstens drei geblurrte Elemente im Bild.
   Automatisch: `tests/e2e/layout.spec.ts`, `tests/e2e/mobile-*.spec.ts`,
   `tests/e2e/boot.spec.ts`, auf `mobile`, `mobile-webkit` und den Grenzfall-Projekten.
+- **U7 Teilen und Wiederkehren.** Jede Case Study, jeder Blogtext und jeder Bereich der
+  Startseite hat eine Adresse, die direkt aufgerufen dasselbe zeigt wie nach dem Klick
+  dorthin (Bereiche per Anker, Rollen per `?als=`). Wer über einen geteilten Link kommt,
+  hat keinen Verlauf auf der Seite: Das Schließen oder "Übersicht" führt dann zum Start der
+  Seite, nie aus ihr hinaus und nie ins Leere. Für Zurück innerhalb der Seite gilt U3.
+  Automatisch: teilweise. Direktaufruf der Case Study in `tests/e2e/os.spec.ts` und
+  `tests/e2e/mobile-case.spec.ts` (mobil mit "Übersicht"), Blog in
+  `tests/e2e/blog.spec.ts`, Rollen in `tests/e2e/benutzer.spec.ts`. Direktaufruf mit
+  Bereichsanker (z. B. `/#arbeit`) und Schließen am Desktop nach Direktaufruf: noch nicht
+  automatisch.
 
 ## Creativity
 
@@ -150,6 +163,26 @@ Die Grenzfälle `mobile-small` (360 x 640), `phone-landscape`, `tablet-portrait`
 - **K3 Fakten stimmen.** Projekte, Daten und Links kommen aus `src/content/*.ts` und
   folgen den Projektregeln in `AGENTS.md`; externe Links nur über https.
   Automatisch: `tests/unit/content.test.ts`, `tests/unit/seo.test.ts`.
+- **K4 Botschaft in fünf Sekunden.** Ohne Klick und ohne Scrollen ist nach fünf Sekunden
+  klar, wer Yannik ist, was er macht und wie man ihn erreicht, auf jedem
+  Referenz-Viewport. Kontakt und Lebenslauf (PDF) sind von der Startseite mit einem Klick
+  erreichbar.
+  Automatisch: teilweise. Name und Positionierungszeile in `tests/e2e/seo.spec.ts` und
+  mobil ohne Scrollen in `tests/e2e/mobile-hero.spec.ts`, Lebenslauf mit einem Klick in
+  `tests/e2e/lebenslauf.spec.ts`. Kontakt im ersten Viewport am Desktop: noch nicht
+  automatisch.
+- **K5 Aktuell.** Alles Sichtbare stimmt am Tag des Besuchs: "baut gerade"
+  (`src/content/werkbank.ts`), Daten und Zeiträume, Lebenslauf-PDFs in
+  `public/lebenslauf/`, Projektliste, Zeitmaschine "heute". Regel: Am ersten Werktag jedes
+  Monats geht Yannik diese Liste durch; was älter als 90 Tage ungeprüft ist, gilt als
+  Befund. Training kommt live aus Strava (B2).
+  Noch nicht automatisch. Kandidat: ein Prüfdatum je zeitgebundener Angabe in
+  `src/content/*.ts` und ein Unit-Test, der nach 90 Tagen fehlschlägt.
+- **K6 Einheitliche Begriffe.** Ein Ding hat überall denselben Namen: in Menüleiste, Dock,
+  "Wohin?", Fenstertiteln, Überschriften, Suche und Meta-Daten (Beispiel: nicht hier
+  "Finder" und dort "Dateien" für dasselbe). Die Wörter wählt Yannik; das Kriterium prüft
+  nur, dass sie einheitlich sind.
+  Noch nicht automatisch.
 
 ## Developer
 
@@ -190,6 +223,70 @@ Die Grenzfälle `mobile-small` (360 x 640), `phone-landscape`, `tablet-portrait`
   in 1200 x 630.
   Automatisch: teilweise. OG- und Twitter-Bild in `tests/e2e/seo.spec.ts`. Favicon,
   Manifest, `theme-color`: noch nicht automatisch.
+- **X7 Accessibility über AA hinaus.** Bei 200 % Zoom bleibt alles nutzbar, und bei 320
+  CSS-Pixel Breite (1280 x 1024 mit 400 % Zoom) fließt der Inhalt ohne horizontales
+  Scrollen um (WCAG 1.4.10). Im Windows-Kontrastmodus (`forced-colors: active`) sind alle
+  Bedienelemente, Fokusringe und Zustände sichtbar. Vor größeren Änderungen (neuer
+  Bereich, neue Navigation, neues Fenster) gibt es einen Durchlauf von Hand mit VoiceOver
+  auf macOS und iOS; das Ergebnis steht im PR.
+  Automatisch: teilweise. `mobile-small` (360 x 640) in `tests/e2e/layout.spec.ts` kommt
+  dem Reflow nahe, 320 px und 200 % Zoom fehlen. `forced-colors` und VoiceOver: noch nicht
+  automatisch (VoiceOver bleibt Handarbeit).
+- **X8 Browser.** Die jeweils aktuellen Versionen von Chrome, Safari und Firefox auf
+  Desktop und Mobil zeigen die Seite gleich und ohne Fehler.
+  Automatisch: teilweise. Playwright deckt Chromium (Desktop und Pixel 7 samt
+  Grenzfällen) und mobiles WebKit (`mobile-webkit`, iPhone 15, nur @layout/@mobile) ab.
+  Firefox und Safari am Desktop: noch nicht automatisch.
+
+## Betrieb
+
+- **B1 Verfügbarkeit.** Die Seite antwortet nie mit 5xx. Ein fehlgeschlagenes Deploy
+  rollt automatisch zurück (`deploy/deploy-remote.sh`), ein Ausfall fällt innerhalb von
+  15 Minuten auf.
+  Automatisch: Uptime-Monitor `.github/workflows/uptime.yml` (`scripts/uptime.sh`) fragt
+  alle 15 Minuten `/` und `/api/health` ab und hält dann ein Issue mit Label "uptime"
+  offen; `/api/health` in `tests/e2e/health.spec.ts` und `tests/unit/health.test.ts`.
+  Gelegentliche einzelne 5xx zwischen zwei Abfragen sieht der Monitor nicht.
+- **B2 Robust bei fehlenden Daten.** Fällt Strava aus, ist der Cache alt oder leer oder
+  fehlen die Keys, sieht die Seite trotzdem fertig aus: keine leeren Kästen, keine
+  Fehlermeldung, kein Layout Shift (ADR 0006). Ohne JavaScript ist aller Inhalt lesbar und
+  jeder Bereich erreichbar (Server-Rendering).
+  Automatisch: Rückfall auf Demo-Daten und unlesbarer Cache in
+  `tests/unit/training-strava.test.ts`, alter Cache als "degraded" in
+  `tests/unit/health.test.ts` (der Uptime-Monitor öffnet dann täglich ein Issue mit Label
+  "strava"), Platzhalter während des Ladens in `tests/e2e/tageszeit.spec.ts`. Ohne
+  JavaScript: `tests/e2e/mobile-nav.spec.ts`, `tests/e2e/mobile-files.spec.ts`,
+  `tests/e2e/zeitmaschine.spec.ts`, `tests/e2e/boot.spec.ts`. Kein Layout Shift durch
+  alte oder fehlende Daten und der Desktop ohne JavaScript: noch nicht automatisch.
+- **B3 Datenschutz und Recht.** Kein Tracking mit Cookies oder Gerätekennungen ohne
+  Einwilligung; die Statistik (Umami, eigene Subdomain) kommt ohne Cookies aus. Keine
+  Inhalte von Drittanbietern (Schriften, Skripte, Einbettungen) ohne Grund, der in der
+  Datenschutzerklärung steht. Impressum und Datenschutz sind von jeder Seite und jedem
+  Zustand aus mit einem Klick erreichbar. Strava-Daten verraten keinen genauen Ort, keine
+  Route und keine genaue Uhrzeit (nur Tag und grobe Tageszeit).
+  Automatisch: teilweise. Strava ohne Name, Puls, Startzeit und mit grobem Tag in
+  `tests/unit/training-strava.test.ts`, Umami nur mit vollständiger Konfiguration in
+  `tests/unit/analytics.test.tsx`, Cloudflare in der Datenschutzerklärung in
+  `tests/unit/content.test.ts`, Erreichbarkeit der Seiten in `tests/e2e/os.spec.ts`.
+  Keine Cookies, keine fremden Hosts und "ein Klick von jeder Seite": noch nicht
+  automatisch.
+- **B4 Sicherheits-Header und https.** Jede Antwort trägt die Header aus der Tabelle, und
+  http leitet dauerhaft auf https um. Die App setzt ihre Header in `next.config.ts`, HSTS
+  setzt nginx (`deploy/nginx/yannikwuenker.de.conf`).
+  Noch nicht automatisch. Prüfung: `curl -sI https://yannikwuenker.de/`.
+
+| Header                    | Soll                                           | Ist live 01.12.2026                        |
+| ------------------------- | ---------------------------------------------- | ------------------------------------------ |
+| Strict-Transport-Security | `max-age=31536000`                             | fehlt (auch auf der Beta)                  |
+| Content-Security-Policy   | vollständig (`default-src`, `script-src`, ...) | nur `frame-ancestors 'self'`               |
+| X-Content-Type-Options    | `nosniff`                                      | `nosniff`                                  |
+| Referrer-Policy           | `strict-origin-when-cross-origin` oder enger   | `strict-origin-when-cross-origin`          |
+| X-Frame-Options           | `SAMEORIGIN`                                   | `SAMEORIGIN`                               |
+| Permissions-Policy        | Kamera, Mikrofon, Ort aus                      | `camera=(), microphone=(), geolocation=()` |
+| http auf https            | 301                                            | 301                                        |
+
+Die nginx-Vorlage im Repo setzt HSTS bereits; live fehlt der Header, die Vorlage ist also
+noch nicht auf dem Server.
 
 ## Performance-Budgets
 
@@ -205,11 +302,36 @@ strenger werden, nie lockerer; wer es lockern will, begründet das in einem ADR.
 | Lighthouse SEO                       | 100              | 100            |
 | Lighthouse Best Practices            | 100              | 100            |
 | OG- und Twitter-Bild                 | höchstens 300 KB | 723 KB         |
+| INP (Klick, Tippen, Taste)           | höchstens 200 ms | nicht gemessen |
+| TTFB `/`, Median aus 9 Anfragen      | höchstens 0,2 s  | 0,18 s         |
+| Webfonts beim Laden von `/`          | höchstens 140 KB | 140 KB         |
+| CSS beim Laden von `/` (gzip)        | höchstens 34 KB  | 33,5 KB        |
+| Bilder beim Laden von `/`            | höchstens 45 KB  | 43 KB          |
+| Einzelnes Bild (übertragen)          | höchstens 100 KB | 15 KB          |
+| Ziehen und Animationen               | 60 fps           | nicht gemessen |
 
 - **Messung:** Chrome DevTools bzw. Lighthouse gegen den Produktions-Build (`pnpm build`,
   dann `pnpm start`) oder die Beta, Cache deaktiviert, Netzwerk "Slow 4G", CPU 4x
-  verlangsamt. LCP ist der Median aus drei Läufen. JavaScript zählt alle Skripte, die bis
-  zum Ende des Ladens übertragen werden (Spalte "Transferred" im Netzwerk-Tab).
+  verlangsamt. LCP ist der Median aus drei Läufen. JavaScript, Webfonts, CSS und Bilder
+  zählen, was bis zum Ende des Ladens übertragen wird (Spalte "Transferred" im
+  Netzwerk-Tab), auf 1440 x 900 und 390 x 844; es gilt der größere Wert. KB sind 1.000
+  Byte.
+- **Ist-Werte vom 01.12.2026, selbst gemessen** (Playwright-Chromium, ungedrosselt, gegen
+  die Live-Seite): TTFB mit `curl -w %{time_starttransfer}` vom Entwicklungs-Mac über
+  Cloudflare Düsseldorf, das HTML kommt ungecacht vom Origin. Webfonts sind die zwei Kernschnitte (Bricolage
+  Grotesque 94,7 KB, Instrument Sans 45,2 KB). CSS sind die zwei Stylesheets des ersten
+  Ladens (28,0 und 5,5 KB). Bilder auf `/` sind 43 KB am Desktop und 35 KB mobil, das
+  größte einzelne Bild 15 KB. JavaScript lag bei dieser ungedrosselten Messung bei 187 KB
+  ohne die Statistik (2,7 KB) und das von Cloudflare eingefügte Skript (1,0 KB), also
+  1 KB über dem Budget aus dem Review; ob das Messweg oder Zuwachs ist, klärt die nächste
+  Messung nach der Anleitung oben.
+- **INP** und **60 fps** sind die Grenzen, ab denen Interaktion als flüssig gilt, keine
+  gemessenen Ist-Werte. Messen: INP mit der Web-Vitals-Erweiterung oder dem
+  Performance-Panel, fps im Performance-Panel beim Ziehen eines Fensters und bei jeder
+  Animation, mit CPU 4x verlangsamt; kein Frame über 16,7 ms.
+- **Einzelnes Bild:** Das Budget liegt bewusst über dem Ist-Wert, damit Case Studies
+  größere Visuals bekommen können (K1). Bilder unterhalb des ersten Viewports laden lazy
+  (`tests/e2e/loading.spec.ts`).
 - **LCP** hat 0,03 s Spielraum für Messrauschen; ein Lauf darüber ist ein Befund, keine
   Toleranz.
 - **OG-Bild:** WhatsApp und andere Messenger zeigen größere Vorschaubilder nicht an. Das
