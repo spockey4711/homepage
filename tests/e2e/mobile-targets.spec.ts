@@ -20,12 +20,7 @@ const MIN = 44;
  * Known gaps whose fix needs a design decision, each a Plane item. Remove the line once
  * the item is done; docs/QUALITAET.md asks for every exception to be tracked.
  */
-const KNOWN: Record<string, string> = {
-  // Wrapped rows 4 px apart: a 44 px hit area would reach into the next row.
-  ".zm-paged .zm-mark": "HOME-130",
-  // Both pseudo-elements draw the X; case study and demo hide it on the phone.
-  ".zm-page .shade-x": "HOME-131",
-};
+const KNOWN: Record<string, string> = {};
 
 /**
  * Every visible, operable target whose hit area is under 44 x 44, as
