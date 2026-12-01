@@ -663,6 +663,23 @@
     border-radius: 5px 6px 0 0;
     background: var(--c);
   }
+  /* Forced colours: an outline in the colour of its label (docs/adr/0008). */
+  @media (forced-colors: active) {
+    .fold-ico {
+      --fold-line: CanvasText;
+      forced-color-adjust: none;
+      border: 2px solid var(--fold-line);
+      background: transparent;
+      box-shadow: none;
+    }
+    .fold-ico::before {
+      top: -9px;
+      left: -2px;
+      border: 2px solid var(--fold-line);
+      border-bottom: 0;
+      background: transparent;
+    }
+  }
   .f-web {
     --c: var(--clay-lilac);
     width: 47px;
