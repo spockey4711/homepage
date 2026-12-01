@@ -207,15 +207,22 @@ Die Grenzfälle `mobile-small` (360 x 640), `phone-landscape`, `tablet-portrait`
   auffällt. Was sich aus einem Datum ergibt, wird ausgerechnet statt abgeschrieben
   (Chips und Lebenslauf aus `job.since` und `university`).
   Schwelle: 90 Tage (`MAX_UNCHECKED_DAYS` in `src/lib/content/freshness.ts`). Ist ein
-  Prüfdatum älter, schlägt der Test fehl; das ist ein Befund, kein Flake. Dann die Angabe
+  Prüfdatum älter, ist die Angabe fällig; das ist ein Befund, kein Flake. Dann die Angabe
   prüfen, falsche Angaben korrigieren (Texte schreibt Yannik) und das Prüfdatum auf den
   Tag der Prüfung setzen. Ein Prüfdatum nur nach echter Prüfung hochsetzen.
-  Automatisch: teilweise, in `tests/unit/aktualitaet.test.ts`. Prüfdatum je Angabe nicht
-  älter als 90 Tage; zitierte Aussagen stehen noch im Text; ausgerechnete Angaben passen
-  zu heute (kein "seit" in der Zukunft, voraussichtliches Studienende nicht vorbei, kein
-  Projektjahr und kein Case-Study-Zeitraum in der Zukunft, "seit" der IW-Case-Study gleich
-  dem Lebenslauf, "bestellt ist es noch nicht" passt zur Werkbank, "über 200 Browser-Tests"
-  stimmt). Ob eine Angabe inhaltlich stimmt, prüft weiter ein Mensch.
+  Automatisch: teilweise, in zwei Teilen; ob eine Angabe inhaltlich stimmt, prüft weiter
+  ein Mensch. Die Liste aller Prüfdaten steht in `tests/aktualitaet/checks.ts`.
+  - Konsistenz, im Gate bei jedem Push (`tests/unit/aktualitaet.test.ts`): jede Angabe hat
+    ein Prüfdatum, keins liegt in der Zukunft; zitierte Aussagen stehen noch im Text;
+    ausgerechnete Angaben passen zu heute (kein "seit" in der Zukunft, voraussichtliches
+    Studienende nicht vorbei, kein Projektjahr und kein Case-Study-Zeitraum in der Zukunft,
+    "seit" der IW-Case-Study gleich dem Lebenslauf, "bestellt ist es noch nicht" passt zur
+    Werkbank, "über 200 Browser-Tests" stimmt).
+  - Fälligkeit, wöchentlich und nie im Gate, damit ein fälliges Datum keinen PR blockiert:
+    `tests/aktualitaet/faellig.test.ts` (lokal `pnpm test:aktualitaet`). Der Uptime-Workflow
+    (`.github/workflows/uptime.yml`, montags 06:41 UTC, `scripts/uptime.sh aktualitaet`)
+    öffnet ein Issue mit Label `aktualitaet` und der Liste der fälligen Angaben oder
+    kommentiert das offene mit der aktuellen Liste; ist nichts mehr fällig, schließt er es.
 - **K6 Einheitliche Begriffe.** Ein Ding hat überall denselben Namen: in Menüleiste, Dock,
   "Wohin?", Fenstertiteln, Überschriften, Suche und Meta-Daten (Beispiel: nicht hier
   "Finder" und dort "Dateien" für dasselbe). Die Wörter wählt Yannik; das Kriterium prüft
