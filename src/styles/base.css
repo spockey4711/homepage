@@ -1842,11 +1842,14 @@ span.ph {
   font-size: 0.75rem;
   font-weight: 700;
 }
+/* Drawn like the other chips (.chip): the window's own glass as ground left the pill
+   invisible in every phase, and "live" seemed to stop short of the row's edge. */
 .f-row .f-flag > * {
   justify-self: start;
-  padding: 1px 8px;
+  padding: 0 7px;
   border-radius: 99px;
-  background: var(--glass-strong);
+  background: var(--card);
+  border: 1px solid var(--line);
   white-space: nowrap;
 }
 .f-flag > .f-cs {
