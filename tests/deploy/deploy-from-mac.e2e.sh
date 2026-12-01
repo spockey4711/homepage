@@ -6,16 +6,21 @@
 # throwaway Git repo, so uncommitted changes are tested too, then:
 #   1. checks the hints for a dirty tree, a missing stack directory and a
 #      missing or too open .env;
-#   2. deploys for real on 127.0.0.1:3314 and checks health, /,
-#      /projekte/fuelivo and /zeitmaschine;
-#   3. checks that deploy-remote.sh refuses a missing local image without
-#      touching the container, and rolls back from an image that never
-#      becomes healthy (takes about 90 s).
+#   2. deploys for real on 127.0.0.1:3314 (standby on 3324) and checks
+#      health, /, /projekte/fuelivo and /zeitmaschine;
+#   3. redeploys while probing the two ports the way Nginx's upstream does
+#      (web first, standby as backup) and expects no request without an
+#      answer: a deploy shows no 502 (docs/DEPLOY.md, section 14);
+#   4. checks that deploy-remote.sh refuses a missing local image without
+#      touching the container, keeps web untouched when the new image never
+#      becomes healthy on the standby, and without a standby rolls back from
+#      such an image (each about 90 s).
 # Everything it creates (containers, volume, images homepage-e2e:*, temp
 # directory) is removed at the end, also on failure.
 set -euo pipefail
 
 PORT=3314
+STANDBY=3324
 PROJECT=homepage-e2e
 root=$(git -C "$(dirname "$0")" rev-parse --show-toplevel)
 work=$(mktemp -d "${TMPDIR:-/tmp}/homepage-deploy-e2e.XXXXXX")
@@ -24,7 +29,7 @@ stack=$work/stack
 
 export COMPOSE_PROJECT_NAME=$PROJECT
 export DEPLOY_SSH="sh -c" DEPLOY_HOST=localhost DEPLOY_DIR=$stack
-export IMAGE_REPO=$PROJECT HOST_PORT=$PORT
+export IMAGE_REPO=$PROJECT HOST_PORT=$PORT STANDBY_PORT=$STANDBY
 export NEXT_PUBLIC_UMAMI_SRC="" NEXT_PUBLIC_UMAMI_WEBSITE_ID=""
 
 # shellcheck disable=SC2086 # ids are word-split on purpose
@@ -57,11 +62,14 @@ expect_hint() {
     fail "abort message missing in: ${out}"
 }
 
-web() { docker ps -q --filter "label=com.docker.compose.project=${PROJECT}" --filter label=com.docker.compose.service=web; }
+service() { docker ps -q --filter "label=com.docker.compose.project=${PROJECT}" --filter "label=com.docker.compose.service=$1"; }
+web() { service web; }
 
-if curl -fsS --max-time 2 -o /dev/null "http://127.0.0.1:${PORT}/" 2>/dev/null; then
-  fail "port ${PORT} is already in use"
-fi
+for p in "$PORT" "$STANDBY"; do
+  if curl -fsS --max-time 2 -o /dev/null "http://127.0.0.1:${p}/" 2>/dev/null; then
+    fail "port ${p} is already in use"
+  fi
+done
 [[ -z $(docker ps -aq --filter "label=com.docker.compose.project=${PROJECT}") ]] ||
   fail "a ${PROJECT} stack already exists; remove it first"
 
@@ -109,7 +117,8 @@ pass "deploy reports health ok"
   fail "src-${short} missing or carries untracked files"
 [[ $(docker inspect -f '{{.State.Health.Status}}' "$(web)") == healthy ]] || fail "container not healthy"
 [[ $(docker inspect -f '{{.Config.Image}}' "$(web)") == "${PROJECT}:${tag}" ]] || fail "wrong image running"
-pass "state file, sources and container match ${tag}"
+[[ -z $(service standby) ]] || fail "standby still runs after the deploy"
+pass "state file, sources and container match ${tag}, standby removed"
 
 for path in / /projekte/fuelivo /zeitmaschine; do
   code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 "http://127.0.0.1:${PORT}${path}")
@@ -117,7 +126,33 @@ for path in / /projekte/fuelivo /zeitmaschine; do
   pass "GET ${path} 200"
 done
 
-# 3. Refusal and rollback in deploy-remote.sh with local images.
+# 3. Redeploy without a gap. The probe asks web first and the standby only
+# when web does not answer, like the upstream in deploy/nginx.
+docker tag "${PROJECT}:${tag}" "${PROJECT}:sha-next"
+probe() {
+  local misses=0 total=0
+  while [[ ! -e $work/deployed ]]; do
+    total=$((total + 1))
+    curl -fsS --max-time 5 -o /dev/null "http://127.0.0.1:${PORT}/" 2>/dev/null ||
+      curl -fsS --max-time 5 -o /dev/null "http://127.0.0.1:${STANDBY}/" 2>/dev/null ||
+      misses=$((misses + 1))
+    sleep 0.05
+  done
+  echo "$misses $total" >"$work/probe"
+}
+probe &
+IMAGE_TAG=sha-next bash "$stack/deploy-remote.sh" >/dev/null 2>&1 || fail "redeploy failed"
+touch "$work/deployed"
+wait
+read -r misses total <"$work/probe"
+((total > 20)) || fail "probe ran only ${total} requests"
+((misses == 0)) || fail "${misses} of ${total} requests got no answer during the redeploy"
+[[ $(docker inspect -f '{{.Config.Image}}' "$(web)") == "${PROJECT}:sha-next" ]] || fail "redeploy runs the wrong image"
+[[ -z $(service standby) ]] || fail "standby still runs after the redeploy"
+pass "redeploy answered all ${total} requests"
+IMAGE_TAG=$tag bash "$stack/deploy-remote.sh" >/dev/null 2>&1 || fail "deploy back to ${tag} failed"
+
+# 4. Refusal, standby gate and rollback in deploy-remote.sh with local images.
 running=$(web)
 if IMAGE_TAG=sha-missing bash "$stack/deploy-remote.sh" >/dev/null 2>&1; then
   fail "deploy of a missing image succeeded"
@@ -131,6 +166,15 @@ CMD ["node", "-e", "setInterval(() => {}, 1e6)"]
 EOF
 set +e
 IMAGE_TAG=sha-broken bash "$stack/deploy-remote.sh" >/dev/null 2>&1
+rc=$?
+set -e
+[[ $rc == 1 ]] || fail "broken image on the standby: expected exit 1, got ${rc}"
+[[ $(web) == "$running" ]] || fail "broken image on the standby touched web"
+[[ -z $(service standby) ]] || fail "broken standby was not removed"
+pass "unhealthy image fails on the standby, web untouched"
+
+set +e
+STANDBY_PORT="" IMAGE_TAG=sha-broken bash "$stack/deploy-remote.sh" >/dev/null 2>&1
 rc=$?
 set -e
 [[ $rc == 1 ]] || fail "broken image: expected exit 1, got ${rc}"
