@@ -1,5 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
+import { dockItems } from "@/config/navigation";
+
 // Which shell a viewport gets (src/shells/config.ts, docs/adr/0005). Runs in every
 // Playwright project; each project names the shell it expects in its metadata.
 
@@ -351,6 +353,47 @@ test.describe("start windows across desktop sizes", { tag: "@layout" }, () => {
         );
         expect(m.toDock, `${label}: gap to the dock`).toBeGreaterThanOrEqual(8);
         expect(m.stagger, `${label}: monitor above welcome`).toBeGreaterThan(8);
+      }
+    }
+  });
+});
+
+// D3: a jump never leaves a window title under the menu bar. Low laptops (1366 x 630)
+// once showed the Dateien title under the bar after reaching the space.
+test.describe("dock jumps", { tag: "@layout" }, () => {
+  test("every title bar in view is clear of the menu bar", async ({ page }) => {
+    test.skip(expectedShell() !== "desktop", "desktop shell only");
+    const sizes =
+      test.info().project.name === "desktop"
+        ? [page.viewportSize()!, { width: 1366, height: 630 }]
+        : [page.viewportSize()!];
+    for (const size of sizes) {
+      await page.setViewportSize(size);
+      await page.goto("/?zeit=12:00");
+      const dock = page.locator('[data-shell="desktop"] .dock');
+      for (const { label, anchor } of dockItems) {
+        await dock.getByRole("link", { name: label, exact: true }).click();
+        // Smooth scrolling: wait until the page comes to rest.
+        await expect
+          .poll(async () => {
+            const a = await page.evaluate(() => scrollY);
+            await page.waitForTimeout(150);
+            return a === (await page.evaluate(() => scrollY));
+          })
+          .toBe(true);
+        const covered = await page.evaluate((id) => {
+          const bar = document
+            .querySelector('[data-shell="desktop"] .menubar')!
+            .getBoundingClientRect().bottom;
+          return Array.from(
+            document.querySelectorAll(`#${id} .win-bar`),
+            (el) => el.getBoundingClientRect(),
+          ).filter((r) => r.bottom > 0 && r.top < bar).length;
+        }, anchor);
+        expect(
+          covered,
+          `${size.width} x ${size.height}, ${label}: title bars under the menu bar`,
+        ).toBe(0);
       }
     }
   });
