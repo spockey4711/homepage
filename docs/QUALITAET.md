@@ -181,8 +181,9 @@ Die Grenzfälle `mobile-small` (360 x 640), `phone-landscape`, `tablet-portrait`
   erreichbar.
   Automatisch: teilweise. Name und Positionierungszeile in `tests/e2e/seo.spec.ts` und
   mobil ohne Scrollen in `tests/e2e/mobile-hero.spec.ts`, Lebenslauf mit einem Klick in
-  `tests/e2e/lebenslauf.spec.ts`. Kontakt im ersten Viewport am Desktop: noch nicht
-  automatisch.
+  `tests/e2e/lebenslauf.spec.ts`, Name, Positionierungszeile und Kontakt-Link am Desktop
+  vollständig und unverdeckt im ersten Viewport aller Desktop-Referenz-Viewports in
+  `tests/e2e/botschaft.spec.ts`. Ob die Botschaft in fünf Sekunden ankommt: von Hand.
 - **K5 Aktuell.** Alles Sichtbare stimmt am Tag des Besuchs: "baut gerade"
   (`src/content/werkbank.ts`), Daten und Zeiträume, Lebenslauf-PDFs in
   `public/lebenslauf/`, Projektliste, Zeitmaschine "heute". Regel: Am ersten Werktag jedes
@@ -282,8 +283,11 @@ Die Grenzfälle `mobile-small` (360 x 640), `phone-landscape`, `tablet-portrait`
   `tests/unit/training-strava.test.ts`, Umami nur mit vollständiger Konfiguration in
   `tests/unit/analytics.test.tsx`, Cloudflare in der Datenschutzerklärung in
   `tests/unit/content.test.ts`, Erreichbarkeit der Seiten in `tests/e2e/os.spec.ts`.
-  Keine Cookies, keine fremden Hosts und "ein Klick von jeder Seite": noch nicht
-  automatisch.
+  Keine Cookies, kein Web Storage außer den erklärten Schlüsseln von /2001, keine
+  fremden Hosts (Ausnahme: Umami, wenn konfiguriert), keine Request-Schleifen und
+  Impressum und Datenschutz mit einem Klick auf jeder Route und in jedem Fenster, Desktop
+  und mobil, in `tests/e2e/privacy.spec.ts`. Bekannte Lücken stehen dort als `fixme`
+  mit ihrem Plane-Item (HOME-141, HOME-142, HOME-144).
 - **B4 Sicherheits-Header und https.** Jede Antwort trägt die vorgeschriebenen Header,
   und http leitet dauerhaft (301) auf https um. Das Soll steht in
   `deploy/security-headers.json` (mit PR #40); hier werden keine eigenen Sollwerte
