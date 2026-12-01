@@ -17,6 +17,7 @@ import { POST_COLORS, WORDS_PER_MINUTE } from "@/content/blog";
 
 import { CONTENT_DIR, fromFile } from "./mdx";
 import { rehypeFigures, rehypeSidenotes } from "./rehype-blog";
+import { rehypeHeadingIds } from "./rehype-heading-ids";
 
 export const BLOG_DIR = path.join(CONTENT_DIR, "blog");
 
@@ -109,6 +110,7 @@ export function compilePost(body: string): MDXContent {
       [rehypeHighlight, { detect: false }],
       rehypeFigures,
       rehypeSidenotes,
+      rehypeHeadingIds,
     ],
   }).default;
 }

@@ -15,6 +15,8 @@ import { z } from "zod";
 
 import { FEATURED_SLUGS, type FeaturedSlug } from "@/content/projects";
 
+import { rehypeHeadingIds } from "./rehype-heading-ids";
+
 export const CONTENT_DIR = path.join(process.cwd(), "content");
 
 export const caseStudySchema = z.object({
@@ -71,7 +73,11 @@ export const PAGES = ["intro", "ueber-mich", "kontakt", "hallo", "blog"] as cons
 export type PageName = (typeof PAGES)[number];
 
 function compile(source: string): MDXContent {
-  return evaluateSync(source, { ...runtime, development: false }).default;
+  return evaluateSync(source, {
+    ...runtime,
+    development: false,
+    rehypePlugins: [rehypeHeadingIds],
+  }).default;
 }
 
 /**
