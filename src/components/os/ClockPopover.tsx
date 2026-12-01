@@ -8,11 +8,9 @@ import { TimeControls } from "./TimeControls";
 /** Time travel: scrub the Cologne clock or force light or dark, and watch the wallpaper. */
 export function ClockPopover({
   id,
-  onClose,
   ref,
 }: {
   id: string;
-  onClose(): void;
   ref?: Ref<HTMLDivElement>;
 }) {
   const time = useOsTime();
@@ -25,9 +23,6 @@ export function ClockPopover({
       id={id}
       role="dialog"
       aria-labelledby={headingId}
-      onKeyDown={(e) => {
-        if (e.key === "Escape") onClose();
-      }}
     >
       <h2 id={headingId} className="pop-h">
         Köln, {time.dayLabel}

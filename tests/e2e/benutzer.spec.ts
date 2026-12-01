@@ -16,7 +16,7 @@ async function openSwitch(page: Page): Promise<Locator> {
   if (isDesktop()) {
     const menu = page.locator('[data-shell="desktop"] .mb-logo');
     await menu.click();
-    await page.getByRole("button", { name: "Benutzer wechseln" }).click();
+    await page.getByRole("menuitem", { name: "Benutzer wechseln" }).click();
     return menu;
   }
   const pill = page.getByRole("button", { name: /^ywOS, Wohin\?/ });

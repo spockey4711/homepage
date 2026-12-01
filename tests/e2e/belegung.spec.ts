@@ -163,7 +163,7 @@ test.describe("desktop", () => {
     await page.goto("/?zeit=12:00");
     await page.locator('[data-shell="desktop"] .mb-logo').click();
     await expect(
-      page.getByRole("button", { name: "Benutzer wechseln" }),
+      page.getByRole("menuitem", { name: "Benutzer wechseln" }),
     ).toBeVisible();
     await expect(page.getByText("Tastenbelegung")).toHaveCount(0);
   });
