@@ -26,10 +26,21 @@ export function scrollToWindow(el: HTMLElement) {
   const bar = menuBarHeight();
   const dockSpace = 110;
   const available = window.innerHeight - bar - dockSpace;
-  const absTop = rect.top + window.scrollY;
+  // A window right under its space heading takes the heading along, so the jump never
+  // stops with the heading cut in half by the menu bar.
+  const heading = el.closest(".space")?.querySelector<HTMLElement>(".space-h");
+  const headingRect = heading?.getBoundingClientRect();
+  const blockTop =
+    headingRect &&
+    rect.top - headingRect.bottom >= 0 &&
+    rect.top - headingRect.bottom < 80
+      ? headingRect.top
+      : rect.top;
+  const height = rect.bottom - blockTop;
+  const absTop = blockTop + window.scrollY;
   const top =
-    rect.height <= available
-      ? absTop - bar - (available - rect.height) / 2
+    height <= available
+      ? absTop - bar - (available - height) / 2
       : absTop - bar - 16;
   window.scrollTo({
     top: Math.max(0, top),
