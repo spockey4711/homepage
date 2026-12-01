@@ -58,15 +58,47 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
 
+  # The E2E shards run in the official Playwright image of the locked
+  # @playwright/test version: browsers and their system libraries come with
+  # it, so no shard waits on apt mirrors or browser downloads. This job reads
+  # the version from pnpm-lock.yaml, so a Dependabot bump moves the image
+  # along; tests/unit/playwright-version.test.ts keeps the reader honest.
+  playwright:
+    name: Playwright version
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            pnpm-lock.yaml
+            scripts/playwright-version.sh
+          sparse-checkout-cone-mode: false
+
+      - id: version
+        run: echo "version=$(sh scripts/playwright-version.sh)" >> "$GITHUB_OUTPUT"
+
   # The E2E suite is the slow part (about 7 minutes in one job), so it runs in
   # parallel shards. Each shard builds on its own: the build takes seconds, less
   # than passing .next between jobs.
   e2e:
     name: E2E ${{ matrix.shard }}/4
+    needs: playwright
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
       contents: read
+    # As the Playwright docs recommend for CI containers: run as the image's
+    # pwuser (uid 1001, the runner's uid, so the mounted workspace stays
+    # writable) and share the host's IPC namespace, without which Chromium
+    # runs out of shared memory.
+    container:
+      image: mcr.microsoft.com/playwright:v${{ needs.playwright.outputs.version }}-noble
+      options: --user 1001 --ipc=host
     strategy:
       fail-fast: false
       matrix:
@@ -78,6 +110,7 @@ jobs:
         with:
           version: ${{ env.PNPM_VERSION }}
 
+      # The image brings its own Node; the build runs on the project's.
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
@@ -86,9 +119,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
 
       # The E2E projects run Chromium and WebKit (playwright.config.ts);
-      # check:env verifies that both are installed.
-      - run: pnpm exec playwright install --with-deps chromium webkit
-
+      # check:env verifies that the image holds both for this version.
       - run: pnpm check:env
       - run: pnpm build
       - run: pnpm test:e2e --shard=${{ matrix.shard }}/4
