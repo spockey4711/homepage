@@ -52,6 +52,8 @@ export function TrashLauncher({ className }: { className?: string }) {
   );
 }
 
+const zeitLabel = `Zeitmaschine, ${zeitVersions.length} Versionen dieser Seite`;
+
 /** Desktop icons, a column on the right (desktop only; mobile shows the trash in the footer). */
 export function DesktopIcons() {
   return (
@@ -102,15 +104,27 @@ export function DesktopIcons() {
         </Link>
       </li>
       <li>
-        <AppLauncher
-          app="browser"
-          label={`Zeitmaschine, ${zeitVersions.length} Versionen dieser Seite`}
-        >
+        <AppLauncher app="browser" label={zeitLabel}>
           <Clay name="browser" color="lilac" />
           <span className="icon-l" aria-hidden="true">
             Zeitmaschine
           </span>
         </AppLauncher>
+        {/* Without script the window cannot open (the launcher hides, base.css): the
+            icon leads to the time machine's page instead. */}
+        <noscript>
+          <Link
+            className="icon"
+            href="/zeitmaschine"
+            prefetch={false}
+            aria-label={zeitLabel}
+          >
+            <Clay name="browser" color="lilac" />
+            <span className="icon-l" aria-hidden="true">
+              Zeitmaschine
+            </span>
+          </Link>
+        </noscript>
       </li>
       <li className="icon-trash-li">
         <TrashLauncher />

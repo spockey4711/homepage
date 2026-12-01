@@ -128,3 +128,20 @@ Laufzeit-Loch, sondern Teil der statischen Hülle:
 - Verworfen: Commits im Browser von der GitHub-API laden (IP der Besucher, Rate Limit pro
   Besucher, Platzhalter bis nach der Hydration) und ein `<Suspense>`-Loch mit `connection()`
   (jeder Seitenaufruf würde auf GitHub warten oder einen eigenen Cache brauchen).
+
+## Nachtrag: Erster Paint und Seiten ohne JavaScript (2026-12-01)
+
+- **Kein Paint vor der fertigen Hülle.** Das Layout setzt `<link rel="expect"
+href="#shell-end" blocking="render">`; `#shell-end` ist das letzte Element der
+  statischen Hülle. Kommt das HTML in Teilen an, malte Chromium vorher eine halbe Seite,
+  und die Blobs der Tapete (Prozent der Seitenhöhe) sprangen, sobald der Rest kam
+  (CLS bis 1, HOME-124, HOME-145, Messung in `docs/QUALITAET.md`). Die Löcher stehen nach
+  der Marke und halten den ersten Paint nicht auf.
+- **Gleiche Boxen für jeden Wert.** "Last" in der Menüleiste und die große Zahl im
+  Systemmonitor reservieren Platz für drei Ziffern; vorher war "Last 54" breiter als
+  "Last --", und die Menüleiste rückte beim Eintreffen der Zahlen um 4 px.
+  E2E: "keep their boxes in every state of the data" in `tests/e2e/layout-shift.spec.ts`.
+- **Ohne JavaScript bleibt der Platzhalter.** React schreibt den Inhalt eines Lochs
+  versteckt ans Ende des Dokuments und setzt ihn mit einem Inline-Skript an seinen Platz.
+  Ohne Skript passiert das nie: Menüleiste und Monitor zeigen "--". Der verworfene Weg
+  oben (Route Handler) hätte dasselbe Ergebnis. Offener Befund: HOME-149.

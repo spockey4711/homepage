@@ -24,7 +24,11 @@
   .mb-load-txt {
     display: inline;
   }
+  /* Room for "100" whatever the number, and for the placeholder "--": the clock and
+     everything left of it stay put when the load streams in (ADR 0006). */
   .mb-load-txt b {
+    display: inline-block;
+    min-width: 3ch;
     font-variant-numeric: tabular-nums;
   }
 

@@ -1238,6 +1238,12 @@ span.ph {
   line-height: 1;
   font-variant-numeric: tabular-nums;
 }
+/* Room for "100" and for the placeholder "--", so "%" keeps its place. */
+.mon-v b {
+  display: inline-block;
+  min-width: 3ch;
+  text-align: right;
+}
 .mon-v span {
   font-size: 1rem;
   margin-left: 2px;
@@ -1903,6 +1909,13 @@ span.ph {
 }
 .foot-os:hover {
   text-decoration-color: currentColor;
+}
+/* Without script an app cannot open its window: its launcher icons step aside instead
+   of sitting there dead. The time machine has a page, its icon links there
+   (DesktopIcons). */
+html:not([data-js]) .icon[aria-haspopup="dialog"],
+html:not([data-js]) .icon-trash-li {
+  display: none;
 }
 /* Section links for the mobile shell (shown in mobile/shell.css). */
 .foot-nav {
