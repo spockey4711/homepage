@@ -6,6 +6,7 @@
 // static file (the window frames it), everything else is a picture.
 
 import { garageUrl, site } from "@/config/site";
+import type { CheckedOn } from "@/lib/content/freshness";
 
 export const ZEIT_IDS = [
   "2001",
@@ -42,6 +43,8 @@ export interface ZeitVersion {
   live?: string;
   /** The version the visitor is looking at right now. */
   here?: boolean;
+  /** Last check of the facts of the version "heute" (docs/QUALITAET.md, K5). */
+  checked?: CheckedOn;
 }
 
 /** Desktop shots are 1440 px wide at 1x, mobile shots 390 px at 2x. */
@@ -132,6 +135,7 @@ export const zeitVersions: readonly ZeitVersion[] = [
     facts: ["Next.js"],
     line: "Die Seite, auf der du gerade bist: meine Homepage als kleines Betriebssystem.",
     here: true,
+    checked: "2026-11-28",
   },
 ];
 
