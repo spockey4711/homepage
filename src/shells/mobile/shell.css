@@ -1400,10 +1400,11 @@
   .demo-win .win-bar > :not(.win-title) {
     display: none;
   }
-  /* Impressum and Datenschutz under the frame, the footer's stand-in; the back pill
-     sits on the frame just above them. */
+  /* Impressum and Datenschutz under the frame on the footer's glass, its stand-in; the
+     back pill sits on the frame just above them. */
   .demo-legal {
     padding-bottom: var(--safe-b);
+    background: var(--glass-strong);
   }
   .demo-page .cs-back {
     bottom: calc(44px + var(--safe-b) + var(--sp-3));

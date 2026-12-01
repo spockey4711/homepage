@@ -235,6 +235,13 @@
 .hallo-qr-fg {
   fill: oklch(18% 0.02 275);
 }
+/* On the footer's glass, as everywhere else: straight on the wallpaper the links would
+   miss AA contrast at dusk. */
+.hallo-foot .legal-line {
+  padding: 0 var(--sp-2);
+  border-radius: 99px;
+  background: var(--glass-strong);
+}
 .hallo-host {
   font-weight: 600;
   font-size: 1.0625rem;
