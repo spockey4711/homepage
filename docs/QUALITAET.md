@@ -112,11 +112,17 @@ Die Grenzfälle `mobile-small` (360 x 640), `phone-landscape`, `tablet-portrait`
   Automatisch: teilweise. History-Layer und Zurück in `tests/e2e/mobile-nav.spec.ts`,
   `tests/e2e/mobile-sheets.spec.ts`, `tests/e2e/mobile-case.spec.ts`,
   `tests/e2e/os.spec.ts`; die 404-Seite in `tests/e2e/not-found.spec.ts`. "Ein Weg weiter
-  am Ende": noch nicht automatisch.
+  am Ende" der Seiten (ohne die Demo) in `tests/e2e/deep-links.spec.ts`, dort auch
+  "Nächstes Projekt" am Ende einer Case Study (am Desktop als `test.fixme`, HOME-56).
+  Fenster über dem Desktop: noch nicht automatisch.
 - **U4 Keine leeren Ziele.** Nichts Verlinktes ist leer oder Platzhalter: Ein Bereich ohne
   Inhalt (z. B. ein Blog ohne Einträge, eine Zeitmaschinen-Version ohne Bild) wird nicht
   verlinkt, bis er Inhalt hat. Keine `[...]`-Platzhalter auf öffentlich verlinkten Seiten.
-  Noch nicht automatisch.
+  Automatisch: `tests/e2e/links.spec.ts` durchsucht jede von `/` verlinkte Seite (Desktop
+  und mobil) nach Platzhaltern und leeren Listen (`data-empty`). Bekannte Befunde stehen
+  dort mit ihrem Plane-Item, werden bei jedem Lauf gemeldet und haben je ein
+  `test.fixme`; ein neuer Befund lässt den Test fehlschlagen. Fenster, die erst ein Klick
+  öffnet (Programme), und Inhalte in Frames: noch nicht automatisch.
 - **U5 Tastatur.** Alles ist mit der Tastatur erreichbar und bedienbar, in sinnvoller
   Reihenfolge, mit sichtbarem Fokus; Menüs und Popover folgen dem passenden ARIA-Muster
   (Pfeiltasten, Escape, Fokus zurück auf den Auslöser). Nichts braucht Ziehen.
@@ -139,8 +145,9 @@ Die Grenzfälle `mobile-small` (360 x 640), `phone-landscape`, `tablet-portrait`
   Automatisch: teilweise. Direktaufruf der Case Study in `tests/e2e/os.spec.ts` und
   `tests/e2e/mobile-case.spec.ts` (mobil mit "Übersicht"), Blog in
   `tests/e2e/blog.spec.ts`, Rollen in `tests/e2e/benutzer.spec.ts`. Direktaufruf mit
-  Bereichsanker (z. B. `/#arbeit`) und Schließen am Desktop nach Direktaufruf: noch nicht
-  automatisch.
+  Bereichsanker (`/#arbeit`, `/projekte/<slug>#learnings`; Abschnitte von Case Studies und
+  Blogtexten haben eine id aus ihrer Überschrift) und Schließen nach Direktaufruf in
+  `tests/e2e/deep-links.spec.ts`.
 
 ## Creativity
 
@@ -183,8 +190,9 @@ Die Grenzfälle `mobile-small` (360 x 640), `phone-landscape`, `tablet-portrait`
   erreichbar.
   Automatisch: teilweise. Name und Positionierungszeile in `tests/e2e/seo.spec.ts` und
   mobil ohne Scrollen in `tests/e2e/mobile-hero.spec.ts`, Lebenslauf mit einem Klick in
-  `tests/e2e/lebenslauf.spec.ts`. Kontakt im ersten Viewport am Desktop: noch nicht
-  automatisch.
+  `tests/e2e/lebenslauf.spec.ts`, Name, Positionierungszeile und Kontakt-Link am Desktop
+  vollständig und unverdeckt im ersten Viewport aller Desktop-Referenz-Viewports in
+  `tests/e2e/botschaft.spec.ts`. Ob die Botschaft in fünf Sekunden ankommt: von Hand.
 - **K5 Aktuell.** Alles Sichtbare stimmt am Tag des Besuchs: "baut gerade"
   (`src/content/werkbank.ts`), Daten und Zeiträume, Lebenslauf-PDFs in
   `public/lebenslauf/`, Projektliste, Zeitmaschine "heute". Regel: Am ersten Werktag jedes
@@ -233,7 +241,9 @@ Die Grenzfälle `mobile-small` (360 x 640), `phone-landscape`, `tablet-portrait`
   3,5 s nach dem Load-Event, also auch ungenutzte Preloads) in `tests/e2e/os.spec.ts`,
   Schriftkerne und Lazy Loading in `tests/e2e/loading.spec.ts`, Blur-Budget in
   `tests/e2e/mobile-glass.spec.ts`, die Budgets wie unter "Performance-Budgets"
-  beschrieben. Andere Seiten als `/`: noch nicht automatisch.
+  beschrieben. Status 200 jeder von `/` verlinkten Seite und Datei, eine h1 oben und
+  keine leeren Links in `tests/e2e/links.spec.ts`. Konsolenfehler auf anderen Seiten als
+  `/`: noch nicht automatisch.
 - **X5 Responsive.** Auf allen Referenz-Viewports und Grenzfällen genau eine Shell, kein
   horizontaler Scroll, nichts außerhalb des Viewports, was dorthin gehört.
   Automatisch: `tests/e2e/layout.spec.ts`, `tests/unit/shell-media.test.ts`.
@@ -297,8 +307,11 @@ Die Grenzfälle `mobile-small` (360 x 640), `phone-landscape`, `tablet-portrait`
   `tests/unit/training-strava.test.ts`, Umami nur mit vollständiger Konfiguration in
   `tests/unit/analytics.test.tsx`, Cloudflare in der Datenschutzerklärung in
   `tests/unit/content.test.ts`, Erreichbarkeit der Seiten in `tests/e2e/os.spec.ts`.
-  Keine Cookies, keine fremden Hosts und "ein Klick von jeder Seite": noch nicht
-  automatisch.
+  Keine Cookies, kein Web Storage außer den erklärten Schlüsseln von /2001, keine
+  fremden Hosts (Ausnahme: Umami, wenn konfiguriert), keine Request-Schleifen und
+  Impressum und Datenschutz mit einem Klick auf jeder Route und in jedem Fenster, Desktop
+  und mobil, in `tests/e2e/privacy.spec.ts`. Bekannte Lücken stehen dort als `fixme`
+  mit ihrem Plane-Item (HOME-141, HOME-142, HOME-144).
 - **B4 Sicherheits-Header und https.** Jede Antwort trägt die vorgeschriebenen Header,
   und http leitet dauerhaft (301) auf https um. Das Soll steht in
   `deploy/security-headers.json` (mit PR #40); hier werden keine eigenen Sollwerte
