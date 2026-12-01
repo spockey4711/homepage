@@ -83,6 +83,9 @@ function Trash({ onClose, leaving }: AppProps) {
               <Link
                 className="t-open"
                 href={zeitHref(item.zeit)}
+                // Never prefetch a version page: it loops in Next.js 16.4.6 (see
+                // src/components/zeitmaschine/ZeitPage.tsx).
+                prefetch={false}
                 onClick={(e) => {
                   if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
                   e.preventDefault();
