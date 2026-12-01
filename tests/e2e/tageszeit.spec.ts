@@ -322,20 +322,27 @@ test.describe("contrast of the forced phases", { tag: "@mobile" }, () => {
 // blob. Pixel measurements are in the commit that gave the count its backing.
 test.describe("contrast on the desktop", { tag: "@mobile" }, () => {
   for (const phase of PHASES) {
-    test(`AA on the whole page in the ${phase} phase`, async ({ page }) => {
-      test.skip(!isDesktop(), "the phone checks every phase in mobile-glass");
-      await page.goto(`/?zeit=${zeitIn(phase)}`);
-      await expect(html(page)).toHaveAttribute("data-phase", phase);
-      await transitionsDone(page);
-      // Every rule, not only contrast: the menu bar is only checked here.
-      const result = await axe(page).analyze();
-      const found = result.violations.flatMap((v) =>
-        v.nodes.map(
-          (n) => `${v.id} ${n.target.join(" ")}: ${n.failureSummary}`,
-        ),
-      );
-      expect(found).toEqual([]);
-    });
+    // Also the start page's smoke test in Firefox and WebKit for every phase.
+    test(
+      `AA on the whole page in the ${phase} phase`,
+      {
+        tag: "@browsers",
+      },
+      async ({ page }) => {
+        test.skip(!isDesktop(), "the phone checks every phase in mobile-glass");
+        await page.goto(`/?zeit=${zeitIn(phase)}`);
+        await expect(html(page)).toHaveAttribute("data-phase", phase);
+        await transitionsDone(page);
+        // Every rule, not only contrast: the menu bar is only checked here.
+        const result = await axe(page).analyze();
+        const found = result.violations.flatMap((v) =>
+          v.nodes.map(
+            (n) => `${v.id} ${n.target.join(" ")}: ${n.failureSummary}`,
+          ),
+        );
+        expect(found).toEqual([]);
+      },
+    );
 
     // HOME-155: the front window's title bar is a shade stronger; the page scan above
     // has every bar in the paler, inactive look.

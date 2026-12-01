@@ -62,7 +62,9 @@ button {
   font: inherit;
   color: inherit;
 }
-:focus-visible {
+/* Not a window: it takes focus only as the target of a click (FloatingWindow), never as
+   a stop of its own, and the ring would replace its shadow. */
+:focus-visible:where(:not(.fwin)) {
   outline: 3px solid var(--focus);
   outline-offset: 3px;
   box-shadow: 0 0 0 6px var(--focus-halo);
@@ -907,7 +909,9 @@ span.ph {
   outline: none;
 }
 .win-title:focus-visible,
-.cs-title:focus-visible {
+.cs-title/* Not a window: it takes focus only as the target of a click (FloatingWindow), never as
+   a stop of its own, and the ring would replace its shadow. */
+:focus-visible:where(:not(.fwin)) {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
@@ -1961,11 +1965,34 @@ span.ph {
 .foot-os:hover {
   text-decoration-color: currentColor;
 }
-/* Without script an app cannot open its window: its launcher icons step aside instead
-   of sitting there dead. The time machine has a page, its icon links there
-   (DesktopIcons). */
-html:not([data-js]) .icon[aria-haspopup="dialog"],
-html:not([data-js]) .icon-trash-li {
+/* Without script (docs/adr/0010): what cannot work steps aside instead of sitting there
+   dead, and nothing waits forever for a value. `data-js` is set by the boot script in
+   <head> before the first paint, so with script none of this ever applies.
+   - App launchers cannot open their windows. The time machine has a page, its icon
+     links there (DesktopIcons).
+   - The menu bar is the system menu, the training load and the clock, all script.
+   - Training numbers never stream in (docs/adr/0006): their boxes go entirely.
+   - Window shades, the cat, the workbench chip, the exploded view, the folder filters,
+     the keymap's layer tabs and the "about this system" line need script to act. The
+     404's cat stays as its zero, only her button goes. */
+html:not([data-js])
+  :is(
+    .icon[aria-haspopup="dialog"],
+    .icon-trash-li,
+    .menubar,
+    .win-monitor,
+    .mon-mini,
+    .here,
+    .shade,
+    .cat,
+    .nf-cat-btn,
+    .chips-live,
+    .explode,
+    .f-side,
+    .bl-tabs,
+    .foot-os,
+    .foot-os + .foot-sep
+  ) {
   display: none;
 }
 /* "Impressum · Datenschutz" where the footer does not reach (LegalLine): the footer's

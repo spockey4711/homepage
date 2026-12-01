@@ -681,6 +681,10 @@
   html:not([data-js]) .f-tiles li:has(button) {
     display: none;
   }
+  /* All folders show at once: their names head their groups again, as on the desktop. */
+  html:not([data-js]) .finder :is(.f-gr, .f-gr > th) {
+    display: block;
+  }
   .f-main {
     margin-top: var(--sp-2);
     padding: 0 var(--sp-2);

@@ -201,6 +201,10 @@
     border: 0;
     width: 100%;
   }
+  /* Without script the folder filters step aside (base.css), the list takes the row. */
+  html:not([data-js]) .finder {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .f-n {
     margin-left: auto;
   }

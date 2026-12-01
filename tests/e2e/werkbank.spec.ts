@@ -3,6 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { stationStates, werkbank, werkbankChip } from "@/content/werkbank";
 
 import { axe } from "../support/axe";
+import { nextLinkKey } from "../support/keyboard";
 
 // The workbench (src/content/werkbank.ts): the live chip "baut gerade: ..." opens a window
 // on the desktop and a bottom sheet on the phone, with the project's stations and its
@@ -112,15 +113,22 @@ test.describe("Werkbank", { tag: "@mobile" }, () => {
     await expect(bench(page)).toHaveCount(0);
   });
 
-  test("is reachable by keyboard", async ({ page }) => {
-    test.skip(!isDesktop(), "keyboard on the desktop");
-    await page.goto("/?zeit=12:00");
-    await chip(page).focus();
-    await page.keyboard.press("Enter");
-    await expect(bench(page)).toBeVisible();
-    await page.keyboard.press("Tab");
-    await expect(bench(page).locator(":focus")).toBeVisible();
-  });
+  test(
+    "is reachable by keyboard",
+    {
+      tag: "@browsers",
+    },
+    async ({ page, browserName }) => {
+      test.skip(!isDesktop(), "keyboard on the desktop");
+      await page.goto("/?zeit=12:00");
+      await chip(page).focus();
+      await page.keyboard.press("Enter");
+      await expect(bench(page)).toBeVisible();
+      // The first stop in the bench is its case study link.
+      await page.keyboard.press(nextLinkKey(browserName));
+      await expect(bench(page).locator(":focus")).toBeVisible();
+    },
+  );
 });
 
 test.describe("Werkbank contrast", () => {
