@@ -122,12 +122,21 @@ test("the head links icons, manifest and theme colour, and every link loads", as
 });
 
 test("the theme colour follows the day phase", async ({ page }) => {
+  // Next adds the tag a second time after hydration; both have to follow.
   const color = () =>
-    page.locator('meta[name="theme-color"]').getAttribute("content");
+    page.evaluate(() =>
+      [...document.querySelectorAll('meta[name="theme-color"]')]
+        .map((m) => m.getAttribute("content"))
+        .join(" "),
+    );
   await page.goto("/?zeit=22:30");
-  await expect.poll(color).toBe(PHASE_THEME_COLOR.night);
+  await expect
+    .poll(color)
+    .toMatch(new RegExp(`^(${PHASE_THEME_COLOR.night} ?)+$`));
   await page.goto("/?zeit=12:00");
-  await expect.poll(color).toBe(PHASE_THEME_COLOR.day);
+  await expect
+    .poll(color)
+    .toMatch(new RegExp(`^(${PHASE_THEME_COLOR.day} ?)+$`));
 });
 
 const pages = [

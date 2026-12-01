@@ -22,16 +22,21 @@ export const PHASE_THEME_COLOR = Object.fromEntries(
 ) as Record<Phase, string>;
 
 /**
- * Sets <meta name="theme-color"> to the colour of the phase. Self-contained, it is
- * also serialised into the boot script: keep it free of outside references.
+ * Sets <meta name="theme-color"> to the colour of the phase. Every such tag: after
+ * hydration Next adds the viewport's tag a second time at the end of <head>. Browsers
+ * use the first one, the boot script tints it before the first paint, the OS keeps
+ * both in step. Self-contained, it is also serialised into the boot script: keep it
+ * free of outside references.
  */
 export function applyThemeColor(
   colors: Record<string, string>,
   phase: string | undefined,
 ): void {
   const color = colors[phase ?? "day"] ?? colors.day;
-  const meta = document.querySelector('meta[name="theme-color"]');
-  if (color && meta && meta.getAttribute("content") !== color) {
-    meta.setAttribute("content", color);
+  if (!color) return;
+  for (const meta of document.querySelectorAll('meta[name="theme-color"]')) {
+    if (meta.getAttribute("content") !== color) {
+      meta.setAttribute("content", color);
+    }
   }
 }
