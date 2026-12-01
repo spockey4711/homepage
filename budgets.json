@@ -1,0 +1,17 @@
+{
+  "$comment": "Performance budgets of the start page (docs/QUALITAET.md, Performance-Budgets). bytes: checked by scripts/check-budgets.mts after pnpm build, counted as DevTools shows them under Transferred: JS and CSS gzip, fonts as stored, plus headerBytesPerFile per response (what next start sends). lighthouse: checked by lighthouserc.mjs in CI; lcpMs is Lighthouse's simulated LCP, not the DevTools figure of the LCP budget. Only ever make a budget stricter.",
+  "page": "/",
+  "headerBytesPerFile": 600,
+  "bytes": {
+    "js": 186000,
+    "css": 34000,
+    "fonts": 128000
+  },
+  "lighthouse": {
+    "cls": 0.01,
+    "lcpMs": {
+      "mobile": 3900,
+      "desktop": 900
+    }
+  }
+}
