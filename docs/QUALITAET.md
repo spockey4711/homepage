@@ -18,12 +18,32 @@ die schon an anderer Stelle festgelegt sind, werden nur verlinkt: `AGENTS.md`, d
 - Jedes Kriterium hat eine Kennung (D1, U1, ...), damit Plane-Items und PRs darauf
   verweisen können.
 - **Automatisch:** Ein Test in `tests/unit` oder `tests/e2e` prüft das Kriterium ganz oder
-  teilweise; `pnpm check` lässt ihn laufen. Teilweise geprüfte Kriterien sagen, was fehlt.
+  teilweise; CI lässt ihn laufen (siehe "CI in zwei Stufen"), lokal `pnpm check`.
+  Teilweise geprüfte Kriterien sagen, was fehlt.
 - **Noch nicht automatisch:** Bis es einen Test gibt, wird das Kriterium vor dem PR von Hand
   geprüft, auf allen Referenz-Viewports und in allen vier Tagesphasen (`?zeit=`), wo es
   sichtbar ist. Wer einen Test dafür schreibt, trägt ihn hier ein.
 - Eine Änderung, die ein Kriterium verletzt, ist nicht fertig. Eine bewusste Ausnahme
   steht mit Begründung im PR und als Plane-Item.
+
+## CI in zwei Stufen
+
+`.github/workflows/ci.yml` prüft in zwei Stufen, umgeschaltet über `E2E_TIER`
+(`tests/support/tier.ts`, gelesen von `playwright.config.ts` und `tests/support/phases.ts`):
+
+| Stufe  | Wann                                                     | E2E                                                                                   | Dazu                                                       |
+| ------ | -------------------------------------------------------- | ------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| `pr`   | jeder Pull Request                                       | jede Spec einmal auf `desktop` und `mobile` (Chromium), Phasen-Schleifen nur in `day` | Lint, Typen, Unit, Lighthouse, Image                       |
+| `full` | Push auf `main`, nachts (03:41 UTC), `workflow_dispatch` | alle Playwright-Projekte (alle Viewports, `mobile-webkit`) in allen vier Tagesphasen  | wie `pr`, dazu `pnpm test:deploy` und `pnpm test:training` |
+
+- Beide Stufen teilen die E2E-Tests auf acht Shards auf. Gemessen (Dezember 2026): PR-Lauf
+  vorher rund 10 min, volle Stufe rund 12 min mit Deploy.
+- Tests, die über Tagesphasen laufen, nehmen `PHASES` aus `tests/support/phases.ts`, nie
+  eine eigene Liste; dann schrumpfen sie im PR-Lauf von selbst. Ohne `E2E_TIER` läuft
+  lokal die volle Matrix.
+- Ein roter Lauf der vollen Stufe auf `main` öffnet das Issue mit dem Label `ci-main` oder
+  kommentiert es (`scripts/ci-report.sh`), der nächste grüne schließt es. Die Beta bekommt
+  nur grüne Push- und `workflow_dispatch`-Läufe; der nächtliche Lauf deployt nichts.
 
 ## Referenz-Viewports
 
