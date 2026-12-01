@@ -144,4 +144,4 @@ href="#shell-end" blocking="render">`; `#shell-end` ist das letzte Element der
 - **Ohne JavaScript bleibt der Platzhalter.** React schreibt den Inhalt eines Lochs
   versteckt ans Ende des Dokuments und setzt ihn mit einem Inline-Skript an seinen Platz.
   Ohne Skript passiert das nie: Menüleiste und Monitor zeigen "--". Der verworfene Weg
-  oben (Route Handler) hätte dasselbe Ergebnis. Offener Befund in Plane.
+  oben (Route Handler) hätte dasselbe Ergebnis. Offener Befund: HOME-149.

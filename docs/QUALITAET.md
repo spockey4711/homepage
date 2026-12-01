@@ -439,7 +439,7 @@ blocking="render">` den ersten Paint, bis die statische Hülle geparst ist; die
   `tests/e2e/layout-shift.spec.ts` startet einen eigenen, kalten `next start` hinter
   einem Proxy, der das HTML vor `#arbeit` 1,5 s anhält. Safari und Firefox kennen
   `rel="expect"` noch nicht; dort können die Blobs bei geteiltem HTML weiter springen
-  (CLS messen beide nicht).
+  (CLS messen beide nicht, HOME-151).
 - **LCP** hat 0,03 s Spielraum für Messrauschen; ein Lauf darüber ist ein Befund, keine
   Toleranz.
 - **OG-Bild:** WhatsApp und andere Messenger zeigen größere Vorschaubilder nicht an. Das
