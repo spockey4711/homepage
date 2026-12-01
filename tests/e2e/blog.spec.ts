@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
+import { homeTitle, osLabel } from "@/config/site";
 import { cologneClock, type Phase } from "@/lib/time/cologne-clock";
 
 import { axe, violations } from "../support/axe";
@@ -10,6 +11,8 @@ import { axe, violations } from "../support/axe";
 
 const SAMPLE = "/blog/erster-text";
 const FIXTURE = "/blog/typografie";
+
+const blogTitle = `Blog · ${osLabel}`;
 
 const isDesktop = () => test.info().project.metadata.shell === "desktop";
 
@@ -62,6 +65,27 @@ test.describe("blog window", () => {
     await page.keyboard.press("Escape");
     await expect(page).toHaveURL(/\/$/);
     await expect(page.getByRole("dialog", { name: "Blog" })).toHaveCount(0);
+  });
+
+  test("sets the document title of the page while open, the desktop's after closing", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await expect(page).toHaveTitle(homeTitle);
+    const win = await openBlog(page);
+    await expect(page).toHaveTitle(blogTitle);
+
+    await page.goBack();
+    await expect(win).toHaveCount(0);
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page).toHaveTitle(homeTitle);
+  });
+
+  test("the page has the same document title on direct visit", async ({
+    page,
+  }) => {
+    await page.goto("/blog");
+    await expect(page).toHaveTitle(blogTitle);
   });
 
   test("passes axe", async ({ page }) => {

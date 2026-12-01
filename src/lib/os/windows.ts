@@ -76,14 +76,31 @@ export function nextDockTarget(
 ): string | null {
   const members = groupMembers(state, group);
   if (members.length === 0) return null;
-  const last = state.lastDock;
-  if (last && last.group === group && state.frontId === last.id) {
-    const i = members.findIndex((w) => w.id === last.id);
-    if (i !== -1) return members[(i + 1) % members.length]!.id;
-  }
+  const i = cycleIndex(state, group, members);
+  if (i !== -1) return members[(i + 1) % members.length]!.id;
   let best = members[0]!;
   for (const w of members) if (w.z > best.z) best = w;
   return best.id;
+}
+
+/** Position of the dock's last pick in the group while it is still in front, else -1. */
+function cycleIndex(
+  state: WmState,
+  group: DockGroup,
+  members: WindowEntry[],
+): number {
+  const last = state.lastDock;
+  if (!last || last.group !== group || state.frontId !== last.id) return -1;
+  return members.findIndex((w) => w.id === last.id);
+}
+
+/**
+ * Whether a click on this dock icon moves on to another window of the group (a
+ * further click while the dock's last pick is in front), not to the group as such.
+ */
+export function isDockCycle(state: WmState, group: DockGroup): boolean {
+  const members = groupMembers(state, group);
+  return members.length > 1 && cycleIndex(state, group, members) !== -1;
 }
 
 function raise(state: WmState, id: string): WmState {
