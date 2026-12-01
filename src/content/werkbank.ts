@@ -2,6 +2,8 @@
 // now, station by station. Change the project here and the chip and the bench follow.
 // Labels are short facts; every sentence is Yannik's.
 
+import type { CheckedOn } from "@/lib/content/freshness";
+
 /** The objects that can lie on the bench, drawn from above (src/components/werkbank/objects.tsx). */
 export const STATION_OBJECTS = [
   "platine",
@@ -39,6 +41,8 @@ export interface WerkbankProject {
   /** One sentence by Yannik for when there is no public repo (yet). */
   noRepo: string;
   stations: readonly Station[];
+  /** Last check that this is still the project and the stations are right (docs/QUALITAET.md, K5). */
+  checked: CheckedOn;
 }
 
 export const werkbank: WerkbankProject = {
@@ -57,6 +61,7 @@ export const werkbank: WerkbankProject = {
     { label: "Gelötet", object: "loetkolben", done: false },
     { label: "Firmware drauf", object: "chip", done: false },
   ],
+  checked: "2026-11-30",
 };
 
 export type StationState = "done" | "now" | "open";

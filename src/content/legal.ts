@@ -6,6 +6,8 @@
 //
 // Impressum under § 5 DDG and § 18 Abs. 2 MStV: the full postal address is required.
 
+import type { CheckedOn } from "@/lib/content/freshness";
+
 export interface LegalLink {
   label: string;
   href: string;
@@ -26,6 +28,8 @@ export interface LegalPage {
   intro?: string;
   sections: readonly LegalSection[];
   updated: string;
+  /** Last check that the text still matches what the site does (docs/QUALITAET.md, K5). */
+  checked: CheckedOn;
 }
 
 export const legalEntity = {
@@ -60,6 +64,7 @@ export const imprint: LegalPage = {
   title: "Impressum",
   description: "Anbieterkennzeichnung nach § 5 DDG.",
   updated: "November 2026",
+  checked: "2026-11-28",
   sections: [
     { heading: "Angaben gemäß § 5 DDG", address: addressLines },
     {
@@ -101,6 +106,7 @@ export const privacy: LegalPage = {
   intro:
     "Diese Website ist ein privates Portfolio. Ich verarbeite so wenige personenbezogene Daten wie möglich: das, was technisch nötig ist, um die Seite auszuliefern, und das, was du mir selbst per E-Mail schreibst.",
   updated: "November 2026",
+  checked: "2026-11-28",
   sections: [
     {
       heading: "Verantwortlicher",
