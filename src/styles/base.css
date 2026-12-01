@@ -315,11 +315,17 @@ button {
   gap: 2px;
   height: 14px;
 }
+/* Each bar is a level meter: a faint full-height track, filled from the bottom. A bare
+   fill turned 0 % into a dot, and a row of dots read like truncated text ("I..."). */
 .mini-bars i {
   width: 3px;
-  height: calc(2px + var(--v) * 12px);
+  height: 100%;
   border-radius: 2px;
-  background: var(--ink);
+  background: linear-gradient(
+    to top,
+    var(--ink) calc(var(--v) * 100%),
+    color-mix(in srgb, var(--ink) 18%, transparent) 0
+  );
 }
 .phase-dot {
   width: 12px;
