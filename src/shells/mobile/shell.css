@@ -22,6 +22,10 @@
     --tab-h: 30px;
     /* How deep the cat sinks into the ledge or tab it sits on. */
     --perch-sink: 4px;
+    /* Focus and jumps stop above the pill, never behind it (U5). */
+    scroll-padding-bottom: calc(
+      var(--pill-h) + var(--safe-b) + var(--sp-3) + var(--sp-4)
+    );
   }
   html.is-locked {
     overflow: hidden;

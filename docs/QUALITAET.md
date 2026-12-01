@@ -93,8 +93,11 @@ Die Grenzfälle `mobile-small` (360 x 640), `phone-landscape`, `tablet-portrait`
   (Dock, Icon, Fensterknopf, Menüeintrag), hält es: jeder Klick hat eine sichtbare
   Wirkung.
   Automatisch: teilweise. `tests/e2e/os.spec.ts` (Dock, Systemmenü),
-  `tests/e2e/mobile-nav.spec.ts` (Pille, "Wohin?"). "Jeder Klick hat sichtbare Wirkung":
-  noch nicht automatisch.
+  `tests/e2e/mobile-nav.spec.ts` (Pille, "Wohin?"). "Jeder Klick hat sichtbare Wirkung"
+  in `tests/e2e/klickwirkung.spec.ts`: Dock (erster und zweiter Klick), Systemmenü,
+  Menüleiste, Desktop-Icons, Einklappen jedes Fensters, jeder Eintrag in "Wohin?". Als
+  `test.fixme` offen: zweiter Dock-Klick (HOME-51, HOME-134), "Fenster anordnen" ohne
+  verschobene Fenster (HOME-135).
 - **U2 Klickziele.** Mindestens 24 x 24 CSS-Pixel (WCAG 2.2 AA, 2.5.8), auf Touch-Geräten
   mindestens 44 x 44. Was wie ein Link oder Knopf aussieht, ist einer, und was klickbar
   ist, sieht so aus (z. B. Projekt-Screenshots).
@@ -118,8 +121,10 @@ Die Grenzfälle `mobile-small` (360 x 640), `phone-landscape`, `tablet-portrait`
   (Pfeiltasten, Escape, Fokus zurück auf den Auslöser). Nichts braucht Ziehen.
   Automatisch: teilweise, je Funktion (z. B. `tests/e2e/tageszeit.spec.ts`,
   `tests/e2e/bedienungshilfen.spec.ts`, `tests/e2e/mobile-nav.spec.ts`,
-  `tests/e2e/werkbank.spec.ts`). Ein vollständiger Tab-Durchlauf der Startseite: noch
-  nicht automatisch.
+  `tests/e2e/werkbank.spec.ts`). Vollständiger Tab-Durchlauf der Startseite auf Desktop
+  und Mobil in `tests/e2e/tab-durchlauf.spec.ts`: jedes Element erreicht, Reihenfolge,
+  sichtbarer Fokus, im Bild und nicht unter Menüleiste, Dock oder Pille, keine
+  Fokusfalle, Shift+Tab zurück. Menüs und Popover: je Funktion.
 - **U6 Mobil.** Mobil gelten die Regeln aus ADR 0005 und `docs/MOBIL-FEINPLANUNG.md`:
   Navigation im Daumenbereich, Zurück ohne Gesten, kein horizontaler Scroll, kein Zoom
   beim Fokus auf Eingabefelder, höchstens drei geblurrte Elemente im Bild.
