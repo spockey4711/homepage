@@ -22,6 +22,10 @@ export function zeitMetadata(v: ZeitVersion): Metadata {
   });
 }
 
+// Links to a version page never prefetch: in Next.js 16.4.6, prefetching a version page
+// loops on the @modal catch-all segment (thousands of requests per second, HOME-143,
+// tests/e2e/privacy.spec.ts). The pages are static, so a click loads them fast anyway.
+
 /** Previous or next version; without one, a disabled stand-in keeps the layout. */
 function Step({ to, dir }: { to?: ZeitVersion; dir: "prev" | "next" }) {
   const label = dir === "prev" ? "Zurück" : "Vor";
@@ -37,6 +41,7 @@ function Step({ to, dir }: { to?: ZeitVersion; dir: "prev" | "next" }) {
       className={cls}
       href={zeitHref(to.id)}
       replace
+      prefetch={false}
       scroll={false}
       title={zeitLabel(to)}
     >
@@ -80,6 +85,7 @@ export function ZeitPage({ version: v }: { version: ZeitVersion }) {
                     className="zm-mark"
                     href={zeitHref(b.id)}
                     replace
+                    prefetch={false}
                     scroll={false}
                     aria-current={b.id === v.id ? "page" : undefined}
                   >
