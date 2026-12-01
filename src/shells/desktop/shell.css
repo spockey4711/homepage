@@ -89,7 +89,10 @@
     grid-column: 8 / span 3;
     grid-row: 3;
     align-self: start;
-    /* Staggered upwards only: a sideways overlap of one gutter read as a layout slip. */
+    /* Staggered upwards only: a sideways overlap of one gutter read as a layout slip.
+       The extra width the overlap gave grows to the right instead, into the free columns
+       before the desktop icons, so the load bars keep their length. */
+    margin-right: calc(var(--sp-10) * -1);
     margin-top: calc(var(--sp-16) * -1);
   }
   .icons {
