@@ -265,38 +265,12 @@ Fällt Schritt 3 durch (kein healthy innerhalb von 90 s), sofort Abschnitt 7 aus
 ## 6. nginx-Vorlage einspielen (nach dem Umschalten)
 
 Kein Deploy spielt nginx-Dateien ein, das geht nur von Hand mit `sudo`. Ob der Server die
-Vorlage hat, zeigt der Header-Check (Abschnitt 14).
+Vorlage hat, zeigt der Header-Check (Abschnitt 14). Stand 01.12.2026: Auf dem Server liegt
+noch die alte Datei, ohne HSTS und ohne die übrigen Regeln der Vorlage.
 
-Die heutige Datei funktioniert mit 3002 weiter. Die Vorlage bringt Cloudflare-Real-IP, HSTS,
-einen kurzen HTML-Cache (Next schickt sonst `s-maxage=31536000`) und den langen Cache für
-`/_next/static`. Vorher die Zertifikatspfade abgleichen:
-
-```bash
-scp deploy/nginx/yannikwuenker.de.conf contabo:/tmp/yannikwuenker.de.conf
-ssh contabo
-sudo certbot certificates 2>/dev/null | grep -A4 'Certificate Name: yannikwuenker.de'
-grep -n 'ssl_\|server_name\|real_ip\|proxy_pass' /etc/nginx/sites-available/yannikwuenker.de
-grep -rn 'real_ip_header\|set_real_ip_from' /etc/nginx/nginx.conf /etc/nginx/conf.d/ || true
-diff /etc/nginx/sites-available/yannikwuenker.de /tmp/yannikwuenker.de.conf
-```
-
-Abweichungen anpassen, bevor die Datei ersetzt wird:
-
-- Deckt das Zertifikat `www` nicht ab, den `www`-Block auf 443 weglassen (Cloudflare leitet
-  heute schon um).
-- Liegt das Zertifikat unter anderem Namen oder ist es ein Cloudflare-Origin-Zertifikat, die
-  vier `ssl_`-Zeilen aus der alten Datei übernehmen.
-- Setzt `nginx.conf` die Cloudflare-Real-IP schon global, die `set_real_ip_from`-Zeilen weglassen.
-
-Dann:
-
-```bash
-sudo cp -a /etc/nginx/sites-available/yannikwuenker.de ~/yannikwuenker.de.nginx.bak
-sudo install -m 644 /tmp/yannikwuenker.de.conf /etc/nginx/sites-available/yannikwuenker.de
-sudo nginx -t && sudo systemctl reload nginx
-```
-
-Bei Fehler in `nginx -t`: `sudo cp -a ~/yannikwuenker.de.nginx.bak /etc/nginx/sites-available/yannikwuenker.de`.
+Die Vorlage bringt Cloudflare-Real-IP, HSTS, einen kurzen HTML-Cache (Next schickt sonst
+`s-maxage=31536000`) und den langen Cache für `/_next/static`. Was sich gegenüber dem
+Server-Stand ändert und welches Risiko jeder Punkt hat, steht in 14.1, die Befehle in 14.2.
 
 ## 7. Rollback
 
@@ -615,35 +589,106 @@ BASE_URL=https://beta.yannikwuenker.de ENVIRONMENT=beta scripts/uptime.sh header
 
 Einen Header ändern: zuerst `deploy/security-headers.json`, dann `next.config.ts` oder die
 nginx-Vorlage, `pnpm test` zeigt Abweichungen. Eine geänderte nginx-Vorlage muss danach von
-Hand auf den Server (14.1), sonst schlägt der nächste Deploy fehl.
+Hand auf den Server (14.2), sonst schlägt der nächste Deploy fehl.
 
 HSTS steht ohne `includeSubDomains` und ohne `preload`: Nicht für jede Subdomain der Zone ist
 klar, dass sie https kann. Erst wenn das für alle geprüft ist, beide ergänzen (in der Datei und
 in beiden Vorlagen), `preload` nur zusammen mit einem Eintrag in hstspreload.org.
 
-### 14.1 Vorlagen einspielen
+### 14.1 Was sich beim Einspielen der Apex-Vorlage ändert
 
-Beta (die Datei auf dem Server hat dieselben Zertifikatspfade wie die Vorlage, 13.1):
+Abgleich der Server-Datei `/etc/nginx/sites-available/yannikwuenker.de` (Stand 01.12.2026)
+mit `deploy/nginx/yannikwuenker.de.conf`. Was nur der `diff` aus 14.2 zeigen kann, ist so
+markiert; diese Punkte vor dem Ersetzen dort nachsehen.
+
+| Punkt                         | Heute auf dem Server                                                                                     | Mit der Vorlage                                                                                         | Risiko                                                                                                                                                                                                                                                        |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/pork/` (NFC-Sound)          | eigener `location`-Block, Dateien in `/var/www/john-pork`                                                | fällt weg, `/pork` und `/pork/` gehen an Next und antworten 404                                         | gewollt (Entscheidung Yannik 01.12.2026). Ein NFC-Tag, das noch darauf zeigt, landet auf der 404-Seite. Die Dateien löscht ein eigener Befehl in 14.2, Schritt 4                                                                                              |
+| Sicherheits-Header            | keiner von nginx auf `/` und `/_next/static/`; die App-Header aus `next.config.ts` kommen an, HSTS fehlt | HSTS `max-age=31536000` auf jeder Antwort, auch auf dem www-Redirect; jede `location` wiederholt ihn    | gering. HSTS ohne `includeSubDomains` gilt nur für den Apex und lässt sich nicht kurzfristig zurücknehmen: Browser merken sich https ein Jahr lang. Der Apex kann https dauerhaft, daher unkritisch                                                           |
+| Cache-Control für HTML        | Nexts Wert unverändert (`/2001`: `public, max-age=0`; dynamische Seiten `private, no-store`)             | HTML ohne `private`/`no-store` bekommt `public, max-age=60, must-revalidate`; alles andere bleibt Nexts | gering. Statisches HTML wie `/2001` kann bis zu 60 s alt sein. Verhindert, dass Nexts `s-maxage=31536000` auf vorgerenderten Seiten ein Jahr lang im Cache bleibt                                                                                             |
+| Cache-Control `/_next/static` | Nexts Wert (`public, max-age=31536000, immutable`)                                                       | derselbe Wert, von nginx gesetzt                                                                        | keins, die Dateinamen tragen einen Hash                                                                                                                                                                                                                       |
+| Cloudflare-Real-IP            | im `diff` nachsehen; außerdem, ob `nginx.conf` oder `conf.d/` sie global setzen                          | `set_real_ip_from` für alle Cloudflare-Bereiche, `real_ip_header CF-Connecting-IP`                      | gering. Ändert nur die Adresse in Logs und für die App. Doppelt (global und im server) ist erlaubt, der server-Block gilt. Veraltete Bereiche zeigen höchstens eine Cloudflare-Adresse statt des Besuchers                                                    |
+| gzip                          | im `diff` nachsehen                                                                                      | `gzip on` für Text-Typen ab 1 KB, auch bei Proxy-Antworten                                              | gering. Next und Cloudflare komprimieren ohnehin; schon komprimierte Antworten fasst nginx nicht noch einmal an                                                                                                                                               |
+| Upgrade-Header                | im `diff` nachsehen                                                                                      | `Upgrade $http_upgrade` und `Connection "upgrade"` auf `location /`                                     | gering. Die Seite nutzt in Produktion keine WebSockets; Node behandelt `Connection: upgrade` ohne `Upgrade`-Header als normalen Request                                                                                                                       |
+| Port                          | 3002                                                                                                     | 3002                                                                                                    | keins                                                                                                                                                                                                                                                         |
+| http -> https (Certbot)       | Certbot-Blöcke (`if ($host = ...) return 301`, `# managed by Certbot`), im `diff` nachsehen              | ein eigener Port-80-Block für Apex und www, `return 301 https://yannikwuenker.de...`                    | mittel. Wurde das Zertifikat mit `--webroot` statt `--nginx` geholt, braucht die Erneuerung `/.well-known/acme-challenge/` auf Port 80, und der Block leitet alles um. Schritt 1 zeigt den `authenticator`; bei `webroot` den Block vor dem Ersetzen anpassen |
+| www auf 443                   | im `diff` nachsehen                                                                                      | eigener Block mit Redirect auf den Apex, gleiches Zertifikat                                            | gering. Heute leitet Cloudflare `www` schon selbst um. Deckt das Zertifikat `www` nicht ab, den Block weglassen, sonst schlägt nur die Verbindung Cloudflare -> Origin für `www` fehl                                                                         |
+| TLS-Zeilen                    | Certbot-Zeilen der alten Datei                                                                           | dieselben vier Pfade unter `/etc/letsencrypt/live/yannikwuenker.de/`                                    | mittel, falls Name oder Pfad abweichen: dann bricht `nginx -t` ab und Schritt 2 spielt das Backup zurück. Abweichende `ssl_`-Zeilen vorher aus der alten Datei übernehmen                                                                                     |
+| `listen 443 ssl http2`        | im `diff` nachsehen                                                                                      | alte Schreibweise                                                                                       | keins: ab nginx 1.25.1 nur eine Warnung in `nginx -t`                                                                                                                                                                                                         |
+
+### 14.2 Vorlagen einspielen
+
+Immer aus einem Checkout mit dem Stand, der eingespielt werden soll (`main` nach dem Merge).
+
+**Beta** (gleiche Zertifikatspfade wie die Vorlage, 13.1). Erst ansehen:
 
 ```bash
 cd ~/ProgrammierProjekte/aktiv/homepage
 scp deploy/nginx/beta.yannikwuenker.de.conf contabo:/tmp/beta.yannikwuenker.de.conf
-ssh -t contabo 'diff /etc/nginx/sites-available/beta.yannikwuenker.de /tmp/beta.yannikwuenker.de.conf;
-  sudo cp -a /etc/nginx/sites-available/beta.yannikwuenker.de ~/beta.yannikwuenker.de.nginx.bak &&
-  sudo install -m 644 /tmp/beta.yannikwuenker.de.conf /etc/nginx/sites-available/beta.yannikwuenker.de &&
-  sudo nginx -t && sudo systemctl reload nginx'
+ssh contabo 'diff -u /etc/nginx/sites-available/beta.yannikwuenker.de /tmp/beta.yannikwuenker.de.conf'
 ```
 
-Produktion: Abschnitt 6, mit dem dortigen Abgleich von Zertifikat und Real-IP vor dem Ersetzen.
+Dann ersetzen, mit Backup und automatischem Zurückspielen, falls `nginx -t` scheitert:
 
-Danach beide prüfen, erst direkt am Origin (ohne Cloudflare), dann öffentlich:
+```bash
+ssh -t contabo 'set -e
+f=/etc/nginx/sites-available/beta.yannikwuenker.de
+b=$HOME/beta.yannikwuenker.de.nginx.bak.$(date +%Y%m%d-%H%M%S)
+sudo cp -a "$f" "$b"
+sudo install -m 644 /tmp/beta.yannikwuenker.de.conf "$f"
+if sudo nginx -t; then sudo systemctl reload nginx; echo "reloaded, backup: $b"
+else sudo cp -a "$b" "$f"; echo "nginx -t failed, restored $b" >&2; exit 1; fi'
+```
+
+**Apex.** Schritt 1, nur lesen: Unterschiede, Real-IP, Zertifikat und Erneuerungsart.
+
+```bash
+cd ~/ProgrammierProjekte/aktiv/homepage
+scp deploy/nginx/yannikwuenker.de.conf contabo:/tmp/yannikwuenker.de.conf
+ssh -t contabo 'diff -u /etc/nginx/sites-available/yannikwuenker.de /tmp/yannikwuenker.de.conf
+grep -rn "real_ip_header\|set_real_ip_from" /etc/nginx/nginx.conf /etc/nginx/conf.d/ || true
+sudo certbot certificates 2>/dev/null | grep -A4 "Certificate Name: yannikwuenker.de"
+sudo grep -E "authenticator|webroot" /etc/letsencrypt/renewal/yannikwuenker.de.conf'
+```
+
+Weicht etwas ab (Tabelle in 14.1), `/tmp/yannikwuenker.de.conf` auf dem Server anpassen oder
+die Vorlage im Repo ändern und neu kopieren.
+
+Schritt 2, ersetzen:
+
+```bash
+ssh -t contabo 'set -e
+f=/etc/nginx/sites-available/yannikwuenker.de
+b=$HOME/yannikwuenker.de.nginx.bak.$(date +%Y%m%d-%H%M%S)
+sudo cp -a "$f" "$b"
+sudo install -m 644 /tmp/yannikwuenker.de.conf "$f"
+if sudo nginx -t; then sudo systemctl reload nginx; echo "reloaded, backup: $b"
+else sudo cp -a "$b" "$f"; echo "nginx -t failed, restored $b" >&2; exit 1; fi'
+```
+
+Schritt 3, prüfen: erst am Origin (ohne Cloudflare), dann öffentlich. Erwartet: HSTS auf `/`
+und dem Asset, `/pork/` mit 404.
 
 ```bash
 ssh contabo 'for h in yannikwuenker.de beta.yannikwuenker.de; do
   curl -skI --resolve $h:443:127.0.0.1 https://$h/ | grep -i "^strict-transport"; done'
+asset=$(curl -s https://yannikwuenker.de/ | grep -oE '/_next/static/[^"]+[.]css' | head -1)
+for p in / /pork/ "$asset"; do
+  echo "== $p"
+  curl -sSI "https://yannikwuenker.de$p" | grep -iE '^(HTTP|strict-transport|cache-control)'
+done
 scripts/uptime.sh headers
 BASE_URL=https://beta.yannikwuenker.de ENVIRONMENT=beta scripts/uptime.sh headers
 ```
 
 Kommt der Header am Origin an, aber nicht öffentlich, entfernt ihn Cloudflare (Rules >
 Transform Rules > "Modify Response Header" oder SSL/TLS > Edge Certificates > HSTS prüfen).
+Zurück auf den alten Stand: `sudo cp -a <backup> /etc/nginx/sites-available/yannikwuenker.de`,
+dann `sudo nginx -t && sudo systemctl reload nginx`.
+
+Schritt 4, erst wenn Schritt 3 stimmt und bewusst getrennt: die Dateien des NFC-Sounds
+löschen. Danach führt nur noch das Backup aus Schritt 2 zurück zu `/pork/`, die Dateien nicht.
+
+```bash
+ssh -t contabo 'ls -la /var/www/john-pork && sudo rm -rf /var/www/john-pork && echo removed'
+```
