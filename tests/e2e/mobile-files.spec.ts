@@ -18,7 +18,7 @@ const tile = (page: Page, folder: string) =>
 
 /** Entries of a folder, from the list itself. */
 const rows = (page: Page, folder: string) =>
-  page.locator(`.f-group:has(#fg-${folder}) .f-list li`);
+  page.locator(`.f-group:has(#fg-${folder}) .f-row`);
 
 async function tapTile(page: Page, folder: string) {
   const t = tile(page, folder);
