@@ -439,6 +439,14 @@ button {
   border-radius: 99px;
   background: var(--scrub-grad, var(--ink-2));
 }
+/* One clay knob in every engine; Firefox drew a flat disc without the shading. */
+.scrub {
+  --knob-shade:
+    inset 3px 3px 5px color-mix(in oklab, var(--clay-coral) 40%, var(--clay-hi)),
+    inset -3px -4px 6px
+      color-mix(in oklab, var(--clay-coral) 70%, var(--clay-lo)),
+    0 4px 10px -2px var(--shadow-c);
+}
 .scrub::-webkit-slider-thumb {
   -webkit-appearance: none;
   width: 26px;
@@ -446,11 +454,7 @@ button {
   margin-top: -7px;
   border-radius: 50%;
   background: var(--clay-coral);
-  box-shadow:
-    inset 3px 3px 5px color-mix(in oklab, var(--clay-coral) 40%, var(--clay-hi)),
-    inset -3px -4px 6px
-      color-mix(in oklab, var(--clay-coral) 70%, var(--clay-lo)),
-    0 4px 10px -2px var(--shadow-c);
+  box-shadow: var(--knob-shade);
 }
 .scrub::-moz-range-thumb {
   width: 26px;
@@ -458,6 +462,7 @@ button {
   border: 0;
   border-radius: 50%;
   background: var(--clay-coral);
+  box-shadow: var(--knob-shade);
 }
 .scrub:focus-visible {
   outline: none;
