@@ -355,7 +355,13 @@ test.describe("privacy in every window and overlay", () => {
     test.slow();
     const traffic = watch(context, baseURL!);
     await page.goto(`${demoPage(DEMO_IDS[0]!)}/index.html`);
-    await expect(page.locator("canvas")).toBeVisible({ timeout: 30_000 });
+    // The build's own boot state: "ready" once the scene runs, "static" without WebGL.
+    // Software WebGL under a full parallel suite can take a while.
+    await expect(page.locator("#sc-shell")).toHaveAttribute(
+      "data-state",
+      /^(ready|static)$/,
+      { timeout: 75_000 },
+    );
     await page.waitForTimeout(3_000);
     await expectClean(page, context, traffic);
   });
