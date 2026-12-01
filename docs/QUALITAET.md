@@ -30,13 +30,13 @@ die schon an anderer Stelle festgelegt sind, werden nur verlinkt: `AGENTS.md`, d
 Auf diesen Größen muss die Seite pixelgenau stimmen. Die Shell-Grenze (ab 1024 x 600
 Desktop) legt ADR 0005 fest.
 
-| Viewport    | Shell   | Steht für               | Playwright-Projekt                   |
-| ----------- | ------- | ----------------------- | ------------------------------------ |
-| 390 x 844   | Mobil   | aktuelles Telefon       | `mobile` (dazu `mobile-webkit`)      |
-| 1280 x 720  | Desktop | kleiner Laptop          | fehlt, noch nicht automatisch        |
-| 1366 x 630  | Desktop | flacher Laptop, Browser | `laptop-short` (nur @layout/@mobile) |
-| 1440 x 900  | Desktop | Standard-Laptop         | `desktop`                            |
-| 1920 x 1080 | Desktop | externer Monitor        | fehlt, noch nicht automatisch        |
+| Viewport    | Shell   | Steht für               | Playwright-Projekt                               |
+| ----------- | ------- | ----------------------- | ------------------------------------------------ |
+| 390 x 844   | Mobil   | aktuelles Telefon       | `mobile` (dazu `mobile-webkit`)                  |
+| 1280 x 720  | Desktop | kleiner Laptop          | `laptop-small` (nur @layout/@mobile, mit PR #42) |
+| 1366 x 630  | Desktop | flacher Laptop, Browser | `laptop-short` (nur @layout/@mobile)             |
+| 1440 x 900  | Desktop | Standard-Laptop         | `desktop`                                        |
+| 1920 x 1080 | Desktop | externer Monitor        | `monitor-fhd` (nur @layout/@mobile, mit PR #42)  |
 
 Die Grenzfälle `mobile-small` (360 x 640), `phone-landscape`, `tablet-portrait` und
 `tablet-landscape` laufen zusätzlich in Playwright mit; dort gilt "nichts kaputt", nicht
@@ -63,8 +63,9 @@ Die Grenzfälle `mobile-small` (360 x 640), `phone-landscape`, `tablet-portrait`
   ein paar Pixel über den Viewport, ins Dock oder in die Menüleiste.
   Automatisch: teilweise. `tests/e2e/mobile-hero.spec.ts` (Hero ohne Überlappung),
   `tests/e2e/os.spec.ts` (Dock über allen Fenstern), `tests/e2e/layout.spec.ts` (kein
-  horizontaler Scroll). Für die Desktop-Anordnung und die übrigen Bereiche noch nicht
-  automatisch.
+  horizontaler Scroll), Block "start screen" in `tests/e2e/layout.spec.ts` (mit PR #42:
+  Desktop-Icons nicht unter dem Dock, das Dock verdeckt im ersten Viewport keinen Text).
+  Für die übrige Desktop-Anordnung und die übrigen Bereiche noch nicht automatisch.
 - **D4 Konsistente Icons und Badges.** Alle Icons stammen aus einem System: gleiche
   Strichstärke oder gleicher Clay-Stil, gleiches Raster, gleiche optische Größe auf
   derselben Ebene. Badges (Zähler, Tags, Chips) haben je Typ eine Form, eine Größe und
@@ -73,7 +74,9 @@ Die Grenzfälle `mobile-small` (360 x 640), `phone-landscape`, `tablet-portrait`
 - **D5 Pixel-Perfektion.** Auf jedem Referenz-Viewport und in jeder Tagesphase: keine
   halben Pixel an Kanten, keine verschwommenen Rastergrafiken, keine abgeschnittenen
   Elemente, Tabellenspalten bündig, Bilder im richtigen Seitenverhältnis.
-  Noch nicht automatisch (kein visueller Regressionstest).
+  Automatisch: teilweise. Block "start screen" in `tests/e2e/layout.spec.ts` (mit PR #42):
+  Desktop-Icons vollständig im Viewport und nicht unter dem Dock. Alles andere: noch nicht
+  automatisch (kein visueller Regressionstest).
 - **D6 Tagesphasen.** Jede Tagesphase ist ein fertiges Design, keine Variante zweiter
   Klasse: Kontrast (siehe X3), Glas, Schatten und Bilder stimmen in allen vier.
   Automatisch: teilweise. Kontrast über `tests/e2e/tageszeit.spec.ts` und
@@ -216,8 +219,7 @@ Die Grenzfälle `mobile-small` (360 x 640), `phone-landscape`, `tablet-portrait`
   `tests/e2e/mobile-glass.spec.ts`. Die Budgets selbst: noch nicht automatisch.
 - **X5 Responsive.** Auf allen Referenz-Viewports und Grenzfällen genau eine Shell, kein
   horizontaler Scroll, nichts außerhalb des Viewports, was dorthin gehört.
-  Automatisch: `tests/e2e/layout.spec.ts`, `tests/unit/shell-media.test.ts`; 1280 x 720
-  und 1920 x 1080 fehlen (siehe Referenz-Viewports).
+  Automatisch: `tests/e2e/layout.spec.ts`, `tests/unit/shell-media.test.ts`.
 - **X6 Meta.** Favicon (SVG und PNG-Fallback), Apple-Touch-Icon, Web-App-Manifest,
   `theme-color` passend zur Tagesphase oder zur Grundfarbe, OG- und Twitter-Bild als PNG
   in 1200 x 630.
