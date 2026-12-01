@@ -9,6 +9,7 @@ import { useActiveShell } from "@/shells/active-shell";
 import { byIdOnPage } from "./on-page";
 import { useWm } from "./os-context";
 import { menuBarHeight } from "./use-window";
+import { windowName } from "./window-name";
 
 /** Restarts the little "here I am" bounce on a window. */
 export function ping(el: HTMLElement) {
@@ -74,7 +75,9 @@ export function useDockActivate() {
       if (el.matches("[data-win]")) ping(el);
       if (viaKeyboard) {
         const focusTarget =
-          el.querySelector<HTMLElement>(".fwin .win-title, .shade") ?? el;
+          (el.classList.contains("fwin") ? windowName(el) : null) ??
+          el.querySelector<HTMLElement>(".shade") ??
+          el;
         focusTarget.focus({ preventScroll: true });
       }
       return true;
