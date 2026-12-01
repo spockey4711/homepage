@@ -252,8 +252,9 @@ Die Grenzfälle `mobile-small` (360 x 640), `phone-landscape`, `tablet-portrait`
   bei 200 % Zoom (1280 x 720, also 640 x 360 CSS-Pixel) und bei 320 x 256 (1280 x 1024 mit
   400 %): kein horizontaler Scroll, kein Kasten über den Viewport, kein Text aus seinem
   Kasten, jedes Bedienelement per Tab erreichbar und nicht ganz unter der Pille (WCAG
-  2.4.11), jeder Eintrag in "Wohin?" erreichbar. Ausnahme bis zur Entscheidung: die
-  Adresszeile der Zeitmaschine bei 320 px (HOME-140). `tests/e2e/forced-colors.spec.ts`
+  2.4.11), jeder Eintrag in "Wohin?" erreichbar. Ausnahmen bis zur Entscheidung: die
+  Adresszeile der Zeitmaschine bei 320 px (HOME-140) und die einzeilige Monitorzeile in
+  "Über mich" (HOME-148). `tests/e2e/forced-colors.spec.ts`
   prüft mit `forced-colors: active` am Desktop und mobil Fokusringe, Rahmen von Fenstern,
   Leisten, Knöpfen und Chips, die Glyphen der Icons und am Desktop die Zustände von Dock,
   Finder, Schaltern und Radios. Geöffnete Fenster und Sheets außer "Wohin?" und den
