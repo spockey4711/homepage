@@ -178,28 +178,57 @@
   .f-main {
     padding: var(--sp-3) var(--sp-6) var(--sp-6);
   }
-  .f-head,
-  .f-list li {
-    display: grid;
-    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.3fr) 4em 9.5em;
-    grid-template-areas: "name stack year flag";
-    column-gap: var(--sp-4);
+  .f-table {
+    grid-template-columns:
+      [name] minmax(0, 1.2fr)
+      [stack] minmax(0, 1.3fr)
+      [year] max-content
+      [flag cs] max-content
+      [live] max-content
+      [team] max-content
+      [end];
+  }
+  .f-head tr,
+  .f-row {
     align-items: baseline;
   }
-  .f-head {
+  .f-head th:not(.f-flag),
+  .f-name,
+  .f-stack,
+  .f-year {
+    padding-right: var(--sp-4);
+  }
+  .f-head th {
     font-size: 0.75rem;
     font-weight: 600;
     color: var(--ink-2);
-    padding: var(--sp-2) 0;
+    padding-block: var(--sp-2);
+  }
+  .f-head .f-flag,
+  .f-row .f-flag {
+    grid-column: flag / end;
+  }
+  .f-name,
+  .f-stack,
+  .f-year,
+  .f-flag {
+    grid-row: 1;
+  }
+  .f-name {
+    grid-column: name;
+  }
+  .f-stack {
+    grid-column: stack;
+  }
+  .f-year {
+    grid-column: year;
+    text-align: left;
   }
   .f-group {
     margin-top: var(--sp-6);
   }
-  .f-list li {
+  .f-row {
     padding: 7px 0;
-  }
-  .f-year {
-    text-align: left;
   }
 
   /* Über mich */

@@ -21,7 +21,7 @@ export function CaseOrigin() {
       const target = e.target instanceof Element ? e.target : null;
       const link = target?.closest('a[href^="/projekte/"]');
       if (!link) return;
-      setCaseOrigin(link.closest(".win-proj, .f-list li"));
+      setCaseOrigin(link.closest(".win-proj, .f-row"));
     }
     function onPopState() {
       const root = document.documentElement;

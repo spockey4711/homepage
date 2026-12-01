@@ -108,34 +108,64 @@ export function Finder({ entries }: { entries: readonly FinderEntry[] }) {
         ))}
       </nav>
       <div className="f-main" id="finder-list">
-        <div className="f-head" aria-hidden="true">
-          <span>Name</span>
-          <span>Stack</span>
-          <span>Jahr</span>
-          <span />
-        </div>
-        {FOLDERS.map((folder) => (
-          <section
-            key={folder}
-            className="f-group"
-            aria-labelledby={`fg-${folder}`}
-            hidden={filter !== "alle" && filter !== folder}
-          >
-            <h3 className="f-gh" id={`fg-${folder}`}>
-              <span className={`fold fold-${folder}`} aria-hidden="true" />
-              {folder}
-            </h3>
-            <ul className="f-list">
+        {/* One table for head and rows, so every value sits under its head. The
+            roles are explicit because the shells set their own display on these
+            elements, and WebKit drops a table's implicit roles when they do. */}
+        <table className="f-table" role="table" aria-labelledby="dateien-h">
+          <thead className="f-head" role="rowgroup">
+            <tr role="row">
+              <th role="columnheader" scope="col">
+                Name
+              </th>
+              <th role="columnheader" scope="col">
+                Stack
+              </th>
+              <th role="columnheader" scope="col">
+                Jahr
+              </th>
+              {/* The chips name themselves, so the head is for screen readers. */}
+              <th role="columnheader" scope="col" className="f-flag">
+                <span className="sr-only">
+                  [Spaltenkopf zu live, Case Study, Team, Yannik]
+                </span>
+              </th>
+            </tr>
+          </thead>
+          {FOLDERS.map((folder) => (
+            <tbody
+              key={folder}
+              className="f-group"
+              role="rowgroup"
+              hidden={filter !== "alle" && filter !== folder}
+            >
+              <tr className="f-gr" role="row">
+                <th role="rowheader" scope="rowgroup" colSpan={4}>
+                  <h3 className="f-gh" id={`fg-${folder}`}>
+                    <span
+                      className={`fold fold-${folder}`}
+                      aria-hidden="true"
+                    />
+                    {folder}
+                  </h3>
+                </th>
+              </tr>
               {entries
                 .filter((e) => e.folder === folder)
                 .map((e) => (
-                  <li key={e.name}>
-                    <span className="f-name">
+                  <tr key={e.name} className="f-row" role="row">
+                    <th className="f-name" role="rowheader" scope="row">
                       <EntryName e={e} />
-                    </span>
-                    <span className="f-stack">{e.stack}</span>
-                    <span className="f-year">{e.year}</span>
-                    <span className="f-flag">
+                    </th>
+                    <td className="f-stack" role="cell">
+                      {e.stack}
+                    </td>
+                    <td className="f-year" role="cell">
+                      {e.year}
+                    </td>
+                    <td className="f-flag" role="cell">
+                      {e.caseStudy ? (
+                        <span className="f-cs">Case Study</span>
+                      ) : null}
                       {e.live && e.caseStudy ? (
                         <a className="f-live" href={e.live}>
                           live
@@ -146,16 +176,13 @@ export function Finder({ entries }: { entries: readonly FinderEntry[] }) {
                       ) : e.live ? (
                         <span className="f-live">live</span>
                       ) : null}
-                      {e.caseStudy ? (
-                        <span className="f-cs">Case Study</span>
-                      ) : null}
                       {e.team ? <span className="f-team">Team</span> : null}
-                    </span>
-                  </li>
+                    </td>
+                  </tr>
                 ))}
-            </ul>
-          </section>
-        ))}
+            </tbody>
+          ))}
+        </table>
       </div>
     </div>
   );
