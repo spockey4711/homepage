@@ -30,8 +30,8 @@ export default defineConfig({
       metadata: { shell: "mobile" },
       use: { ...devices["Pixel 7"], viewport: { width: 390, height: 844 } },
     },
-    // Edge cases of the breakpoint (docs/MOBIL-FEINPLANUNG.md, section 7): only the
-    // @layout and @mobile tests run here.
+    // Edge cases of the breakpoint (docs/MOBIL-FEINPLANUNG.md, section 7) and the
+    // reference viewports of the desktop: only the @layout and @mobile tests run here.
     ...(
       [
         ["mobile-small", "mobile", devices["Pixel 7"], 360, 640],
@@ -45,6 +45,9 @@ export default defineConfig({
           820,
         ],
         ["laptop-short", "desktop", devices["Desktop Chrome"], 1366, 630],
+        // Reference viewports: a small laptop and an external monitor.
+        ["laptop-small", "desktop", devices["Desktop Chrome"], 1280, 720],
+        ["monitor-fhd", "desktop", devices["Desktop Chrome"], 1920, 1080],
       ] as const
     ).map(([name, shell, device, width, height]) => ({
       name,
