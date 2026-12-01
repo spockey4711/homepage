@@ -10,11 +10,7 @@ import { expect, test, type Page } from "@playwright/test";
 // finding turns strict once the item is done.
 
 /** Pages that still show a placeholder, with the item that tracks the text. */
-const KNOWN_PLACEHOLDERS: Record<string, string> = {
-  "/projekte/iw-patentdaten": "HOME-136",
-  // The Zimmer build (public/demos/zimmer), on the phone only.
-  "/demos/zimmer/index.html": "HOME-137",
-};
+const KNOWN_PLACEHOLDERS: Record<string, string> = {};
 
 /** Linked pages that are an empty list, with the item that tracks them. */
 const KNOWN_EMPTY: Record<string, string> = {
