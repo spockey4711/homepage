@@ -18,12 +18,32 @@ die schon an anderer Stelle festgelegt sind, werden nur verlinkt: `AGENTS.md`, d
 - Jedes Kriterium hat eine Kennung (D1, U1, ...), damit Plane-Items und PRs darauf
   verweisen können.
 - **Automatisch:** Ein Test in `tests/unit` oder `tests/e2e` prüft das Kriterium ganz oder
-  teilweise; `pnpm check` lässt ihn laufen. Teilweise geprüfte Kriterien sagen, was fehlt.
+  teilweise; CI lässt ihn laufen (siehe "CI in zwei Stufen"), lokal `pnpm check`.
+  Teilweise geprüfte Kriterien sagen, was fehlt.
 - **Noch nicht automatisch:** Bis es einen Test gibt, wird das Kriterium vor dem PR von Hand
   geprüft, auf allen Referenz-Viewports und in allen vier Tagesphasen (`?zeit=`), wo es
   sichtbar ist. Wer einen Test dafür schreibt, trägt ihn hier ein.
 - Eine Änderung, die ein Kriterium verletzt, ist nicht fertig. Eine bewusste Ausnahme
   steht mit Begründung im PR und als Plane-Item.
+
+## CI in zwei Stufen
+
+`.github/workflows/ci.yml` prüft in zwei Stufen, umgeschaltet über `E2E_TIER`
+(`tests/support/tier.ts`, gelesen von `playwright.config.ts` und `tests/support/phases.ts`):
+
+| Stufe  | Wann                                                     | E2E                                                                                                                                | Dazu                                                       |
+| ------ | -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| `pr`   | jeder Pull Request                                       | jede Spec einmal auf `desktop` und `mobile` (Chromium), Phasen-Schleifen nur in `day`                                              | Lint, Typen, Unit, Lighthouse, Image                       |
+| `full` | Push auf `main`, nachts (03:41 UTC), `workflow_dispatch` | alle Playwright-Projekte (alle Viewports, `mobile-webkit`, Firefox und WebKit am Desktop im eigenen Job) in allen vier Tagesphasen | wie `pr`, dazu `pnpm test:deploy` und `pnpm test:training` |
+
+- Beide Stufen teilen die E2E-Tests auf acht Shards auf. Gemessen (Dezember 2026): PR-Lauf
+  vorher rund 10 min, volle Stufe rund 12 min mit Deploy.
+- Tests, die über Tagesphasen laufen, nehmen `PHASES` aus `tests/support/phases.ts`, nie
+  eine eigene Liste; dann schrumpfen sie im PR-Lauf von selbst. Ohne `E2E_TIER` läuft
+  lokal die volle Matrix.
+- Ein roter Lauf der vollen Stufe auf `main` öffnet das Issue mit dem Label `ci-main` oder
+  kommentiert es (`scripts/ci-report.sh`), der nächste grüne schließt es. Die Beta bekommt
+  nur grüne Push- und `workflow_dispatch`-Läufe; der nächtliche Lauf deployt nichts.
 
 ## Referenz-Viewports
 
@@ -287,12 +307,14 @@ Die Grenzfälle `mobile-small` (360 x 640), `phone-landscape`, `tablet-portrait`
   bei 200 % Zoom (1280 x 720, also 640 x 360 CSS-Pixel) und bei 320 x 256 (1280 x 1024 mit
   400 %): kein horizontaler Scroll, kein Kasten über den Viewport, kein Text aus seinem
   Kasten, jedes Bedienelement per Tab erreichbar und nicht ganz unter der Pille (WCAG
-  2.4.11), jeder Eintrag in "Wohin?" erreichbar. Ausnahmen bis zur Entscheidung: die
-  Adresszeile der Zeitmaschine bei 320 px (HOME-140), die einzeilige Monitorzeile in
-  "Über mich" (HOME-148) und der Titel der Finder-Karte bei 320 px unter Linux (HOME-154).
+  2.4.11), jeder Eintrag in "Wohin?" erreichbar. Text bricht um statt abgeschnitten zu
+  werden; einzige Ausnahme ist die Adresszeile der Zeitmaschine, die in der Mitte kürzt
+  und die volle Adresse als Tooltip und für Screenreader trägt (ADR 0008, Nachtrag).
+  Dazu: Fließtext trennt Silben, Überschriften, Links und Beschriftungen nicht.
   `tests/e2e/forced-colors.spec.ts` prüft mit `forced-colors: active` am Desktop und mobil
-  Fokusringe, Rahmen von Fenstern, Leisten, Knöpfen und Chips, die Glyphen der Icons und
-  am Desktop die Zustände von Dock, Finder, Schaltern und Radios. Geöffnete Fenster und
+  Fokusringe, Rahmen von Fenstern, Leisten, Knöpfen und Chips, die Glyphen der Icons,
+  Lastbalken, Phasen- und Live-Punkte und Ordner-Icons in Systemfarben und am Desktop
+  die Zustände von Dock, Finder, Schaltern und Radios. Geöffnete Fenster und
   Sheets außer "Wohin?" und den Bedienungshilfen: noch nicht automatisch. VoiceOver bleibt
   Handarbeit.
 - **X8 Browser.** Die jeweils aktuellen Versionen von Chrome, Safari und Firefox auf

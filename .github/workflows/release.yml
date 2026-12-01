@@ -1,5 +1,6 @@
 # Production release (docs/DEPLOY.md, "Beta und Freigabe"). After every green
-# CI run on main, which already put the image on beta.yannikwuenker.de, this
+# CI run on main that deployed (a push or workflow_dispatch, not the nightly
+# test run), which already put the image on beta.yannikwuenker.de, this
 # workflow waits in the GitHub environment "production" until Yannik approves
 # it ("Review deployments"), then deploys the very same image to the apex.
 #
@@ -34,7 +35,8 @@ jobs:
     if: >-
       github.event_name == 'workflow_dispatch' ||
       (github.event.workflow_run.conclusion == 'success' &&
-       github.event.workflow_run.event != 'pull_request')
+       (github.event.workflow_run.event == 'push' ||
+        github.event.workflow_run.event == 'workflow_dispatch'))
     runs-on: ubuntu-latest
     timeout-minutes: 2
     permissions:

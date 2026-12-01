@@ -1,4 +1,6 @@
-import { defineConfig, devices } from "@playwright/test";
+import { defineConfig, devices, type Project } from "@playwright/test";
+
+import { CORE_PROJECTS, E2E_TIER } from "./tests/support/tier";
 
 // E2E runs against the production build, so it tests what ships.
 const PORT = Number(process.env.E2E_PORT ?? 3100);
@@ -16,7 +18,9 @@ export default defineConfig({
   globalTimeout: process.env.CI ? 0 : 20 * 60_000,
   reporter: process.env.CI ? "github" : "list",
   use: { baseURL, trace: "retain-on-failure" },
-  projects: [
+  // E2E_TIER=pr keeps the core projects only (tests/support/tier.ts); the full matrix
+  // runs on main, at night and by hand (ci.yml).
+  projects: inTier([
     {
       name: "desktop",
       metadata: { shell: "desktop" },
@@ -95,7 +99,7 @@ export default defineConfig({
       grep: /@layout|@browsers/,
       use: { ...device, viewport: { width: 1440, height: 900 } },
     })),
-  ],
+  ]),
   webServer: {
     command: `pnpm exec next start -p ${PORT} -H 127.0.0.1`,
     url: baseURL,
@@ -103,3 +107,8 @@ export default defineConfig({
     timeout: 60_000,
   },
 });
+
+function inTier(projects: Project[]): Project[] {
+  if (E2E_TIER === "full") return projects;
+  return projects.filter((p) => CORE_PROJECTS.includes(p.name ?? ""));
+}

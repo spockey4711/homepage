@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { PAGES } from "../support/pages";
+import { CASE_STUDIES, PAGES } from "../support/pages";
 
 // Zoom and reflow (docs/QUALITAET.md, X7; WCAG 1.4.4, 1.4.10, 2.4.11). A desktop browser
 // zoomed in keeps its window and shrinks the CSS viewport: 1280 x 720 at 200 % is a
@@ -24,15 +24,12 @@ const sizes = [
 
 const pages = ["/", ...PAGES];
 
-/** Text that stays cut on purpose until Yannik decides, each with its Plane item. */
-const KNOWN_CUT = [
-  // HOME-140: the time machine's address bar trails off at 320 px.
-  ".zm-url",
-  // HOME-148: the training card in "Über mich" is one line by design and trails off.
-  ".mon-mini-k",
-  // HOME-154: the Finder card's title fits on macOS, Linux hints its font wider.
-  "#dateien .win-title",
-];
+/**
+ * Text cut on purpose. Everything else wraps instead (docs/adr/0008, Nachtrag).
+ * HOME-140: a narrow address bar shortens the time machine's address in the middle;
+ * screen readers and the tooltip get it whole (tested below).
+ */
+const SHORTENED = [".zm-url-start"];
 
 test.beforeEach(() => {
   test.skip(
@@ -240,7 +237,7 @@ for (const size of sizes) {
     for (const path of pages) {
       test(`${path} fits the width`, async ({ page }) => {
         await open(page, path);
-        const result = await overflowing(page, KNOWN_CUT);
+        const result = await overflowing(page, SHORTENED);
         expect(result.scroll, "horizontal scroll").toBeLessThanOrEqual(0);
         expect(result.boxes, "boxes out of the viewport").toEqual([]);
         expect(result.texts, "text out of its box").toEqual([]);
@@ -282,34 +279,76 @@ for (const size of sizes) {
 test.describe("320 px reflow", () => {
   test.use({ viewport: { width: 320, height: 256 }, deviceScaleFactor: 4 });
 
-  // HOME-140: the address bar cuts every version's address; Yannik decides the fix.
-  test.fixme("the time machine shows the whole address", async ({ page }) => {
-    await open(page, "/zeitmaschine");
-    const result = await overflowing(page, []);
-    expect(result.texts).toEqual([]);
-  });
-});
-
-test.describe("320 px reflow, Finder", () => {
-  test.use({ viewport: { width: 320, height: 256 }, deviceScaleFactor: 4 });
-
-  // HOME-154: the title trails off on Linux (CI); Yannik decides the fix.
-  test.fixme("the Finder card shows its whole title", async ({ page }) => {
-    await open(page, "/");
-    const result = await overflowing(page, [".zm-url", ".mon-mini-k"]);
-    expect(result.texts).toEqual([]);
-  });
-});
-
-test.describe("200 % zoom", () => {
-  test.use({ viewport: { width: 640, height: 360 }, deviceScaleFactor: 2 });
-
-  // HOME-148: one line by design, so name and note trail off; Yannik decides the fix.
-  test.fixme("the training card shows its whole name and note", async ({
+  // HOME-140: the start of the address trails off, its ending stays whole.
+  test("the time machine shortens the address in the middle", async ({
     page,
   }) => {
-    await open(page, "/");
-    const result = await overflowing(page, [".zm-url"]);
-    expect(result.texts).toEqual([]);
+    await open(page, "/zeitmaschine");
+    const bar = await page.locator(".zm-address").evaluate((el) => {
+      const url = el.querySelector<HTMLElement>(".zm-url")!;
+      const start = el.querySelector<HTMLElement>(".zm-url-start")!;
+      const end = el.querySelector<HTMLElement>(".zm-url-end")!;
+      const box = url.getBoundingClientRect();
+      const tail = end.getBoundingClientRect();
+      return {
+        title: url.title,
+        spoken: url.querySelector(".sr-only")?.textContent,
+        shown: start.textContent! + end.textContent!,
+        shortened: start.scrollWidth > start.clientWidth,
+        startWidth: start.clientWidth,
+        endInside: tail.left >= box.left && tail.right <= box.right + 1,
+        ellipsis: getComputedStyle(start).textOverflow,
+      };
+    });
+    expect(bar.title).toMatch(/^https?:\/\/.+\/$/);
+    expect(bar.spoken).toBe(bar.title);
+    expect(bar.shown).toBe(bar.title);
+    expect(bar.shortened, "too narrow for the whole address").toBe(true);
+    expect(bar.ellipsis).toBe("ellipsis");
+    expect(bar.startWidth, "the protocol stays readable").toBeGreaterThan(24);
+    expect(bar.endInside).toBe(true);
   });
+});
+
+// HOME-147: running text hyphenates (lang="de"), nothing that names or labels does.
+test("running text hyphenates, headings, links and labels do not", async ({
+  page,
+}) => {
+  const pages: [string, string[], string[]][] = [
+    [
+      "/",
+      ["#ueber .about-text p", "#ueber .cv-w", "#ueber .cv-d"],
+      ["#ueber .sub-h", "#name-h", ".chip", ".btn", ".dock a", ".win-title"],
+    ],
+    [
+      `/projekte/${CASE_STUDIES[0]}`,
+      [".cs-body p"],
+      [".cs-title", ".cs-body h2", ".cs-teaser", ".cs-facts dd"],
+    ],
+    [
+      "/datenschutz",
+      [".legal section p"],
+      [".legal h1", ".legal h2", ".legal a"],
+    ],
+    ["/blog/typografie", [".post-prose p"], [".post-title", ".post-prose h2"]],
+  ];
+  for (const [path, hyphenated, whole] of pages) {
+    await open(page, path);
+    expect(await page.evaluate(() => document.documentElement.lang)).toBe("de");
+    const look = await page.evaluate(
+      ({ hyphenated, whole }) => {
+        const style = (s: string) => {
+          const el = document.querySelector(s);
+          return el ? getComputedStyle(el).hyphens : "missing";
+        };
+        return {
+          hyphenated: hyphenated.map((s) => `${s}: ${style(s)}`),
+          whole: whole.map((s) => `${s}: ${style(s)}`),
+        };
+      },
+      { hyphenated, whole },
+    );
+    expect(look.hyphenated, path).toEqual(hyphenated.map((s) => `${s}: auto`));
+    expect(look.whole, path).toEqual(whole.map((s) => `${s}: manual`));
+  }
 });
