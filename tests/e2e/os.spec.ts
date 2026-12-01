@@ -166,6 +166,9 @@ test.describe("dock", { tag: "@browsers" }, () => {
     page,
   }) => {
     desktopOnly();
+    // Reduced motion: the jumps are instant. WebKit under parallel load
+    // sometimes had not finished a smooth scroll within the 5 s poll.
+    await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/?zeit=12:00");
     const hockey = page.locator('[data-win="hockey-videoanalyse"]');
     await hockey.scrollIntoViewIfNeeded();
