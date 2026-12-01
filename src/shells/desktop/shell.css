@@ -65,14 +65,21 @@
     cursor: pointer;
   }
 
-  /* Start */
+  /* Start: the desktop icons own a column on the right, the two windows share the rest.
+     The content area leaves the icon column out instead of the windows reaching into it,
+     and keeps the same distance to it as to the left edge. */
   .space-start {
+    --icons-inset: clamp(16px, 2.2vw, 40px);
+    --icons-w: 104px;
+    --icons-gap: clamp(var(--sp-8), 5vw, 96px);
     min-height: 100svh;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
     grid-template-rows: 1fr auto auto 1fr;
+    padding-right: calc(var(--icons-inset) + var(--icons-w) + var(--icons-gap));
     padding-bottom: 120px;
   }
   .win-welcome {
-    grid-column: 1 / span 7;
+    grid-column: 1;
     grid-row: 2 / span 2;
     align-self: start;
   }
@@ -86,24 +93,21 @@
     font-size: 1.1875rem;
   }
   .win-monitor {
-    grid-column: 8 / span 3;
+    grid-column: 2;
     grid-row: 3;
     align-self: start;
-    /* Staggered upwards only: a sideways overlap of one gutter read as a layout slip.
-       The extra width the overlap gave grows to the right instead, into the free columns
-       before the desktop icons, so the load bars keep their length. */
-    margin-right: calc(var(--sp-10) * -1);
+    /* Staggered upwards only: a sideways overlap of one gutter read as a layout slip. */
     margin-top: calc(var(--sp-16) * -1);
   }
   .icons {
     position: absolute;
-    right: clamp(16px, 2.2vw, 40px);
+    right: var(--icons-inset);
     top: calc(var(--bar-h) + var(--sp-6));
     bottom: 112px;
     display: flex;
     flex-direction: column;
     gap: var(--sp-3);
-    width: 104px;
+    width: var(--icons-w);
   }
   .icon-trash-li {
     margin-top: auto;
@@ -333,15 +337,18 @@
   }
 }
 
-/* Narrow desktops: the monitor takes four columns. With three, below 1280 px its bars
-   shrink to stubs next to the status column ("pausiert"). */
+/* Narrow desktops: side by side, the monitor's bars would shrink to stubs next to the
+   status column ("pausiert"). So the monitor overlaps the welcome window on purpose,
+   by a clear 40 px, and the gap to the icons tightens. The split keeps the name on one
+   line at 1024 px and the monitor clear of it. */
 @media (width >= 1024px) and (height >= 600px) and (width < 1280px) {
-  .win-welcome {
-    grid-column: 1 / span 8;
+  .space-start {
+    --icons-gap: var(--sp-4);
+    grid-template-columns: minmax(0, 15fr) minmax(0, 7fr);
+    column-gap: 0;
   }
   .win-monitor {
-    grid-column: 8 / span 4;
-    margin-left: 0;
+    margin-left: calc(var(--sp-10) * -1);
   }
   .win-monitor .win-body {
     padding-inline: var(--sp-4);

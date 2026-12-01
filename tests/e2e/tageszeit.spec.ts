@@ -142,6 +142,24 @@ test.describe("time of day switch", { tag: "@mobile" }, () => {
     await expect(panel).toBeHidden();
   });
 
+  test("the slider says the time, not the minute of the day", async ({
+    page,
+  }) => {
+    await page.clock.setFixedTime(new Date("2026-11-28T15:45:00+01:00"));
+    await page.goto("/");
+    const slider = (await openTime(page)).getByRole("slider", {
+      name: "Uhrzeit vorspulen",
+    });
+    // Chrome DevTools lists the raw value (945) as "valuetext"; what a screen
+    // reader announces is aria-valuetext, sent to the platform separately.
+    await expect(slider).toHaveAttribute("aria-valuetext", "15:45");
+    if (isDesktop()) {
+      await slider.focus();
+      await page.keyboard.press("ArrowRight");
+      await expect(slider).toHaveAttribute("aria-valuetext", "15:50");
+    }
+  });
+
   test("the choice survives client navigation", async ({ page }) => {
     test.skip(!isDesktop(), "the footer link on the desktop");
     await atNight(page);

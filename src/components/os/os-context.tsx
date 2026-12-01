@@ -34,6 +34,7 @@ import {
   resolveSunMinute,
   type PhaseMode,
 } from "@/lib/time/phase-mode";
+import { applyThemeColor, PHASE_THEME_COLOR } from "@/lib/time/theme-color";
 import { useShellCapabilities } from "@/shells/active-shell";
 
 import { trackFocusOrigin } from "./focus-origin";
@@ -264,6 +265,7 @@ export function OsProvider({ children }: { children: ReactNode }) {
     if (time.phase && document.documentElement.dataset.phase !== time.phase) {
       document.documentElement.dataset.phase = time.phase;
     }
+    if (time.phase) applyThemeColor(PHASE_THEME_COLOR, time.phase);
   }, [time.phase]);
 
   // Kölner Schatten: the sun position behind the window shadows. applySun writes only

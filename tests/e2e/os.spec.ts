@@ -92,6 +92,25 @@ test.describe("loading", () => {
     expect(errors).toEqual([]);
   });
 
+  // Chromium warns about a preload the page has not used 3 s after the load event
+  // (HOME-69): an image preloaded for the other shell's first viewport, or the CSS of
+  // a route the router prefetched. So this waits past that window and fails on
+  // warnings, too.
+  test("loads without console warnings, also after the load event", async ({
+    page,
+  }) => {
+    const messages: string[] = [];
+    page.on("console", (m) => {
+      if (m.type() === "error" || m.type() === "warning") {
+        messages.push(`${m.type()}: ${m.text()}`);
+      }
+    });
+    page.on("pageerror", (e) => messages.push(e.message));
+    await page.goto("/", { waitUntil: "load" });
+    await page.waitForTimeout(3_500);
+    expect(messages).toEqual([]);
+  });
+
   test("time override sets the day phase before paint", async ({ page }) => {
     await page.goto("/?zeit=22:30");
     await expect(page.locator("html")).toHaveAttribute("data-phase", "night");
@@ -130,6 +149,9 @@ test.describe("dock", () => {
     await page.goto("/");
     await expect(shell(page).getByTestId("dock-count-arbeit")).toContainText(
       "5",
+    );
+    await expect(dockLink(page, "arbeit")).toHaveAccessibleName(
+      "Arbeit, 5 Fenster",
     );
   });
 
@@ -201,14 +223,16 @@ test.describe("dock", () => {
     ).toBeLessThan(-100);
 
     await shell(page).getByRole("button", { name: "ywOS Systemmenü" }).click();
-    await shell(page).getByRole("button", { name: "Fenster anordnen" }).click();
+    await shell(page)
+      .getByRole("menuitem", { name: "Fenster anordnen" })
+      .click();
     await expect
       .poll(() => monitor.evaluate((el) => el.style.getPropertyValue("--dx")))
       .toBe("0px");
 
     await shell(page).getByRole("button", { name: "ywOS Systemmenü" }).click();
     await shell(page)
-      .getByRole("button", { name: "Über dieses System" })
+      .getByRole("menuitem", { name: "Über dieses System" })
       .click();
     const about = page.getByRole("dialog", { name: "Über dieses System" });
     await expect(about).toContainText("Wünkernel 1.0");
@@ -250,7 +274,7 @@ test.describe("menu bar", { tag: "@layout" }, () => {
         [
           "system menu",
           bar.getByRole("button", { name: "ywOS Systemmenü" }),
-          bar.getByRole("list", { name: "Systemmenü" }),
+          bar.getByRole("menu", { name: "Systemmenü" }),
         ],
       ] as const) {
         await button.click();
@@ -261,6 +285,131 @@ test.describe("menu bar", { tag: "@layout" }, () => {
         expect(await boxes(), `${zeit}, ${name} closed`).toEqual(closed);
       }
     }
+  });
+});
+
+// The system menu follows the APG menu button pattern, the clock is a disclosure that
+// shows a non-modal dialog. Both close on Escape and give focus back to their button.
+test.describe("menu bar keyboard", () => {
+  const trigger = (page: Page) =>
+    shell(page).getByRole("button", { name: "ywOS Systemmenü" });
+  const menu = (page: Page) =>
+    shell(page).getByRole("menu", { name: "Systemmenü" });
+  const item = (page: Page, name: string) =>
+    menu(page).getByRole("menuitem", { name });
+
+  test("the system menu is a menu of menu items", async ({ page }) => {
+    desktopOnly();
+    await page.goto("/");
+    await expect(trigger(page)).toHaveAttribute("aria-haspopup", "menu");
+    await trigger(page).click();
+    await expect(menu(page).getByRole("menuitem")).toHaveText([
+      "Über dieses System",
+      "Bedienungshilfen",
+      "Fenster anordnen",
+      "Benutzer wechseln",
+      "Impressum",
+      "Datenschutz",
+    ]);
+    await expect(item(page, "Über dieses System")).toBeFocused();
+  });
+
+  test("arrow keys open the system menu and move through it", async ({
+    page,
+  }) => {
+    desktopOnly();
+    await page.goto("/");
+    await trigger(page).focus();
+    const scrolled = () => page.evaluate(() => window.scrollY);
+    const before = await scrolled();
+
+    await page.keyboard.press("ArrowDown");
+    await expect(item(page, "Über dieses System")).toBeFocused();
+    expect(await scrolled()).toBe(before);
+    await page.keyboard.press("ArrowDown");
+    await expect(item(page, "Bedienungshilfen")).toBeFocused();
+    await page.keyboard.press("End");
+    await expect(item(page, "Datenschutz")).toBeFocused();
+    await page.keyboard.press("ArrowDown");
+    await expect(item(page, "Über dieses System")).toBeFocused();
+    await page.keyboard.press("ArrowUp");
+    await expect(item(page, "Datenschutz")).toBeFocused();
+    await page.keyboard.press("Home");
+    await expect(item(page, "Über dieses System")).toBeFocused();
+    await page.keyboard.press("b");
+    await expect(item(page, "Bedienungshilfen")).toBeFocused();
+    await page.keyboard.press("b");
+    await expect(item(page, "Benutzer wechseln")).toBeFocused();
+    expect(await scrolled()).toBe(before);
+
+    await page.keyboard.press("Escape");
+    await expect(menu(page)).toBeHidden();
+    await expect(trigger(page)).toBeFocused();
+    await expect(trigger(page)).toHaveAttribute("aria-expanded", "false");
+
+    // Arrow up opens it on the last item.
+    await page.keyboard.press("ArrowUp");
+    await expect(item(page, "Datenschutz")).toBeFocused();
+  });
+
+  test("Escape closes the system menu from its button", async ({ page }) => {
+    desktopOnly();
+    await page.goto("/");
+    const popup = shell(page).locator(".sysmenu");
+    await trigger(page).click();
+    await expect(popup).toBeVisible();
+    await trigger(page).focus();
+    await page.keyboard.press("Escape");
+    await expect(popup).toBeHidden();
+    await expect(trigger(page)).toBeFocused();
+  });
+
+  test("Tab leaves the system menu for the next item in the bar", async ({
+    page,
+  }) => {
+    desktopOnly();
+    await page.goto("/");
+    await expect(shell(page).locator("button.mb-load")).toBeVisible();
+    // The menu sits right after its button: reading order follows what is seen.
+    const order = await shell(page)
+      .locator(".menubar")
+      .evaluate((bar) =>
+        [...bar.querySelectorAll(".mb-logo, .sysmenu, .mb-load, .mb-clock")]
+          .map((el) => el.className.split(" ").at(-1))
+          .join(" "),
+      );
+    expect(order).toBe("mb-logo sysmenu mb-load mb-clock");
+
+    await trigger(page).focus();
+    await page.keyboard.press("Enter");
+    await expect(item(page, "Über dieses System")).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(menu(page)).toBeHidden();
+    await expect(
+      shell(page).getByRole("button", { name: /^Last \d+/ }),
+    ).toBeFocused();
+  });
+
+  test("Escape closes the clock from its button and from inside", async ({
+    page,
+  }) => {
+    desktopOnly();
+    await page.goto("/");
+    const clock = shell(page).getByRole("button", { name: /Uhrzeit in Köln/ });
+    const dialog = shell(page).getByRole("dialog", { name: /^Köln, / });
+    await clock.click();
+    await expect(dialog).toBeVisible();
+    await clock.focus();
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    await expect(clock).toBeFocused();
+
+    await page.keyboard.press("Enter");
+    await expect(dialog.getByRole("slider")).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    await expect(clock).toBeFocused();
+    await expect(clock).toHaveAttribute("aria-haspopup", "dialog");
   });
 });
 

@@ -217,9 +217,11 @@ Die Grenzfälle `mobile-small` (360 x 640), `phone-landscape`, `tablet-portrait`
   Pixelmessungen. Case-Study-Seiten und Rechtliches: noch nicht automatisch.
 - **X4 Performance.** Die Budgets unten gelten. Keine Konsolenfehler, keine Warnungen
   über ungenutzte Preloads, keine 4xx- oder 5xx-Antwort beim Laden einer verlinkten Seite.
-  Automatisch: teilweise. Konsolenfehler auf `/` in `tests/e2e/os.spec.ts`, Schriftkerne
-  und Lazy Loading in `tests/e2e/loading.spec.ts`, Blur-Budget in
-  `tests/e2e/mobile-glass.spec.ts`. Die Budgets selbst: noch nicht automatisch.
+  Automatisch: teilweise. Konsolenfehler und -warnungen auf `/` (Desktop und mobil, bis
+  3,5 s nach dem Load-Event, also auch ungenutzte Preloads) in `tests/e2e/os.spec.ts`,
+  Schriftkerne und Lazy Loading in `tests/e2e/loading.spec.ts`, Blur-Budget in
+  `tests/e2e/mobile-glass.spec.ts`, die Budgets wie unter "Performance-Budgets"
+  beschrieben. Andere Seiten als `/`: noch nicht automatisch.
 - **X5 Responsive.** Auf allen Referenz-Viewports und Grenzfällen genau eine Shell, kein
   horizontaler Scroll, nichts außerhalb des Viewports, was dorthin gehört.
   Automatisch: `tests/e2e/layout.spec.ts`, `tests/unit/shell-media.test.ts`.
@@ -302,50 +304,87 @@ Ziel (Plane HOME-79), kein heutiges Soll.
 ## Performance-Budgets
 
 Ausgangswerte sind die Ist-Werte der Live-Seite vom 01.12.2026. Ein Budget darf nur
-strenger werden, nie lockerer; wer es lockern will, begründet das in einem ADR.
+strenger werden, nie lockerer; wer es lockern will, begründet das in einem ADR. Die
+Zahlen für die automatischen Prüfungen stehen in [`budgets.json`](../budgets.json).
 
-| Messgröße                            | Budget           | Ist 01.12.2026 |
-| ------------------------------------ | ---------------- | -------------- |
-| LCP `/`, kalt, Slow 4G, CPU 4x       | höchstens 2,0 s  | 1,97 s         |
-| CLS `/`                              | höchstens 0,01   | 0,01           |
-| JavaScript beim Laden von `/` (gzip) | höchstens 186 KB | 186 KB         |
-| Lighthouse Accessibility             | 100              | 100            |
-| Lighthouse SEO                       | 100              | 100            |
-| Lighthouse Best Practices            | 100              | 100            |
-| OG- und Twitter-Bild                 | höchstens 300 KB | 723 KB         |
-| INP (Klick, Tippen, Taste)           | höchstens 200 ms | nicht gemessen |
-| TTFB `/`, Median aus 9 Anfragen      | höchstens 0,2 s  | 0,18 s         |
-| Webfonts beim Laden von `/`          | höchstens 140 KB | 140 KB         |
-| CSS beim Laden von `/` (gzip)        | höchstens 34 KB  | 33,5 KB        |
-| Bilder beim Laden von `/`            | höchstens 45 KB  | 43 KB          |
-| Einzelnes Bild (übertragen)          | höchstens 100 KB | 15 KB          |
-| Ziehen und Animationen               | 60 fps           | nicht gemessen |
+| Messgröße                            | Budget           | Ist 01.12.2026 (vorher -> nachher HOME-69/80) | Automatisch               |
+| ------------------------------------ | ---------------- | --------------------------------------------- | ------------------------- |
+| LCP `/`, kalt, Slow 4G, CPU 4x       | höchstens 2,0 s  | Live 1,97 s; lokal 1,86 -> 1,86 s             | nein (Lighthouse-LCP: CI) |
+| CLS `/`                              | höchstens 0,01   | 0,01; lokal 0,0006 -> 0,0006                  | Lighthouse in CI          |
+| JavaScript beim Laden von `/` (gzip) | höchstens 186 KB | 187,0 -> 185,3 KB                             | `pnpm check:budgets`      |
+| Lighthouse Accessibility             | 100              | 100                                           | Lighthouse in CI          |
+| Lighthouse SEO                       | 100              | 100                                           | Lighthouse in CI          |
+| Lighthouse Best Practices            | 100              | 100                                           | Lighthouse in CI          |
+| OG- und Twitter-Bild                 | höchstens 300 KB | 723 KB                                        | nein                      |
+| INP (Klick, Tippen, Taste)           | höchstens 200 ms | 80 ms (erstmals gemessen, siehe unten)        | nein                      |
+| TTFB `/`, Median aus 9 Anfragen      | höchstens 0,2 s  | 0,18 s                                        | nein                      |
+| Webfonts beim Laden von `/`          | höchstens 128 KB | 140,3 -> 127,1 KB                             | `pnpm check:budgets`      |
+| CSS beim Laden von `/` (gzip)        | höchstens 34 KB  | 33,8 -> 33,9 KB                               | `pnpm check:budgets`      |
+| Bilder beim Laden von `/`            | höchstens 45 KB  | Desktop 44 KB, mobil 64 KB                    | nein                      |
+| Einzelnes Bild (übertragen)          | höchstens 100 KB | 21 KB                                         | nein                      |
+| Ziehen und Animationen               | 60 fps           | Ziehen 60 fps, kein Frame über 16,7 ms        | nein                      |
 
-- **Messung:** Chrome DevTools bzw. Lighthouse gegen den Produktions-Build (`pnpm build`,
-  dann `pnpm start`) oder die Beta, Cache deaktiviert, Netzwerk "Slow 4G", CPU 4x
-  verlangsamt. LCP ist der Median aus drei Läufen. JavaScript, Webfonts, CSS und Bilder
-  zählen, was bis zum Ende des Ladens übertragen wird (Spalte "Transferred" im
-  Netzwerk-Tab), auf 1440 x 900 und 390 x 844; es gilt der größere Wert. KB sind 1.000
-  Byte.
-- **Ist-Werte vom 01.12.2026, selbst gemessen** (Playwright-Chromium, ungedrosselt, gegen
-  die Live-Seite): TTFB mit `curl -w %{time_starttransfer}` vom Entwicklungs-Mac über
-  Cloudflare Düsseldorf, das HTML kommt ungecacht vom Origin. Webfonts sind die zwei Kernschnitte (Bricolage
-  Grotesque 94,7 KB, Instrument Sans 45,2 KB). CSS sind die zwei Stylesheets des ersten
-  Ladens (28,0 und 5,5 KB). Bilder auf `/` sind 43 KB am Desktop und 35 KB mobil, das
-  größte einzelne Bild 15 KB. JavaScript lag bei dieser ungedrosselten Messung bei 187 KB
-  ohne die Statistik (2,7 KB) und das von Cloudflare eingefügte Skript (1,0 KB), also
-  1 KB über dem Budget aus dem Review; ob das Messweg oder Zuwachs ist, klärt die nächste
-  Messung nach der Anleitung oben.
-- **INP** und **60 fps** sind die Grenzen, ab denen Interaktion als flüssig gilt, keine
-  gemessenen Ist-Werte. Messen: INP mit der Web-Vitals-Erweiterung oder dem
-  Performance-Panel, fps im Performance-Panel beim Ziehen eines Fensters und bei jeder
-  Animation, mit CPU 4x verlangsamt; kein Frame über 16,7 ms.
+- **Messung von Hand:** Chrome DevTools bzw. Lighthouse gegen den Produktions-Build
+  (`pnpm build`, dann `pnpm start`) oder die Beta, Cache deaktiviert, Netzwerk "Slow 4G",
+  CPU 4x verlangsamt. LCP ist der Median aus drei Läufen. JavaScript, Webfonts, CSS und
+  Bilder zählen, was bis zum Load-Event übertragen wird (Spalte "Transferred" im
+  Netzwerk-Tab, also mit Antwort-Headern), auf 1440 x 900 und 390 x 844; es gilt der
+  größere Wert. KB sind 1.000 Byte. Skripte anderer Herkunft (Statistik, Cloudflare)
+  zählen nicht mit.
+- **Automatisch, Bytes:** `pnpm check:budgets` (`scripts/check-budgets.mts`) liest nach
+  `pnpm build` nur den Build: das vorgerenderte HTML von `/` und die Font-Preloads aus
+  seinem `Link`-Header. JavaScript (alle `<script src>` außer `noModule`) und CSS zählen
+  gzip-komprimiert wie von `next start` ausgeliefert, Fonts wie gespeichert, dazu je
+  Datei 0,6 KB Header (`headerBytesPerFile`, was `next start` sendet). Das entspricht
+  "Transferred" ohne Server und Browser, also ohne Rauschen. Teil von `pnpm check` und
+  in CI im ersten E2E-Shard. Bilder fehlen bewusst: Was davon bis zum Load-Event lädt,
+  hängt am Lazy Loading und damit am Timing.
+- **Automatisch, Lighthouse:** Job "Lighthouse" in `.github/workflows/ci.yml`,
+  `pnpm lighthouse` mit [`lighthouserc.mjs`](../lighthouserc.mjs): je drei Läufe mobil
+  und Desktop gegen `next start`, gewertet wird der Median-Lauf. Accessibility, SEO und
+  Best Practices müssen 100 sein, CLS höchstens 0,01. Lighthouse drosselt simuliert, sein
+  LCP ist deshalb nicht die DevTools-Zahl aus der Tabelle (mobil rechnet es mit langsamerer
+  CPU und Verbindung). `budgets.json` gibt dafür eigene Grenzen mit Spielraum für
+  CI-Rauschen vor: mobil 3,9 s, Desktop 0,9 s. Lokal gemessen (Lighthouse 13.6, je drei
+  Läufe): mobil 3,68 -> 3,62 s, Desktop 0,32 -> 0,32 s, beide Läufe ohne Streuung über
+  30 ms. Lokal nur bei Bedarf: `CHROME_PATH=<Chromium> LH_PRESET=mobile pnpm lighthouse`.
+- **Ist-Werte vom 01.12.2026, vorher -> nachher:** "vorher" ist `main` vor HOME-69/80,
+  "nachher" der Stand danach, beide lokal mit `next start`, Playwright-Chromium und
+  `pnpm check:budgets`. JavaScript lag mit 187,0 KB 1 KB über dem Budget; die erste
+  Live-Messung (187 KB, ungedrosselt) war also kein Messfehler. Jetzt 185,3 KB, weil die
+  Katze der 404-Seite nur noch auf einer 404 lädt (`LazyCatCorrection`, vorher steckte sie
+  über die Fehlergrenze des Layouts im JavaScript jeder Seite). Webfonts: Bricolage
+  Grotesque gibt die ASCII-Zeichen für Code (Raute, Dollar, Stern, Plus, Kleiner, Gleich,
+  Größer, At, Backslash, Zirkumflex, Unterstrich, Gravis, geschweifte Klammern,
+  senkrechter Strich) an ihre Restdatei ab, der Kern schrumpft von 94,2 auf 81,0 KB
+  (`scripts/font-subsets.py`); kein Zeichen geht verloren, eine Überschrift mit einem
+  davon lädt die Restdatei nach. Instrument Sans setzt auf `/` jedes ASCII-Zeichen und
+  bleibt, wie sie ist. Das Budget ist auf 128 KB verschärft. CSS: +0,1 KB, weil die
+  `@font-face` der Blog-Kursive jetzt im globalen Stylesheet steht (sonst ein eigener
+  Chunk, den das Prefetching der Blog-Links ungenutzt vorlädt). TTFB und OG-Bild sind
+  die Live-Werte, Bilder lokal nach dem Load-Event plus 4 s.
+- **Ungenutzte Preloads (HOME-69):** Das erste Arbeitsbild (Fuelivo) war auf jedem
+  Viewport vorgeladen, weil React jedes nicht-lazy `<img>` der Hülle vorlädt. Auf dem
+  Desktop liegt es unter der ersten Ansicht (bei 1440 x 900 ab y = 1153), mobil ist es
+  der LCP. Jetzt lädt es sich nur in der mobilen Shell vor (`preloadMedia` in
+  `ProjectShot`, mit `fetchpriority="high"`). Der CSS-Chunk war die Blog-Kursive, siehe
+  oben.
+- **INP und Ziehen, erstmals gemessen am 01.12.2026:** Playwright-Chromium (headless)
+  gegen `next start`, CPU 4x verlangsamt, längste Event-Dauer je Interaktion aus
+  `PerformanceObserver` (`event`, ab 16 ms). Desktop: Dock-Klick 32 bis 72 ms (der erste
+  am längsten), Fenster ein- und ausklappen 32 bis 40 ms, Systemmenü öffnen 40 ms und mit
+  Escape schließen 32 ms. Mobil: "Wohin?"-Pille 80 ms, Zeile darin 64 ms. Ziehen eines
+  Fensters (120 Mausschritte): 119 Frames, alle 16,7 ms, kein Long Animation Frame, auch
+  mit CPU 6x. Ein echtes Telefon kann langsamer sein; nachmessen mit der
+  Web-Vitals-Erweiterung oder dem Performance-Panel, wenn sich Dock, Fenster oder
+  "Wohin?" ändern.
 - **Einzelnes Bild:** Das Budget liegt bewusst über dem Ist-Wert, damit Case Studies
   größere Visuals bekommen können (K1). Bilder unterhalb des ersten Viewports laden lazy
   (`tests/e2e/loading.spec.ts`).
+- **Bilder:** Mobil laden bis kurz nach dem Load-Event alle vier Arbeitsbilder (64 KB),
+  weil Chrome Lazy Loading großzügig vorzieht; die 35 KB vom 01.12. hingen am Zeitpunkt
+  der Messung. Das Budget ist mobil so nicht zu halten; offener Befund aus HOME-80.
 - **LCP** hat 0,03 s Spielraum für Messrauschen; ein Lauf darüber ist ein Befund, keine
   Toleranz.
 - **OG-Bild:** WhatsApp und andere Messenger zeigen größere Vorschaubilder nicht an. Das
   Budget ist heute verfehlt; der Befund steht in Plane.
-- Noch nicht automatisch. Kandidaten: Lighthouse CI im Gate, ein Größencheck auf
-  `.next/static` nach `pnpm build`.

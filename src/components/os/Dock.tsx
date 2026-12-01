@@ -35,6 +35,11 @@ export function Dock() {
                 href={`/#${item.anchor}`}
                 data-group={item.group}
                 aria-current={currentGroup === item.group ? "true" : undefined}
+                // One name: the badge is a positioned box, and a text inside it would
+                // be joined to the label with a space ("Home , 2 Fenster").
+                aria-label={
+                  count > 1 ? `${item.label}, ${count} Fenster` : undefined
+                }
                 onClick={(e) => {
                   squish(e.currentTarget.querySelector(".ico"));
                   if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -57,7 +62,6 @@ export function Dock() {
                     data-testid={`dock-count-${item.group}`}
                   >
                     <span aria-hidden="true">{count}</span>
-                    <span className="sr-only">, {count} Fenster</span>
                   </span>
                 ) : null}
               </Link>
