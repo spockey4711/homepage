@@ -297,3 +297,10 @@ kurze Seite, Navigation im Daumenbereich, Zurück ohne Gesten.
   36 px hoch. "Köln" bleibt mobil weg (`desktopOnly`), das sagt der Uhr-Chip über dem Namen.
   Die einzeilige Positionierung ist kürzer als die Faktenzeile, die Seite bleibt bei
   390 x 844 mit ca. 4.183 px (Mac) etwa so lang wie vorher (4.191 px).
+- **Seitenbudget 4.700 px bei 390 x 844 und 3.700 px bei 820 x 1180, "Arbeit" 2.300 px**
+  (HOME-31, Yannik entscheidet beim Merge). Die Case Study zur Werkstudentenarbeit am IW
+  ist die fünfte Karte auf "Arbeit", wie jede Case Study. Eine Karte misst bei 390 x 844
+  ca. 450 px. Gemessen mit den Hero-Chips (HOME-32) lokal am Mac: "Arbeit" 2.275 px, die
+  Seite 4.630 px, bei 820 x 1180 3.611 px. Die Karten bleiben, wie sie sind; das Budget
+  wächst mit der Zahl der Case Studies. "Wohin?" zeigt alle fünf Projekte ohne Scrollen,
+  dafür sind die Zeilen 46 statt 48 px hoch.

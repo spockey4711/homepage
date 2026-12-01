@@ -16,7 +16,7 @@ import fuelivoIcon from "../../assets/projects/fuelivo/icon-ios-appicon.png";
 import micropadExploded from "../../assets/projects/micro-pad/case-render-exploded.png";
 import micropadHero from "../../assets/projects/micro-pad/case-render-hero.png";
 
-export const FEATURED_SLUGS = ["fuelivo", "devblueprint", "hockey-videoanalyse", "micro-pad"] as const;
+export const FEATURED_SLUGS = ["fuelivo", "devblueprint", "hockey-videoanalyse", "micro-pad", "iw-patentdaten"] as const;
 export type FeaturedSlug = (typeof FEATURED_SLUGS)[number];
 
 export interface ProjectLink {
@@ -103,6 +103,19 @@ export const featuredProjects: readonly FeaturedProject[] = [
       alt: "Render des micro-pad: 14 Tasten, Drehregler und Joystick im schwarzen Gehäuse",
     },
   },
+  {
+    // Work for the Institut der deutschen Wirtschaft: only the figures the IW has
+    // cleared, never project, client, source or tool names or data examples.
+    slug: "iw-patentdaten",
+    name: "Patentdaten am IW",
+    windowMeta: "IW Köln",
+    color: "lilac",
+    tags: ["Werkstudent", "seit 2025", "50.000 bis 300.000 Datensätze je Datei"],
+    stack: "Python",
+    links: [],
+    shot: null,
+    keywords: ["Institut der deutschen Wirtschaft", "Patente", "Matching", "Datenabgleich", "Automatisierung"],
+  },
 ];
 
 export function getFeaturedProject(slug: string): FeaturedProject | undefined {
@@ -140,6 +153,7 @@ export const finderEntries: readonly FinderEntry[] = [
   { name: "DevBlueprint", stack: "Bash, Make, Homebrew", year: 2026, folder: "fertig", repo: "https://github.com/spockey4711/DevBlueprint", caseStudy: "devblueprint" },
   { name: "Hockey-Videoanalyse", stack: "Next.js, ffmpeg, Python", year: 2026, folder: "fertig", repo: "https://github.com/spockey4711/hockey-video-analysis", caseStudy: "hockey-videoanalyse" },
   { name: "micro-pad", stack: "KiCad-API, QMK", year: 2026, folder: "fertig", caseStudy: "micro-pad" },
+  { name: "Patentdaten am IW", stack: "Python", year: 2025, folder: "fertig", caseStudy: "iw-patentdaten" },
   { name: "Zimmer 3D", stack: "React, three.js", year: 2026, folder: "fertig", demo: "zimmer" },
   { name: "kicktipp-wm2026", stack: "Python, Elo + Poisson", year: 2026, folder: "fertig" },
   { name: "dartsanalyser", stack: "MediaPipe, OpenCV", year: 2026, folder: "archiv", repo: "https://github.com/spockey4711/dartsanalyser" },

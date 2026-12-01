@@ -57,7 +57,7 @@ test.describe("work cards", { tag: "@mobile" }, () => {
       .evaluateAll((els) =>
         els.map((el) => getComputedStyle(el).backdropFilter),
       );
-    expect(filters).toEqual(["none", "none", "none", "none"]);
+    expect(filters).toEqual(["none", "none", "none", "none", "none"]);
   });
 
   test("Arbeit fits its height budget", async ({ page }) => {
@@ -68,8 +68,9 @@ test.describe("work cards", { tag: "@mobile" }, () => {
       return el.getBoundingClientRect().height - top;
     });
     // 1,800 px assumed one teaser sentence per card (docs/MOBIL-FEINPLANUNG.md, question
-    // 8); with the teasers held to two lines it measures 1,828 px (docs/adr/0005).
-    expect(height).toBeLessThanOrEqual(1850);
+    // 8); with the teasers held to two lines four cards measured 1,828 px, five 2,275 px
+    // (docs/adr/0005).
+    expect(height).toBeLessThanOrEqual(2300);
   });
 
   test("teasers show two lines and keep the whole text", async ({ page }) => {
@@ -84,7 +85,7 @@ test.describe("work cards", { tag: "@mobile" }, () => {
           text: el.textContent ?? "",
         })),
       );
-    expect(teasers).toHaveLength(4);
+    expect(teasers).toHaveLength(5);
     for (const t of teasers) expect(t.lines).toBeLessThanOrEqual(2.01);
     // The cut text is still there for screen readers and opens in full with the
     // case study, whose head repeats it.

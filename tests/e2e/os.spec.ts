@@ -129,7 +129,7 @@ test.describe("dock", () => {
     desktopOnly();
     await page.goto("/");
     await expect(shell(page).getByTestId("dock-count-arbeit")).toContainText(
-      "4",
+      "5",
     );
   });
 
@@ -159,6 +159,8 @@ test.describe("dock", () => {
     // Further clicks cycle through the work windows in order.
     await dockLink(page, "arbeit").click();
     await expect.poll(() => frontWindow(page)).toBe("micro-pad");
+    await dockLink(page, "arbeit").click();
+    await expect.poll(() => frontWindow(page)).toBe("iw-patentdaten");
     await dockLink(page, "arbeit").click();
     await expect.poll(() => frontWindow(page)).toBe("fuelivo");
     await dockLink(page, "arbeit").click();
@@ -281,7 +283,7 @@ test.describe("case studies", () => {
     ).toBeAttached();
     if (isDesktop())
       await expect(shell(page).getByTestId("dock-count-arbeit")).toContainText(
-        "5",
+        "6",
       );
 
     // Mobile: the back pill in place of the ywOS pill (mobile-case.spec.ts).

@@ -129,7 +129,7 @@ test.describe("case study", { tag: "@mobile" }, () => {
     await expectThumbZone(page, overview);
     await expect(
       page.getByRole("link", { name: /^Nächstes Projekt/ }),
-    ).toHaveAttribute("href", "/projekte/fuelivo");
+    ).toHaveAttribute("href", "/projekte/iw-patentdaten");
 
     await overview.tap();
     await expect(page).toHaveURL(/\/#arbeit$/);

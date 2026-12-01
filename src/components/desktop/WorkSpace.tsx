@@ -11,7 +11,7 @@ import { IMAGE_SIZES } from "@/shells/config";
 import { ProjectShot } from "./ProjectShot";
 
 /** Grid slot per position on the desktop (desktop/shell.css); the first is the big one. */
-const SLOTS = ["slot-lead", "slot-2", "slot-3", "slot-4"] as const;
+const SLOTS = ["slot-lead", "slot-2", "slot-3", "slot-4", "slot-5"] as const;
 
 export async function WorkSpace({ role }: { role: Role }) {
   const projects = orderBy(featuredProjects, (p) => p.slug, role.projects);
