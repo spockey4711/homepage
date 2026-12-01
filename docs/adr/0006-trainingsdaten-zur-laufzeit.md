@@ -131,12 +131,13 @@ Laufzeit-Loch, sondern Teil der statischen Hülle:
 
 ## Nachtrag: Erster Paint und Seiten ohne JavaScript (2026-12-01)
 
-- **Kein Paint vor der fertigen Hülle.** Das Layout setzt `<link rel="expect"
-href="#shell-end" blocking="render">`; `#shell-end` ist das letzte Element der
+- **Kein Paint vor der fertigen Hülle.** Das Layout setzte `<link rel="expect"
+href="#shell-end" blocking="render">`; `#shell-end` war das letzte Element der
   statischen Hülle. Kommt das HTML in Teilen an, malte Chromium vorher eine halbe Seite,
   und die Blobs der Tapete (Prozent der Seitenhöhe) sprangen, sobald der Rest kam
   (CLS bis 1, HOME-124, HOME-145, Messung in `docs/QUALITAET.md`). Die Löcher stehen nach
   der Marke und halten den ersten Paint nicht auf.
+  Abgelöst durch HOME-151 (Nachtrag 2026-12-01, unten).
 - **Gleiche Boxen für jeden Wert.** "Last" in der Menüleiste und die große Zahl im
   Systemmonitor reservieren Platz für drei Ziffern; vorher war "Last 54" breiter als
   "Last --", und die Menüleiste rückte beim Eintreffen der Zahlen um 4 px.
@@ -145,3 +146,13 @@ href="#shell-end" blocking="render">`; `#shell-end` ist das letzte Element der
   versteckt ans Ende des Dokuments und setzt ihn mit einem Inline-Skript an seinen Platz.
   Ohne Skript passiert das nie: Menüleiste und Monitor zeigen "--". Der verworfene Weg
   oben (Route Handler) hätte dasselbe Ergebnis. Offener Befund: HOME-149.
+
+## Nachtrag: Tapete zuletzt statt Paint anhalten (2026-12-01, HOME-151)
+
+- Firefox kennt `rel="expect"` nicht, ältere Safari-Versionen auch nicht. Statt den
+  ersten Paint anzuhalten, steht die seitenlange Ebene der Tapete (`.wall`) jetzt als
+  letztes Element der statischen Hülle im DOM, nach allem, was die Seitenhöhe bestimmt.
+  Ihre Blobs entstehen erst mit der endgültigen Höhe und bewegen sich nie; die Löcher
+  danach halten ihre Boxen. Link und Marke `#shell-end` sind entfernt: Sie verhinderten
+  nur noch ein kurzes Bild ohne Blobs auf langsamen Verbindungen und hielten dafür den
+  ersten Paint der ganzen Hülle auf.
