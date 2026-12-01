@@ -1238,6 +1238,12 @@ span.ph {
   line-height: 1;
   font-variant-numeric: tabular-nums;
 }
+/* Room for "100" and for the placeholder "--", so "%" keeps its place. */
+.mon-v b {
+  display: inline-block;
+  min-width: 3ch;
+  text-align: right;
+}
 .mon-v span {
   font-size: 1rem;
   margin-left: 2px;
