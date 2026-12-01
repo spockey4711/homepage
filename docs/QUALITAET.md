@@ -51,7 +51,8 @@ Die Grenzfälle `mobile-small` (360 x 640), `phone-landscape`, `tablet-portrait`
   Container.
   Automatisch: teilweise. `tests/e2e/loading.spec.ts` prüft Schriftkerne und dass die
   Ersatzschriften den Hero nicht verschieben, `tests/e2e/contact.spec.ts` die
-  Kontaktzeilen. Abgeschnittener Text im Allgemeinen: noch nicht automatisch.
+  Kontaktzeilen, `tests/e2e/reflow.spec.ts` abgeschnittenen Text auf jeder Seite bei
+  200 % Zoom und 320 px. Auf den Referenz-Viewports im Allgemeinen: noch nicht automatisch.
 - **D2 Raster und Abstände.** Abstände kommen aus den Custom Properties in `src/styles/`,
   nicht aus Einzelwerten. Gleichrangige Elemente haben gleiche Abstände. Kein Bereich ist
   eine leere Fläche ohne erkennbaren Zweck (kein Loch, das beim Scrollen oder nach dem
@@ -237,9 +238,16 @@ Die Grenzfälle `mobile-small` (360 x 640), `phone-landscape`, `tablet-portrait`
   Bedienelemente, Fokusringe und Zustände sichtbar. Vor größeren Änderungen (neuer
   Bereich, neue Navigation, neues Fenster) gibt es einen Durchlauf von Hand mit VoiceOver
   auf macOS und iOS; das Ergebnis steht im PR.
-  Automatisch: teilweise. `mobile-small` (360 x 640) in `tests/e2e/layout.spec.ts` kommt
-  dem Reflow nahe, 320 px und 200 % Zoom fehlen. `forced-colors` und VoiceOver: noch nicht
-  automatisch (VoiceOver bleibt Handarbeit).
+  Automatisch: teilweise. `tests/e2e/reflow.spec.ts` prüft jede Seite und die 404-Seite
+  bei 200 % Zoom (1280 x 720, also 640 x 360 CSS-Pixel) und bei 320 x 256 (1280 x 1024 mit
+  400 %): kein horizontaler Scroll, kein Kasten über den Viewport, kein Text aus seinem
+  Kasten, jedes Bedienelement per Tab erreichbar und nicht ganz unter der Pille (WCAG
+  2.4.11), jeder Eintrag in "Wohin?" erreichbar. Ausnahme bis zur Entscheidung: die
+  Adresszeile der Zeitmaschine bei 320 px (HOME-140). `tests/e2e/forced-colors.spec.ts`
+  prüft mit `forced-colors: active` am Desktop und mobil Fokusringe, Rahmen von Fenstern,
+  Leisten, Knöpfen und Chips, die Glyphen der Icons und am Desktop die Zustände von Dock,
+  Finder, Schaltern und Radios. Geöffnete Fenster und Sheets außer "Wohin?" und den
+  Bedienungshilfen: noch nicht automatisch. VoiceOver bleibt Handarbeit.
 - **X8 Browser.** Die jeweils aktuellen Versionen von Chrome, Safari und Firefox auf
   Desktop und Mobil zeigen die Seite gleich und ohne Fehler. Untergrenze des Builds ist
   die Browserliste in `package.json` (Chrome und Edge 111, Firefox 113, Safari 16.4).
