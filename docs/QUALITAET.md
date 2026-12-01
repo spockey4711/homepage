@@ -263,12 +263,14 @@ Die Grenzfälle `mobile-small` (360 x 640), `phone-landscape`, `tablet-portrait`
   bei 200 % Zoom (1280 x 720, also 640 x 360 CSS-Pixel) und bei 320 x 256 (1280 x 1024 mit
   400 %): kein horizontaler Scroll, kein Kasten über den Viewport, kein Text aus seinem
   Kasten, jedes Bedienelement per Tab erreichbar und nicht ganz unter der Pille (WCAG
-  2.4.11), jeder Eintrag in "Wohin?" erreichbar. Ausnahmen bis zur Entscheidung: die
-  Adresszeile der Zeitmaschine bei 320 px (HOME-140), die einzeilige Monitorzeile in
-  "Über mich" (HOME-148) und der Titel der Finder-Karte bei 320 px unter Linux (HOME-154).
+  2.4.11), jeder Eintrag in "Wohin?" erreichbar. Text bricht um statt abgeschnitten zu
+  werden; einzige Ausnahme ist die Adresszeile der Zeitmaschine, die in der Mitte kürzt
+  und die volle Adresse als Tooltip und für Screenreader trägt (ADR 0008, Nachtrag).
+  Dazu: Fließtext trennt Silben, Überschriften, Links und Beschriftungen nicht.
   `tests/e2e/forced-colors.spec.ts` prüft mit `forced-colors: active` am Desktop und mobil
-  Fokusringe, Rahmen von Fenstern, Leisten, Knöpfen und Chips, die Glyphen der Icons und
-  am Desktop die Zustände von Dock, Finder, Schaltern und Radios. Geöffnete Fenster und
+  Fokusringe, Rahmen von Fenstern, Leisten, Knöpfen und Chips, die Glyphen der Icons,
+  Lastbalken, Phasen- und Live-Punkte und Ordner-Icons in Systemfarben und am Desktop
+  die Zustände von Dock, Finder, Schaltern und Radios. Geöffnete Fenster und
   Sheets außer "Wohin?" und den Bedienungshilfen: noch nicht automatisch. VoiceOver bleibt
   Handarbeit.
 - **X8 Browser.** Die jeweils aktuellen Versionen von Chrome, Safari und Firefox auf
