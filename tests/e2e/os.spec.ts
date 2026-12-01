@@ -189,6 +189,44 @@ test.describe("dock", () => {
     await expect.poll(() => frontWindow(page)).toBe("devblueprint");
   });
 
+  for (const [group, next] of [
+    ["start", "welcome"],
+    ["arbeit", "devblueprint"],
+  ] as const) {
+    test(`a further click on ${group} scrolls the next window's row right below the menu bar`, async ({
+      page,
+    }) => {
+      desktopOnly();
+      // Reduced motion: the jump is instant, so the position is final right away.
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.goto("/?zeit=12:00");
+      // Clicks before hydration would only follow the plain link.
+      await expect
+        .poll(() =>
+          dockLink(page, group).evaluate((el) =>
+            Object.keys(el).some((k) => k.startsWith("__reactProps")),
+          ),
+        )
+        .toBe(true);
+      await dockLink(page, group).click();
+      const first = await frontWindow(page);
+      await dockLink(page, group).click();
+      await expect.poll(() => frontWindow(page)).toBe(next);
+      expect(next).not.toBe(first);
+      // The two windows share a row; its top edge sits just below the menu bar.
+      const bar = (await shell(page).locator(".menubar").boundingBox())!;
+      const top = async (id: string | null) =>
+        (await page.locator(`[data-win="${id}"]`).boundingBox())!.y;
+      await expect
+        .poll(async () =>
+          Math.round(
+            Math.min(await top(next), await top(first)) - (bar.y + bar.height),
+          ),
+        )
+        .toBe(16);
+    });
+  }
+
   test("stays above every window, even a dragged one", async ({ page }) => {
     desktopOnly();
     await page.goto("/");

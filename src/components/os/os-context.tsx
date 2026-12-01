@@ -18,6 +18,7 @@ import { ZEIT_IDS, type ZeitId } from "@/content/zeitmaschine";
 import { reducedMotion } from "@/lib/a11y/settings";
 import {
   initialWmState,
+  isDockCycle,
   nextDockTarget,
   wmReducer,
   type DockGroup,
@@ -50,8 +51,11 @@ export interface WmApi {
   move(id: string, dx: number, dy: number): void;
   shade(id: string, open?: boolean): void;
   reset(): void;
-  /** Applies a dock click and returns the element of the window it raised. */
-  dock(group: DockGroup): HTMLElement | null;
+  /**
+   * Applies a dock click and returns the element of the window it raised, and whether
+   * the click cycled on to another window of the group.
+   */
+  dock(group: DockGroup): { element: HTMLElement | null; cycled: boolean };
   element(id: string): HTMLElement | null;
   /** Latest state without subscribing, for event handlers. */
   stateRef: RefObject<WmState>;
@@ -175,8 +179,12 @@ export function OsProvider({ children }: { children: ReactNode }) {
   );
   const dock = useCallback((group: DockGroup) => {
     const id = nextDockTarget(stateRef.current, group);
+    const cycled = isDockCycle(stateRef.current, group);
     dispatch({ type: "dock", group });
-    return id ? (elements.current.get(id) ?? null) : null;
+    return {
+      element: id ? (elements.current.get(id) ?? null) : null,
+      cycled,
+    };
   }, []);
 
   const wm = useMemo<WmApi>(

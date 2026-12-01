@@ -21,10 +21,32 @@ export function ping(el: HTMLElement) {
   });
 }
 
-/** Scrolls so the window is in view at its current (possibly dragged) position. */
-export function scrollToWindow(el: HTMLElement) {
+/**
+ * Scrolls so the window is in view at its current (possibly dragged) position: centred
+ * with its space heading, or with `atTop` its row right below the menu bar. Cycling
+ * through a group uses the latter, since the windows of a group sit side by side and
+ * centring the next one would barely move the page. The whole row, so no neighbour's
+ * title bar ends up cut by the menu bar.
+ */
+export function scrollToWindow(el: HTMLElement, { atTop = false } = {}) {
   const rect = el.getBoundingClientRect();
   const bar = menuBarHeight();
+  const gap = 16;
+  if (atTop) {
+    let rowTop = rect.top;
+    const space = el.closest(".space");
+    for (const win of space?.querySelectorAll<HTMLElement>("[data-win]") ??
+      []) {
+      const r = win.getBoundingClientRect();
+      if (r.top < rect.bottom && r.bottom > rect.top)
+        rowTop = Math.min(rowTop, r.top);
+    }
+    window.scrollTo({
+      top: Math.max(0, rowTop + window.scrollY - bar - gap),
+      behavior: reducedMotion() ? "auto" : "smooth",
+    });
+    return;
+  }
   const dockSpace = 110;
   const available = window.innerHeight - bar - dockSpace;
   // A window right under its space heading takes the heading along, so the jump never
@@ -42,7 +64,7 @@ export function scrollToWindow(el: HTMLElement) {
   const top =
     height <= available
       ? absTop - bar - (available - height) / 2
-      : absTop - bar - 16;
+      : absTop - bar - gap;
   window.scrollTo({
     top: Math.max(0, top),
     behavior: reducedMotion() ? "auto" : "smooth",
@@ -70,8 +92,9 @@ export function useDockActivate() {
         return true;
       }
 
-      const el = wm.dock(group) ?? section;
-      if (!el.classList.contains("fwin")) scrollToWindow(el);
+      const { element, cycled } = wm.dock(group);
+      const el = element ?? section;
+      if (!el.classList.contains("fwin")) scrollToWindow(el, { atTop: cycled });
       if (el.matches("[data-win]")) ping(el);
       if (viaKeyboard) {
         const focusTarget =
