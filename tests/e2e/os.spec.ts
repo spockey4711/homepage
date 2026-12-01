@@ -92,6 +92,25 @@ test.describe("loading", () => {
     expect(errors).toEqual([]);
   });
 
+  // Chromium warns about a preload the page has not used 3 s after the load event
+  // (HOME-69): an image preloaded for the other shell's first viewport, or the CSS of
+  // a route the router prefetched. So this waits past that window and fails on
+  // warnings, too.
+  test("loads without console warnings, also after the load event", async ({
+    page,
+  }) => {
+    const messages: string[] = [];
+    page.on("console", (m) => {
+      if (m.type() === "error" || m.type() === "warning") {
+        messages.push(`${m.type()}: ${m.text()}`);
+      }
+    });
+    page.on("pageerror", (e) => messages.push(e.message));
+    await page.goto("/", { waitUntil: "load" });
+    await page.waitForTimeout(3_500);
+    expect(messages).toEqual([]);
+  });
+
   test("time override sets the day phase before paint", async ({ page }) => {
     await page.goto("/?zeit=22:30");
     await expect(page.locator("html")).toHaveAttribute("data-phase", "night");

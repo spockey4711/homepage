@@ -23,6 +23,7 @@ FONTS = ROOT / "src" / "fonts"
 SOURCES = ["bricolage-grotesque-latin", "instrument-sans-latin"]
 
 # The printed unicode-range of each file goes into its localFont() in src/app/layout.tsx.
+# Bricolage leaves a few symbols out (CORES below).
 CORE = [
     *range(0x20, 0x7F),  # ASCII
     0xA0,  # no-break space
@@ -47,6 +48,16 @@ CORE = [
     0x2026,  # …
     0x20AC,  # €
 ]
+
+# Bricolage only sets headings, names and numbers, never code or running text. These
+# ASCII symbols go to its rest: together they cost 13 KB of kerning and outlines in
+# the preloaded core (HOME-69). A heading that shows one still renders it, from the
+# rest file; tests/e2e/loading.spec.ts fails if the start page ever needs it.
+DISPLAY_ONLY_REST = {ord(c) for c in "#$*+<=>@\\^_`{|}"}
+CORES = {
+    "bricolage-grotesque-latin": [c for c in CORE if c not in DISPLAY_ONLY_REST],
+    "instrument-sans-latin": CORE,
+}
 
 
 def unicode_range(codepoints: list[int]) -> str:
@@ -86,8 +97,8 @@ def main() -> None:
     for name in SOURCES:
         source = FONTS / f"{name}.woff2"
         covered = set(TTFont(source).getBestCmap())
-        core = sorted(covered & set(CORE))
-        rest = sorted(covered - set(CORE))
+        core = sorted(covered & set(CORES[name]))
+        rest = sorted(covered - set(CORES[name]))
         write(source, core, FONTS / f"{name}-core.woff2")
         write(source, rest, FONTS / f"{name}-rest.woff2")
 
