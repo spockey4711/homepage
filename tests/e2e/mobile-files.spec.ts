@@ -115,8 +115,19 @@ test.describe("Finder", { tag: "@mobile" }, () => {
     });
     const page = await context.newPage();
     await page.goto("/");
-    await expect(rows(page, "fertig").first()).toBeVisible();
-    await expect(rows(page, "archiv").first()).toBeVisible();
+    // Both folders show at once, each under its name (HOME-121).
+    for (const folder of ["fertig", "archiv"]) {
+      const heading = page.locator(`#fg-${folder}`);
+      await expect(heading).toBeVisible();
+      await expect(heading).toHaveText(folder);
+      const first = rows(page, folder).first();
+      await expect(first).toBeVisible();
+      const [h, row] = await Promise.all([
+        heading.boundingBox(),
+        first.boundingBox(),
+      ]);
+      expect(h!.y + h!.height).toBeLessThanOrEqual(row!.y);
+    }
     await context.close();
   });
 });

@@ -2,9 +2,13 @@ import { expect, test, type Browser, type Page } from "@playwright/test";
 
 import { dockItems } from "@/config/navigation";
 
-// The desktop without JavaScript (docs/QUALITAET.md, B2): server-rendered, every section
-// readable, every way out a link that works. Nothing may wait for hydration to become
-// visible, and nothing may look like a control that cannot do anything.
+import { deadControls, openPage, trainingBoxes } from "../support/no-js";
+import { PAGES } from "../support/pages";
+
+// The desktop without JavaScript (docs/QUALITAET.md, B2, docs/adr/0010): server-rendered,
+// every section readable, every way out a link that works. Nothing may wait for
+// hydration to become visible, and nothing may look like a control that cannot do
+// anything.
 
 test.beforeEach(() => {
   test.skip(
@@ -13,15 +17,8 @@ test.beforeEach(() => {
   );
 });
 
-async function open(browser: Browser, javaScriptEnabled: boolean) {
-  const context = await browser.newContext({
-    ...test.info().project.use,
-    javaScriptEnabled,
-  });
-  const page = await context.newPage();
-  await page.goto("/");
-  return { context, page };
-}
+const open = (browser: Browser, javaScriptEnabled: boolean) =>
+  openPage(browser, "/", javaScriptEnabled);
 
 /**
  * Text that is in the layout but cannot be seen: an element or one of its ancestors at
@@ -80,6 +77,34 @@ test("offers only controls that work", async ({ browser }) => {
     }),
   ).toHaveAttribute("href", "/zeitmaschine");
   await context.close();
+});
+
+test("leaves no dead control on any page", async ({ browser }) => {
+  const { context, page } = await open(browser, false);
+  const dead: string[] = [];
+  for (const path of ["/", ...PAGES]) {
+    await page.goto(path);
+    for (const control of await deadControls(page))
+      dead.push(`${path} ${control}`);
+  }
+  expect(dead).toEqual([]);
+  await context.close();
+});
+
+test("shows the training boxes only with script", async ({ browser }) => {
+  // Without script the numbers never stream in (docs/adr/0006): no "--" for good.
+  const off = await open(browser, false);
+  for (const box of trainingBoxes(off.page, "desktop"))
+    await expect(box.filter({ visible: true })).toHaveCount(0);
+  await off.context.close();
+
+  const on = await open(browser, true);
+  for (const box of trainingBoxes(on.page, "desktop"))
+    await expect(box).toBeVisible();
+  await expect(on.page.locator(".menubar .mb-load")).toHaveAccessibleName(
+    /^Last \d+: /,
+  );
+  await on.context.close();
 });
 
 test("navigates by links", async ({ browser }) => {
