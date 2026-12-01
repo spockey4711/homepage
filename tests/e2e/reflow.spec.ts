@@ -1,9 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
-import fs from "node:fs";
 
-import { legalLinks } from "@/config/navigation";
-import { DEMO_IDS, demoPage } from "@/content/demos";
-import { ZEIT_IDS, zeitHref } from "@/content/zeitmaschine";
+import { PAGES } from "../support/pages";
 
 // Zoom and reflow (docs/QUALITAET.md, X7; WCAG 1.4.4, 1.4.10, 2.4.11). A desktop browser
 // zoomed in keeps its window and shrinks the CSS viewport: 1280 x 720 at 200 % is a
@@ -25,30 +22,14 @@ const sizes = [
   },
 ];
 
-/** Slugs of the MDX files in a content folder: every one has its page. */
-const slugs = (dir: string) =>
-  fs
-    .readdirSync(`content/${dir}`)
-    .filter((f) => f.endsWith(".mdx"))
-    .map((f) => f.replace(/\.mdx$/, ""));
-
-// src/lib/seo/pages.ts builds the same list, but pulls in images Playwright cannot load.
-// Blog drafts have their page too, only the sitemap leaves them out.
-const pages = [
-  "/",
-  ...slugs("projekte").map((s) => `/projekte/${s}`),
-  ...ZEIT_IDS.map(zeitHref),
-  ...DEMO_IDS.map(demoPage),
-  "/blog",
-  ...slugs("blog").map((s) => `/blog/${s}`),
-  ...legalLinks.map((l) => l.href),
-  "/gibt-es-nicht",
-];
+const pages = ["/", ...PAGES];
 
 /** Text that stays cut on purpose until Yannik decides, each with its Plane item. */
 const KNOWN_CUT = [
   // HOME-140: the time machine's address bar trails off at 320 px.
   ".zm-url",
+  // HOME-148: the training card in "Über mich" is one line by design and trails off.
+  ".mon-mini-k",
 ];
 
 test.beforeEach(() => {
@@ -293,6 +274,19 @@ test.describe("320 px reflow", () => {
   test.fixme("the time machine shows the whole address", async ({ page }) => {
     await open(page, "/zeitmaschine");
     const result = await overflowing(page, []);
+    expect(result.texts).toEqual([]);
+  });
+});
+
+test.describe("200 % zoom", () => {
+  test.use({ viewport: { width: 640, height: 360 }, deviceScaleFactor: 2 });
+
+  // HOME-148: one line by design, so name and note trail off; Yannik decides the fix.
+  test.fixme("the training card shows its whole name and note", async ({
+    page,
+  }) => {
+    await open(page, "/");
+    const result = await overflowing(page, [".zm-url"]);
     expect(result.texts).toEqual([]);
   });
 });
