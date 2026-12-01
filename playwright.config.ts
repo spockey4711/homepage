@@ -76,6 +76,20 @@ export default defineConfig({
       grep: /@layout|@mobile/,
       use: { ...devices["iPhone 15"] },
     },
+    // Firefox and Safari on the desktop (X8): the @layout checks at 1440 x 900 and a
+    // smoke test of the OS (@browsers: every day phase, windows, dock, case study,
+    // keyboard). The rest of the suite stays on Chromium, which keeps CI short.
+    ...(
+      [
+        ["desktop-firefox", devices["Desktop Firefox"]],
+        ["desktop-webkit", devices["Desktop Safari"]],
+      ] as const
+    ).map(([name, device]) => ({
+      name,
+      metadata: { shell: "desktop" },
+      grep: /@layout|@browsers/,
+      use: { ...device, viewport: { width: 1440, height: 900 } },
+    })),
   ],
   webServer: {
     command: `pnpm exec next start -p ${PORT} -H 127.0.0.1`,

@@ -119,8 +119,8 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
-      # The E2E projects run Chromium and WebKit (playwright.config.ts);
-      # check:env verifies that the image holds both for this version.
+      # The E2E projects run Chromium, Firefox and WebKit (playwright.config.ts);
+      # check:env verifies that the image holds all three for this version.
       - run: pnpm check:env
       - run: pnpm build
       # Bytes of JS, CSS and fonts on / against budgets.json; reads only the

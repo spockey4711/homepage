@@ -12,7 +12,7 @@
 #      variable in the schema is set and non-empty there.
 #   3. Any schema variable with a `pattern=` that has a value in the real env
 #      file must match that pattern.
-#   4. The Playwright browsers of the E2E projects (Chromium, WebKit) are installed.
+#   4. The Playwright browsers of the E2E projects (Chromium, Firefox, WebKit) are installed.
 #
 # Schema format (.env.schema), one variable per line:
 #   NAME  required|optional  [pattern=<ERE>]   # free-text description
@@ -42,11 +42,12 @@ errors=0
 err() { echo "check-env: ERROR: $*" >&2; errors=$((errors + 1)); }
 
 # --- check 4: the browsers the E2E projects run in ---------------------------
-# Playwright downloads its own Chromium and WebKit (playwright.config.ts: the
-# "mobile-webkit" project is Safari on an iPhone). Missing ones fail late and
-# confusingly in `pnpm test:e2e`, so name them here.
+# Playwright downloads its own Chromium, Firefox and WebKit (playwright.config.ts:
+# "mobile-webkit" is Safari on an iPhone, "desktop-firefox" and "desktop-webkit"
+# the desktop browsers). Missing ones fail late and confusingly in
+# `pnpm test:e2e`, so name them here.
 if [ -d node_modules/@playwright/test ]; then
-  for browser in chromium webkit; do
+  for browser in chromium firefox webkit; do
     exe="$(node -e "import('@playwright/test').then((m) => console.log(m.$browser.executablePath()))" 2>/dev/null || true)"
     if [ -z "$exe" ] || [ ! -e "$exe" ]; then
       err "Playwright $browser is not installed - run: pnpm exec playwright install $browser"
