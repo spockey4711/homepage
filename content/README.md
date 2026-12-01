@@ -4,6 +4,9 @@ Hier schreibt Yannik. Alles in eckigen Klammern ist ein Platzhalter und erschein
 Seite gelb gestrichelt markiert, z.B. `[Intro, 1-2 Sätze, Yannik]`. Absatz überschreiben,
 Klammern weg, fertig.
 
+Texte, die ein Agent auf Yanniks Wunsch entworfen hat und die er noch abnehmen muss, stehen
+mit Stelle, altem Platzhalter und Quellen in `ENTWURF.md` (erscheint nicht auf der Seite).
+
 | Datei | Wo es erscheint |
 |---|---|
 | `seiten/intro.mdx` | Willkommensfenster, unter dem Namen |

@@ -29,6 +29,31 @@ test.describe("404", () => {
     );
   });
 
+  test("has its h1 while the cat reads the address (HOME-132)", async ({
+    page,
+  }) => {
+    await page.goto("/blgo");
+    const heading = page.getByRole("heading", { level: 1 });
+    // Before her answer: one heading for the page, replaced by the answer's own.
+    await expect(heading).toHaveText("Unter dieser Adresse liegt nichts.");
+    await expect(heading).toHaveText("Die Katze meint: Blog.");
+  });
+
+  test.describe("without JavaScript", () => {
+    test.use({ javaScriptEnabled: false });
+
+    test("has its h1 and the way home (HOME-132)", async ({ page }) => {
+      const res = await page.goto("/gibt-es-nicht");
+      expect(res?.status()).toBe(404);
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+        "Unter dieser Adresse liegt nichts.",
+      );
+      await expect(
+        page.getByRole("link", { name: "Zum Desktop" }),
+      ).toHaveAttribute("href", "/");
+    });
+  });
+
   test("the cat corrects a typo and Enter goes there", async ({ page }) => {
     await page.goto("/blgo");
     // She wakes up and swipes before the answer shows.

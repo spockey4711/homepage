@@ -262,6 +262,11 @@ function Correction({
         <div className="nf-word" ref={wordRef} />
       </div>
 
+      {/* The page's heading until the cat has read the address (and without
+          JavaScript): her answer below brings its own h1 and replaces it. */}
+      {!shown && (
+        <h1 className="sr-only">Unter dieser Adresse liegt nichts.</h1>
+      )}
       {typed === null && (
         <noscript>
           <p className="btn-row nf-meta">
