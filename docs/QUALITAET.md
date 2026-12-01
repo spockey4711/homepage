@@ -116,10 +116,12 @@ Die Grenzfälle `mobile-small` (360 x 640), `phone-landscape`, `tablet-portrait`
   Automatisch: teilweise. `tests/e2e/os.spec.ts` (Dock, Systemmenü),
   `tests/e2e/mobile-nav.spec.ts` (Pille, "Wohin?"). "Jeder Klick hat sichtbare Wirkung"
   in `tests/e2e/klickwirkung.spec.ts`: Dock (erster und zweiter Klick), Systemmenü,
-  Menüleiste, Desktop-Icons, Einklappen jedes Fensters, jeder Eintrag in "Wohin?". Als
-  `test.fixme` offen: zweiter Dock-Klick auf Gruppen mit einem Fenster (HOME-134),
-  "Fenster anordnen" ohne
-  verschobene Fenster (HOME-135).
+  Menüleiste, Desktop-Icons, Einklappen jedes Fensters, jeder Eintrag in "Wohin?", jeder
+  Klick beim Durchschalten von Home und Arbeit. Das vordere Fenster hat eine kräftigere
+  Titelleiste als die übrigen (HOME-155, `tests/e2e/os.spec.ts`). Ein weiterer Dock-Klick
+  auf ein Fenster, das schon vorn ist, lässt seinen Rahmen aufleuchten (HOME-134), bei
+  reduzierter Bewegung 400 ms ohne Animation. "Fenster anordnen" ist ausgegraut
+  (`aria-disabled`), solange kein Fenster verschoben oder eingeklappt ist (HOME-135).
 - **U2 Klickziele.** Mindestens 24 x 24 CSS-Pixel (WCAG 2.2 AA, 2.5.8), auf Touch-Geräten
   mindestens 44 x 44. Was wie ein Link oder Knopf aussieht, ist einer, und was klickbar
   ist, sieht so aus (z. B. Projekt-Screenshots).
@@ -134,8 +136,8 @@ Die Grenzfälle `mobile-small` (360 x 640), `phone-landscape`, `tablet-portrait`
   `tests/e2e/mobile-sheets.spec.ts`, `tests/e2e/mobile-case.spec.ts`,
   `tests/e2e/os.spec.ts`; die 404-Seite in `tests/e2e/not-found.spec.ts`. "Ein Weg weiter
   am Ende" der Seiten (ohne die Demo) in `tests/e2e/deep-links.spec.ts`, dort auch
-  "Nächstes Projekt" am Ende einer Case Study (am Desktop als `test.fixme`, HOME-56).
-  Fenster über dem Desktop: noch nicht automatisch.
+  "Nächstes Projekt" am Ende einer Case Study, als Seite und als Fenster über dem
+  Desktop (HOME-56). Andere Fenster über dem Desktop: noch nicht automatisch.
 - **U4 Keine leeren Ziele.** Nichts Verlinktes ist leer oder Platzhalter: Ein Bereich ohne
   Inhalt (z. B. ein Blog ohne Einträge, eine Zeitmaschinen-Version ohne Bild) wird nicht
   verlinkt, bis er Inhalt hat. Keine `[...]`-Platzhalter auf öffentlich verlinkten Seiten.

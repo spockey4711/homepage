@@ -20,6 +20,7 @@ import {
   zeitVersions,
   type ZeitId,
 } from "@/content/zeitmaschine";
+import { canArrange } from "@/lib/os/windows";
 import { PHASE_NAME } from "@/lib/time/cologne-clock";
 import { useShellCapabilities } from "@/shells/active-shell";
 
@@ -285,7 +286,10 @@ function About({ onClose, leaving }: AppProps) {
           <button
             type="button"
             className="btn btn-ghost btn-s about-wins"
-            onClick={reset}
+            aria-disabled={canArrange(state) ? undefined : true}
+            onClick={() => {
+              if (canArrange(state)) reset();
+            }}
           >
             Fenster anordnen
           </button>

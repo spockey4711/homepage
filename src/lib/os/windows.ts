@@ -103,6 +103,16 @@ export function isDockCycle(state: WmState, group: DockGroup): boolean {
   return members.length > 1 && cycleIndex(state, group, members) !== -1;
 }
 
+/**
+ * Whether "Fenster anordnen" has anything to put back: a window moved away from its
+ * place or folded. Like macOS, the entry is greyed out otherwise.
+ */
+export function canArrange(state: WmState): boolean {
+  return Object.values(state.windows).some(
+    (w) => w.dx !== 0 || w.dy !== 0 || w.shaded,
+  );
+}
+
 function raise(state: WmState, id: string): WmState {
   const win = state.windows[id];
   if (!win) return state;

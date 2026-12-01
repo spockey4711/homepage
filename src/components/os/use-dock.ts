@@ -21,6 +21,26 @@ export function ping(el: HTMLElement) {
   });
 }
 
+const pulseTimers = new WeakMap<HTMLElement, number>();
+
+/**
+ * Lights up the frame of a window that is in front already, for a repeated dock click
+ * (HOME-134): a short pulse, or with reduced motion a still highlight for 400 ms.
+ */
+export function pulse(el: HTMLElement) {
+  el.classList.remove("is-pulsed");
+  void el.offsetWidth;
+  el.classList.add("is-pulsed");
+  window.clearTimeout(pulseTimers.get(el));
+  pulseTimers.set(
+    el,
+    window.setTimeout(
+      () => el.classList.remove("is-pulsed"),
+      reducedMotion() ? 400 : 900,
+    ),
+  );
+}
+
 /**
  * Scrolls so the window is in view at its current (possibly dragged) position: centred
  * with its space heading, or with `atTop` its row right below the menu bar. Cycling
@@ -92,10 +112,10 @@ export function useDockActivate() {
         return true;
       }
 
-      const { element, cycled } = wm.dock(group);
+      const { element, cycled, again } = wm.dock(group);
       const el = element ?? section;
       if (!el.classList.contains("fwin")) scrollToWindow(el, { atTop: cycled });
-      if (el.matches("[data-win]")) ping(el);
+      if (el.matches("[data-win]")) (again ? pulse : ping)(el);
       if (viaKeyboard) {
         const focusTarget =
           (el.classList.contains("fwin") ? windowName(el) : null) ??

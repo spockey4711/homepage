@@ -155,10 +155,6 @@ test.describe("ways on", () => {
   }
 
   test("a case study ends with the next project", async ({ page }) => {
-    test.fixme(
-      isDesktop(),
-      'HOME-56: "Nächstes Projekt" on the desktop needs Yannik\'s design',
-    );
     for (const slug of FEATURED_SLUGS) {
       await page.goto(`/projekte/${slug}`);
       await scrollToEnd(page);
@@ -168,6 +164,37 @@ test.describe("ways on", () => {
         `${slug}: ${ways.join(", ")}`,
       ).toBe(true);
     }
+  });
+
+  test("a case study window ends with the next project", async ({ page }) => {
+    // HOME-56: the same card as on the page, at the end of the window over the desktop.
+    test.skip(!isDesktop(), "case studies are full pages on the phone");
+    const slug = FEATURED_SLUGS[0]!;
+    await page.goto("/");
+    const open = page
+      .locator(`[data-win="${slug}"]`)
+      .getByRole("link", { name: /Case Study/ });
+    await open.evaluate((el) =>
+      el.scrollIntoView({ block: "center", behavior: "instant" }),
+    );
+    await open.click();
+    await expect(page).toHaveURL(new RegExp(`/projekte/${slug}$`));
+    const win = page.locator(".fwin-case");
+    await expect(win).not.toHaveAttribute("data-opening");
+    await win
+      .locator(".fwin-body")
+      .evaluate((el) => (el.scrollTop = el.scrollHeight));
+    const next = win.locator(".cs-next a");
+    await expect(next).toBeInViewport({ ratio: 1 });
+    const href = await next.getAttribute("href");
+    expect(href).toMatch(/^\/projekte\/[^/#]+$/);
+    expect(href).not.toBe(`/projekte/${slug}`);
+    const name = (await next.locator("b").textContent())!;
+    await next.click();
+    await expect(page).toHaveURL(new RegExp(`${href}$`));
+    await expect(
+      page.locator(".fwin-case .cs-title", { hasText: name }),
+    ).toBeVisible();
   });
 
   test("closing a page after a direct visit stays on the site", async ({

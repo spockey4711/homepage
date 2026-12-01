@@ -75,7 +75,7 @@
   font-size: 1.5rem;
   font-weight: 700;
   letter-spacing: -0.015em;
-  margin-top: var(--sp-4);
+  margin: var(--sp-4) 0 0;
 }
 /* A subsection (### in the MDX): h3 on the full page, h5 in the window. */
 .cs-body h3,
@@ -83,7 +83,7 @@
   font-family: var(--font-display);
   font-size: 1.125rem;
   font-weight: 700;
-  margin-top: 0;
+  margin: 0;
 }
 .cs-body p,
 .cs-body :is(ul, ol) {
@@ -125,6 +125,50 @@
 .cs-body .ph {
   font-size: 0.9375rem;
   line-height: 1.5;
+}
+
+/* "Nächstes Projekt": the way on at the end of every case study, window and page. */
+.cs-next {
+  margin-top: var(--sp-8);
+}
+.cs-next a {
+  display: grid;
+  gap: 2px;
+  padding: var(--sp-5);
+  border: 1px solid var(--line);
+  border-radius: var(--r-l);
+  background: var(--card);
+  color: var(--ink);
+  text-decoration: none;
+}
+.cs-next span {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.cs-next b {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  letter-spacing: -0.02em;
+}
+.cs-next b::after {
+  content: "";
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-left: 10px;
+  border: solid currentColor;
+  border-width: 2.5px 2.5px 0 0;
+  rotate: 45deg;
+  vertical-align: 3px;
+}
+@media (hover: hover) {
+  .cs-next a:hover {
+    border-color: var(--ink-2);
+  }
+}
+.cs-next a:active {
+  scale: 0.985;
 }
 
 .legal {
