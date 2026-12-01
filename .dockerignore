@@ -11,6 +11,9 @@ playwright-report
 screenshots
 docs
 tests
+# Test configs: they import from tests/, and next build type-checks them.
+playwright.config.ts
+vitest*.ts
 deploy
 *.md
 .env*
