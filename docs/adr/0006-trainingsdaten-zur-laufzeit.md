@@ -40,7 +40,11 @@ Folgen der Umstellung, die nicht direkt mit den Trainingsdaten zu tun haben:
 - `dynamicParams = false` gibt es unter Cache Components nicht mehr. Die Seiten rufen schon
   `notFound()` für unbekannte Slugs auf; ohne Partial Prefetching rendert Next eine
   unbekannte Route komplett zur Laufzeit und antwortet mit echtem 404 (E2E-Tests
-  "unknown ... are a 404").
+  "unknown ... are a 404"). Das HTML ist dann aber ein Fehler-Dokument
+  (`<html id="__next_error__">`), das React im Browser komplett rendert: Die `<head>`-Skripte
+  laufen dort nicht, und das Titel-Template des Layouts fehlt. `HeadScriptFallback` setzt
+  `data-js` und die Systemeinstellungen nach, die 404-Seite setzt ihren Titel absolut
+  (E2E: "suggests case studies from the real projects" in `tests/e2e/not-found.spec.ts`).
 - Der Router behält die verlassene Seite im DOM, versteckt durch React `<Activity>`. Daraus
   folgt dreierlei: Globale `:root:has(.case-page)`-Regeln würden weiter greifen, deshalb
   setzen Seiten mit Zurück-Pille ihre globalen Regeln über `RouteStyle`/`HidePill`

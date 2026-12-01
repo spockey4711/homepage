@@ -8,6 +8,7 @@ import { Apps } from "@/components/os/Apps";
 import { BootScreen } from "@/components/os/BootScreen";
 import { CatKeeper } from "@/components/os/Cat";
 import { Footer } from "@/components/os/Footer";
+import { HeadScriptFallback } from "@/components/os/HeadScriptFallback";
 import { OsProvider } from "@/components/os/os-context";
 import { SkipLink } from "@/components/os/SkipLink";
 import { Wallpaper } from "@/components/os/Wallpaper";
@@ -28,6 +29,7 @@ import "@/styles/base.css";
 import "@/styles/apps.css";
 import "@/styles/belegung.css";
 import "@/styles/pages.css";
+import "@/styles/not-found.css";
 import "@/styles/boot.css";
 import "@/styles/werkbank.css";
 import "@/shells/desktop/shell.css";
@@ -167,6 +169,7 @@ export default function RootLayout({
       </head>
       <body>
         <BootScreen />
+        <HeadScriptFallback />
         <SkipLink />
         <Wallpaper />
         <ActiveShellProvider>
