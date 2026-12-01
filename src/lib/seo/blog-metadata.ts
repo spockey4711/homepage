@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 import { site } from "@/config/site";
-import type { PostSummary } from "@/lib/content/blog";
+import { getPostSummary, type PostSummary } from "@/lib/content/blog";
 import { FEED_PATH, FEED_TYPE } from "@/lib/content/feed";
 
 import { pageMetadata, type PageMeta } from "./metadata";
@@ -38,4 +38,25 @@ export function blogMetadata({
     },
     ...(post.meta.entwurf && { robots: { index: false, follow: true } }),
   };
+}
+
+/**
+ * Metadata of the blog list, shared by the page and the window over the OS: both live
+ * at /blog, so the window sets the same document title as the page.
+ */
+export function blogIndexMetadata(): Metadata {
+  return blogMetadata({ title: "Blog", path: "/blog", imageBase: "/blog" });
+}
+
+/** Metadata of a post, shared by its page and its window, like the list's. */
+export function postMetadata(slug: string): Metadata {
+  const post = getPostSummary(slug);
+  if (!post) return {};
+  return blogMetadata({
+    title: post.meta.titel,
+    description: post.meta.beschreibung,
+    path: `/blog/${slug}`,
+    imageBase: `/blog/${slug}`,
+    post,
+  });
 }

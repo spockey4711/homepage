@@ -6,13 +6,9 @@ import { BlogIndex } from "@/components/blog/BlogIndex";
 import { SpaceLabel } from "@/components/os/ScrollSpy";
 import { BLOG_COLOR } from "@/content/blog";
 import { listPosts } from "@/lib/content/blog";
-import { blogMetadata } from "@/lib/seo/blog-metadata";
+import { blogIndexMetadata } from "@/lib/seo/blog-metadata";
 
-export const metadata: Metadata = blogMetadata({
-  title: "Blog",
-  path: "/blog",
-  imageBase: "/blog",
-});
+export const metadata: Metadata = blogIndexMetadata();
 
 /** Direct visit: the list of posts as a window on the wallpaper, server-rendered. */
 export default function BlogPage() {

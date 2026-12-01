@@ -138,10 +138,6 @@ test.describe("desktop dock", () => {
 
     test(`second click on ${item.label}`, async ({ page }) => {
       test.fixme(
-        item.group === "start" || item.group === "arbeit",
-        "HOME-51: cycling to the next window of a group shows no visible change",
-      );
-      test.fixme(
         ["dateien", "ueber", "kontakt"].includes(item.group),
         "HOME-134: a second click on a group with one window shows nothing",
       );
