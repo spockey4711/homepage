@@ -22,6 +22,10 @@
     --tab-h: 30px;
     /* How deep the cat sinks into the ledge or tab it sits on. */
     --perch-sink: 4px;
+    /* Focus and jumps stop above the pill, never behind it (U5). */
+    scroll-padding-bottom: calc(
+      var(--pill-h) + var(--safe-b) + var(--sp-3) + var(--sp-4)
+    );
   }
   /* Keyboard focus scrolls an element clear of the pill, not under it (WCAG 2.4.11). */
   html {
@@ -165,13 +169,8 @@
     position: relative;
   }
   /* The chip opens the "Tageszeit" sheet. It keeps its 36 px, so the cat beside it does
-   * not move; the hit area reaches 4 px above and below it (44 px), never sideways onto
-   * her. */
-  .here::after {
-    content: "";
-    position: absolute;
-    inset: -4px 0;
-  }
+   * not move; its touch area (see "Touch targets" below) reaches 44 px only upwards and
+   * downwards, never sideways onto her. */
   .here:active {
     scale: 0.97;
   }
@@ -976,6 +975,8 @@
     padding: 0;
   }
   .contact a {
+    /* For the touch area (see "Touch targets"). */
+    position: relative;
     display: flex;
     align-items: center;
     min-height: 52px;
@@ -1677,6 +1678,8 @@
   }
   .w-chip {
     --c: var(--clay-sand);
+    /* For the touch area (see "Touch targets"). */
+    position: relative;
     display: inline-flex;
     align-items: center;
     min-height: 40px;
@@ -1870,6 +1873,18 @@
   }
   :where([data-motion="reduce"]) .pill-label {
     animation: none;
+  }
+
+  /* Touch targets (docs/QUALITAET.md, U2; tests/e2e/mobile-targets.spec.ts): at least
+   * 44 x 44 on touch screens, without changing how a control looks. An invisible
+   * pseudo-element grows the hit area around the painted box: its inset in percent is
+   * taken of the control's own box, so 50% - 22px centres a 44 px area on it and leaves
+   * anything larger alone. Controls off the start page bring the same rule with them
+   * (TouchArea in src/components/os/RouteStyle.tsx). */
+  :is(.here, .cat, .chip-werkbank, .explode, .w-chip, .contact a)::after {
+    content: "";
+    position: absolute;
+    inset: min(0px, 50% - 22px);
   }
 }
 

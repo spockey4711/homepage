@@ -1,7 +1,8 @@
-import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
 import { cologneClock, type Phase } from "@/lib/time/cologne-clock";
+
+import { axe } from "../support/axe";
 
 // Glass budget, wallpaper and fallbacks on the phone (docs/MOBIL-FEINPLANUNG.md,
 // section 8): at most 3 elements with backdrop-filter in view, a wallpaper without
@@ -148,7 +149,7 @@ test.describe("contrast", { tag: "@mobile" }, () => {
       await expect(page.locator("html")).toHaveAttribute("data-phase", phase);
       // Every rule, not only contrast: label-content-name-mismatch on the pill and
       // the Finder's time machine link went unnoticed while this checked contrast only.
-      const result = await new AxeBuilder({ page }).analyze();
+      const result = await axe(page).analyze();
       const found = result.violations.flatMap((v) =>
         v.nodes.map(
           (n) => `${v.id} ${n.target.join(" ")}: ${n.failureSummary}`,

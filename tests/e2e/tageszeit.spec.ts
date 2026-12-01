@@ -1,8 +1,8 @@
-import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
 import { cologneClock, type Phase } from "@/lib/time/cologne-clock";
 
+import { axe } from "../support/axe";
 import { showLoadPlaceholder } from "../support/menu-load";
 
 // The time of day switch "Tageszeit: Köln · Hell · Dunkel" (src/lib/time/phase-mode.ts):
@@ -307,9 +307,7 @@ test.describe("contrast of the forced phases", { tag: "@mobile" }, () => {
       // mid-way axe reads the day ink against a still purple night blob.
       await transitionsDone(page);
       // The whole page with the popover or sheet open, wallpaper headings included.
-      const result = await new AxeBuilder({ page })
-        .withRules(["color-contrast"])
-        .analyze();
+      const result = await axe(page).withRules(["color-contrast"]).analyze();
       const found = result.violations.flatMap((v) =>
         v.nodes.map((n) => `${n.target.join(" ")}: ${n.failureSummary}`),
       );
@@ -330,7 +328,7 @@ test.describe("contrast on the desktop", { tag: "@mobile" }, () => {
       await expect(html(page)).toHaveAttribute("data-phase", phase);
       await transitionsDone(page);
       // Every rule, not only contrast: the menu bar is only checked here.
-      const result = await new AxeBuilder({ page }).analyze();
+      const result = await axe(page).analyze();
       const found = result.violations.flatMap((v) =>
         v.nodes.map(
           (n) => `${v.id} ${n.target.join(" ")}: ${n.failureSummary}`,
@@ -350,7 +348,7 @@ test.describe("contrast on the desktop", { tag: "@mobile" }, () => {
       await transitionsDone(page);
       await showLoadPlaceholder(page, url);
       await expect(page.locator(".menubar .mb-load-txt")).toHaveText("Last --");
-      const result = await new AxeBuilder({ page })
+      const result = await axe(page)
         .include(".menubar")
         .withRules(["color-contrast"])
         .analyze();

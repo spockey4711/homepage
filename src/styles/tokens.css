@@ -24,11 +24,6 @@
   --cat-eye: oklch(86% 0.15 95);
 
   --st-aktiv: var(--clay-mint);
-  --st-pausiert: var(--clay-yellow);
-  --st-inaktiv: var(--clay-blue);
-  --st-archive: var(--clay-sand);
-  --st-deprecated: var(--clay-rose);
-  --st-uni: var(--clay-lilac);
 
   /* Tageszeit: Tag (Default ohne JS) */
   --wall-base: oklch(93% 0.03 78);

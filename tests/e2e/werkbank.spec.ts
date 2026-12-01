@@ -1,7 +1,8 @@
-import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
 import { stationStates, werkbank, werkbankChip } from "@/content/werkbank";
+
+import { axe } from "../support/axe";
 
 // The workbench (src/content/werkbank.ts): the live chip "baut gerade: ..." opens a window
 // on the desktop and a bottom sheet on the phone, with the project's stations and its
@@ -142,9 +143,7 @@ test.describe("Werkbank contrast", () => {
             .map((a) => a.finished.catch(() => undefined)),
         ),
       );
-      const result = await new AxeBuilder({ page })
-        .include('[data-win="werkbank"]')
-        .analyze();
+      const result = await axe(page).include('[data-win="werkbank"]').analyze();
       const found = result.violations.flatMap((v) =>
         v.nodes.map(
           (n) => `${v.id} ${n.target.join(" ")}: ${n.failureSummary}`,
