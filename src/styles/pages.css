@@ -31,14 +31,6 @@
     "wdth" 90;
   font-stretch: 90%;
 }
-/* The window's title takes focus on open, like a window title (base.css). */
-.cs-title:focus {
-  outline: none;
-}
-.cs-title:focus-visible {
-  outline: 3px solid var(--focus);
-  outline-offset: 2px;
-}
 .cs-teaser {
   font-size: 1.0625rem;
 }
