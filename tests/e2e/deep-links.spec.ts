@@ -18,7 +18,11 @@ const FEATURED_SLUGS = fs
 
 const isDesktop = () => test.info().project.metadata.shell === "desktop";
 
-/** The pages a shared link can lead to, one of each kind. */
+/**
+ * The pages a shared link can lead to, one of each kind. Not the demo: its WebGL build
+ * keeps headless Chromium's main thread busy for up to half a minute (software
+ * rendering, HOME-138); its "Zurück" after a direct visit is in demos.spec.ts.
+ */
 const PAGES = [
   "/impressum",
   "/datenschutz",
@@ -26,15 +30,7 @@ const PAGES = [
   "/projekte/fuelivo",
   "/zeitmaschine",
   "/zeitmaschine/astro",
-  "/demos/zimmer",
 ] as const;
-
-/**
- * Pages whose end is checked. Not the demo: once scrolled into view, its WebGL build
- * keeps headless Chromium's main thread busy for half a minute (software rendering).
- * Its "Zurück" and close are checked below.
- */
-const ENDS = PAGES.filter((p) => !p.startsWith("/demos/"));
 
 /** Places that are no way on from a page's end: the legal pages and files. */
 const NOT_ONWARD = /^\/(impressum|datenschutz)$|\.(pdf|xml)$/;
@@ -146,7 +142,7 @@ test.describe("deep links", () => {
 });
 
 test.describe("ways on", () => {
-  for (const path of ENDS) {
+  for (const path of PAGES) {
     test(`${path} ends with a way on`, async ({ page }) => {
       await page.goto(path);
       await page.waitForLoadState("load");
