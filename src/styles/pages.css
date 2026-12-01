@@ -10,16 +10,15 @@
 .case-win-s {
   max-width: 560px;
 }
-.case-win .win-body {
-  padding: var(--sp-6) clamp(var(--sp-5), 4vw, var(--sp-10)) var(--sp-10);
-}
 
 .cs {
   display: grid;
   gap: var(--sp-5);
 }
+/* Page and window frame the case study alike. */
+.case-win .win-body,
 .cs-scroll .cs {
-  padding: var(--sp-6) clamp(var(--sp-5), 4vw, var(--sp-8)) var(--sp-8);
+  padding: var(--sp-6) clamp(var(--sp-5), 4vw, var(--sp-10)) var(--sp-10);
 }
 .cs-title {
   font-family: var(--font-display);
@@ -69,17 +68,18 @@
 .cs-body > :not(.cs-wide) {
   max-width: 64ch;
 }
+/* A section (## in the MDX): h2 on the full page, h4 in the window. */
 .cs-body h2,
-.cs-body h3 {
+.cs-body[data-in-window] h4 {
   font-family: var(--font-display);
   font-size: 1.5rem;
   font-weight: 700;
   letter-spacing: -0.015em;
   margin-top: var(--sp-4);
 }
-/* A subsection (### in the MDX): h3 on the full page, h4 in the window. */
-.cs-body h4,
-.cs-body[data-level="2"] h3 {
+/* A subsection (### in the MDX): h3 on the full page, h5 in the window. */
+.cs-body h3,
+.cs-body h5 {
   font-family: var(--font-display);
   font-size: 1.125rem;
   font-weight: 700;

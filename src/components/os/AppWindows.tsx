@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 
-import { Werkbank } from "@/components/werkbank/Werkbank";
+import { LazyWerkbank as Werkbank } from "@/components/werkbank/LazyWerkbank";
 import {
   ZeitAbout,
   ZeitAction,

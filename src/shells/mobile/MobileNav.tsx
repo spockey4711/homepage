@@ -16,6 +16,7 @@ import { Glyph } from "@/components/os/icons";
 import { byIdOnPage } from "@/components/os/on-page";
 import { useShell } from "@/components/os/os-context";
 import { useHistoryLayer } from "@/components/os/use-history-layer";
+import { windowName } from "@/components/os/window-name";
 import { site } from "@/config/site";
 import { reducedMotion } from "@/lib/a11y/settings";
 import { openFolder } from "@/lib/os/finder";
@@ -64,12 +65,11 @@ function Marked({ hit }: { hit: WohinHit }) {
 /**
  * A window that opened while the panel was still a modal dialog could not take focus
  * (everything outside was inert), and closing the dialog leaves it on <body>: hand it
- * to the window's title, where it lands when the window opens any other way.
+ * to the window's name, where it lands when the window opens any other way.
  */
 function focusOpenWindow() {
-  document
-    .querySelector<HTMLElement>('.fwin[aria-modal="true"] .win-title')
-    ?.focus({ preventScroll: true });
+  const win = document.querySelector('.fwin[aria-modal="true"]');
+  if (win) windowName(win)?.focus({ preventScroll: true });
 }
 
 /** Scrolls to a section and puts focus on its heading (docs/MOBIL-FEINPLANUNG.md, 4). */

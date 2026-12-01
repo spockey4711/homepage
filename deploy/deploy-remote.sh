@@ -15,7 +15,8 @@
 #               healthy before web is touched; Nginx sends the requests that
 #               hit web while it restarts to the standby, so visitors never
 #               see the gap. Unset, web is recreated in place, with a few
-#               seconds of 502s.
+#               seconds of 502s. A STANDBY_PORT that anything but this
+#               stack's standby listens on stops the deploy up front.
 #   IMAGE_REPO  optional, default ghcr.io/spockey4711/homepage. A repository
 #               with a registry path (contains "/") is pulled; a plain local
 #               name such as "homepage" must already exist and is not pulled.
@@ -43,8 +44,6 @@ GHCR_REPO=ghcr.io/spockey4711/homepage
 SOURCE_LABEL=org.opencontainers.image.source=https://github.com/spockey4711/homepage
 STATE_FILE=.deployed-tag
 TARGET="${IMAGE_REPO:-$GHCR_REPO}:${IMAGE_TAG}"
-# Requests already on the standby get this long to finish before it stops.
-DRAIN_SECONDS=${DRAIN_SECONDS:-5}
 previous=""
 if [[ -f $STATE_FILE ]]; then
   previous=$(<"$STATE_FILE")
@@ -97,15 +96,42 @@ wait_healthy() {
   return 1
 }
 
-# Removes the standby, also when the script fails halfway.
+# Removes the standby, also when the script fails halfway. The stop is
+# graceful (compose.yaml): requests still on the standby finish first.
 stop_standby() {
   [[ -n $STANDBY_PORT ]] || return 0
   compose_for "$TARGET" rm --stop --force standby >/dev/null 2>&1 || true
 }
 trap stop_standby EXIT
 
+# Nginx's backup upstream points at STANDBY_PORT at all times, so the port has
+# to belong to this stack alone: anything else listening there would get the
+# site's visitors whenever web does not answer. A standby left over from an
+# aborted deploy is this stack's own and goes first; whatever still listens
+# afterwards stops the deploy before any container is touched.
+standby_port_free() {
+  local owners
+  stop_standby
+  owners=$(docker ps --filter "publish=${STANDBY_PORT}" --format \
+    '{{.Names}} (compose project: {{or (.Label "com.docker.compose.project") "none"}})')
+  if [[ -n $owners ]]; then
+    echo "STANDBY_PORT ${STANDBY_PORT} is published by another container:" >&2
+    echo "$owners" >&2
+  elif (: <"/dev/tcp/127.0.0.1/${STANDBY_PORT}") 2>/dev/null; then
+    echo "Something outside Docker listens on 127.0.0.1:${STANDBY_PORT} (STANDBY_PORT)." >&2
+  else
+    return 0
+  fi
+  echo "Pick a free STANDBY_PORT and point Nginx's backup upstream at it (docs/DEPLOY.md, section 15)." >&2
+  return 1
+}
+
 fetch "$TARGET"
 if [[ -n $STANDBY_PORT ]]; then
+  if ! standby_port_free; then
+    echo "${TARGET} is NOT deployed; web was not touched." >&2
+    exit 1
+  fi
   start "$TARGET" standby "$STANDBY_PORT"
   if ! wait_healthy "$TARGET" standby "$STANDBY_PORT"; then
     echo "${TARGET} is NOT deployed; web was not touched." >&2
@@ -116,10 +142,7 @@ fi
 start "$TARGET" web "$HOST_PORT"
 if wait_healthy "$TARGET" web "$HOST_PORT"; then
   printf '%s\n' "$TARGET" >"$STATE_FILE"
-  if [[ -n $STANDBY_PORT ]]; then
-    sleep "$DRAIN_SECONDS"
-    stop_standby
-  fi
+  stop_standby
   # Dangling layers of this app only; earlier tags stay for a rollback.
   docker image prune -f --filter "label=${SOURCE_LABEL}" >/dev/null
   exit 0
