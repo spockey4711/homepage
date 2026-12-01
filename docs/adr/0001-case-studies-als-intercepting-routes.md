@@ -37,7 +37,10 @@ Alternativen:
 ## Folgen
 
 - Das Fenster ist nicht modal (wie ein echtes OS-Fenster): Dock und Desktop bleiben bedienbar,
-  das Dock liegt darüber. Fokus wandert beim Öffnen auf den Fenstertitel und beim Schließen
-  zurück, Escape schließt.
-- Inhalt existiert nur einmal (`CaseStudyContent`), die Überschriften-Ebene wird pro Kontext
-  gesetzt (`h1` + `h2` auf der Seite, `h2` + `h3` im Fenster).
+  das Dock liegt darüber. Fokus wandert beim Öffnen auf den Titel der Case Study (er
+  benennt den Dialog) und beim Schließen zurück, Escape schließt.
+- Fenster und Seite sehen gleich aus: "Case Study" in der Leiste, rechts die Meta des
+  Projekts, darunter der Projektname als Titel. Inhalt existiert nur einmal
+  (`CaseStudyContent`), die Überschriften-Ebene wird pro Kontext gesetzt (`h1` + `h2` auf
+  der Seite, `h2` in der Leiste + `h3` + `h4` im Fenster). Beide setzen denselben
+  Dokumenttitel (`caseStudyMetadata`). Geprüft in `tests/e2e/case-study.spec.ts`.

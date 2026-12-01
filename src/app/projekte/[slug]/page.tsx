@@ -8,7 +8,7 @@ import { HidePill } from "@/components/os/RouteStyle";
 import { SpaceLabel } from "@/components/os/ScrollSpy";
 import { FEATURED_SLUGS, getFeaturedProject } from "@/content/projects";
 import { getCaseStudy } from "@/lib/content/mdx";
-import { pageMetadata } from "@/lib/seo/metadata";
+import { caseStudyMetadata } from "@/lib/seo/case-study-metadata";
 
 export function generateStaticParams() {
   return FEATURED_SLUGS.map((slug) => ({ slug }));
@@ -19,15 +19,7 @@ export async function generateMetadata({
 }: {
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
-  const { slug } = await params;
-  const study = await getCaseStudy(slug);
-  if (!study) return {};
-  return pageMetadata({
-    title: `${study.meta.titel}, Case Study`,
-    description: study.meta.beschreibung,
-    path: `/projekte/${slug}`,
-    imageBase: `/projekte/${slug}`,
-  });
+  return caseStudyMetadata((await params).slug);
 }
 
 /** Direct visit: the case study as a full window on the wallpaper, server-rendered. */
@@ -63,12 +55,8 @@ export default async function CaseStudyPage({
           <CaseStudyContent
             project={project}
             study={study}
-            sectionLevel={2}
-            title={
-              <h1 className="cs-title" id="cs-title">
-                {project.name}
-              </h1>
-            }
+            inWindow={false}
+            titleId="cs-title"
           />
         </div>
       </article>
