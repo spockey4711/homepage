@@ -634,6 +634,12 @@ button {
   cursor: default;
   transform: none;
 }
+/* Forced colours drop the clay fill: a frame keeps the button a button. */
+@media (forced-colors: active) {
+  .btn {
+    border: 1px solid ButtonText;
+  }
+}
 .btn-s {
   min-height: 36px;
   padding: 0 var(--sp-4);
@@ -715,6 +721,13 @@ span.ph {
 }
 .ico-ink svg {
   stroke: var(--clay-hi);
+}
+/* Forced colours paint every clay tile in Canvas but leave strokes alone: a light glyph
+   (GitHub) vanished on it. */
+@media (forced-colors: active) {
+  .ico svg {
+    stroke: CanvasText;
+  }
 }
 .ico-img {
   overflow: hidden;
@@ -1621,6 +1634,14 @@ span.ph {
   color: var(--wall-base);
   border-color: var(--ink);
 }
+@media (forced-colors: active) {
+  .f-btn[aria-pressed="true"] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+    border-color: Highlight;
+  }
+}
 .f-n {
   font-weight: 500;
   font-variant-numeric: tabular-nums;
@@ -1962,6 +1983,12 @@ span.ph {
 }
 .d-app[aria-current="true"]::after {
   opacity: 1;
+}
+@media (forced-colors: active) {
+  .d-app::after {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
 }
 .d-app:hover {
   text-decoration: none;
