@@ -11,7 +11,7 @@ test.beforeEach(() => {
 });
 
 test.describe("about and contact", { tag: "@mobile" }, () => {
-  test("the monitor is one line in Über mich and unfolds", async ({ page }) => {
+  test("the monitor is a line in Über mich and unfolds", async ({ page }) => {
     await page.goto("/");
     await expect(page.locator('[data-win="monitor"]')).toBeHidden();
     const monitor = page.locator("#ueber .mon-mini");
@@ -23,9 +23,29 @@ test.describe("about and contact", { tag: "@mobile" }, () => {
     // The numbers stream in after the shell: measure the real row, not the
     // placeholder it replaces.
     await expect(line).not.toContainText("-- %");
+    // One line where the card has room, name and note wrap to two lines each where
+    // it has not (a small phone, zoom), never cut (docs/adr/0008, HOME-148).
+    const lines = () =>
+      line.evaluate((el) =>
+        Array.from(el.querySelectorAll(".mon-mini-k > *"), (part) => {
+          const range = document.createRange();
+          range.selectNodeContents(part);
+          const tops = new Set(
+            Array.from(range.getClientRects(), (r) => Math.round(r.top)),
+          );
+          return {
+            lines: tops.size,
+            cut: part.scrollWidth > part.clientWidth + 1,
+          };
+        }),
+      );
     await expect
       .poll(async () => (await line.boundingBox())?.height ?? Infinity)
-      .toBeLessThanOrEqual(64);
+      .toBeLessThanOrEqual(page.viewportSize()!.width >= 390 ? 64 : 100);
+    for (const part of await lines()) {
+      expect(part.cut).toBe(false);
+      expect(part.lines).toBeLessThanOrEqual(2);
+    }
     const rows = monitor.locator(".mon-mini-list li");
     await expect(rows.first()).toBeHidden();
     await line.tap();
