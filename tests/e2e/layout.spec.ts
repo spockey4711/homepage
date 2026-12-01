@@ -47,3 +47,99 @@ test.describe("shell breakpoint", { tag: "@layout" }, () => {
     }
   });
 });
+
+type Box = { left: number; top: number; right: number; bottom: number };
+
+function overlaps(a: Box, b: Box): boolean {
+  return (
+    a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom
+  );
+}
+
+// The start space as the first screen shows it: the icon column on the right fits
+// between the menu bar and the bottom edge, and the dock covers no text. On a small
+// laptop (1280 x 720) the trash once hung below the edge, only its badge in view.
+test.describe("start screen", { tag: "@layout" }, () => {
+  test.beforeEach(async ({ page }) => {
+    test.skip(expectedShell() !== "desktop", "desktop shell only");
+    await page.goto("/?zeit=12:00");
+    await expect(page.locator(".icons .icon").first()).toBeVisible();
+  });
+
+  test("every desktop icon is whole on the screen", async ({ page }) => {
+    const { icons, bar, dock, height } = await page.evaluate(() => {
+      const box = (el: Element) => {
+        const { left, top, right, bottom } = el.getBoundingClientRect();
+        return { left, top, right, bottom };
+      };
+      const shell = document.querySelector('[data-shell="desktop"]')!;
+      return {
+        // The badge sticks out of the clay icon, so it counts as well.
+        icons: Array.from(
+          document.querySelectorAll(".icons .icon"),
+          (icon) => ({
+            name: icon.textContent!.trim(),
+            parts: Array.from(
+              icon.querySelectorAll(".ico, .badge, .icon-l"),
+              box,
+            ),
+          }),
+        ),
+        bar: box(shell.querySelector(".menubar")!),
+        dock: box(shell.querySelector(".dock")!),
+        height: window.innerHeight,
+      };
+    });
+    expect(icons.length).toBeGreaterThan(0);
+    for (const { name, parts } of icons) {
+      for (const part of parts) {
+        expect(part.top, `${name} below the menu bar`).toBeGreaterThanOrEqual(
+          bar.bottom,
+        );
+        expect(
+          part.bottom,
+          `${name} above the bottom edge`,
+        ).toBeLessThanOrEqual(height);
+        expect(overlaps(part, dock), `${name} clear of the dock`).toBe(false);
+      }
+    }
+  });
+
+  test("the dock covers no text", async ({ page }) => {
+    const covered = await page.evaluate(() => {
+      const dock = document
+        .querySelector('[data-shell="desktop"] .dock')!
+        .getBoundingClientRect();
+      const hits: string[] = [];
+      const walker = document.createTreeWalker(
+        document.body,
+        NodeFilter.SHOW_TEXT,
+      );
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        const text = node.textContent!.trim();
+        const parent = node.parentElement;
+        if (!text || !parent || parent.closest(".dock")) continue;
+        const style = getComputedStyle(parent);
+        if (style.visibility !== "visible" || Number(style.opacity) === 0) {
+          continue;
+        }
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        for (const r of Array.from(range.getClientRects())) {
+          if (r.width === 0 || r.height === 0) continue;
+          if (
+            r.left < dock.right &&
+            dock.left < r.right &&
+            r.top < dock.bottom &&
+            dock.top < r.bottom
+          ) {
+            hits.push(text.slice(0, 40));
+            break;
+          }
+        }
+      }
+      return hits;
+    });
+    expect(covered).toEqual([]);
+  });
+});

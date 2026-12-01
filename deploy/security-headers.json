@@ -1,0 +1,29 @@
+{
+  "$comment": [
+    "Target response headers of the live site (docs/DEPLOY.md, 'Sicherheits-Header').",
+    "The one place they are defined: scripts/uptime.sh headers checks them after every deploy and daily,",
+    "tests/unit/security-headers.test.ts checks that next.config.ts and deploy/nginx/*.conf set exactly these.",
+    "A string must match the header value exactly, null means the header must be absent.",
+    "paths are requested with GET; the check adds the first /_next/static/ asset that / references,",
+    "and expects http://<host>/ to answer httpRedirectStatus with a Location on https://<host>/.",
+    "HSTS has neither includeSubDomains nor preload until every subdomain of the zone serves https."
+  ],
+  "paths": ["/", "/api/health", "/2001"],
+  "httpRedirectStatus": 301,
+  "headers": {
+    "all": {
+      "Strict-Transport-Security": "max-age=31536000",
+      "X-Content-Type-Options": "nosniff",
+      "Referrer-Policy": "strict-origin-when-cross-origin",
+      "Content-Security-Policy": "frame-ancestors 'self'",
+      "X-Frame-Options": "SAMEORIGIN",
+      "Permissions-Policy": "camera=(), microphone=(), geolocation=()"
+    },
+    "production": {
+      "X-Robots-Tag": null
+    },
+    "beta": {
+      "X-Robots-Tag": "noindex, nofollow"
+    }
+  }
+}
