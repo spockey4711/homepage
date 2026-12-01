@@ -81,14 +81,16 @@ export default defineConfig({
     // keyboard). The rest of the suite stays on Chromium, which keeps CI short.
     // CI runs them in an E2E job of their own (ci.yml), so its shards skip them;
     // locally `pnpm test:e2e` runs them with the rest.
+    // WebKit with one worker, as mobile-webkit: under parallel load its frames lag.
     ...(
       [
-        ["desktop-firefox", devices["Desktop Firefox"]],
-        ["desktop-webkit", devices["Desktop Safari"]],
+        ["desktop-firefox", devices["Desktop Firefox"], undefined],
+        ["desktop-webkit", devices["Desktop Safari"], 1],
       ] as const
-    ).map(([name, device]) => ({
+    ).map(([name, device, workers]) => ({
       name,
       metadata: { shell: "desktop" },
+      workers,
       default: !process.env.CI,
       grep: /@layout|@browsers/,
       use: { ...device, viewport: { width: 1440, height: 900 } },
