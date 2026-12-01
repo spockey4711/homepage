@@ -131,6 +131,9 @@ test.describe("dock", () => {
     await expect(shell(page).getByTestId("dock-count-arbeit")).toContainText(
       "5",
     );
+    await expect(dockLink(page, "arbeit")).toHaveAccessibleName(
+      "Arbeit, 5 Fenster",
+    );
   });
 
   test("raises and scrolls to the current position of a dragged window, then cycles", async ({
