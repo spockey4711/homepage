@@ -38,7 +38,7 @@ services:
   # A second container of the new image, only while deploy-remote.sh swaps
   # web (profile "standby", never started by a plain `up`). Nginx lists its
   # port as the backup upstream, so requests that hit web while it restarts
-  # land here instead of failing with 502 (docs/DEPLOY.md, section 14). It
+  # land here instead of failing with 502 (docs/DEPLOY.md, section 15). It
   # shares the data volume: same Strava cache, no demo data in between.
   standby:
     <<: *app

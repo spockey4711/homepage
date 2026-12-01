@@ -11,7 +11,7 @@
 # Environment (all optional):
 #   HOST_PORT     loopback port of the stack: 3014 preview (default), 3002 apex
 #   STANDBY_PORT  port of Nginx's backup upstream for a deploy without 502s
-#                 (3012 for the apex, docs/DEPLOY.md section 14); unset, the
+#                 (3012 for the apex, docs/DEPLOY.md section 15); unset, the
 #                 container is replaced in place
 #   DEPLOY_HOST   SSH host alias of the VPS (default contabo)
 #   DEPLOY_SSH    command that runs one shell command string on the server
@@ -235,4 +235,17 @@ case $rc in
 esac
 ((dry_run)) && health="dry run"
 echo "Result: ${image} on 127.0.0.1:${HOST_PORT}, health: ${health}"
+
+# 7. The public answer carries headers from nginx and Cloudflare too, which
+# this script never touches: compare them with deploy/security-headers.json
+# like the Actions deploy does. Only for the two ports a public name points at.
+case $HOST_PORT in
+  3002) public_url=https://yannikwuenker.de environment=production ;;
+  3014) public_url=https://beta.yannikwuenker.de environment=beta ;;
+  *) public_url= ;;
+esac
+if ((rc == 0 && !dry_run)) && [[ -n $public_url ]]; then
+  BASE_URL=$public_url ENVIRONMENT=$environment bash scripts/uptime.sh headers ||
+    die "${public_url} runs ${image}, but its headers differ from deploy/security-headers.json (see above)."
+fi
 exit "$rc"

@@ -6,7 +6,7 @@
 # The SSH secret and the host variables are repository-level; each GitHub
 # environment only sets HOST_PORT (beta 3014, production 3002), STANDBY_PORT
 # (beta 3024, production 3012: the backup upstream in deploy/nginx, docs/DEPLOY.md
-# section 14; without it the container is replaced in place) and its own
+# section 15; without it the container is replaced in place) and its own
 # protection rules (production requires Yannik's approval).
 name: Deploy
 
@@ -92,3 +92,12 @@ jobs:
           done
           echo "${{ inputs.url }} reports ${version:-nothing}, expected $IMAGE_TAG" >&2
           exit 1
+
+      # Headers come from the app and from nginx and Cloudflare in front of it,
+      # which no deploy touches: compare the live answer with the target in
+      # deploy/security-headers.json, so a missing header fails this run.
+      - name: Check the security headers
+        env:
+          BASE_URL: ${{ inputs.url }}
+          ENVIRONMENT: ${{ inputs.environment }}
+        run: bash scripts/uptime.sh headers

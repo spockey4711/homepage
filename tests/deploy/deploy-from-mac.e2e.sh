@@ -10,7 +10,7 @@
 #      health, /, /projekte/fuelivo and /zeitmaschine;
 #   3. redeploys while probing the two ports the way Nginx's upstream does
 #      (web first, standby as backup) and expects no request without an
-#      answer: a deploy shows no 502 (docs/DEPLOY.md, section 14);
+#      answer: a deploy shows no 502 (docs/DEPLOY.md, section 15);
 #   4. checks that deploy-remote.sh refuses a missing local image without
 #      touching the container, keeps web untouched when the new image never
 #      becomes healthy on the standby, and without a standby rolls back from
