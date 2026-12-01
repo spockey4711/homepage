@@ -37,7 +37,10 @@ export async function BlogIndex({
         </a>
       </div>
       {posts.length === 0 ? (
-        <p className="blog-empty">Noch keine Texte.</p>
+        // `data-empty` marks a linked list without content (tests/e2e/links.spec.ts).
+        <p className="blog-empty" data-empty="">
+          Noch keine Texte.
+        </p>
       ) : (
         <ol className="blog-list">
           {posts.map((post) => (
