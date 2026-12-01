@@ -5,7 +5,7 @@
 #
 # The SSH secret and the host variables are repository-level; each GitHub
 # environment only sets HOST_PORT (beta 3014, production 3002), STANDBY_PORT
-# (beta 3024, production 3012: the backup upstream in deploy/nginx, docs/DEPLOY.md
+# (beta 3024, production 3022: the backup upstream in deploy/nginx, docs/DEPLOY.md
 # section 15; without it the container is replaced in place) and its own
 # protection rules (production requires Yannik's approval).
 name: Deploy

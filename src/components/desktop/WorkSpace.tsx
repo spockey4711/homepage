@@ -6,7 +6,7 @@ import { Window } from "@/components/os/Window";
 import { featuredProjects } from "@/content/projects";
 import { orderBy, type Role } from "@/content/rollen";
 import { getAllCaseStudies } from "@/lib/content/mdx";
-import { IMAGE_SIZES } from "@/shells/config";
+import { IMAGE_SIZES, SHELL_MEDIA } from "@/shells/config";
 
 import { ProjectShot } from "./ProjectShot";
 
@@ -42,7 +42,14 @@ export async function WorkSpace({ role }: { role: Role }) {
           className={`win-proj ${SLOTS[i] ?? ""}`}
           style={{ "--dot": `var(--clay-${p.color})` } as CSSProperties}
         >
-          <ProjectShot project={p} sizes={IMAGE_SIZES.work} eager={i === 0} />
+          {/* The first shot is the LCP on phones; on the desktop it starts below the
+              first viewport, so only the mobile shell preloads it. */}
+          <ProjectShot
+            project={p}
+            sizes={IMAGE_SIZES.work}
+            eager={i === 0}
+            preloadMedia={SHELL_MEDIA.mobile}
+          />
           <div className="proj-meta">
             <ul className="tags" aria-label="Eckdaten">
               {p.tags.map((t) => (

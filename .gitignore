@@ -15,6 +15,7 @@ coverage/
 playwright-report/
 test-results/
 .lighthouseci/
+lighthouse-reports/
 
 # Env (keep the example)
 .env
