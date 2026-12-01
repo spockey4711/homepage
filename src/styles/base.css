@@ -26,6 +26,9 @@ body {
   font-family: var(--font-body);
   font-size: 1rem;
   line-height: 1.5;
+  /* A word longer than its column breaks instead of running out of it (200 % zoom,
+     320 px reflow, WCAG 1.4.10). */
+  overflow-wrap: break-word;
   -webkit-font-smoothing: antialiased;
   transition:
     background-color var(--dur-wall) var(--ease-in-out),
@@ -1566,7 +1569,6 @@ span.ph {
   font-size: 0.8125rem;
   font-weight: 600;
   background: var(--bar-track);
-  white-space: nowrap;
 }
 .tag-live {
   --c: var(--st-aktiv);
