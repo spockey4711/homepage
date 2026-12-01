@@ -275,8 +275,13 @@ Die Grenzfälle `mobile-small` (360 x 640), `phone-landscape`, `tablet-portrait`
   `tests/unit/health.test.ts` (der Uptime-Monitor öffnet dann täglich ein Issue mit Label
   "strava"), Platzhalter während des Ladens in `tests/e2e/tageszeit.spec.ts`. Ohne
   JavaScript: `tests/e2e/mobile-nav.spec.ts`, `tests/e2e/mobile-files.spec.ts`,
-  `tests/e2e/zeitmaschine.spec.ts`, `tests/e2e/boot.spec.ts`. Kein Layout Shift durch
-  alte oder fehlende Daten und der Desktop ohne JavaScript: noch nicht automatisch.
+  `tests/e2e/zeitmaschine.spec.ts`, `tests/e2e/boot.spec.ts`, für den Desktop
+  `tests/e2e/desktop-no-js.spec.ts` (derselbe sichtbare Text wie mit Skript, nur
+  Bedienelemente, die ohne Skript funktionieren, Navigation über Links). Kein Layout
+  Shift durch die Trainingsdaten: `tests/e2e/layout-shift.spec.ts` vergleicht die Boxen
+  von Platzhalter, Demo-Daten und einem eigenen Strava-Cache (voll, alt, leer, wenig).
+  Offen: Ohne JavaScript bleiben die Trainingszahlen beim Platzhalter "--", weil React
+  das gestreamte Loch per Inline-Skript einsetzt (ADR 0006, Nachtrag vom 01.12.2026).
 - **B3 Datenschutz und Recht.** Kein Tracking mit Cookies oder Gerätekennungen ohne
   Einwilligung; die Statistik (Umami, eigene Subdomain) kommt ohne Cookies aus. Keine
   Inhalte von Drittanbietern (Schriften, Skripte, Einbettungen) ohne Grund, der in der
@@ -322,7 +327,7 @@ Zahlen für die automatischen Prüfungen stehen in [`budgets.json`](../budgets.j
 | Messgröße                            | Budget           | Ist 01.12.2026 (vorher -> nachher HOME-69/80) | Automatisch               |
 | ------------------------------------ | ---------------- | --------------------------------------------- | ------------------------- |
 | LCP `/`, kalt, Slow 4G, CPU 4x       | höchstens 2,0 s  | Live 1,97 s; lokal 1,86 -> 1,86 s             | nein (Lighthouse-LCP: CI) |
-| CLS `/`                              | höchstens 0,01   | 0,01; lokal 0,0006 -> 0,0006                  | Lighthouse in CI          |
+| CLS `/`                              | höchstens 0,01   | 0,01; lokal 0,0006 -> 0                       | Lighthouse, Playwright    |
 | JavaScript beim Laden von `/` (gzip) | höchstens 186 KB | 187,0 -> 185,3 KB                             | `pnpm check:budgets`      |
 | Lighthouse Accessibility             | 100              | 100                                           | Lighthouse in CI          |
 | Lighthouse SEO                       | 100              | 100                                           | Lighthouse in CI          |
@@ -412,6 +417,20 @@ Zahlen für die automatischen Prüfungen stehen in [`budgets.json`](../budgets.j
 - **Bilder:** Mobil laden bis kurz nach dem Load-Event alle vier Arbeitsbilder (64 KB),
   weil Chrome Lazy Loading großzügig vorzieht; die 35 KB vom 01.12. hingen am Zeitpunkt
   der Messung. Das Budget ist mobil so nicht zu halten; offener Befund aus HOME-80.
+- **CLS beim ersten Aufruf (HOME-124, HOME-145):** Kommt das HTML in Teilen an (langsame
+  Verbindung, ein Server, der gerade seinen ersten Request bearbeitet, ein ausgelasteter
+  CI-Rechner), malt Chromium den ersten Teil schon allein. Die Seite ist dann kürzer,
+  und die Blobs der Tapete stehen bei Prozentwerten der Seitenhöhe (`.wall` füllt den
+  `body`). Kam der Rest, sprangen sie: nachgestellt mit einer Pause vor `#arbeit` CLS
+  0,97 auf dem Desktop und 1,0 mobil, die gemessenen 0,93 und 0,31 (Quelle in Lighthouse:
+  `div.blob.b4`) passen dazu. Jetzt hält `<link rel="expect" href="#shell-end"
+blocking="render">` den ersten Paint, bis die statische Hülle geparst ist; die
+  Trainingslöcher kommen danach und halten ihre Boxen. Lighthouse lokal danach: mobil
+  FCP 1,20 s, LCP 3,34 bis 3,61 s, Desktop 0,32 s, CLS 0. Automatisch:
+  `tests/e2e/layout-shift.spec.ts` startet einen eigenen, kalten `next start` hinter
+  einem Proxy, der das HTML vor `#arbeit` 1,5 s anhält. Safari und Firefox kennen
+  `rel="expect"` noch nicht; dort können die Blobs bei geteiltem HTML weiter springen
+  (CLS messen beide nicht).
 - **LCP** hat 0,03 s Spielraum für Messrauschen; ein Lauf darüber ist ein Befund, keine
   Toleranz.
 - **OG-Bild:** WhatsApp und andere Messenger zeigen größere Vorschaubilder nicht an. Das
