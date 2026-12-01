@@ -10,6 +10,8 @@ export interface Destination {
   label: string;
   /** Further spellings it is found by (slugs, anchors), already normalised. */
   keys: readonly string[];
+  /** A static file outside the app (/2001): reached by a full page load. */
+  reload?: boolean;
 }
 
 export interface Suggestion {

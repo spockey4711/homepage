@@ -1,33 +1,25 @@
-import Link from "next/link";
+import type { Metadata } from "next";
 
-import { HidePill } from "@/components/os/RouteStyle";
+import { CatCorrection } from "@/components/not-found/CatCorrection";
 import { SpaceLabel } from "@/components/os/ScrollSpy";
+import { osLabel } from "@/config/site";
+import { buildDestinations } from "@/lib/not-found/destinations";
 
+// Absolute: a 404 from notFound() in a dynamic route skips the layout's title template.
+export const metadata: Metadata = {
+  title: { absolute: `Nicht gefunden · ${osLabel}` },
+};
+
+/**
+ * Every missing address (status 404): the big 404 whose zero is the sleeping cat. She
+ * corrects typos against the real routes; the address itself is only known in the
+ * browser, so the server hands over the list and the client does the rest.
+ */
 export default function NotFound() {
   return (
-    <main id="main" className="case-page">
-      <HidePill />
+    <main id="main" className="nf-page">
       <SpaceLabel label="Nicht gefunden" />
-      <article className="win case-win case-win-s" aria-labelledby="nf-title">
-        <div className="win-bar">
-          <p className="win-title">Fehler</p>
-          <span className="grip" aria-hidden="true" />
-        </div>
-        <div className="win-body">
-          <h1 className="cs-title" id="nf-title">
-            Diese Datei gibt es nicht.
-          </h1>
-          <p className="legal-intro">
-            Vielleicht liegt sie im Papierkorb. Auf dem Desktop ist alles
-            andere.
-          </p>
-          <p>
-            <Link className="btn btn-clay" href="/">
-              Zum Desktop
-            </Link>
-          </p>
-        </div>
-      </article>
+      <CatCorrection destinations={buildDestinations()} />
     </main>
   );
 }

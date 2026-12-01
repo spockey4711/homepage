@@ -1,0 +1,382 @@
+/* The 404 page (src/app/not-found.tsx): the big 404 whose zero is the sleeping cat, the
+ * mistyped address she corrects below it, then the answer. Shell paddings live in
+ * src/shells/<shell>/shell.css. */
+
+.nf-page {
+  min-height: 100svh;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--sp-6);
+  padding-inline: var(--gutter);
+  text-align: center;
+}
+
+/* ---------------------------------------------------------------- 404 */
+.nf-num {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.04em;
+  font-family: var(--font-display);
+  font-weight: 800;
+  color: var(--ink);
+  /* Big, but the shortest screens keep room for the answer below. */
+  font-size: clamp(9.5rem, min(42vw, 30svh), 16rem);
+  line-height: 0.74;
+  letter-spacing: -0.04em;
+  font-stretch: 86%;
+  font-variation-settings:
+    "opsz" 96,
+    "wdth" 86;
+}
+
+/* The zero: a curled-up cat, breathing in her sleep. */
+.nf-cat {
+  --cat-line: var(--cat);
+  position: relative;
+  width: 0.6em;
+  height: 0.74em;
+}
+.nf-cat-btn {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 0.1em;
+  background: none;
+  cursor: pointer;
+}
+:root[data-phase="night"] .nf-cat {
+  --cat-line: var(--clay-ink);
+}
+.nf-cat svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.nf-body {
+  fill: none;
+  stroke: var(--cat-line);
+  stroke-width: 40;
+}
+.nf-fill {
+  fill: var(--cat-line);
+}
+.nf-tail {
+  fill: none;
+  stroke: var(--cat-line);
+  stroke-width: 15;
+  stroke-linecap: round;
+}
+.nf-eye {
+  fill: none;
+  stroke: var(--cat-eye);
+  stroke-width: 3.4;
+  stroke-linecap: round;
+}
+.nf-eye.open {
+  display: none;
+  stroke-width: 8;
+}
+.nf-cat.is-awake .nf-eye.open {
+  display: inline;
+}
+.nf-cat.is-awake .nf-eye.shut,
+.nf-cat.is-yawning .nf-eye.open {
+  display: none;
+}
+.nf-cat.is-yawning .nf-eye.shut {
+  display: inline;
+}
+.nf-mouth {
+  fill: var(--clay-rose);
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  scale: 1 0;
+  transition: scale 360ms var(--ease-out);
+}
+.nf-cat.is-yawning .nf-mouth {
+  scale: 1 1;
+}
+.nf-head {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  transition:
+    rotate 300ms var(--ease-out),
+    translate 300ms var(--ease-out);
+}
+.nf-cat.is-awake .nf-head {
+  rotate: -8deg;
+  translate: 0 -6px;
+}
+.nf-cat.is-yawning .nf-head {
+  rotate: 6deg;
+  translate: 0 -8px;
+}
+.nf-paw {
+  transform-box: fill-box;
+  transform-origin: 30% 30%;
+}
+.nf-cat.is-swiping .nf-paw-r {
+  animation: nf-swipe 520ms var(--ease-out);
+}
+@keyframes nf-swipe {
+  40% {
+    translate: 30px 14px;
+    rotate: -24deg;
+  }
+}
+.nf-breathe {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: nf-breathe 3.6s var(--ease-in-out) infinite;
+}
+@keyframes nf-breathe {
+  50% {
+    scale: 1.018 1.03;
+  }
+}
+.nf-cat.is-awake .nf-breathe {
+  animation: none;
+}
+
+/* Zzz above her ear while she sleeps. */
+.nf-z {
+  position: absolute;
+  left: 62%;
+  top: -0.05em;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.11em;
+  letter-spacing: 0;
+  color: var(--ink-2);
+  pointer-events: none;
+}
+.nf-z i {
+  position: absolute;
+  font-style: normal;
+  opacity: 0;
+  animation: nf-z 3.6s var(--ease-out) infinite;
+}
+.nf-z i:nth-child(2) {
+  animation-delay: 1.2s;
+  font-size: 0.8em;
+}
+.nf-z i:nth-child(3) {
+  animation-delay: 2.4s;
+  font-size: 0.65em;
+}
+@keyframes nf-z {
+  0% {
+    opacity: 0;
+    translate: 0 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    translate: 0.9em -1.6em;
+  }
+}
+.nf-cat.is-awake .nf-z {
+  display: none;
+}
+
+/* Her speech bubble is the window cat's (.cat-say), placed by her ear. */
+.cat-say.nf-say {
+  left: 62%;
+  /* Above the second 4, which rises a little over her ears, never on it. */
+  top: auto;
+  bottom: 100%;
+  padding: 4px 10px;
+  border-radius: 12px 12px 12px 2px;
+  font-family: var(--font-body);
+  font-size: max(13px, 0.085em);
+  letter-spacing: 0;
+  line-height: 1.5;
+  white-space: nowrap;
+  transition: opacity 200ms var(--ease-out);
+}
+.nf-cat.is-talking .nf-say {
+  opacity: 1;
+}
+.nf-cat-btn:focus-visible {
+  border-radius: 0.1em;
+}
+
+/* ---------------------------------------------------------------- The address */
+.nf-stage {
+  width: min(720px, 100%);
+  min-height: calc(var(--fs, 2rem) * 1.15);
+  margin-top: var(--sp-10);
+  display: grid;
+  place-items: center;
+}
+.nf-word {
+  position: relative;
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  max-width: 100%;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--fs, 2rem);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  font-stretch: 92%;
+  font-variation-settings:
+    "opsz" 96,
+    "wdth" 92;
+}
+.nf-ch {
+  position: relative;
+  display: inline-block;
+  white-space: pre;
+}
+.nf-ch.is-slash {
+  color: var(--ink-2);
+  font-weight: 500;
+}
+.nf-ch.bad {
+  color: color-mix(in oklab, var(--clay-coral) 55%, var(--ink));
+}
+/* A wavy underline like a spell checker's. */
+.nf-ch.bad::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -0.04em;
+  height: 0.18em;
+  background-color: var(--clay-coral);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='4' viewBox='0 0 8 4'%3E%3Cpath d='M0 3 Q2 0 4 2 T8 1' fill='none' stroke='black' stroke-width='1.3'/%3E%3C/svg%3E")
+    0 0 / 0.3em 100% repeat-x;
+}
+.nf-ch.is-new {
+  color: color-mix(in oklab, var(--live) 75%, var(--ink));
+}
+.nf-ch.is-new::after {
+  content: "";
+  position: absolute;
+  inset: auto 0.04em 0.02em;
+  height: 0.08em;
+  border-radius: 1em;
+  background: var(--live);
+  opacity: 0.8;
+}
+.nf-ch.is-gone {
+  position: absolute;
+  top: 0;
+  pointer-events: none;
+  color: var(--clay-coral);
+}
+
+/* ---------------------------------------------------------------- The answer */
+.nf-meta {
+  display: grid;
+  gap: var(--sp-3);
+  justify-items: center;
+  max-width: 560px;
+}
+.nf-meta > * {
+  transition:
+    opacity 400ms var(--ease-out),
+    translate 400ms var(--ease-out);
+}
+.nf-meta.is-waiting {
+  visibility: hidden;
+}
+.nf-meta.is-waiting > * {
+  opacity: 0;
+  translate: 0 8px;
+}
+.nf-meta h1 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.5rem, 4vw, 2rem);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.nf-meta p {
+  max-width: 46ch;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+.nf-nowrap {
+  white-space: nowrap;
+}
+.nf-path {
+  padding: 1px 6px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--card);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+  overflow-wrap: anywhere;
+}
+.nf-meta .btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--sp-3);
+  margin-top: var(--sp-1);
+}
+.nf-meta .btn {
+  gap: var(--sp-2);
+}
+.nf-kbd {
+  display: inline-block;
+  min-width: 1.6em;
+  padding: 0 0.4em;
+  border: 1px solid oklch(26% 0.03 275 / 0.15);
+  border-bottom-width: 2px;
+  border-radius: 6px;
+  background: color-mix(in oklab, var(--clay-hi) 45%, transparent);
+  color: var(--clay-glyph);
+  font-family: var(--font-mono);
+  font-size: 0.8em;
+  line-height: 1.6;
+}
+.nf-replay {
+  padding: var(--sp-1) var(--sp-2);
+  border: 0;
+  background: none;
+  color: var(--ink-2);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.nf-replay:hover {
+  color: var(--ink);
+}
+@media (pointer: coarse), (width < 600px) {
+  .nf-kbd {
+    display: none;
+  }
+}
+@media (width < 600px) {
+  .nf-meta .btn-row {
+    flex-direction: column;
+    width: 100%;
+  }
+  .nf-meta .btn-row .btn {
+    width: 100%;
+  }
+}
+
+/* Calm: she sleeps without breathing, one z stays. */
+:where([data-motion="reduce"]) .nf-breathe,
+:where([data-motion="reduce"]) .nf-z i {
+  animation: none;
+}
+:where([data-motion="reduce"]) .nf-z i:first-child {
+  opacity: 1;
+}
+:where([data-motion="reduce"]) .nf-head,
+:where([data-motion="reduce"]) .nf-mouth {
+  transition: none;
+}

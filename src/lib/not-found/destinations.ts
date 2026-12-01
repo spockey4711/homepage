@@ -18,7 +18,7 @@ export function buildDestinations(): Destination[] {
   });
 
   const statics: Destination[] = zeitVersions.flatMap((v) =>
-    v.page ? [{ href: v.page, label: v.title, keys: [] }] : [],
+    v.page ? [{ href: v.page, label: v.title, keys: [], reload: true }] : [],
   );
 
   // The parent folder of the case studies ("/projekte") is the work section.
