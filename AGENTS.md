@@ -92,6 +92,8 @@ Several agents often work in parallel worktrees on one Mac that must stay usable
 - The router keeps left pages in the DOM, hidden by `<Activity>` (docs/adr/0006): look up
   page elements with `byIdOnPage()`, put page-wide CSS in `RouteStyle`, never in a global
   `:root:has(...)` rule.
+- Measure every change to the site against `docs/QUALITAET.md` (criteria, reference
+  viewports, performance budgets).
 - Accessibility: real landmarks and headings, everything reachable without dragging, visible
   focus, `prefers-reduced-motion`, AA contrast in every day phase.
 - Read the bundled Next.js docs in `node_modules/next/dist/docs/` before using an API; this
