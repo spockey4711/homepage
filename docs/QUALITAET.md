@@ -369,16 +369,17 @@ Zahlen für die automatischen Prüfungen stehen in [`budgets.json`](../budgets.j
   `ProjectShot`, mit `fetchpriority="high"`). Der CSS-Chunk war die Blog-Kursive, siehe
   oben.
 - **Luft unter den Budgets (HOME-123, 01.12.2026):** JavaScript lag bei 185,8 von 186 KB,
-  CSS bei 33,9 von 34 KB, jeder neue PR riss ein Budget. Zwei Änderungen, beide ohne
-  sichtbaren Unterschied (Screenshots auf 1440 x 900, 1280 x 720 und 390 x 844 zu
+  CSS bei 33,9 von 34 KB, jeder neue PR riss ein Budget. Gemessen ist gegen `main` nach
+  PR #51 (Werkbank schon nachgeladen: JS 184,4, CSS 32,0 KB). Zwei Änderungen, beide
+  ohne sichtbaren Unterschied (Screenshots auf 1440 x 900, 1280 x 720 und 390 x 844 zu
   Tag, Dämmerung und Nacht, mit und ohne offenes Fenster):
-  - CSS 33,9 -> 30,4 KB: Nexts Standard-Browserliste enthält Firefox 111, der `oklch()`
+  - CSS 32,0 -> 28,7 KB: Nexts Standard-Browserliste enthält Firefox 111, der `oklch()`
     nicht kennt. Lightning CSS schrieb deshalb jede Farbe doppelt, als Hex-Rückfall und
     als `lab()` in einem `@supports`-Block. Die Browserliste in `package.json` setzt
     Firefox 113 (Mai 2023, erstes Firefox mit `oklch()`) als Untergrenze, sonst Nexts
     Standard (Chrome und Edge 111, Safari 16.4). Abweichung der Screenshots: höchstens
     2 von 255 je Farbkanal (Rundung).
-  - JavaScript 185,8 -> 176,9 KB: Die App-Fenster (Papierkorb, Zeitmaschine, Über dieses
+  - JavaScript 184,4 -> 176,8 KB: Die App-Fenster (Papierkorb, Zeitmaschine, Über dieses
     System, Systembericht, Tageszeit, Benutzer, Bedienungshilfen, Demo, Werkbank) öffnen
     nur auf Klick. Ihr Code ist ein eigener Chunk (`AppWindows`), den `Apps` nach dem
     Load-Event im Leerlauf lädt, oder sofort, wenn vorher eine App aufgeht. Screenshots
