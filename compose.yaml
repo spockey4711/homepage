@@ -6,30 +6,46 @@
 # Actions, is built on the server by deploy/deploy-from-mac.sh as the local
 # image homepage:sha-<7>. IMAGE_REPO selects the repository (GHCR by default),
 # IMAGE_TAG the immutable tag to run, HOST_PORT the loopback port Nginx
-# proxies to (3002 once the homepage owns the apex). All three are set by
-# deploy/deploy-remote.sh. The container binds to loopback
+# proxies to (3002 once the homepage owns the apex), STANDBY_PORT the port of
+# the standby during a deploy. All are set by deploy/deploy-remote.sh. The container binds to loopback
 # only: Nginx is the sole public entry point.
+
+# One definition for both services below.
+x-app: &app
+  image: ${IMAGE_REPO:-ghcr.io/spockey4711/homepage}:${IMAGE_TAG:?set by deploy-remote.sh}
+  environment:
+    - NODE_ENV=production
+    # Reported by GET /api/health, so the monitor sees which build runs.
+    - APP_VERSION=${IMAGE_TAG}
+  # Server-only keys (Strava) live on the server only, mode 600.
+  # Optional: without them the site runs with demo data (.env.schema).
+  env_file:
+    - path: .env
+      required: false
+  # Strava token and activity cache, the only state the app keeps.
+  # Survives deploys, is never in the image.
+  volumes:
+    - data:/data
+  # The healthcheck is defined in the Dockerfile.
 
 services:
   web:
-    image: ${IMAGE_REPO:-ghcr.io/spockey4711/homepage}:${IMAGE_TAG:?set by deploy-remote.sh}
+    <<: *app
     restart: unless-stopped
     ports:
       - "127.0.0.1:${HOST_PORT:?set by deploy-remote.sh}:3000"
-    environment:
-      - NODE_ENV=production
-      # Reported by GET /api/health, so the monitor sees which build runs.
-      - APP_VERSION=${IMAGE_TAG}
-    # Server-only keys (Strava) live on the server only, mode 600.
-    # Optional: without them the site runs with demo data (.env.schema).
-    env_file:
-      - path: .env
-        required: false
-    # Strava token and activity cache, the only state the app keeps.
-    # Survives deploys, is never in the image.
-    volumes:
-      - data:/data
-    # The healthcheck is defined in the Dockerfile.
+
+  # A second container of the new image, only while deploy-remote.sh swaps
+  # web (profile "standby", never started by a plain `up`). Nginx lists its
+  # port as the backup upstream, so requests that hit web while it restarts
+  # land here instead of failing with 502 (docs/DEPLOY.md, section 15). It
+  # shares the data volume: same Strava cache, no demo data in between.
+  standby:
+    <<: *app
+    profiles: [standby]
+    restart: "no"
+    ports:
+      - "127.0.0.1:${STANDBY_PORT:-0}:3000"
 
 volumes:
   data:
