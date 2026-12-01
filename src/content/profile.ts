@@ -1,19 +1,45 @@
 // Facts about Yannik (from his research notes, kept outside the repo). Prose lives in content/seiten/*.mdx.
 
 import { site } from "@/config/site";
+import { type CheckedOn, formatMonthYear } from "@/lib/content/freshness";
 
 import { werkbankChip } from "./werkbank";
 import type { ZeitId } from "./zeitmaschine";
+
+/** Current job, as data for the CV and the structured data (JSON-LD). */
+export const job = {
+  title: "Werkstudent",
+  employer: "Institut der deutschen Wirtschaft",
+  since: { year: 2025, month: 3 },
+  /** Still the job today (docs/QUALITAET.md, K5). */
+  checked: "2026-11-30" satisfies CheckedOn,
+} as const;
+
+/** Current university, enrolled. */
+export const university = {
+  name: "Universität zu Köln",
+  degree: `B.Sc. ${site.field}`,
+  since: { year: 2024, month: 10 },
+  /** Expected graduation; tests/unit/aktualitaet.test.ts fails once it has passed. */
+  expectedEnd: { year: 2027, month: 10 },
+  /** Still enrolled, graduation still expected then (K5). */
+  checked: "2026-11-30" satisfies CheckedOn,
+} as const;
 
 export const chips: readonly {
   text: string;
   live?: boolean;
   /** Left out on the phone, where the clock chip above the name already says it. */
   desktopOnly?: boolean;
+  /** Last check of a time-bound chip (K5); the live chip's lives in werkbank.ts. */
+  checked?: CheckedOn;
 }[] = [
-  { text: "Köln", desktopOnly: true },
-  { text: "B.Sc. 10/2024 bis 2027" },
-  { text: "IW seit 03/2025" },
+  { text: "Köln", desktopOnly: true, checked: "2026-12-01" },
+  {
+    text: `B.Sc. ${formatMonthYear(university.since)} bis ${university.expectedEnd.year}`,
+    checked: university.checked,
+  },
+  { text: `IW seit ${formatMonthYear(job.since)}`, checked: job.checked },
   // Opens the workbench; the project is set in src/content/werkbank.ts.
   { text: werkbankChip, live: true },
 ];
@@ -24,19 +50,9 @@ export interface CvEntry {
   when: string;
   what: string;
   detail?: string;
+  /** Last check of a running entry ("seit ..."), docs/QUALITAET.md K5. */
+  checked?: CheckedOn;
 }
-
-/** Current job, as data for the CV and the structured data (JSON-LD). */
-export const job = {
-  title: "Werkstudent",
-  employer: "Institut der deutschen Wirtschaft",
-} as const;
-
-/** Current university, enrolled. */
-export const university = {
-  name: "Universität zu Köln",
-  degree: `B.Sc. ${site.field}`,
-} as const;
 
 /** School, finished with the Abitur. */
 export const school = { name: "Gymnasium Odenthal" } as const;
@@ -44,15 +60,17 @@ export const school = { name: "Gymnasium Odenthal" } as const;
 export const cv: readonly CvEntry[] = [
   {
     kind: "arbeit",
-    when: "seit 03/2025",
+    when: `seit ${formatMonthYear(job.since)}`,
     what: `${job.title}, ${job.employer}, ${site.city}`,
     detail: "Patentdatenbank, Matching, Python-Automatisierung",
+    checked: job.checked,
   },
   {
     kind: "ausbildung",
-    when: "seit 10/2024",
+    when: `seit ${formatMonthYear(university.since)}`,
     what: `${university.degree}, ${university.name}`,
-    detail: "voraussichtlich bis 10/2027",
+    detail: `voraussichtlich bis ${formatMonthYear(university.expectedEnd)}`,
+    checked: university.checked,
   },
   {
     kind: "ausbildung",

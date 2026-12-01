@@ -9,6 +9,8 @@ import type { StaticImageData } from "next/image";
 
 import type { ClayColor } from "@/config/navigation";
 import type { DemoId } from "@/content/demos";
+import { job } from "@/content/profile";
+import type { CheckedOn } from "@/lib/content/freshness";
 
 import fuelivoDesktop from "../../assets/live/fuelivo.de-desktop.png";
 import devblueprintLanding from "../../assets/projects/devblueprint/landing-desktop.png";
@@ -47,6 +49,8 @@ export interface FeaturedProject {
   shot: ProjectShot | null;
   /** Extra search terms for "Wohin?" beyond stack and tags. Never shown. */
   keywords?: readonly string[];
+  /** Last check of the time-bound tags ("live", counts, "seit"), docs/QUALITAET.md K5. */
+  checked: CheckedOn;
 }
 
 export const featuredProjects: readonly FeaturedProject[] = [
@@ -63,6 +67,7 @@ export const featuredProjects: readonly FeaturedProject[] = [
       src: fuelivoDesktop,
       alt: "Startseite von fuelivo.de mit dem Rechner für Kohlenhydrate pro Stunde",
     },
+    checked: "2026-12-01",
   },
   {
     slug: "devblueprint",
@@ -77,6 +82,7 @@ export const featuredProjects: readonly FeaturedProject[] = [
       src: devblueprintLanding,
       alt: "Landingpage von DevBlueprint, dunkles Raster mit großer Überschrift",
     },
+    checked: "2026-11-28",
   },
   {
     slug: "hockey-videoanalyse",
@@ -87,6 +93,7 @@ export const featuredProjects: readonly FeaturedProject[] = [
     stack: "Next.js, Postgres, ffmpeg, Swift, Python (Doppelpfiff-Erkennung)",
     links: [{ label: "GitHub", href: "https://github.com/spockey4711/hockey-video-analysis" }],
     shot: null,
+    checked: "2026-12-01",
   },
   {
     slug: "micro-pad",
@@ -102,6 +109,7 @@ export const featuredProjects: readonly FeaturedProject[] = [
       exploded: micropadExploded,
       alt: "Render des micro-pad: 14 Tasten, Drehregler und Joystick im schwarzen Gehäuse",
     },
+    checked: "2026-11-28",
   },
   {
     // Work for the Institut der deutschen Wirtschaft: only the figures the IW has
@@ -110,11 +118,12 @@ export const featuredProjects: readonly FeaturedProject[] = [
     name: "Patentdaten am IW",
     windowMeta: "IW Köln",
     color: "lilac",
-    tags: ["Werkstudent", "seit 2025", "50.000 bis 300.000 Datensätze je Datei"],
+    tags: ["Werkstudent", `seit ${job.since.year}`, "50.000 bis 300.000 Datensätze je Datei"],
     stack: "Python",
     links: [],
     shot: null,
     keywords: ["Institut der deutschen Wirtschaft", "Patente", "Matching", "Datenabgleich", "Automatisierung"],
+    checked: "2026-12-01",
   },
 ];
 
@@ -145,6 +154,9 @@ export interface FinderEntry {
   keywords?: readonly string[];
 }
 
+/** Last check that the list is complete and every year is right (docs/QUALITAET.md, K5). */
+export const finderEntriesChecked: CheckedOn = "2026-12-01";
+
 export const finderEntries: readonly FinderEntry[] = [
   { name: "Fuelivo", stack: "FastAPI, React, SwiftUI", year: 2026, folder: "fertig", live: "https://fuelivo.de", caseStudy: "fuelivo" },
   { name: "Aurelian", stack: "SwiftUI", year: 2026, folder: "fertig", live: "https://aurelian.yannikwuenker.de" },
@@ -153,7 +165,7 @@ export const finderEntries: readonly FinderEntry[] = [
   { name: "DevBlueprint", stack: "Bash, Make, Homebrew", year: 2026, folder: "fertig", repo: "https://github.com/spockey4711/DevBlueprint", caseStudy: "devblueprint" },
   { name: "Hockey-Videoanalyse", stack: "Next.js, ffmpeg, Python", year: 2026, folder: "fertig", repo: "https://github.com/spockey4711/hockey-video-analysis", caseStudy: "hockey-videoanalyse" },
   { name: "micro-pad", stack: "KiCad-API, QMK", year: 2026, folder: "fertig", caseStudy: "micro-pad" },
-  { name: "Patentdaten am IW", stack: "Python", year: 2025, folder: "fertig", caseStudy: "iw-patentdaten" },
+  { name: "Patentdaten am IW", stack: "Python", year: job.since.year, folder: "fertig", caseStudy: "iw-patentdaten" },
   { name: "Zimmer 3D", stack: "React, three.js", year: 2026, folder: "fertig", demo: "zimmer" },
   { name: "kicktipp-wm2026", stack: "Python, Elo + Poisson", year: 2026, folder: "fertig" },
   { name: "dartsanalyser", stack: "MediaPipe, OpenCV", year: 2026, folder: "archiv", repo: "https://github.com/spockey4711/dartsanalyser" },

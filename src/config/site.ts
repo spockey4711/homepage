@@ -1,6 +1,8 @@
 // Central site configuration. The OS name and version live here and nowhere else:
 // menu bar, footer, page titles, metadata and tests all read from this file.
 
+import type { CheckedOn } from "@/lib/content/freshness";
+
 export const site = {
   /** Name of the desktop OS the homepage pretends to be. */
   osName: "ywOS",
@@ -53,6 +55,9 @@ export const cvPdf = {
   de: "/lebenslauf/Lebenslauf-Yannik-Wuenker.pdf",
   en: "/lebenslauf/CV-Yannik-Wuenker.pdf",
 } as const;
+
+/** Last check that both CV PDFs are the current ones (docs/QUALITAET.md, K5). */
+export const cvPdfChecked: CheckedOn = "2026-11-28";
 
 /** A second, smaller link in the same contact row (the English CV). */
 export interface ContactExtra {
