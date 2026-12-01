@@ -712,7 +712,7 @@ Standby-Port:
 ```
 neues Image als standby auf 3012 ─▶ healthy? nein: standby weg, web unberührt, Exit 1
                                   ─▶ ja: web neu erstellen (3002), nginx weicht auf 3012 aus
-                                  ─▶ web healthy ─▶ 5 s Auslauf ─▶ standby weg
+                                  ─▶ web healthy ─▶ standby weg (stoppt sauber)
 ```
 
 nginx (`deploy/nginx/*.conf`) kennt beide Ports als `upstream`: den App-Port zuerst
@@ -731,6 +731,26 @@ kaputtes Image scheitert schon als Standby, und ohne `STANDBY_PORT` greift der a
 Ohne `STANDBY_PORT` verhält sich das Skript wie vorher (Container wird an Ort und Stelle ersetzt,
 einige Sekunden 502 bzw. mit der neuen nginx-Datei 503). Während des Deploys laufen kurz zwei
 Container der Seite, also etwa der doppelte Speicher der App für einige Sekunden.
+
+### Sauberes Beenden
+
+Beim Stoppen (`docker stop`, Neuerstellen durch `compose up -d`, Entfernen des Standbys) schickt
+Docker SIGTERM. Next nimmt dann keine neuen Verbindungen mehr an, beendet die laufenden Antworten,
+auch gestreamte mit offenen Suspense-Löchern, und beendet sich mit 143. Neue Verbindungen werden
+sofort abgelehnt, nginx weicht also auf den anderen Port aus. Zwei Einstellungen in
+`compose.yaml` sichern das ab:
+
+- `stop_grace_period: 30s`: Erst danach schickt Docker SIGKILL. Der Standard von 10 s schnitt im
+  Versuch eine Antwort, die 14 s offen war, mitten im Stream ab (Status 200, HTML ohne Ende, curl
+  Fehler 18). Next empfiehlt 10 bis 30 s.
+- `init: true`: tini als PID 1 reicht SIGTERM an Node weiter. Node als PID 1 ignoriert das Signal,
+  solange Next noch keinen Handler gesetzt hat (Start, kaputtes Image), und Docker wartete dann die
+  volle Frist bis SIGKILL.
+
+Darum braucht der Standby nach dem Wechsel keine feste Auslaufzeit mehr: Requests, die noch auf
+ihm laufen, schließt er beim Entfernen selbst ab. `pnpm test:deploy` hält eine Antwort über einen
+FIFO als Trainings-Cache länger als 10 s offen, stoppt den Container und erwartet die vollständige
+Seite und Exit 143.
 
 ### Einrichtung (einmalig, Reihenfolge egal)
 

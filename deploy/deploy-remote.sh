@@ -43,8 +43,6 @@ GHCR_REPO=ghcr.io/spockey4711/homepage
 SOURCE_LABEL=org.opencontainers.image.source=https://github.com/spockey4711/homepage
 STATE_FILE=.deployed-tag
 TARGET="${IMAGE_REPO:-$GHCR_REPO}:${IMAGE_TAG}"
-# Requests already on the standby get this long to finish before it stops.
-DRAIN_SECONDS=${DRAIN_SECONDS:-5}
 previous=""
 if [[ -f $STATE_FILE ]]; then
   previous=$(<"$STATE_FILE")
@@ -97,7 +95,8 @@ wait_healthy() {
   return 1
 }
 
-# Removes the standby, also when the script fails halfway.
+# Removes the standby, also when the script fails halfway. The stop is
+# graceful (compose.yaml): requests still on the standby finish first.
 stop_standby() {
   [[ -n $STANDBY_PORT ]] || return 0
   compose_for "$TARGET" rm --stop --force standby >/dev/null 2>&1 || true
@@ -116,10 +115,7 @@ fi
 start "$TARGET" web "$HOST_PORT"
 if wait_healthy "$TARGET" web "$HOST_PORT"; then
   printf '%s\n' "$TARGET" >"$STATE_FILE"
-  if [[ -n $STANDBY_PORT ]]; then
-    sleep "$DRAIN_SECONDS"
-    stop_standby
-  fi
+  stop_standby
   # Dangling layers of this app only; earlier tags stay for a rollback.
   docker image prune -f --filter "label=${SOURCE_LABEL}" >/dev/null
   exit 0
