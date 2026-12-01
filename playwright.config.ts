@@ -79,6 +79,8 @@ export default defineConfig({
     // Firefox and Safari on the desktop (X8): the @layout checks at 1440 x 900 and a
     // smoke test of the OS (@browsers: every day phase, windows, dock, case study,
     // keyboard). The rest of the suite stays on Chromium, which keeps CI short.
+    // CI runs them in an E2E job of their own (ci.yml), so its shards skip them;
+    // locally `pnpm test:e2e` runs them with the rest.
     ...(
       [
         ["desktop-firefox", devices["Desktop Firefox"]],
@@ -87,6 +89,7 @@ export default defineConfig({
     ).map(([name, device]) => ({
       name,
       metadata: { shell: "desktop" },
+      default: !process.env.CI,
       grep: /@layout|@browsers/,
       use: { ...device, viewport: { width: 1440, height: 900 } },
     })),
