@@ -48,7 +48,16 @@ const nextConfig: NextConfig = {
         },
       ],
       // The early-web easter egg is a static page under public/2001.
-      afterFiles: [{ source: "/2001", destination: "/2001/index.html" }],
+      afterFiles: [
+        { source: "/2001", destination: "/2001/index.html" },
+        // Where iOS and older crawlers look for the touch icon without a <link>;
+        // Next serves src/app/apple-icon.png at /apple-icon.png.
+        { source: "/apple-touch-icon.png", destination: "/apple-icon.png" },
+        {
+          source: "/apple-touch-icon-precomposed.png",
+          destination: "/apple-icon.png",
+        },
+      ],
       fallback: [],
     };
   },
