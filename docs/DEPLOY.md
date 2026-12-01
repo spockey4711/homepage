@@ -26,7 +26,7 @@ Seit 30.11.2026 geht ein Merge nicht mehr direkt live, sondern erst auf die Beta
 | `deploy/nginx/yannikwuenker.de.conf`      | Apex und www, Proxy auf 3002 (Backup 3022), Cloudflare-Real-IP, HSTS, Cache-Regeln, 503-Seite                        |
 | `deploy/nginx/beta.yannikwuenker.de.conf` | Beta, Proxy auf 3014 (Backup 3024), HSTS, noindex, kein HTML-Cache, 503-Seite                                        |
 | `deploy/security-headers.json`            | Soll der Antwort-Header für Produktion und Beta, gelesen vom Header-Check (Abschnitt 14)                             |
-| `.github/workflows/ci.yml`                | Gate, Image, Deploy auf die Beta (nur `main` und `workflow_dispatch`)                                                |
+| `.github/workflows/ci.yml`                | Gate in zwei Stufen (docs/QUALITAET.md), Image, Deploy auf die Beta (Push und `workflow_dispatch` auf `main`)        |
 | `.github/workflows/release.yml`           | Produktion: wartet auf Freigabe, deployt dann das Beta-Image; per Hand auch für Rollbacks                            |
 | `.github/workflows/deploy.yml`            | Gemeinsamer Deploy-Job für Beta und Produktion, prüft danach die Header (Abschnitt 14)                               |
 | `.github/workflows/uptime.yml`            | Uptime-Monitor alle 15 Minuten, Strava-Cache und Header täglich, Aktualität wöchentlich, je ein Issue (Abschnitt 12) |
@@ -386,6 +386,8 @@ Mac: sauberer Working Tree, optional pnpm check, Umami-Werte per gh variable get
   räumt danach alles weg, Docker muss laufen).
 - `pnpm test:training` prüft am echten Image, dass die Trainingszahlen aus der Laufzeit kommen
   und nie aus dem Build (Port 3315, docs/adr/0006).
+- Beide laufen in CI im Job "Deploy tests" der vollen Stufe (Push auf `main`, nachts,
+  `workflow_dispatch`), nicht auf Pull Requests; die Beta wartet auf sie.
 
 ### 11.1 Erster Vorschau-Deploy
 
@@ -502,7 +504,8 @@ ohne Aktivität im Repo; dann in Actions wieder aktivieren. Manuell: `gh workflo
 
 ## 13. Beta und Freigabe
 
-Jeder grüne Lauf auf `main` deployt sofort auf **beta.yannikwuenker.de** (Stack
+Jeder grüne Lauf nach einem Push auf `main` (oder per `workflow_dispatch`) deployt sofort auf
+**beta.yannikwuenker.de** (Stack
 `/opt/containers/homepage-beta`, Port 3014). Danach startet `release.yml` und wartet im
 Environment "production" auf Yanniks Freigabe. Erst dann geht **dasselbe Image** auf den Apex.
 Kommen mehrere Merges, bevor freigegeben ist, bleibt nur der neueste wartende Release übrig:

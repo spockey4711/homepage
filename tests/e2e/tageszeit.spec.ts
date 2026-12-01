@@ -1,9 +1,8 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
-import { cologneClock, type Phase } from "@/lib/time/cologne-clock";
-
 import { axe } from "../support/axe";
 import { showLoadPlaceholder } from "../support/menu-load";
+import { PHASES, zeitIn } from "../support/phases";
 
 // The time of day switch "Tageszeit: Köln · Hell · Dunkel" (src/lib/time/phase-mode.ts):
 // in the menu bar's clock popover on the desktop, in the sheet behind the hero's clock
@@ -69,22 +68,6 @@ async function transitionsDone(page: Page) {
         .map((a) => a.finished),
     ),
   );
-}
-
-const PHASES = ["dawn", "day", "dusk", "night"] as const satisfies Phase[];
-
-/** A ?zeit= value that lies in the given day phase in Cologne today. */
-function zeitIn(phase: Phase): string {
-  const sun = cologneClock.sunTimes(cologneClock.cologneDay(new Date()));
-  const min = {
-    dawn: sun.rise + 10,
-    day: 12 * 60,
-    dusk: sun.set,
-    night: 23 * 60,
-  }[phase];
-  const hh = String(Math.floor(min / 60)).padStart(2, "0");
-  const mm = String(min % 60).padStart(2, "0");
-  return `${hh}:${mm}`;
 }
 
 test.describe("time of day switch", { tag: "@mobile" }, () => {

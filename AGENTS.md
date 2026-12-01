@@ -35,8 +35,14 @@ App Router, TypeScript strict, plain CSS with custom properties, pnpm. Design so
 ## Before pushing
 
 ```bash
-pnpm check   # check-env, lint, typecheck, unit tests, build, Playwright E2E against the build
+pnpm lint && pnpm typecheck && pnpm test   # then the affected specs (Shared machine)
 ```
+
+CI is the gate (docs/QUALITAET.md, "CI in zwei Stufen"): a pull request runs every spec on
+`desktop` and `mobile` in one day phase; the full matrix (every viewport and day phase,
+Firefox, WebKit, deploy tests) runs after the merge and nightly, and a red run opens a
+`ci-main` issue. Push early and read the CI result; the full suite and `pnpm check` run on
+CI only.
 
 Playwright needs a real Chromium; in a sandboxed agent shell run it outside the sandbox.
 
@@ -44,11 +50,10 @@ Playwright needs a real Chromium; in a sandboxed agent shell run it outside the 
 
 Several agents often work in parallel worktrees on one Mac that must stay usable.
 
-- While working, run only the affected specs on one project, e.g.
-  `pnpm test:e2e tests/e2e/monitor.spec.ts --project=desktop`. Run the full suite or
-  `pnpm check` at most once, at the end.
-- After failures, rerun with `--last-failed` at most once. Never loop the full suite, no
-  `--repeat-each` above 2.
+- Run only the specs your change touches, on one project, e.g.
+  `pnpm test:e2e tests/e2e/monitor.spec.ts --project=desktop`. `E2E_TIER=pr` gives the
+  pull request's scope (one day phase).
+- After failures, rerun with `--last-failed` at most once, `--repeat-each` at most 2.
 - `pnpm build` and `pnpm test:e2e` wait for a machine-wide lock (`scripts/heavy.sh`,
   needs `brew install flock`). A "waiting for the ... lock" line means another worktree
   is running; wait, do not work around it.

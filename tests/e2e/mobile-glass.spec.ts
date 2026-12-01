@@ -1,8 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { cologneClock, type Phase } from "@/lib/time/cologne-clock";
-
 import { axe } from "../support/axe";
+import { PHASES, zeitIn } from "../support/phases";
 
 // Glass budget, wallpaper and fallbacks on the phone (docs/MOBIL-FEINPLANUNG.md,
 // section 8): at most 3 elements with backdrop-filter in view, a wallpaper without
@@ -33,20 +32,6 @@ function blurredInView(page: Page) {
         );
       }).length,
   );
-}
-
-/** A minute of today that lies in the given day phase in Cologne. */
-function minuteIn(phase: Phase): string {
-  const sun = cologneClock.sunTimes(cologneClock.cologneDay(new Date()));
-  const min = {
-    dawn: sun.rise + 10,
-    day: 12 * 60,
-    dusk: sun.set,
-    night: 23 * 60,
-  }[phase];
-  const hh = String(Math.floor(min / 60)).padStart(2, "0");
-  const mm = String(min % 60).padStart(2, "0");
-  return `${hh}:${mm}`;
 }
 
 test.describe("glass", { tag: "@mobile" }, () => {
@@ -143,9 +128,9 @@ test.describe("glass", { tag: "@mobile" }, () => {
 });
 
 test.describe("contrast", { tag: "@mobile" }, () => {
-  for (const phase of ["dawn", "day", "dusk", "night"] as const) {
+  for (const phase of PHASES) {
     test(`AA in the ${phase} phase`, async ({ page }) => {
-      await page.goto(`/?zeit=${minuteIn(phase)}`);
+      await page.goto(`/?zeit=${zeitIn(phase)}`);
       await expect(page.locator("html")).toHaveAttribute("data-phase", phase);
       // Every rule, not only contrast: label-content-name-mismatch on the pill and
       // the Finder's time machine link went unnoticed while this checked contrast only.

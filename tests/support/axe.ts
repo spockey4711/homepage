@@ -1,8 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 
-import { cologneClock, type Phase } from "@/lib/time/cologne-clock";
-
 /**
  * axe for every scan in tests/e2e (docs/QUALITAET.md, X3 and U2). On top of axe's
  * defaults it turns on `target-size` (WCAG 2.2 AA, 2.5.8: 24 x 24 CSS pixels or enough
@@ -21,27 +19,6 @@ export async function violations(builder: AxeBuilder) {
   return result.violations.flatMap((v) =>
     v.nodes.map((n) => `${v.id} ${n.target.join(" ")}: ${n.failureSummary}`),
   );
-}
-
-export const PHASES = [
-  "dawn",
-  "day",
-  "dusk",
-  "night",
-] as const satisfies readonly Phase[];
-
-/** A ?zeit= value that lies in the given day phase in Cologne today. */
-export function zeitIn(phase: Phase): string {
-  const sun = cologneClock.sunTimes(cologneClock.cologneDay(new Date()));
-  const min = {
-    dawn: sun.rise + 10,
-    day: 12 * 60,
-    dusk: sun.set,
-    night: 23 * 60,
-  }[phase];
-  const hh = String(Math.floor(min / 60)).padStart(2, "0");
-  const mm = String(min % 60).padStart(2, "0");
-  return `${hh}:${mm}`;
 }
 
 /**
