@@ -1,10 +1,16 @@
-# Quality gate on every pull request and every push to main: checks, four
-# E2E shards and Lighthouse in parallel, the image alongside them. On main the
-# image is pushed to GHCR (one tag per commit) and deployed to
-# beta.yannikwuenker.de once checks, every shard, Lighthouse and the image are
-# green; release.yml then ships the same
-# image to production after Yannik approves it (docs/DEPLOY.md, "Beta und
-# Freigabe"). workflow_dispatch on main runs the same pipeline again.
+# Quality gate in two tiers (docs/QUALITAET.md, "CI in zwei Stufen"): checks,
+# eight E2E shards and Lighthouse in parallel, the image alongside them.
+#   pr    every pull request runs the E2E core (E2E_TIER=pr: desktop and mobile
+#         on Chromium, one day phase; tests/support/tier.ts), a few minutes.
+#   full  every push to main, the nightly schedule and workflow_dispatch run the
+#         whole matrix (every viewport and day phase, WebKit) plus the deploy
+#         tests. A failing full run on main opens or updates the issue labelled
+#         "ci-main" (scripts/ci-report.sh), the next green one closes it.
+# On a push to main or workflow_dispatch on main the image is pushed to GHCR
+# (one tag per commit) and deployed to beta.yannikwuenker.de once checks, every
+# shard, Lighthouse, the deploy tests and the image are green; release.yml then
+# ships the same image to production after Yannik approves it (docs/DEPLOY.md,
+# "Beta und Freigabe"). The nightly run only tests; it deploys nothing.
 #
 # Deploy secret and variables are repository-level (deploy.yml):
 #   secrets.DEPLOY_SSH_KEY     private key of the deploy user (ed25519)
@@ -23,14 +29,22 @@ on:
   pull_request:
   push:
     branches: [main]
+  schedule:
+    # 03:41 UTC, at night in Cologne. GitHub runs schedules on the default
+    # branch only and may start them late.
+    - cron: "41 3 * * *"
   workflow_dispatch:
 
+# The nightly run has a group of its own: in the shared one it would replace a
+# push run still waiting, and with it that push's deploy.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.ref }}${{ github.event_name == 'schedule' && '-nightly' || '' }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 env:
   NEXT_TELEMETRY_DISABLED: 1
+  # pr on pull requests, full otherwise (tests/support/tier.ts).
+  E2E_TIER: ${{ github.event_name == 'pull_request' && 'pr' || 'full' }}
   IMAGE: ghcr.io/spockey4711/homepage
   # Keep in step with ARG PNPM_VERSION in the Dockerfile.
   PNPM_VERSION: 12.23.0
@@ -83,11 +97,11 @@ jobs:
       - id: version
         run: echo "version=$(sh scripts/playwright-version.sh)" >> "$GITHUB_OUTPUT"
 
-  # The E2E suite is the slow part (about 7 minutes in one job), so it runs in
-  # parallel shards. Each shard builds on its own: the build takes seconds, less
-  # than passing .next between jobs.
+  # The E2E suite is the slow part, so it runs in eight parallel shards in both
+  # tiers. Each shard builds on its own: the build takes seconds, less than
+  # passing .next between jobs.
   e2e:
-    name: E2E ${{ matrix.shard }}/4
+    name: E2E ${{ matrix.shard }}/8
     needs: playwright
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -103,7 +117,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
     steps:
       - uses: actions/checkout@v7
 
@@ -119,7 +133,7 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
-      # The E2E projects run Chromium and WebKit (playwright.config.ts);
+      # The full tier runs Chromium and WebKit (playwright.config.ts);
       # check:env verifies that the image holds both for this version.
       - run: pnpm check:env
       - run: pnpm build
@@ -127,7 +141,7 @@ jobs:
       # build, so one shard is enough.
       - if: matrix.shard == 1
         run: pnpm check:budgets
-      - run: pnpm test:e2e --shard=${{ matrix.shard }}/4
+      - run: pnpm test:e2e --shard=${{ matrix.shard }}/8
 
       - uses: actions/upload-artifact@v7
         if: failure()
@@ -187,14 +201,14 @@ jobs:
     outputs:
       tag: ${{ steps.tag.outputs.tag }}
     env:
-      PUBLISH: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
+      PUBLISH: ${{ (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' }}
     steps:
       - uses: actions/checkout@v7
 
       - uses: docker/setup-buildx-action@v4
 
       # Every PR builds the image so a broken Dockerfile fails before the merge;
-      # only main logs in and publishes it.
+      # only a push or workflow_dispatch on main logs in and publishes it.
       - uses: docker/login-action@v4
         if: env.PUBLISH == 'true'
         with:
@@ -220,15 +234,43 @@ jobs:
           labels: |
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
             org.opencontainers.image.revision=${{ github.sha }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          # No layer cache: the whole build takes about a minute, exporting the
+          # cache (mode=max) took four.
 
-  # Every green run on main goes to beta.yannikwuenker.de right away; production
-  # gets the same image once Yannik approves it in release.yml.
+  # The deploy tests (docs/DEPLOY.md): deploy/deploy-from-mac.sh against this
+  # runner's Docker (zero-downtime switch, rollback, graceful stop) and the
+  # training numbers read at runtime from the real image. About four minutes,
+  # so the full tier only; locally `pnpm test:deploy` and `pnpm test:training`.
+  deploy-tests:
+    name: Deploy tests
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+        with:
+          version: ${{ env.PNPM_VERSION }}
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test:deploy
+      - run: pnpm test:training
+        if: ${{ !cancelled() }}
+
+  # Every green push to main goes to beta.yannikwuenker.de right away;
+  # production gets the same image once Yannik approves it in release.yml.
   deploy-beta:
     name: Deploy beta
-    needs: [checks, e2e, lighthouse, image]
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: [checks, e2e, lighthouse, deploy-tests, image]
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
     uses: ./.github/workflows/deploy.yml
     with:
       environment: beta
@@ -237,3 +279,31 @@ jobs:
       image-tag: ${{ needs.image.outputs.tag }}
       ref: ${{ github.sha }}
     secrets: inherit
+
+  # The alert of the full tier: opens, comments on or closes the issue labelled
+  # "ci-main" (scripts/ci-report.sh). On main only; pull requests show their
+  # result on the PR.
+  report:
+    name: Report
+    needs: [checks, e2e, lighthouse, deploy-tests, image]
+    if: ${{ !cancelled() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    # One report at a time, so two runs never open two issues.
+    concurrency:
+      group: ci-report
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: scripts
+      - run: bash scripts/ci-report.sh
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+          EVENT: ${{ github.event_name }}
+          REPORT: "1"
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
