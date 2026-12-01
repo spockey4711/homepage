@@ -38,7 +38,7 @@ async function openPanel(page: Page): Promise<Locator> {
   if (isDesktop()) {
     const menu = page.locator('[data-shell="desktop"] .mb-logo');
     await menu.click();
-    await page.getByRole("button", { name: "Bedienungshilfen" }).click();
+    await page.getByRole("menuitem", { name: "Bedienungshilfen" }).click();
     await expect(panel(page)).toBeVisible();
     return menu;
   }
