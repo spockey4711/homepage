@@ -270,23 +270,29 @@ Die Grenzfälle `mobile-small` (360 x 640), `phone-landscape`, `tablet-portrait`
   `tests/unit/content.test.ts`, Erreichbarkeit der Seiten in `tests/e2e/os.spec.ts`.
   Keine Cookies, keine fremden Hosts und "ein Klick von jeder Seite": noch nicht
   automatisch.
-- **B4 Sicherheits-Header und https.** Jede Antwort trägt die Header aus der Tabelle, und
-  http leitet dauerhaft auf https um. Die App setzt ihre Header in `next.config.ts`, HSTS
-  setzt nginx (`deploy/nginx/yannikwuenker.de.conf`).
-  Noch nicht automatisch. Prüfung: `curl -sI https://yannikwuenker.de/`.
+- **B4 Sicherheits-Header und https.** Jede Antwort trägt die vorgeschriebenen Header,
+  und http leitet dauerhaft (301) auf https um. Das Soll steht in
+  `deploy/security-headers.json` (mit PR #40); hier werden keine eigenen Sollwerte
+  gepflegt. Die App setzt ihre Header in `next.config.ts`, HSTS setzt nginx.
+  Automatisch (mit PR #40): `scripts/uptime.sh headers` prüft das Soll nach jedem Deploy
+  (`.github/workflows/deploy.yml`) und täglich (`.github/workflows/uptime.yml`),
+  `tests/unit/security-headers.test.ts` hält `next.config.ts` und die nginx-Vorlagen
+  daran (`docs/DEPLOY.md`, Abschnitt 14).
 
-| Header                    | Soll                                           | Ist live 01.12.2026                        |
-| ------------------------- | ---------------------------------------------- | ------------------------------------------ |
-| Strict-Transport-Security | `max-age=31536000`                             | fehlt (auch auf der Beta)                  |
-| Content-Security-Policy   | vollständig (`default-src`, `script-src`, ...) | nur `frame-ancestors 'self'`               |
-| X-Content-Type-Options    | `nosniff`                                      | `nosniff`                                  |
-| Referrer-Policy           | `strict-origin-when-cross-origin` oder enger   | `strict-origin-when-cross-origin`          |
-| X-Frame-Options           | `SAMEORIGIN`                                   | `SAMEORIGIN`                               |
-| Permissions-Policy        | Kamera, Mikrofon, Ort aus                      | `camera=(), microphone=(), geolocation=()` |
-| http auf https            | 301                                            | 301                                        |
+| Header                    | Soll heute (`deploy/security-headers.json`)                   | Ist live 01.12.2026                        |
+| ------------------------- | ------------------------------------------------------------- | ------------------------------------------ |
+| Strict-Transport-Security | `max-age=31536000`, ohne `includeSubDomains`/`preload`        | fehlt (auch auf der Beta)                  |
+| Content-Security-Policy   | `frame-ancestors 'self'`; vollständige CSP ist Ziel (HOME-79) | `frame-ancestors 'self'`                   |
+| X-Content-Type-Options    | `nosniff`                                                     | `nosniff`                                  |
+| Referrer-Policy           | `strict-origin-when-cross-origin`                             | `strict-origin-when-cross-origin`          |
+| X-Frame-Options           | `SAMEORIGIN`                                                  | `SAMEORIGIN`                               |
+| Permissions-Policy        | `camera=(), microphone=(), geolocation=()`                    | `camera=(), microphone=(), geolocation=()` |
+| http auf https            | 301                                                           | 301                                        |
 
-Die nginx-Vorlage im Repo setzt HSTS bereits; live fehlt der Header, die Vorlage ist also
-noch nicht auf dem Server.
+Die Spalte "Soll heute" gibt nur wieder, was in der JSON-Datei steht; bei Abweichungen
+gilt die Datei. HSTS bekommt `includeSubDomains` und `preload` erst, wenn alle
+Subdomains https können. Eine vollständige CSP (`default-src`, `script-src`, ...) ist ein
+Ziel (Plane HOME-79), kein heutiges Soll.
 
 ## Performance-Budgets
 
