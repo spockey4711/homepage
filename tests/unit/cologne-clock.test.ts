@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { cologneClock, createCologneClock } from "@/lib/time/cologne-clock";
 import { phaseBootScript } from "@/lib/time/phase-boot";
+import { PHASE_THEME_COLOR } from "@/lib/time/theme-color";
 
 const {
   cologneDay,
@@ -229,5 +230,24 @@ describe("phase boot script", () => {
     expect(Number(style.getPropertyValue("--sun-alt"))).toBeGreaterThan(10);
     expect(Number(style.getPropertyValue("--sun-az"))).toBeGreaterThan(150);
     expect(Number(style.getPropertyValue("--sun-az"))).toBeLessThan(210);
+  });
+
+  it("tints the theme colour to the phase it sets", () => {
+    const meta = document.createElement("meta");
+    meta.name = "theme-color";
+    meta.content = PHASE_THEME_COLOR.day;
+    document.head.append(meta);
+    try {
+      window.history.replaceState(null, "", "/?zeit=22:30");
+      new Function(phaseBootScript)();
+      expect(meta.content).toBe(PHASE_THEME_COLOR.night);
+
+      window.history.replaceState(null, "", "/?zeit=12:00");
+      new Function(phaseBootScript)();
+      expect(meta.content).toBe(PHASE_THEME_COLOR.day);
+    } finally {
+      meta.remove();
+      window.history.replaceState(null, "", "/");
+    }
   });
 });

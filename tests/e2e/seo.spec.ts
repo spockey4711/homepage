@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import { readdirSync } from "node:fs";
 
 import { site } from "@/config/site";
+import { PHASE_THEME_COLOR } from "@/lib/time/theme-color";
 
 // The case studies, one MDX file each (src/content/projects.ts imports images,
 // which Playwright cannot load).
@@ -41,6 +42,7 @@ test("the sitemap lists every case study", async ({ request }) => {
 const images = [
   "/opengraph-image",
   "/twitter-image",
+  "/blog/opengraph-image",
   ...featuredProjects.flatMap((p) => [
     `/projekte/${p.slug}/opengraph-image`,
     `/projekte/${p.slug}/twitter-image`,
@@ -48,13 +50,94 @@ const images = [
 ];
 
 for (const path of images) {
-  test(`${path} is a PNG`, async ({ request }) => {
+  test(`${path} is a JPEG of at most 300 KB`, async ({ request }) => {
     const res = await request.get(path);
     expect(res.status()).toBe(200);
-    expect(res.headers()["content-type"]).toBe("image/png");
-    expect((await res.body()).subarray(1, 4).toString()).toBe("PNG");
+    expect(res.headers()["content-type"]).toBe("image/jpeg");
+    const body = await res.body();
+    expect([...body.subarray(0, 3)]).toEqual([0xff, 0xd8, 0xff]);
+    // Link previews skip or time out on large images (HOME-71).
+    expect(body.length).toBeLessThanOrEqual(300 * 1024);
   });
 }
+
+// Icons and manifest (HOME-71, HOME-100): the addresses browsers and crawlers ask for
+// without reading the page, each with its own type.
+const metaFiles = [
+  { path: "/favicon.ico", type: "image/x-icon" },
+  { path: "/icon.svg", type: "image/svg+xml" },
+  { path: "/apple-icon.png", type: "image/png" },
+  { path: "/apple-touch-icon.png", type: "image/png" },
+  { path: "/apple-touch-icon-precomposed.png", type: "image/png" },
+  { path: "/manifest.webmanifest", type: "application/manifest+json" },
+  { path: "/icons/icon-192.png", type: "image/png" },
+  { path: "/icons/icon-512.png", type: "image/png" },
+  { path: "/icons/icon-maskable-512.png", type: "image/png" },
+];
+
+for (const { path, type } of metaFiles) {
+  test(`${path} answers 200 as ${type}`, async ({ request }) => {
+    const res = await request.get(path);
+    expect(res.status()).toBe(200);
+    expect(res.headers()["content-type"]).toContain(type);
+    expect((await res.body()).length).toBeGreaterThan(0);
+  });
+}
+
+test("the head links icons, manifest and theme colour, and every link loads", async ({
+  request,
+}) => {
+  const html = await (await request.get("/")).text();
+  const head = html.slice(0, html.indexOf("</head>"));
+  const links = [...head.matchAll(/<link ([^>]*)>/g)].map((m) => m[1] ?? "");
+  const href = (rel: string, type?: string) =>
+    links
+      .filter(
+        (l) =>
+          l.includes(`rel="${rel}"`) && (!type || l.includes(`type="${type}"`)),
+      )
+      .map((l) => l.match(/href="([^"]+)"/)?.[1])
+      .filter((h): h is string => Boolean(h));
+
+  const expected = [
+    ...href("icon", "image/svg+xml"),
+    ...href("icon", "image/x-icon"),
+    ...href("apple-touch-icon"),
+    ...href("manifest"),
+  ];
+  expect(href("icon", "image/svg+xml")).toHaveLength(1);
+  expect(href("icon", "image/x-icon")).toHaveLength(1);
+  expect(href("apple-touch-icon")).toHaveLength(1);
+  expect(href("manifest")).toHaveLength(1);
+  for (const url of expected) {
+    const res = await request.get(url.replaceAll("&amp;", "&"));
+    expect(res.status(), url).toBe(200);
+  }
+  expect(head).toContain(
+    `<meta name="theme-color" content="${PHASE_THEME_COLOR.day}"/>`,
+  );
+  expect(head).toContain(
+    `<meta name="apple-mobile-web-app-title" content="${site.osName}"/>`,
+  );
+});
+
+test("the theme colour follows the day phase", async ({ page }) => {
+  // Next adds the tag a second time after hydration; both have to follow.
+  const color = () =>
+    page.evaluate(() =>
+      [...document.querySelectorAll('meta[name="theme-color"]')]
+        .map((m) => m.getAttribute("content"))
+        .join(" "),
+    );
+  await page.goto("/?zeit=22:30");
+  await expect
+    .poll(color)
+    .toMatch(new RegExp(`^(${PHASE_THEME_COLOR.night} ?)+$`));
+  await page.goto("/?zeit=12:00");
+  await expect
+    .poll(color)
+    .toMatch(new RegExp(`^(${PHASE_THEME_COLOR.day} ?)+$`));
+});
 
 const pages = [
   { path: "/", image: "/opengraph-image" },

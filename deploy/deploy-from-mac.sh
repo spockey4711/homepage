@@ -10,6 +10,9 @@
 #
 # Environment (all optional):
 #   HOST_PORT     loopback port of the stack: 3014 preview (default), 3002 apex
+#   STANDBY_PORT  port of Nginx's backup upstream for a deploy without 502s
+#                 (3012 for the apex, docs/DEPLOY.md section 15); unset, the
+#                 container is replaced in place
 #   DEPLOY_HOST   SSH host alias of the VPS (default contabo)
 #   DEPLOY_SSH    command that runs one shell command string on the server
 #                 (default "ssh $DEPLOY_HOST"); "sh -c" deploys to this machine
@@ -57,6 +60,8 @@ die() {
 }
 
 [[ $HOST_PORT =~ ^[0-9]+$ ]] || die "HOST_PORT must be a number, got '${HOST_PORT}'."
+STANDBY_PORT=${STANDBY_PORT:-}
+[[ -z $STANDBY_PORT || $STANDBY_PORT =~ ^[0-9]+$ ]] || die "STANDBY_PORT must be a number, got '${STANDBY_PORT}'."
 [[ $IMAGE_REPO =~ ^[a-z0-9][a-z0-9._-]*$ ]] ||
   die "IMAGE_REPO must be a plain local name without registry, got '${IMAGE_REPO}'."
 read -r -a ssh_cmd <<<"$DEPLOY_SSH"
@@ -211,7 +216,7 @@ set +e
 remote "set -eu
 cd ${dir_q}
 cp ${src}/compose.yaml ${src}/deploy/deploy-remote.sh .
-IMAGE_REPO=${IMAGE_REPO} IMAGE_TAG=${tag} HOST_PORT=${HOST_PORT} bash deploy-remote.sh"
+IMAGE_REPO=${IMAGE_REPO} IMAGE_TAG=${tag} HOST_PORT=${HOST_PORT} STANDBY_PORT=${STANDBY_PORT} bash deploy-remote.sh"
 rc=$?
 set -e
 

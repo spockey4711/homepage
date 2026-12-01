@@ -19,6 +19,7 @@ import { bootScript } from "@/lib/boot/boot-script";
 import { feedAlternate } from "@/lib/seo/blog-metadata";
 import { baseOpenGraph } from "@/lib/seo/metadata";
 import { phaseBootScript } from "@/lib/time/phase-boot";
+import { PHASE_THEME_COLOR } from "@/lib/time/theme-color";
 import { ShellChrome } from "@/shells";
 import { ActiveShellProvider } from "@/shells/active-shell";
 
@@ -155,12 +156,18 @@ export const metadata: Metadata = {
   },
   twitter: { card: "summary_large_image" },
   alternates: { canonical: "/", ...feedAlternate },
+  // Name under the icon on an iOS home screen, like short_name in the manifest. Only
+  // the title: Next's appleWebApp would also mark the site as a standalone web app.
+  other: { "apple-mobile-web-app-title": site.osName },
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
+  // The day phase's wall colour; the boot script switches it to the current phase
+  // before the first paint (src/lib/time/theme-color.ts).
+  themeColor: PHASE_THEME_COLOR.day,
 };
 
 export default function RootLayout({

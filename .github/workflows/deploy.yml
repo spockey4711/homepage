@@ -4,7 +4,9 @@
 # gets exactly the image that ran on beta.
 #
 # The SSH secret and the host variables are repository-level; each GitHub
-# environment only sets HOST_PORT (beta 3014, production 3002) and its own
+# environment only sets HOST_PORT (beta 3014, production 3002), STANDBY_PORT
+# (beta 3024, production 3012: the backup upstream in deploy/nginx, docs/DEPLOY.md
+# section 15; without it the container is replaced in place) and its own
 # protection rules (production requires Yannik's approval).
 name: Deploy
 
@@ -52,6 +54,7 @@ jobs:
       STACK_DIR: ${{ inputs.stack-dir }}
       IMAGE_TAG: ${{ inputs.image-tag }}
       HOST_PORT: ${{ vars.HOST_PORT }}
+      STANDBY_PORT: ${{ vars.STANDBY_PORT }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -78,7 +81,7 @@ jobs:
       - name: Deploy
         run: |
           ssh -o BatchMode=yes "$DEPLOY" \
-            "cd $STACK_DIR && IMAGE_TAG='$IMAGE_TAG' HOST_PORT='$HOST_PORT' bash deploy-remote.sh"
+            "cd $STACK_DIR && IMAGE_TAG='$IMAGE_TAG' HOST_PORT='$HOST_PORT' STANDBY_PORT='$STANDBY_PORT' bash deploy-remote.sh"
 
       - name: Check the public URL
         run: |
