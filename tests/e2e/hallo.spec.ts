@@ -1,7 +1,8 @@
-import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
 import { site } from "@/config/site";
+
+import { axe } from "../support/axe";
 
 // /hallo: the phone as a business card. Yannik's own tool, so it is full screen, not
 // linked and not indexed; the code leads to the plain home page.
@@ -55,7 +56,7 @@ test.describe("/hallo", () => {
   for (const zeit of ["12:00", "22:30"]) {
     test(`passes axe at ${zeit}`, async ({ page }) => {
       await page.goto(`/hallo?zeit=${zeit}`);
-      const result = await new AxeBuilder({ page }).analyze();
+      const result = await axe(page).analyze();
       const found = result.violations.flatMap((v) =>
         v.nodes.map(
           (n) => `${v.id} ${n.target.join(" ")}: ${n.failureSummary}`,

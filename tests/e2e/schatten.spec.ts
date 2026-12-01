@@ -1,5 +1,6 @@
-import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Locator, type Page } from "@playwright/test";
+
+import { axe } from "../support/axe";
 
 // Kölner Schatten (src/styles/schatten.css): the window shadows follow the sun over
 // Cologne. The clock writes --sun-az and --sun-alt to <html>, CSS derives the rest.
@@ -133,9 +134,7 @@ test.describe("Kölner Schatten", () => {
     await page.goto("/?zeit=15:45");
     await expect(page.locator("html")).toHaveAttribute("data-phase", "dusk");
     // The warm shadow sits under glass and text; axe checks the whole page with it.
-    const result = await new AxeBuilder({ page })
-      .withRules(["color-contrast"])
-      .analyze();
+    const result = await axe(page).withRules(["color-contrast"]).analyze();
     const found = result.violations.flatMap((v) =>
       v.nodes.map((n) => `${n.target.join(" ")}: ${n.failureSummary}`),
     );

@@ -20,6 +20,12 @@ export interface FloatingWindowProps {
   width?: number;
   className?: string;
   bodyClassName?: string;
+  /**
+   * The body scrolls long reading text that may hold no link or button (a case study):
+   * it becomes a focusable region named like the window (`labelledBy` or the title),
+   * so the keyboard can scroll it.
+   */
+  scrollRegion?: boolean;
   onClose(): void;
   closeLabel?: string;
   /** Extra custom properties, e.g. the project colour as --dot. */
@@ -79,6 +85,7 @@ export function FloatingWindow({
   width,
   className,
   bodyClassName,
+  scrollRegion,
   onClose,
   closeLabel,
   style: extraStyle,
@@ -206,7 +213,16 @@ export function FloatingWindow({
           {meta ? <span className="win-meta">{meta}</span> : null}
           <CatSeat taken={catOn === id} />
         </div>
-        <div className={["fwin-body", bodyClassName].filter(Boolean).join(" ")}>
+        <div
+          className={["fwin-body", bodyClassName].filter(Boolean).join(" ")}
+          {...(scrollRegion
+            ? {
+                role: "region",
+                "aria-labelledby": labelledBy ?? titleId,
+                tabIndex: 0,
+              }
+            : {})}
+        >
           {children}
         </div>
       </section>

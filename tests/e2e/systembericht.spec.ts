@@ -1,7 +1,8 @@
-import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
 import { cvPdf } from "@/config/site";
+
+import { axe } from "../support/axe";
 
 // "Systembericht": the CV as a system report, opened from "Über dieses System". A
 // source list of categories (arrow keys, Home, End, type-ahead) and a table per
@@ -155,7 +156,7 @@ test.describe("Systembericht", () => {
       const option = (name: string) => list(page).getByRole("option", { name });
       for (const name of ["Übersicht", "Sport", "Programme"]) {
         await option(name).click();
-        const result = await new AxeBuilder({ page })
+        const result = await axe(page)
           .include('[data-win="bericht"]')
           .analyze();
         const found = result.violations.flatMap((v) =>
