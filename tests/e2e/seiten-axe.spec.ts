@@ -15,10 +15,10 @@ test.beforeEach(async ({ page }) => {
 });
 
 test.describe("axe on every page", () => {
+  // One test per page and phase: short tests spread evenly over the CI shards.
   for (const path of PAGES) {
-    test(`${path} in every phase`, async ({ page }) => {
-      test.slow();
-      for (const phase of PHASES) {
+    for (const phase of PHASES) {
+      test(`${path} at ${phase}`, async ({ page }) => {
         await page.goto(`${path}?zeit=${zeitIn(phase)}`);
         await expect(page.locator("html")).toHaveAttribute("data-phase", phase);
         // Every page has its h1 at once; on the 404 also while the cat reads.
@@ -26,17 +26,16 @@ test.describe("axe on every page", () => {
           page.getByRole("heading", { level: 1 }).first(),
         ).toBeVisible();
         await settled(page);
-        expect.soft(await violations(axe(page)), phase).toEqual([]);
-      }
-    });
+        expect(await violations(axe(page))).toEqual([]);
+      });
+    }
   }
 });
 
 test.describe("axe on the case study window", () => {
   for (const slug of CASE_STUDIES) {
-    test(`${slug} in every phase`, async ({ page }) => {
-      test.slow();
-      for (const phase of PHASES) {
+    for (const phase of PHASES) {
+      test(`${slug} at ${phase}`, async ({ page }) => {
         await page.goto(`/?zeit=${zeitIn(phase)}`);
         await expect(page.locator("html")).toHaveAttribute("data-phase", phase);
         const link = page
@@ -50,8 +49,8 @@ test.describe("axe on the case study window", () => {
         await expect(page).toHaveURL(new RegExp(`/projekte/${slug}$`));
         await expect(page.locator(`[data-win="case-${slug}"]`)).toBeVisible();
         await settled(page);
-        expect.soft(await violations(axe(page)), phase).toEqual([]);
-      }
-    });
+        expect(await violations(axe(page))).toEqual([]);
+      });
+    }
   }
 });
