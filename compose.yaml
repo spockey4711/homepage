@@ -26,6 +26,15 @@ x-app: &app
   # Survives deploys, is never in the image.
   volumes:
     - data:/data
+  # Graceful stop (docs/DEPLOY.md, section 15): on SIGTERM Next stops
+  # accepting connections, finishes the responses in flight, streamed
+  # Suspense holes included, and exits. Docker sends SIGKILL after the grace
+  # period, which would cut such a response off mid-stream; 30 s is the upper
+  # end of Next's recommended drain. The init process (tini) forwards the
+  # signal to Node at any time, also before Next has installed its handlers,
+  # which Node as PID 1 would ignore.
+  init: true
+  stop_grace_period: 30s
   # The healthcheck is defined in the Dockerfile.
 
 services:

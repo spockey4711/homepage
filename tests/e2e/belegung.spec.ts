@@ -33,7 +33,7 @@ async function openPage(page: Page, zeit = "12:00"): Promise<Locator> {
 }
 
 const routes = [
-  { name: "window", open: openWindow, level: 3 },
+  { name: "window", open: openWindow, level: 4 },
   { name: "page", open: openPage, level: 2 },
 ] as const;
 

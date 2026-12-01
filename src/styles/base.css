@@ -859,10 +859,13 @@ span.ph {
   text-overflow: ellipsis;
   min-width: 0;
 }
-.win-title:focus {
+/* Window titles take focus on open; so does a case study's title in its window. */
+.win-title:focus,
+.cs-title:focus {
   outline: none;
 }
-.win-title:focus-visible {
+.win-title:focus-visible,
+.cs-title:focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
@@ -1653,8 +1656,32 @@ span.ph {
 .fold-alle {
   --c: var(--clay-ink);
 }
-.f-head {
-  display: none;
+/* One grid for the head and every row: rows are subgrids of the table, so a value
+   sits under its head and a chip under the chips of its kind in every row. The
+   cells keep their distance by padding, not column-gap, so an empty chip track
+   (no "Team" today) takes no room. "live" closes the row where it stands. Phone:
+   name and chips on top, stack and year below; the year takes the "live" track. */
+.f-table {
+  display: grid;
+  grid-template-columns:
+    [name stack] minmax(0, 1fr)
+    [flag cs] max-content
+    [year live] max-content
+    [team] max-content
+    [end];
+  width: 100%;
+  font-size: 0.9375rem;
+  text-align: start;
+}
+.f-table :is(thead, tbody, tr) {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+}
+:where(.f-table) :is(th, td) {
+  padding: 0;
+  font-weight: inherit;
+  text-align: start;
 }
 .f-group {
   margin-top: var(--sp-4);
@@ -1664,6 +1691,9 @@ span.ph {
 }
 .f-group[hidden] {
   display: none;
+}
+.f-gr > th {
+  grid-column: 1 / -1;
 }
 .f-gh {
   display: flex;
@@ -1675,45 +1705,53 @@ span.ph {
   padding-bottom: var(--sp-2);
   border-bottom: 1px solid var(--line);
 }
-.f-list li {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas: "name flag" "stack year";
-  column-gap: var(--sp-3);
+.f-row {
   padding: var(--sp-2) 0;
   border-bottom: 1px solid var(--line);
-  font-size: 0.9375rem;
 }
 .f-name {
-  grid-area: name;
+  grid-area: 1 / name;
+  padding-right: var(--sp-3);
   font-weight: 600;
   min-width: 0;
 }
 .f-stack {
-  grid-area: stack;
+  grid-area: 2 / stack / auto / year;
+  padding-right: var(--sp-3);
   color: var(--ink-2);
   font-size: 0.875rem;
 }
 .f-year {
-  grid-area: year;
+  grid-area: 2 / year / auto / end;
   color: var(--ink-2);
   font-size: 0.875rem;
   font-variant-numeric: tabular-nums;
   text-align: right;
 }
 .f-flag {
-  grid-area: flag;
-  justify-self: end;
-  display: flex;
-  gap: 6px;
+  grid-area: 1 / flag / auto / end;
+  display: grid;
+  grid-template-columns: subgrid;
   font-size: 0.75rem;
   font-weight: 700;
 }
-.f-flag > * {
+.f-row .f-flag > * {
+  justify-self: start;
   padding: 1px 8px;
   border-radius: 99px;
   background: var(--glass-strong);
   white-space: nowrap;
+}
+.f-flag > .f-cs {
+  grid-column: cs;
+}
+.f-flag > .f-live {
+  grid-column: live;
+  margin-left: 6px;
+}
+.f-flag > .f-team {
+  grid-column: team;
+  margin-left: 6px;
 }
 .f-live {
   color: var(--live);

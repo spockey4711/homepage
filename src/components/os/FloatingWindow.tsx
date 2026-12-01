@@ -22,7 +22,8 @@ export interface FloatingWindowProps {
   bodyClassName?: string;
   /**
    * The body scrolls long reading text that may hold no link or button (a case study):
-   * it becomes a focusable region named by the title, so the keyboard can scroll it.
+   * it becomes a focusable region named like the window (`labelledBy` or the title),
+   * so the keyboard can scroll it.
    */
   scrollRegion?: boolean;
   onClose(): void;
@@ -46,6 +47,12 @@ export interface FloatingWindowProps {
   sheet?: boolean;
   /** Playing its closing animation; it unmounts afterwards. */
   leaving?: boolean;
+  /**
+   * Id of a heading in the body that names the window better than the bar's title
+   * (a case study: "Case Study" in the bar, the project as its title). It labels the
+   * dialog and takes focus on open; it needs `tabIndex={-1}`.
+   */
+  labelledBy?: string;
   children: ReactNode;
 }
 
@@ -86,6 +93,7 @@ export function FloatingWindow({
   returnFocusTo,
   sheet = false,
   leaving = false,
+  labelledBy,
   children,
 }: FloatingWindowProps) {
   const ref = useRef<HTMLElement>(null);
@@ -114,7 +122,8 @@ export function FloatingWindow({
     // Not document.activeElement: the sheet may already have blurred the opener it
     // hides (the mobile pill).
     const opener = focusOrigin();
-    titleRef.current?.focus({ preventScroll: true });
+    const name = labelledBy ? document.getElementById(labelledBy) : null;
+    (name ?? titleRef.current)?.focus({ preventScroll: true });
     const self = ref.current;
     return () => {
       // Focus already moved on into another window (a sheet handing over to the
@@ -164,7 +173,7 @@ export function FloatingWindow({
         ref={ref}
         role="dialog"
         aria-modal={isModal || undefined}
-        aria-labelledby={titleId}
+        aria-labelledby={labelledBy ?? titleId}
         data-win={id}
         data-opening=""
         data-leaving={leaving ? "" : undefined}
@@ -207,7 +216,11 @@ export function FloatingWindow({
         <div
           className={["fwin-body", bodyClassName].filter(Boolean).join(" ")}
           {...(scrollRegion
-            ? { role: "region", "aria-labelledby": titleId, tabIndex: 0 }
+            ? {
+                role: "region",
+                "aria-labelledby": labelledBy ?? titleId,
+                tabIndex: 0,
+              }
             : {})}
         >
           {children}

@@ -21,15 +21,23 @@ import {
  * A case study opened from the page: a window over the running OS on the desktop, a
  * modal full-screen view on mobile that grows out of its card (docs/MOBIL-FEINPLANUNG.md,
  * 5). Closing goes back, so Back leads to the page underneath, which never unmounted.
+ * Bar and title as on the full page: "Case Study" in the bar, the project's name as the
+ * title in the body, which names the dialog.
  */
 export function CaseStudyOverlay({
   slug,
   name,
+  meta,
+  titleId,
   color,
   children,
 }: {
   slug: string;
   name: string;
+  /** Right end of the title bar, as on the full page. */
+  meta: string;
+  /** Id of the case study's title in `children`. */
+  titleId: string;
   /** Clay colour of the project, for the dot on the tab. */
   color: string;
   children: ReactNode;
@@ -73,9 +81,11 @@ export function CaseStudyOverlay({
       id={`case-${slug}`}
       group="arbeit"
       order={10}
-      title={name}
-      meta="Case Study"
-      width={860}
+      title="Case Study"
+      meta={meta}
+      labelledBy={titleId}
+      // As wide as the full page's window (pages.css).
+      width={880}
       className="fwin-case"
       bodyClassName="cs-scroll"
       scrollRegion

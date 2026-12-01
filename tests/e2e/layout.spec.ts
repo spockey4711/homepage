@@ -144,6 +144,96 @@ test.describe("start screen", { tag: "@layout" }, () => {
   });
 });
 
+// The Finder list is one table: the head and every row share the same columns, so a
+// value sits under its column head (docs/QUALITAET.md, D5), and a chip of one kind
+// ("live", "Case Study") sits at the same place in every row (D4). Head and rows were
+// once two grids sized against different font sizes: "Jahr" stood 40 px right of the
+// years, and "live" moved with the chips beside it.
+test.describe("finder table", { tag: "@layout" }, () => {
+  type Edges = { label: string; box: number; text: number | null };
+
+  /** Left edges of a cell: its box and, if it shows any, its visible text. */
+  function measure(table: Element) {
+    const textLeft = (el: Element): number | null => {
+      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        if (!node.textContent!.trim()) continue;
+        // Visually hidden text sits in a 1 px box (and its own rect ignores the clip).
+        if (node.parentElement!.getBoundingClientRect().width <= 1) continue;
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        return range.getBoundingClientRect().left;
+      }
+      return null;
+    };
+    const edges = (cell: Element): Edges => ({
+      label: cell.textContent!.trim(),
+      box: cell.getBoundingClientRect().left,
+      text: textLeft(cell),
+    });
+    const visible = (el: Element) => el.getClientRects().length > 0;
+    const rows = Array.from(
+      table.querySelectorAll<HTMLElement>('[role="row"]'),
+    ).filter((row) => visible(row) && row.querySelector('[role="cell"]'));
+    const chips = new Map<string, number[]>();
+    for (const chip of table.querySelectorAll(".f-flag > *")) {
+      if (!visible(chip)) continue;
+      const kind = chip.className;
+      chips.set(kind, [
+        ...(chips.get(kind) ?? []),
+        chip.getBoundingClientRect().left,
+      ]);
+    }
+    return {
+      head: Array.from(table.querySelectorAll('[role="columnheader"]'), edges),
+      rows: rows.map((row) => Array.from(row.children, edges)),
+      chips: Array.from(chips),
+    };
+  }
+
+  function expectChipsInLine(chips: [string, number[]][]) {
+    expect(chips.length).toBeGreaterThan(0);
+    for (const [kind, [first, ...rest]] of chips)
+      for (const left of rest)
+        expect(Math.abs(left - first!), `${kind} chips`).toBeLessThanOrEqual(1);
+  }
+
+  test("every column lines up with its head", async ({ page }) => {
+    test.skip(expectedShell() !== "desktop", "the desktop shows the head");
+    await page.goto("/?zeit=12:00");
+    const table = page.locator("#dateien").getByRole("table");
+    await table.scrollIntoViewIfNeeded();
+    await expect(table.getByRole("columnheader")).toHaveCount(4);
+    const { head, rows, chips } = await table.evaluate(measure);
+    expect(rows.length).toBeGreaterThan(0);
+    for (const cells of rows) {
+      expect(cells).toHaveLength(head.length);
+      head.forEach((col, i) => {
+        const cell = cells[i]!;
+        const what = `${col.label || `column ${i + 1}`}: ${cells[0]!.label}`;
+        expect(Math.abs(cell.box - col.box), what).toBeLessThanOrEqual(1);
+        if (col.text !== null && cell.text !== null)
+          expect(Math.abs(cell.text - col.text), what).toBeLessThanOrEqual(1);
+      });
+    }
+    expectChipsInLine(chips);
+  });
+
+  test("chips of one kind line up on the phone", async ({ page }) => {
+    test.skip(expectedShell() !== "mobile", "mobile shell only");
+    await page.goto("/?zeit=12:00");
+    const fertig = page
+      .locator(".f-tiles")
+      .getByRole("button", { name: /^fertig/ });
+    await fertig.scrollIntoViewIfNeeded();
+    await fertig.click();
+    const table = page.locator("#dateien").getByRole("table");
+    // The head is visually hidden on the phone, but screen readers still get it.
+    await expect(table.getByRole("columnheader")).toHaveCount(4);
+    expectChipsInLine((await table.evaluate(measure)).chips);
+  });
+});
+
 test.describe("start screen icon column", { tag: "@layout" }, () => {
   // The desktop icons own a column on the right of the start screen. No window may
   // reach into it, and welcome and monitor either keep a gap or overlap on purpose:

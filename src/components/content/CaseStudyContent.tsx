@@ -17,13 +17,16 @@ const caseStudyComponents: MDXComponents = {
   Belegung: PadKeymap,
 };
 
-/** Section headings one level below the case study title. */
-function headings(level: 2 | 3): MDXComponents {
-  if (level === 2) return caseStudyComponents;
+/**
+ * Section headings one level below the case study title: h2 under the page's h1, h4
+ * under the window's h3 (the bar's "Case Study" is its h2).
+ */
+function headings(inWindow: boolean): MDXComponents {
+  if (!inWindow) return caseStudyComponents;
   return {
     ...caseStudyComponents,
-    h2: ({ children }: { children?: ReactNode }) => <h3>{children}</h3>,
-    h3: ({ children }: { children?: ReactNode }) => <h4>{children}</h4>,
+    h2: ({ children }: { children?: ReactNode }) => <h4>{children}</h4>,
+    h3: ({ children }: { children?: ReactNode }) => <h5>{children}</h5>,
   };
 }
 
@@ -66,24 +69,33 @@ function NextProject({
 
 /**
  * The case study itself, shared by the full page (/projekte/<slug>) and the window
- * that opens over the desktop. `sectionLevel` keeps the heading outline right in both.
+ * that opens over the desktop. Both show the same title and content; `inWindow` only
+ * sets the heading ranks (h1 on the page, h3 under the window bar's h2).
  */
 export function CaseStudyContent({
   project,
   study,
-  sectionLevel,
-  title,
+  inWindow,
+  titleId,
 }: {
   project: FeaturedProject;
   study: CaseStudy;
-  sectionLevel: 2 | 3;
-  /** Rendered above everything on the full page (the h1). */
-  title?: ReactNode;
+  inWindow: boolean;
+  /** Id of the title, which names the page's article or the window. */
+  titleId: string;
 }) {
   const { meta, Body } = study;
+  const Title = inWindow ? "h3" : "h1";
   return (
     <div className="cs">
-      {title}
+      {/* Focus lands on the window's title on open: a start point, not a control. */}
+      <Title
+        className="cs-title"
+        id={titleId}
+        tabIndex={inWindow ? -1 : undefined}
+      >
+        {project.name}
+      </Title>
       <Text className="cs-teaser">{meta.teaser}</Text>
       <dl className="cs-facts">
         <div>
@@ -117,10 +129,10 @@ export function CaseStudyContent({
         </ul>
       ) : null}
       <ProjectShot project={project} sizes={IMAGE_SIZES.caseStudy} eager />
-      <div className="cs-body" data-level={sectionLevel}>
-        <Body components={headings(sectionLevel)} />
+      <div className="cs-body" data-in-window={inWindow || undefined}>
+        <Body components={headings(inWindow)} />
       </div>
-      <NextProject project={project} inWindow={sectionLevel === 3} />
+      <NextProject project={project} inWindow={inWindow} />
     </div>
   );
 }

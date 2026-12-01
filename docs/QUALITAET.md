@@ -70,13 +70,16 @@ Die Grenzfälle `mobile-small` (360 x 640), `phone-landscape`, `tablet-portrait`
   Strichstärke oder gleicher Clay-Stil, gleiches Raster, gleiche optische Größe auf
   derselben Ebene. Badges (Zähler, Tags, Chips) haben je Typ eine Form, eine Größe und
   eine Position.
-  Noch nicht automatisch.
+  Automatisch: teilweise. Block "finder table" in `tests/e2e/layout.spec.ts`: In der
+  Dateien-Tabelle steht jeder Chip einer Art in jeder Zeile an derselben Stelle. Icons
+  und übrige Badges: noch nicht automatisch.
 - **D5 Pixel-Perfektion.** Auf jedem Referenz-Viewport und in jeder Tagesphase: keine
   halben Pixel an Kanten, keine verschwommenen Rastergrafiken, keine abgeschnittenen
   Elemente, Tabellenspalten bündig, Bilder im richtigen Seitenverhältnis.
   Automatisch: teilweise. Block "start screen" in `tests/e2e/layout.spec.ts` (mit PR #42):
-  Desktop-Icons vollständig im Viewport und nicht unter dem Dock. Alles andere: noch nicht
-  automatisch (kein visueller Regressionstest).
+  Desktop-Icons vollständig im Viewport und nicht unter dem Dock. Block "finder table"
+  ebenda: jede Spalte der Dateien-Tabelle bündig mit ihrem Kopf (1 px). Alles andere: noch
+  nicht automatisch (kein visueller Regressionstest).
 - **D6 Tagesphasen.** Jede Tagesphase ist ein fertiges Design, keine Variante zweiter
   Klasse: Kontrast (siehe X3), Glas, Schatten und Bilder stimmen in allen vier.
   Automatisch: teilweise. Kontrast über `tests/e2e/tageszeit.spec.ts` und
@@ -157,8 +160,9 @@ Die Grenzfälle `mobile-small` (360 x 640), `phone-landscape`, `tablet-portrait`
   des Gerüsts (ADR 0003) ist länger als etwa eine Bildschirmhöhe ohne Visual,
   Zwischenüberschrift oder Kennzahl. Fenster und eigene Seite zeigen denselben Inhalt
   (ADR 0001).
-  Automatisch: teilweise. Gerüst und Kennzahlen in `tests/unit/content.test.ts`. Anzahl und
-  Lage der Visuals: noch nicht automatisch.
+  Automatisch: teilweise. Gerüst und Kennzahlen in `tests/unit/content.test.ts`, Fenster
+  und Seite gleich (Leiste, Titel, Gliederung, Dokumenttitel) in
+  `tests/e2e/case-study.spec.ts`. Anzahl und Lage der Visuals: noch nicht automatisch.
 - **K2 Sprache.** Jede Seite hat genau eine Sprache, und `lang` stimmt mit ihr überein.
   Gibt es eine zweite Sprache, ist sie vollständig (keine halb übersetzte Seite). Sichtbare
   Texte schreibt Yannik (`AGENTS.md`), ohne Halbgeviert- und Geviertstriche und ohne Emoji.
