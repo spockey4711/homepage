@@ -36,8 +36,9 @@
     padding: calc(var(--bar-h) + var(--sp-12)) clamp(var(--sp-8), 5vw, 96px)
       var(--sp-16);
   }
+  /* 120px at the bottom keeps the last window clear of the dock, as on the start space. */
   .space:not(.space-start) {
-    padding: var(--sp-16) clamp(var(--sp-8), 5vw, 96px);
+    padding: var(--sp-16) clamp(var(--sp-8), 5vw, 96px) 120px;
   }
   .space-h {
     grid-column: 1 / -1;
@@ -88,7 +89,7 @@
     grid-column: 8 / span 3;
     grid-row: 3;
     align-self: start;
-    margin-left: calc(var(--sp-10) * -1);
+    /* Staggered upwards only: a sideways overlap of one gutter read as a layout slip. */
     margin-top: calc(var(--sp-16) * -1);
   }
   .icons {
