@@ -169,6 +169,11 @@ test.describe("dock", { tag: "@browsers" }, () => {
     await page.goto("/?zeit=12:00");
     const hockey = page.locator('[data-win="hockey-videoanalyse"]');
     await hockey.scrollIntoViewIfNeeded();
+    // Room above the title bar: the drag stays inside the viewport. Firefox in
+    // Playwright reports a move above it as (0, -85) without a pressed button.
+    await page.evaluate(() =>
+      window.scrollBy({ top: -300, behavior: "instant" }),
+    );
     await dragBy(page, hockey.locator(".win-bar"), 420, -260);
     const dragged = await hockey.evaluate((el) =>
       el.style.getPropertyValue("--dx"),
