@@ -264,7 +264,7 @@ p { margin: 0 0 var(--space-sm); max-width: 68ch; }
 .links { font-family: var(--font-ui); font-size: var(--text-sm); margin: 0; }
 .sep { color: var(--color-rule-strong); margin: 0 4px; }
 
-/* Hockey-Platzhalter */
+/* Hockey-Skizze */
 .pitch { position: relative; display: block; background-clip: content-box;
   background-image: repeating-linear-gradient(90deg, var(--color-pitch) 0 12.5%, var(--color-pitch-2) 12.5% 25%);
 }
@@ -273,11 +273,6 @@ p { margin: 0 0 var(--space-sm); max-width: 68ch; }
 .pitch__d { position: absolute; top: 30%; bottom: 30%; width: 18%; border: 2px solid oklch(100% 0 0 / 0.85); }
 .pitch__d--l { left: 9%; border-left: 0; border-radius: 0 999px 999px 0; }
 .pitch__d--r { right: 9%; border-right: 0; border-radius: 999px 0 0 999px; }
-.pitch__label {
-  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
-  background: var(--color-paper); color: var(--color-ink); font-family: var(--font-ui); font-size: var(--text-xs); font-weight: 700;
-  padding: 3px 8px; border: var(--rule-hair) solid var(--color-ink);
-}
 
 /* Status */
 .status {
