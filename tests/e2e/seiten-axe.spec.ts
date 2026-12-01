@@ -24,6 +24,13 @@ test.describe("axe on every page", () => {
         await expect(
           page.getByRole("heading", { level: 1 }).first(),
         ).toBeVisible();
+        // The 404's answer fades in once the cat has read the address, after a timer
+        // and not an animation settled() could wait for. Scanned mid-fade, axe blends
+        // the half-transparent button with the night wallpaper (HOME-161).
+        const answer = page.getByTestId("nf-meta");
+        if ((await answer.count()) > 0) {
+          await expect(answer).not.toHaveClass(/is-waiting/);
+        }
         await settled(page);
         expect.soft(await violations(axe(page)), phase).toEqual([]);
       }

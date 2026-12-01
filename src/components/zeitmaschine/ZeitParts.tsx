@@ -137,12 +137,38 @@ export function ZeitAction({
   return null;
 }
 
-/** The address bar: fake URL and the year. */
+/**
+ * Where a narrow address bar may shorten an address: before its top-level domain or
+ * port. What tells the versions apart (protocol, subdomain, ending) stays, the name
+ * they all share gives way: "https://garage.yann….de/".
+ */
+export function urlCut(url: string): number {
+  const start = url.indexOf("//") + 2;
+  const slash = url.indexOf("/", start);
+  const host = url.slice(start, slash < 0 ? url.length : slash);
+  const at = Math.max(host.lastIndexOf("."), host.lastIndexOf(":"));
+  return at > 0 ? start + at : url.length;
+}
+
+/**
+ * The address bar: fake URL and the year. A narrow bar shortens the address in the
+ * middle (urlCut): the start trails off with an ellipsis, the end never shrinks.
+ * Screen readers and the tooltip get the whole address.
+ */
 export function ZeitAddress({ version: v }: { version: ZeitVersion }) {
+  const cut = urlCut(v.url);
   return (
     <p className="zm-address">
       <span className="sr-only">Adresse: </span>
-      <span className="zm-url">{v.url}</span>
+      <span className="zm-url" title={v.url}>
+        <span className="sr-only">{v.url}</span>
+        <span className="zm-url-start" aria-hidden="true">
+          {v.url.slice(0, cut)}
+        </span>
+        <span className="zm-url-end" aria-hidden="true">
+          {v.url.slice(cut)}
+        </span>
+      </span>
       <span className="zm-year">
         <span className="sr-only">, Stand </span>
         {v.year}

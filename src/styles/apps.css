@@ -106,14 +106,22 @@
   background: var(--card);
   font-size: 0.875rem;
 }
+/* Shortened in the middle (ZeitAddress): the start gives way, the end stays. */
 .zm-url {
   flex: 1;
+  display: flex;
   min-width: 0;
-  overflow: hidden;
   white-space: nowrap;
-  text-overflow: ellipsis;
   color: var(--ink-2);
   font-variant-ligatures: none;
+}
+.zm-url-start {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.zm-url-end {
+  flex: none;
 }
 .zm-year {
   flex: none;

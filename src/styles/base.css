@@ -329,6 +329,18 @@ button {
     color-mix(in srgb, var(--ink) 18%, transparent) 0
   );
 }
+/* Forced colours drop fills: bars, dots and folders draw themselves in system colours
+   (docs/adr/0008, Nachtrag). */
+@media (forced-colors: active) {
+  .mini-bars i {
+    forced-color-adjust: none;
+    background: linear-gradient(
+      to top,
+      CanvasText calc(var(--v) * 100%),
+      color-mix(in srgb, CanvasText 30%, transparent) 0
+    );
+  }
+}
 .phase-dot {
   width: 12px;
   height: 12px;
@@ -339,6 +351,18 @@ button {
 :root[data-phase="night"] .phase-dot {
   background: transparent;
   box-shadow: inset -4px -2px 0 0 var(--cat-eye);
+}
+/* The sun a disc, the moon a crescent, both in the text's colour. */
+@media (forced-colors: active) {
+  .phase-dot {
+    forced-color-adjust: none;
+    background: CanvasText;
+    box-shadow: none;
+  }
+  :root[data-phase="night"] .phase-dot {
+    background: transparent;
+    box-shadow: inset -4px -2px 0 0 CanvasText;
+  }
 }
 
 /* Popover: Uhr und Systemmenü */
@@ -691,6 +715,22 @@ span.ph {
   border-radius: 50%;
   background: var(--live);
   vertical-align: 1px;
+}
+/* A live dot takes the system colour of its label. With forced-color-adjust: none,
+   currentColor would be the label's own colour again, so each is named. */
+@media (forced-colors: active) {
+  .chip-live::before,
+  .f-live::before {
+    --live: CanvasText;
+    forced-color-adjust: none;
+    background: var(--live);
+  }
+  button.chip-live::before {
+    --live: ButtonText;
+  }
+  a.f-live::before {
+    --live: LinkText;
+  }
 }
 
 /* ---------------------------------------------------------------- Clay-Icons */
@@ -1330,6 +1370,18 @@ span.ph {
     var(--bar-track) 0
   );
 }
+/* A track with a frame, filled in the text's colour. */
+@media (forced-colors: active) {
+  .bar {
+    forced-color-adjust: none;
+    border: 1px solid CanvasText;
+    background: linear-gradient(
+      90deg,
+      CanvasText calc(var(--v) * 100%),
+      transparent 0
+    );
+  }
+}
 .pct {
   flex: none;
   /* Exactly "100 %" in tabular figures, so the bars end in one line. */
@@ -1686,6 +1738,26 @@ span.ph {
 .fold-alle {
   --c: var(--clay-ink);
 }
+/* An outline in the system colour of its label: HighlightText on the chosen folder. */
+@media (forced-colors: active) {
+  .fold {
+    --fold-line: CanvasText;
+    forced-color-adjust: none;
+    border: 1px solid var(--fold-line);
+    background: transparent;
+    box-shadow: none;
+  }
+  .f-btn[aria-pressed="true"] .fold {
+    --fold-line: HighlightText;
+  }
+  .fold::before {
+    top: -4px;
+    left: -1px;
+    border: 1px solid var(--fold-line);
+    border-bottom: 0;
+    background: transparent;
+  }
+}
 /* One grid for the head and every row: rows are subgrids of the table, so a value
    sits under its head and a chip under the chips of its kind in every row. The
    cells keep their distance by padding, not column-gap, so an empty chip track
@@ -1833,7 +1905,8 @@ span.ph {
 }
 .cv-w {
   font-weight: 600;
-  /* "Wirtschaftsinformatik" is wider than the column at 200 % zoom (WCAG 1.4.10). */
+  /* "Wirtschaftsinformatik" is wider than the column at 200 % zoom (WCAG 1.4.10): it
+     hyphenates (see the running text below), breaking it is the fallback. */
   overflow-wrap: break-word;
 }
 .cv-d {
@@ -1895,6 +1968,27 @@ span.ph {
 .about-text {
   display: grid;
   gap: var(--sp-3);
+}
+
+/* Running text hyphenates (docs/adr/0008, Nachtrag): paragraphs and list items of
+   "Über mich" with its CV, the case studies and the legal pages; the blog's prose
+   does the same in blog.css. Needs lang="de" on <html>. Headings, names, links, URLs,
+   code and UI labels never hyphenate. At least six letters to a word, three on either
+   side of the break. */
+:is(.about-text, .cs-body, .legal) :is(p, li),
+.cv-w,
+.cv-d {
+  -webkit-hyphens: auto;
+  hyphens: auto;
+  hyphenate-limit-chars: 6 3 3;
+}
+:is(.about-text, .cs-body, .legal, .post-prose) a {
+  -webkit-hyphens: manual;
+  hyphens: manual;
+}
+:is(.about-text, .cs-body, .legal, .post-prose) :is(code, kbd) {
+  -webkit-hyphens: none;
+  hyphens: none;
 }
 .about-text .ph {
   padding: var(--sp-4);

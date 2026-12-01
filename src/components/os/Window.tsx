@@ -1,12 +1,29 @@
 "use client";
 
-import { useRef, type CSSProperties, type ReactNode } from "react";
+import { Fragment, useRef, type CSSProperties, type ReactNode } from "react";
 
 import type { DockGroup } from "@/lib/os/windows";
 
 import { CatSeat } from "./Cat";
 import { useShell } from "./os-context";
 import { useWindow } from "./use-window";
+
+/**
+ * A path as title ("~/ProgrammierProjekte") may break after its slashes, where a bar
+ * lets its title wrap (the Finder card on the phone).
+ */
+function PathBreaks({ title }: { title: string }) {
+  return title.split("/").map((part, i) => (
+    <Fragment key={i}>
+      {i > 0 ? (
+        <>
+          /<wbr />
+        </>
+      ) : null}
+      {part}
+    </Fragment>
+  ));
+}
 
 export interface WindowProps {
   /** Window manager id, also data-win. */
@@ -104,7 +121,7 @@ export function Window({
           </span>
         </button>
         <Title className="win-title" id={titleId}>
-          {title}
+          <PathBreaks title={title} />
         </Title>
         <span className="grip" aria-hidden="true" />
         {/* With a meta the seat is in it: on the phone the meta is the card's tab. */}
