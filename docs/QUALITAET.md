@@ -198,8 +198,23 @@ Die Grenzfälle `mobile-small` (360 x 640), `phone-landscape`, `tablet-portrait`
   `public/lebenslauf/`, Projektliste, Zeitmaschine "heute". Regel: Am ersten Werktag jedes
   Monats geht Yannik diese Liste durch; was älter als 90 Tage ungeprüft ist, gilt als
   Befund. Training kommt live aus Strava (B2).
-  Noch nicht automatisch. Kandidat: ein Prüfdatum je zeitgebundener Angabe in
-  `src/content/*.ts` und ein Unit-Test, der nach 90 Tagen fehlschlägt.
+  Jede zeitgebundene Angabe ("seit", "baut gerade", aktueller Job und Studienstand,
+  Zählungen wie "18 Stack-Varianten", Projektjahre, Rechtstexte, Lebenslauf-PDFs) trägt
+  ein unsichtbares Prüfdatum `checked: "JJJJ-MM-TT"`: in `src/content/*.ts` direkt neben
+  der Angabe, für Aussagen in Yanniks Texten (`content/*.mdx`) in
+  `src/content/aktualitaet.ts`, dort mit dem wörtlichen Zitat, damit eine Textänderung
+  auffällt. Was sich aus einem Datum ergibt, wird ausgerechnet statt abgeschrieben
+  (Chips und Lebenslauf aus `job.since` und `university`).
+  Schwelle: 90 Tage (`MAX_UNCHECKED_DAYS` in `src/lib/content/freshness.ts`). Ist ein
+  Prüfdatum älter, schlägt der Test fehl; das ist ein Befund, kein Flake. Dann die Angabe
+  prüfen, falsche Angaben korrigieren (Texte schreibt Yannik) und das Prüfdatum auf den
+  Tag der Prüfung setzen. Ein Prüfdatum nur nach echter Prüfung hochsetzen.
+  Automatisch: teilweise, in `tests/unit/aktualitaet.test.ts`. Prüfdatum je Angabe nicht
+  älter als 90 Tage; zitierte Aussagen stehen noch im Text; ausgerechnete Angaben passen
+  zu heute (kein "seit" in der Zukunft, voraussichtliches Studienende nicht vorbei, kein
+  Projektjahr und kein Case-Study-Zeitraum in der Zukunft, "seit" der IW-Case-Study gleich
+  dem Lebenslauf, "bestellt ist es noch nicht" passt zur Werkbank, "über 30 Browser-Tests"
+  stimmt). Ob eine Angabe inhaltlich stimmt, prüft weiter ein Mensch.
 - **K6 Einheitliche Begriffe.** Ein Ding hat überall denselben Namen: in Menüleiste, Dock,
   "Wohin?", Fenstertiteln, Überschriften, Suche und Meta-Daten (Beispiel: nicht hier
   "Finder" und dort "Dateien" für dasselbe). Die Wörter wählt Yannik; das Kriterium prüft
