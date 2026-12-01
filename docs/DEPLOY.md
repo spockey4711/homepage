@@ -23,7 +23,7 @@ Seit 30.11.2026 geht ein Merge nicht mehr direkt live, sondern erst auf die Beta
 | `compose.yaml`                            | `127.0.0.1:${HOST_PORT}:3000`, optionale `.env`, Volume `data:/data`, `restart: unless-stopped`   |
 | `deploy/deploy-remote.sh`                 | pull, Standby starten, `up -d`, je bis 90 s auf healthy warten, sonst Rollback (Abschnitt 15)     |
 | `deploy/deploy-from-mac.sh`               | Deploy ohne Actions: `git archive` per SSH auf den Server, dort bauen, dann `deploy-remote.sh`    |
-| `deploy/nginx/yannikwuenker.de.conf`      | Apex und www, Proxy auf 3002 (Backup 3012), Cloudflare-Real-IP, HSTS, Cache-Regeln, 503-Seite     |
+| `deploy/nginx/yannikwuenker.de.conf`      | Apex und www, Proxy auf 3002 (Backup 3022), Cloudflare-Real-IP, HSTS, Cache-Regeln, 503-Seite     |
 | `deploy/nginx/beta.yannikwuenker.de.conf` | Beta, Proxy auf 3014 (Backup 3024), HSTS, noindex, kein HTML-Cache, 503-Seite                     |
 | `deploy/security-headers.json`            | Soll der Antwort-Header für Produktion und Beta, gelesen vom Header-Check (Abschnitt 14)          |
 | `.github/workflows/ci.yml`                | Gate, Image, Deploy auf die Beta (nur `main` und `workflow_dispatch`)                             |
@@ -710,8 +710,8 @@ Compose-Dienst `standby` (Profil `standby`, gleiches Volume, also derselbe Strav
 Standby-Port:
 
 ```
-neues Image als standby auf 3012 ─▶ healthy? nein: standby weg, web unberührt, Exit 1
-                                  ─▶ ja: web neu erstellen (3002), nginx weicht auf 3012 aus
+neues Image als standby auf 3022 ─▶ healthy? nein: standby weg, web unberührt, Exit 1
+                                  ─▶ ja: web neu erstellen (3002), nginx weicht auf 3022 aus
                                   ─▶ web healthy ─▶ 5 s Auslauf ─▶ standby weg
 ```
 
@@ -737,7 +737,7 @@ Container der Seite, also etwa der doppelte Speicher der App für einige Sekunde
 1. Ports prüfen, erwartet: keine Zeile.
 
    ```bash
-   ssh contabo 'ss -ltnH "( sport = :3012 or sport = :3024 )"'
+   ssh contabo 'ss -ltnH "( sport = :3022 or sport = :3024 )"'
    ```
 
    Ist einer belegt, einen freien nehmen und ihn in der nginx-Datei, der Variable unten und
@@ -763,7 +763,7 @@ Container der Seite, also etwa der doppelte Speicher der App für einige Sekunde
 
    ```bash
    gh variable set STANDBY_PORT --repo spockey4711/homepage --env beta --body 3024
-   gh variable set STANDBY_PORT --repo spockey4711/homepage --env production --body 3012
+   gh variable set STANDBY_PORT --repo spockey4711/homepage --env production --body 3022
    ```
 
 4. Prüfen: Beim nächsten Beta-Deploy steht im Log des Schritts "Deploy" erst
@@ -774,4 +774,4 @@ Container der Seite, also etwa der doppelte Speicher der App für einige Sekunde
    while sleep 0.2; do curl -s -o /dev/null -w '%{http_code}\n' https://beta.yannikwuenker.de/; done | uniq -c
    ```
 
-Beim Weg ohne Actions (Abschnitt 11) `STANDBY_PORT=3012` zusammen mit `HOST_PORT=3002` mitgeben.
+Beim Weg ohne Actions (Abschnitt 11) `STANDBY_PORT=3022` zusammen mit `HOST_PORT=3002` mitgeben.

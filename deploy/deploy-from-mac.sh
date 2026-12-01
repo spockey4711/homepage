@@ -11,7 +11,7 @@
 # Environment (all optional):
 #   HOST_PORT     loopback port of the stack: 3014 preview (default), 3002 apex
 #   STANDBY_PORT  port of Nginx's backup upstream for a deploy without 502s
-#                 (3012 for the apex, docs/DEPLOY.md section 15); unset, the
+#                 (3022 for the apex, docs/DEPLOY.md section 15); unset, the
 #                 container is replaced in place
 #   DEPLOY_HOST   SSH host alias of the VPS (default contabo)
 #   DEPLOY_SSH    command that runs one shell command string on the server

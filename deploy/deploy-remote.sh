@@ -10,7 +10,7 @@
 #   IMAGE_TAG   the immutable image tag to run (sha-<7>)
 #   HOST_PORT   the loopback port Nginx proxies to (3002 for the apex)
 #   STANDBY_PORT  optional, the loopback port of Nginx's backup upstream
-#               (3012 for the apex, docs/DEPLOY.md section 15). When set, the
+#               (3022 for the apex, docs/DEPLOY.md section 15). When set, the
 #               new image first starts there as "standby" and has to be
 #               healthy before web is touched; Nginx sends the requests that
 #               hit web while it restarts to the standby, so visitors never
