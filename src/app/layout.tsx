@@ -19,6 +19,7 @@ import { bootScript } from "@/lib/boot/boot-script";
 import { feedAlternate } from "@/lib/seo/blog-metadata";
 import { baseOpenGraph } from "@/lib/seo/metadata";
 import { phaseBootScript } from "@/lib/time/phase-boot";
+import { PHASE_THEME_COLOR } from "@/lib/time/theme-color";
 import { ShellChrome } from "@/shells";
 import { ActiveShellProvider } from "@/shells/active-shell";
 
@@ -42,7 +43,8 @@ import "@/styles/a11y.css";
 // Each font is split into a preloaded core (ASCII, German letters, the site's punctuation)
 // and a rest that loads only for other characters (scripts/font-subsets.py, HOME-5). Both
 // files form one family through font-family and unicode-range, as Google Fonts does it.
-// The ranges are the ones the script prints for each file.
+// The ranges are the ones the script prints for each file. Bricolage, the display face,
+// leaves the code symbols of ASCII to its rest (HOME-69).
 const bricolage = localFont({
   src: "../fonts/bricolage-grotesque-latin-core.woff2",
   weight: "200 800",
@@ -57,7 +59,7 @@ const bricolage = localFont({
     {
       prop: "unicode-range",
       value:
-        "U+20-7E, U+A0, U+A7, U+A9, U+B7, U+C4, U+D6, U+DC, U+DF, U+E4, U+E9, U+F6, U+FC, U+2018-201A, U+201C-201E, U+2026, U+20AC",
+        "U+20-22, U+25-29, U+2C-3B, U+3F, U+41-5B, U+5D, U+61-7A, U+7E, U+A0, U+A7, U+A9, U+B7, U+C4, U+D6, U+DC, U+DF, U+E4, U+E9, U+F6, U+FC, U+2018-201A, U+201C-201E, U+2026, U+20AC",
     },
   ],
 });
@@ -77,7 +79,7 @@ const bricolageRest = localFont({
     {
       prop: "unicode-range",
       value:
-        "U+A1-A3, U+A5-A6, U+A8, U+AA-AC, U+AE-B6, U+B8-C3, U+C5-D5, U+D7-DB, U+DD-DE, U+E0-E3, U+E5-E8, U+EA-F5, U+F7-FB, U+FD-FF, U+102, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308-309, U+323, U+2002, U+2009, U+200B, U+2013-2014, U+2022, U+2032-2033, U+2039-203A, U+2044, U+2122, U+2191, U+2193, U+2212",
+        "U+23-24, U+2A-2B, U+3C-3E, U+40, U+5C, U+5E-60, U+7B-7D, U+A1-A3, U+A5-A6, U+A8, U+AA-AC, U+AE-B6, U+B8-C3, U+C5-D5, U+D7-DB, U+DD-DE, U+E0-E3, U+E5-E8, U+EA-F5, U+F7-FB, U+FD-FF, U+102, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308-309, U+323, U+2002, U+2009, U+200B, U+2013-2014, U+2022, U+2032-2033, U+2039-203A, U+2044, U+2122, U+2191, U+2193, U+2212",
     },
   ],
 });
@@ -119,6 +121,24 @@ const instrumentRest = localFont({
   ],
 });
 
+// Instrument Sans Italic, only for <em> in blog posts (src/styles/blog.css): emphasis in
+// running text needs a real italic, a slanted roman reads as a mistake. Not preloaded;
+// the browser fetches the file only when a post shows an <em>. Declared here, not in the
+// blog, so its few lines of CSS ship in the global stylesheet: a separate chunk would be
+// preloaded whenever the router prefetches a blog link and then sit unused (HOME-69).
+const instrumentItalic = localFont({
+  src: "../fonts/instrument-sans-italic-latin.woff2",
+  weight: "400 700",
+  style: "italic",
+  variable: "--font-instrument-italic",
+  display: "swap",
+  preload: false,
+  // Until it loads, <em> falls back to the roman body face (blog.css), no metric
+  // adjusted Arial needed.
+  adjustFontFallback: false,
+  declarations: [{ prop: "font-stretch", value: "75% 100%" }],
+});
+
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
@@ -136,12 +156,18 @@ export const metadata: Metadata = {
   },
   twitter: { card: "summary_large_image" },
   alternates: { canonical: "/", ...feedAlternate },
+  // Name under the icon on an iOS home screen, like short_name in the manifest. Only
+  // the title: Next's appleWebApp would also mark the site as a standalone web app.
+  other: { "apple-mobile-web-app-title": site.osName },
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
+  // The day phase's wall colour; the boot script switches it to the current phase
+  // before the first paint (src/lib/time/theme-color.ts).
+  themeColor: PHASE_THEME_COLOR.day,
 };
 
 export default function RootLayout({
@@ -154,7 +180,7 @@ export default function RootLayout({
   return (
     <html
       lang="de"
-      className={`${bricolage.variable} ${bricolageRest.variable} ${instrument.variable} ${instrumentRest.variable}`}
+      className={`${bricolage.variable} ${bricolageRest.variable} ${instrument.variable} ${instrumentRest.variable} ${instrumentItalic.variable}`}
       suppressHydrationWarning
     >
       <head>

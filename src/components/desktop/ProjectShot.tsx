@@ -1,4 +1,5 @@
-import Image from "next/image";
+import Image, { getImageProps } from "next/image";
+import { preload } from "react-dom";
 
 import type { FeaturedProject } from "@/content/projects";
 
@@ -11,11 +12,18 @@ export function ProjectShot({
   project,
   sizes,
   eager = false,
+  preloadMedia,
 }: {
   project: FeaturedProject;
   sizes: string;
   /** Load at once instead of lazily, for a shot in the first viewport. */
   eager?: boolean;
+  /**
+   * With `eager`: preload the shot with high priority, but only where this media query
+   * matches, for a shot that is in the first viewport of one shell only. Without it,
+   * React preloads every eager image for all viewports.
+   */
+  preloadMedia?: string;
 }) {
   const shot = project.shot;
   if (!shot && project.slug === "hockey-videoanalyse") return <HockeyShot />;
@@ -55,6 +63,18 @@ export function ProjectShot({
         sizes={sizes}
       />
     );
+  }
+  if (eager && preloadMedia) {
+    // Same srcset and sizes as the <img>, so the browser picks the same candidate,
+    // and React sees the image as preloaded and adds no second, unconditional preload.
+    const { props } = getImageProps({ src: shot.src, alt: shot.alt, sizes });
+    preload(props.src, {
+      as: "image",
+      imageSrcSet: props.srcSet,
+      imageSizes: props.sizes,
+      fetchPriority: "high",
+      media: preloadMedia,
+    });
   }
   return (
     <figure

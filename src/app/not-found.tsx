@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { CatCorrection } from "@/components/not-found/CatCorrection";
+import { LazyCatCorrection } from "@/components/not-found/LazyCatCorrection";
 import { SpaceLabel } from "@/components/os/ScrollSpy";
 import { osLabel } from "@/config/site";
 import { buildDestinations } from "@/lib/not-found/destinations";
@@ -19,7 +19,7 @@ export default function NotFound() {
   return (
     <main id="main" className="nf-page">
       <SpaceLabel label="Nicht gefunden" />
-      <CatCorrection destinations={buildDestinations()} />
+      <LazyCatCorrection destinations={buildDestinations()} />
     </main>
   );
 }

@@ -21,10 +21,10 @@ Seit 30.11.2026 geht ein Merge nicht mehr direkt live, sondern erst auf die Beta
 | ----------------------------------------- | ------------------------------------------------------------------------------------------------- |
 | `Dockerfile`                              | Node 26 Alpine, Next standalone, User `homepage`, Healthcheck auf `/`, `/data` für Strava         |
 | `compose.yaml`                            | `127.0.0.1:${HOST_PORT}:3000`, optionale `.env`, Volume `data:/data`, `restart: unless-stopped`   |
-| `deploy/deploy-remote.sh`                 | pull, `up -d`, bis 90 s auf healthy warten, sonst automatischer Rollback auf `.deployed-tag`      |
+| `deploy/deploy-remote.sh`                 | pull, Standby starten, `up -d`, je bis 90 s auf healthy warten, sonst Rollback (Abschnitt 15)     |
 | `deploy/deploy-from-mac.sh`               | Deploy ohne Actions: `git archive` per SSH auf den Server, dort bauen, dann `deploy-remote.sh`    |
-| `deploy/nginx/yannikwuenker.de.conf`      | Apex und www, Proxy auf 3002, Cloudflare-Real-IP, HSTS, Cache-Regeln                              |
-| `deploy/nginx/beta.yannikwuenker.de.conf` | Beta, Proxy auf 3014, HSTS, noindex, kein HTML-Cache                                              |
+| `deploy/nginx/yannikwuenker.de.conf`      | Apex und www, Proxy auf 3002 (Backup 3022), Cloudflare-Real-IP, HSTS, Cache-Regeln, 503-Seite     |
+| `deploy/nginx/beta.yannikwuenker.de.conf` | Beta, Proxy auf 3014 (Backup 3024), HSTS, noindex, kein HTML-Cache, 503-Seite                     |
 | `deploy/security-headers.json`            | Soll der Antwort-Header für Produktion und Beta, gelesen vom Header-Check (Abschnitt 14)          |
 | `.github/workflows/ci.yml`                | Gate, Image, Deploy auf die Beta (nur `main` und `workflow_dispatch`)                             |
 | `.github/workflows/release.yml`           | Produktion: wartet auf Freigabe, deployt dann das Beta-Image; per Hand auch für Rollbacks         |
@@ -533,7 +533,8 @@ Was die Beta anders macht:
 1. **DNS** in Cloudflare: `A beta -> <Server-IP>`, zuerst "DNS only" (graue Wolke), damit
    certbot das Zertifikat über Port 80 holen kann.
 2. **Environments** (GitHub, Settings > Environments):
-   - "beta": Variable `HOST_PORT=3014`, keine Schutzregeln.
+   - "beta": Variable `HOST_PORT=3014`, keine Schutzregeln. `STANDBY_PORT=3024` siehe
+     Abschnitt 15.
    - "production": Variable `HOST_PORT=3002` bleibt als Repo-Variable; Schutzregel "Required
      reviewers" mit Yannik, Deployment-Branches nur `main`.
 3. **nginx und Zertifikat** auf dem Server:
@@ -692,3 +693,85 @@ löschen. Danach führt nur noch das Backup aus Schritt 2 zurück zu `/pork/`, d
 ```bash
 ssh -t contabo 'ls -la /var/www/john-pork && sudo rm -rf /var/www/john-pork && echo removed'
 ```
+
+## 15. Deploys ohne 502
+
+Am 01.12.2026 brach ein Lighthouse-Lauf gegen den Apex mit HTTP 502 ab. Ursache:
+`docker compose up -d` ersetzt den Container auf demselben Port. Zwischen "Recreate" und dem
+Moment, in dem der neue Node-Prozess lauscht, vergehen laut Deploy-Logs 3 bis 6 Sekunden, und
+nginx hat in der Zeit kein Ziel: Verbindung abgelehnt oder vorzeitig geschlossen, also 502. Lokal
+nachgestellt (nginx vor dem Stack, ein Request alle 50 ms während eines Deploys): 9 bis 12 Antworten
+502 pro Deploy. Das passiert bei jedem Deploy auf die Beta und bei jeder Freigabe der Produktion.
+
+### Ablauf mit Standby
+
+`deploy-remote.sh` startet mit `STANDBY_PORT` zuerst eine zweite Kopie des neuen Images als
+Compose-Dienst `standby` (Profil `standby`, gleiches Volume, also derselbe Strava-Cache) auf dem
+Standby-Port:
+
+```
+neues Image als standby auf 3022 ─▶ healthy? nein: standby weg, web unberührt, Exit 1
+                                  ─▶ ja: web neu erstellen (3002), nginx weicht auf 3022 aus
+                                  ─▶ web healthy ─▶ 5 s Auslauf ─▶ standby weg
+```
+
+nginx (`deploy/nginx/*.conf`) kennt beide Ports als `upstream`: den App-Port zuerst
+(`max_fails=0`, er bleibt immer erste Wahl), den Standby-Port als `backup`. Eine abgelehnte oder
+abgebrochene Verbindung geht per `proxy_next_upstream` an den Backup, ein POST, der die App schon
+erreicht hat, wird nie doppelt geschickt. Außerhalb eines Deploys lauscht auf dem Standby-Port
+nichts. Antwortet keiner der beiden (Absturz, Neustart, Deploy ohne Standby), liefert nginx statt
+der nackten 502 eine kleine Seite mit Status 503, `Retry-After: 5` und Selbst-Neuladen nach fünf
+Sekunden. Fehlerseiten der App selbst reicht nginx unverändert durch.
+
+Lokal nachgestellt mit dieser Konfiguration: zwei Deploys, je rund 300 Requests, keine einzige
+Antwort ungleich 200. `pnpm test:deploy` prüft den Ablauf am lokalen Docker (Standby auf 3324):
+Während eines zweiten Deploys bekommt jeder Request eine Antwort von web oder Standby, ein
+kaputtes Image scheitert schon als Standby, und ohne `STANDBY_PORT` greift der alte Rollback.
+
+Ohne `STANDBY_PORT` verhält sich das Skript wie vorher (Container wird an Ort und Stelle ersetzt,
+einige Sekunden 502 bzw. mit der neuen nginx-Datei 503). Während des Deploys laufen kurz zwei
+Container der Seite, also etwa der doppelte Speicher der App für einige Sekunden.
+
+### Einrichtung (einmalig, Reihenfolge egal)
+
+1. Ports prüfen, erwartet: keine Zeile.
+
+   ```bash
+   ssh contabo 'ss -ltnH "( sport = :3022 or sport = :3024 )"'
+   ```
+
+   Ist einer belegt, einen freien nehmen und ihn in der nginx-Datei, der Variable unten und
+   diesem Abschnitt ersetzen.
+
+2. nginx-Dateien einspielen. Seit 01.12.2026 liegen auf dem Server die Vorlagen aus Abschnitt
+   14; neu sind nur `upstream`, Failover und 503-Seite. Vorher mit
+   `diff /etc/nginx/sites-available/yannikwuenker.de /tmp/yannikwuenker.de.conf` (und dem
+   Gegenstück der Beta) prüfen, dass sonst nichts abweicht. Dann für beide Dateien:
+
+   ```bash
+   scp deploy/nginx/yannikwuenker.de.conf deploy/nginx/beta.yannikwuenker.de.conf contabo:/tmp/
+   ssh -t contabo
+   sudo cp -a /etc/nginx/sites-available/yannikwuenker.de ~/yannikwuenker.de.nginx.bak
+   sudo cp -a /etc/nginx/sites-available/beta.yannikwuenker.de ~/beta.yannikwuenker.de.nginx.bak
+   sudo install -m 644 /tmp/yannikwuenker.de.conf /etc/nginx/sites-available/yannikwuenker.de
+   sudo install -m 644 /tmp/beta.yannikwuenker.de.conf /etc/nginx/sites-available/beta.yannikwuenker.de
+   sudo nginx -t && sudo systemctl reload nginx
+   ```
+
+3. Variablen in den beiden GitHub-Environments (nicht auf Repo-Ebene, sonst teilen sich Beta und
+   Produktion einen Port):
+
+   ```bash
+   gh variable set STANDBY_PORT --repo spockey4711/homepage --env beta --body 3024
+   gh variable set STANDBY_PORT --repo spockey4711/homepage --env production --body 3022
+   ```
+
+4. Prüfen: Beim nächsten Beta-Deploy steht im Log des Schritts "Deploy" erst
+   `... is healthy as standby on 127.0.0.1:3024.`, dann `... as web on 127.0.0.1:3014.`. Wer
+   will, lässt währenddessen eine Schleife laufen:
+
+   ```bash
+   while sleep 0.2; do curl -s -o /dev/null -w '%{http_code}\n' https://beta.yannikwuenker.de/; done | uniq -c
+   ```
+
+Beim Weg ohne Actions (Abschnitt 11) `STANDBY_PORT=3022` zusammen mit `HOST_PORT=3002` mitgeben.

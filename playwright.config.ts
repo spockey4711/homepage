@@ -25,10 +25,17 @@ export default defineConfig({
         viewport: { width: 1440, height: 900 },
       },
     },
+    // A phone's screen is as wide as its viewport. Without `screen`, the Pixel 7 keeps
+    // its 412 px screen, and Chromium picks a different srcset candidate for the
+    // preload than for the image (an unused preload a real phone never shows).
     {
       name: "mobile",
       metadata: { shell: "mobile" },
-      use: { ...devices["Pixel 7"], viewport: { width: 390, height: 844 } },
+      use: {
+        ...devices["Pixel 7"],
+        viewport: { width: 390, height: 844 },
+        screen: { width: 390, height: 844 },
+      },
     },
     // Edge cases of the breakpoint (docs/MOBIL-FEINPLANUNG.md, section 7) and the
     // reference viewports of the desktop: only the @layout and @mobile tests run here.
@@ -53,7 +60,11 @@ export default defineConfig({
       name,
       metadata: { shell },
       grep: /@layout|@mobile/,
-      use: { ...device, viewport: { width, height } },
+      use: {
+        ...device,
+        viewport: { width, height },
+        screen: { width, height },
+      },
     })),
     // Safari on an iPhone: search field, keyboard inset, no zoom (task 6). One worker:
     // WebKit's frames lag far behind under parallel load, which breaks the loading
