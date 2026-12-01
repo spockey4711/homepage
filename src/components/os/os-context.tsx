@@ -52,10 +52,15 @@ export interface WmApi {
   shade(id: string, open?: boolean): void;
   reset(): void;
   /**
-   * Applies a dock click and returns the element of the window it raised, and whether
-   * the click cycled on to another window of the group.
+   * Applies a dock click and returns the element of the window it raised, whether
+   * the click cycled on to another window of the group, and whether that window was
+   * in front already (a repeated click on a group with one window).
    */
-  dock(group: DockGroup): { element: HTMLElement | null; cycled: boolean };
+  dock(group: DockGroup): {
+    element: HTMLElement | null;
+    cycled: boolean;
+    again: boolean;
+  };
   element(id: string): HTMLElement | null;
   /** Latest state without subscribing, for event handlers. */
   stateRef: RefObject<WmState>;
@@ -180,10 +185,12 @@ export function OsProvider({ children }: { children: ReactNode }) {
   const dock = useCallback((group: DockGroup) => {
     const id = nextDockTarget(stateRef.current, group);
     const cycled = isDockCycle(stateRef.current, group);
+    const again = id !== null && stateRef.current.frontId === id;
     dispatch({ type: "dock", group });
     return {
       element: id ? (elements.current.get(id) ?? null) : null,
       cycled,
+      again,
     };
   }, []);
 

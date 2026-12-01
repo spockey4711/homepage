@@ -6,8 +6,10 @@ import { dockItems } from "@/config/navigation";
 // visible effect (QUALITAET.md, U1): after the click the viewport looks different. A
 // different page or a new tab counts, a scroll of at least MIN_SCROLL counts, and so
 // does a change of at least MIN_CHANGED of the pixels at the old scroll position
-// (window, dialog, menu, moved or folded windows). Not counted: a few pixels of scroll,
-// the shadow that marks the front window, animations (screenshots stop them).
+// (window, dialog, menu, moved or folded windows, the title bars when another window
+// comes to the front). Not counted: a few pixels of scroll, the shadow that marks the
+// front window, animations (screenshots stop them). The one effect that is only an
+// animation, the frame pulse of a window already in front, is checked frozen at its peak.
 
 test.skip(
   () => !["desktop", "mobile"].includes(test.info().project.name),
@@ -124,6 +126,69 @@ async function expectVisibleEffect(
   ).toBeGreaterThanOrEqual(MIN_CHANGED);
 }
 
+/** Share of changed pixels inside the frame that counts as a visible pulse. */
+const MIN_PULSE = 0.01;
+
+/** The frame pulse's peak (frame-pulse in base.css, 25 % of 900 ms). */
+const PULSE_PEAK_MS = 225;
+
+/** The window's box plus the outline around it. */
+async function frameClip(win: Locator) {
+  const b = (await win.boundingBox())!;
+  const pad = 8;
+  return {
+    x: Math.max(0, b.x - pad),
+    y: Math.max(0, b.y - pad),
+    width: b.width + 2 * pad,
+    height: b.height + 2 * pad,
+  };
+}
+
+/**
+ * HOME-134: a dock click on the window already in front lights up its frame. The pulse
+ * is an animation, which screenshots stop: it is frozen at its peak and compared with
+ * the frame before the click.
+ */
+async function expectFramePulse(
+  page: Page,
+  win: Locator,
+  act: () => Promise<unknown>,
+) {
+  await settle(page);
+  // The first click's ping (a scale bounce) has finished.
+  await expect
+    .poll(() => win.evaluate((el) => el.getAnimations().length))
+    .toBe(0);
+  const clip = await frameClip(win);
+  const before = await page.screenshot({ clip, scale: "css" });
+  await act();
+  await expect(win).toHaveClass(/\bis-pulsed\b/);
+  const frozen = await win.evaluate((el, peak) => {
+    const pulse = el
+      .getAnimations()
+      .find(
+        (a) => a instanceof CSSAnimation && a.animationName === "frame-pulse",
+      );
+    if (!pulse) return false;
+    pulse.pause();
+    pulse.currentTime = peak;
+    return true;
+  }, PULSE_PEAK_MS);
+  expect(frozen, "the frame pulses").toBe(true);
+  const share = await changed(
+    page,
+    before,
+    await page.screenshot({ clip, scale: "css" }),
+  );
+  expect(
+    share,
+    `frame pulse: ${(share * 100).toFixed(2)} % of the frame's pixels changed`,
+  ).toBeGreaterThanOrEqual(MIN_PULSE);
+}
+
+/** Groups with a single window: a further dock click has no other window to go to. */
+const SINGLE = ["dateien", "ueber", "kontakt"];
+
 test.describe("desktop dock", () => {
   test.beforeEach(() => desktopOnly());
 
@@ -137,15 +202,85 @@ test.describe("desktop dock", () => {
     });
 
     test(`second click on ${item.label}`, async ({ page }) => {
-      test.fixme(
-        ["dateien", "ueber", "kontakt"].includes(item.group),
-        "HOME-134: a second click on a group with one window shows nothing",
-      );
       await home(page);
       await link(page).click();
-      await expectVisibleEffect(page, () => link(page).click());
+      if (SINGLE.includes(item.group)) {
+        const win = page.locator(".win.is-front");
+        await expect(win).toHaveCount(1);
+        await expectFramePulse(page, win, () => link(page).click());
+      } else {
+        await expectVisibleEffect(page, () => link(page).click());
+      }
     });
   }
+
+  // HOME-155: cycling on to a window in the same row scrolls nothing; the title bars
+  // show the change of the front window.
+  for (const group of ["start", "arbeit"]) {
+    test(`every click while cycling through ${group}`, async ({ page }) => {
+      await home(page);
+      const link = shell(page).locator(`.dock a[data-group="${group}"]`);
+      const count = Number(
+        await shell(page).getByTestId(`dock-count-${group}`).textContent(),
+      );
+      expect(count).toBeGreaterThan(1);
+      for (let i = 0; i <= count; i++) {
+        await test.step(`click ${i + 1}`, () =>
+          expectVisibleEffect(page, () => link.click()));
+      }
+    });
+  }
+
+  test("a repeated click lights up the frame without motion", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await home(page);
+    const link = shell(page).locator('.dock a[data-group="kontakt"]');
+    await link.click();
+    const win = page.locator(".win.is-front");
+    await expect(win).toHaveCount(1);
+    await settle(page);
+    // Records when the highlight comes and goes, and how the frame looks meanwhile.
+    await win.evaluate((el) => {
+      const w = window as unknown as { pulseLog: unknown[] };
+      w.pulseLog = [];
+      new MutationObserver(() => {
+        const on = el.classList.contains("is-pulsed");
+        const cs = getComputedStyle(el);
+        w.pulseLog.push({
+          on,
+          t: performance.now(),
+          outline: on ? `${cs.outlineStyle} ${cs.outlineWidth}` : "",
+          color: on ? cs.outlineColor : "",
+          moving: el.getAnimations().length,
+        });
+      }).observe(el, { attributes: true, attributeFilter: ["class"] });
+    });
+    await link.click();
+    await expect(win).not.toHaveClass(/\bis-pulsed\b/, { timeout: 2000 });
+    const log = await page.evaluate(
+      () =>
+        (
+          window as unknown as {
+            pulseLog: {
+              on: boolean;
+              t: number;
+              outline: string;
+              color: string;
+              moving: number;
+            }[];
+          }
+        ).pulseLog,
+    );
+    const on = log.findLast((e) => e.on)!;
+    const off = log.findLast((e) => !e.on)!;
+    expect(on.outline).toBe("solid 3px");
+    expect(on.color).not.toMatch(/rgba\(0, 0, 0, 0\)|transparent/);
+    expect(on.moving, "no animation").toBe(0);
+    expect(off.t - on.t).toBeGreaterThanOrEqual(350);
+    expect(off.t - on.t).toBeLessThan(800);
+  });
 });
 
 test.describe("desktop menu bar", () => {
