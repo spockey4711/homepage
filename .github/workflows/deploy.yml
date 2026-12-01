@@ -89,3 +89,12 @@ jobs:
           done
           echo "${{ inputs.url }} reports ${version:-nothing}, expected $IMAGE_TAG" >&2
           exit 1
+
+      # Headers come from the app and from nginx and Cloudflare in front of it,
+      # which no deploy touches: compare the live answer with the target in
+      # deploy/security-headers.json, so a missing header fails this run.
+      - name: Check the security headers
+        env:
+          BASE_URL: ${{ inputs.url }}
+          ENVIRONMENT: ${{ inputs.environment }}
+        run: bash scripts/uptime.sh headers

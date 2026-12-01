@@ -1,0 +1,348 @@
+# Qualitätskriterien
+
+Maßstab für jede Änderung an der Seite, unabhängig von Wettbewerben. Die Gliederung folgt
+dem Awwwards-Raster (Design, Usability, Creativity, Content, Developer), die Kriterien sind
+aber so formuliert, dass man sie mit Ja oder Nein beantworten kann. Was hier steht, gilt
+für jede Richtung der Seite: Die Grundsatzfrage Desktop-Metapher oder One-Pager (HOME-75)
+ist offen, und kein Kriterium setzt eine der beiden voraus.
+
+Die Datei geht über das Awwwards-Raster hinaus: Der Abschnitt "Betrieb" deckt ab, was
+eine Jury nicht sieht, Besucher aber merken (Verfügbarkeit, Datenschutz, Sicherheit).
+
+Einzelbefunde (konkrete Fehler, Ideen) stehen als Work Items in Plane, nicht hier. Regeln,
+die schon an anderer Stelle festgelegt sind, werden nur verlinkt: `AGENTS.md`, die ADRs in
+`docs/adr/` und `docs/MOBIL-FEINPLANUNG.md`.
+
+## So wird geprüft
+
+- Jedes Kriterium hat eine Kennung (D1, U1, ...), damit Plane-Items und PRs darauf
+  verweisen können.
+- **Automatisch:** Ein Test in `tests/unit` oder `tests/e2e` prüft das Kriterium ganz oder
+  teilweise; `pnpm check` lässt ihn laufen. Teilweise geprüfte Kriterien sagen, was fehlt.
+- **Noch nicht automatisch:** Bis es einen Test gibt, wird das Kriterium vor dem PR von Hand
+  geprüft, auf allen Referenz-Viewports und in allen vier Tagesphasen (`?zeit=`), wo es
+  sichtbar ist. Wer einen Test dafür schreibt, trägt ihn hier ein.
+- Eine Änderung, die ein Kriterium verletzt, ist nicht fertig. Eine bewusste Ausnahme
+  steht mit Begründung im PR und als Plane-Item.
+
+## Referenz-Viewports
+
+Auf diesen Größen muss die Seite pixelgenau stimmen. Die Shell-Grenze (ab 1024 x 600
+Desktop) legt ADR 0005 fest.
+
+| Viewport    | Shell   | Steht für               | Playwright-Projekt                               |
+| ----------- | ------- | ----------------------- | ------------------------------------------------ |
+| 390 x 844   | Mobil   | aktuelles Telefon       | `mobile` (dazu `mobile-webkit`)                  |
+| 1280 x 720  | Desktop | kleiner Laptop          | `laptop-small` (nur @layout/@mobile, mit PR #42) |
+| 1366 x 630  | Desktop | flacher Laptop, Browser | `laptop-short` (nur @layout/@mobile)             |
+| 1440 x 900  | Desktop | Standard-Laptop         | `desktop`                                        |
+| 1920 x 1080 | Desktop | externer Monitor        | `monitor-fhd` (nur @layout/@mobile, mit PR #42)  |
+
+Die Grenzfälle `mobile-small` (360 x 640), `phone-landscape`, `tablet-portrait` und
+`tablet-landscape` laufen zusätzlich in Playwright mit; dort gilt "nichts kaputt", nicht
+"pixelgenau".
+
+## Design
+
+- **D1 Typografie.** Nur die festgelegten Schriften und Schnitte (Bricolage Grotesque,
+  Instrument Sans, `ui-monospace` für Code, siehe ADR 0009), Schriftgrößen in `rem`,
+  Fließtext mit höchstens rund 75 Zeichen pro Zeile, keine Witwen in Überschriften
+  (`text-wrap: balance` bzw. `pretty`). Kein Text wird abgeschnitten oder läuft aus seinem
+  Container.
+  Automatisch: teilweise. `tests/e2e/loading.spec.ts` prüft Schriftkerne und dass die
+  Ersatzschriften den Hero nicht verschieben, `tests/e2e/contact.spec.ts` die
+  Kontaktzeilen. Abgeschnittener Text im Allgemeinen: noch nicht automatisch.
+- **D2 Raster und Abstände.** Abstände kommen aus den Custom Properties in `src/styles/`,
+  nicht aus Einzelwerten. Gleichrangige Elemente haben gleiche Abstände. Kein Bereich ist
+  eine leere Fläche ohne erkennbaren Zweck (kein Loch, das beim Scrollen oder nach dem
+  Einklappen eines Elements bleibt).
+  Noch nicht automatisch.
+- **D3 Keine zufälligen Kollisionen.** Zwei Elemente überlappen entweder deutlich und
+  gewollt (z. B. ein Fenster über einem anderen, die Katze auf einem Fenster) oder haben
+  einen klaren Abstand von mindestens 8 px. Kein Rand berührt einen anderen, nichts ragt
+  ein paar Pixel über den Viewport, ins Dock oder in die Menüleiste.
+  Automatisch: teilweise. `tests/e2e/mobile-hero.spec.ts` (Hero ohne Überlappung),
+  `tests/e2e/os.spec.ts` (Dock über allen Fenstern), `tests/e2e/layout.spec.ts` (kein
+  horizontaler Scroll), Block "start screen" in `tests/e2e/layout.spec.ts` (mit PR #42:
+  Desktop-Icons nicht unter dem Dock, das Dock verdeckt im ersten Viewport keinen Text).
+  Für die übrige Desktop-Anordnung und die übrigen Bereiche noch nicht automatisch.
+- **D4 Konsistente Icons und Badges.** Alle Icons stammen aus einem System: gleiche
+  Strichstärke oder gleicher Clay-Stil, gleiches Raster, gleiche optische Größe auf
+  derselben Ebene. Badges (Zähler, Tags, Chips) haben je Typ eine Form, eine Größe und
+  eine Position.
+  Noch nicht automatisch.
+- **D5 Pixel-Perfektion.** Auf jedem Referenz-Viewport und in jeder Tagesphase: keine
+  halben Pixel an Kanten, keine verschwommenen Rastergrafiken, keine abgeschnittenen
+  Elemente, Tabellenspalten bündig, Bilder im richtigen Seitenverhältnis.
+  Automatisch: teilweise. Block "start screen" in `tests/e2e/layout.spec.ts` (mit PR #42):
+  Desktop-Icons vollständig im Viewport und nicht unter dem Dock. Alles andere: noch nicht
+  automatisch (kein visueller Regressionstest).
+- **D6 Tagesphasen.** Jede Tagesphase ist ein fertiges Design, keine Variante zweiter
+  Klasse: Kontrast (siehe X3), Glas, Schatten und Bilder stimmen in allen vier.
+  Automatisch: teilweise. Kontrast über `tests/e2e/tageszeit.spec.ts` und
+  `tests/e2e/mobile-glass.spec.ts`, Schatten über `tests/e2e/schatten.spec.ts`. Die
+  Optik insgesamt: noch nicht automatisch.
+
+## Usability
+
+- **U1 Navigation.** Jeder Bereich ist von überall in höchstens zwei Schritten erreichbar,
+  und man sieht jederzeit, wo man ist. Ein Bedienelement, das ein Verhalten verspricht
+  (Dock, Icon, Fensterknopf, Menüeintrag), hält es: jeder Klick hat eine sichtbare
+  Wirkung.
+  Automatisch: teilweise. `tests/e2e/os.spec.ts` (Dock, Systemmenü),
+  `tests/e2e/mobile-nav.spec.ts` (Pille, "Wohin?"). "Jeder Klick hat sichtbare Wirkung":
+  noch nicht automatisch.
+- **U2 Klickziele.** Mindestens 24 x 24 CSS-Pixel (WCAG 2.2 AA, 2.5.8), auf Touch-Geräten
+  mindestens 44 x 44. Was wie ein Link oder Knopf aussieht, ist einer, und was klickbar
+  ist, sieht so aus (z. B. Projekt-Screenshots).
+  Noch nicht automatisch. Die axe-Regel `target-size` ist standardmäßig aus und müsste in
+  den Seiten-Scans (siehe X3) eingeschaltet werden; 44 x 44 mobil und "sieht klickbar aus"
+  brauchen eigene Tests.
+- **U3 Keine Sackgassen.** Jede Seite und jedes Fenster hat am Ende einen Weg weiter
+  (nächster Inhalt, Übersicht, Start). Zurück (Browser, System, Escape) führt dorthin,
+  woher man kam.
+  Automatisch: teilweise. History-Layer und Zurück in `tests/e2e/mobile-nav.spec.ts`,
+  `tests/e2e/mobile-sheets.spec.ts`, `tests/e2e/mobile-case.spec.ts`,
+  `tests/e2e/os.spec.ts`; die 404-Seite in `tests/e2e/not-found.spec.ts`. "Ein Weg weiter
+  am Ende": noch nicht automatisch.
+- **U4 Keine leeren Ziele.** Nichts Verlinktes ist leer oder Platzhalter: Ein Bereich ohne
+  Inhalt (z. B. ein Blog ohne Einträge, eine Zeitmaschinen-Version ohne Bild) wird nicht
+  verlinkt, bis er Inhalt hat. Keine `[...]`-Platzhalter auf öffentlich verlinkten Seiten.
+  Noch nicht automatisch.
+- **U5 Tastatur.** Alles ist mit der Tastatur erreichbar und bedienbar, in sinnvoller
+  Reihenfolge, mit sichtbarem Fokus; Menüs und Popover folgen dem passenden ARIA-Muster
+  (Pfeiltasten, Escape, Fokus zurück auf den Auslöser). Nichts braucht Ziehen.
+  Automatisch: teilweise, je Funktion (z. B. `tests/e2e/tageszeit.spec.ts`,
+  `tests/e2e/bedienungshilfen.spec.ts`, `tests/e2e/mobile-nav.spec.ts`,
+  `tests/e2e/werkbank.spec.ts`). Ein vollständiger Tab-Durchlauf der Startseite: noch
+  nicht automatisch.
+- **U6 Mobil.** Mobil gelten die Regeln aus ADR 0005 und `docs/MOBIL-FEINPLANUNG.md`:
+  Navigation im Daumenbereich, Zurück ohne Gesten, kein horizontaler Scroll, kein Zoom
+  beim Fokus auf Eingabefelder, höchstens drei geblurrte Elemente im Bild.
+  Automatisch: `tests/e2e/layout.spec.ts`, `tests/e2e/mobile-*.spec.ts`,
+  `tests/e2e/boot.spec.ts`, auf `mobile`, `mobile-webkit` und den Grenzfall-Projekten.
+- **U7 Teilen und Wiederkehren.** Jede Case Study, jeder Blogtext und jeder Bereich der
+  Startseite hat eine Adresse, die direkt aufgerufen dasselbe zeigt wie nach dem Klick
+  dorthin (Bereiche per Anker, Rollen per `?als=`). Wer über einen geteilten Link kommt,
+  hat keinen Verlauf auf der Seite: Das Schließen oder "Übersicht" führt dann zum Start der
+  Seite, nie aus ihr hinaus und nie ins Leere. Für Zurück innerhalb der Seite gilt U3.
+  Automatisch: teilweise. Direktaufruf der Case Study in `tests/e2e/os.spec.ts` und
+  `tests/e2e/mobile-case.spec.ts` (mobil mit "Übersicht"), Blog in
+  `tests/e2e/blog.spec.ts`, Rollen in `tests/e2e/benutzer.spec.ts`. Direktaufruf mit
+  Bereichsanker (z. B. `/#arbeit`) und Schließen am Desktop nach Direktaufruf: noch nicht
+  automatisch.
+
+## Creativity
+
+- **C1 Signature-Moment in den ersten Sekunden.** Was die Seite von anderen
+  Portfolio-Seiten unterscheidet, ist innerhalb von drei Sekunden nach dem ersten Paint
+  ohne Klick und ohne Scrollen sichtbar, auf Desktop und Mobil. Heute sind das Kölns
+  Tagesphasen und das Training als Systemmonitor; ein Feature, das nur per Klick oder
+  Menü auffindbar ist, zählt nicht.
+  Noch nicht automatisch.
+- **C2 Ein Konzept, konsequent.** Die gewählte Leitidee bestimmt Layout, Navigation und
+  Microcopy überall gleich. Kein Bereich wirkt wie ein Fremdkörper (z. B. ein Standard-
+  Footer oder eine Landingpage-Sektion innerhalb einer anderen Metapher, oder umgekehrt).
+  Noch nicht automatisch.
+- **C3 Bewegung mit Absicht.** Jede Animation erklärt etwas (Herkunft, Zustand, Wechsel)
+  und ist kürzer als 1 s; Ladescreens dauern höchstens 1 s und überdecken nie das
+  LCP-Element (ADR 0005).
+  Automatisch: teilweise, für den Ladescreen in `tests/e2e/boot.spec.ts`.
+
+## Content
+
+- **K1 Case Studies mit Visuals.** Jede Case Study hat mindestens drei Visuals
+  (Screenshot, Diagramm, Video), eines davon vor dem ersten Textabschnitt. Kein Abschnitt
+  des Gerüsts (ADR 0003) ist länger als etwa eine Bildschirmhöhe ohne Visual,
+  Zwischenüberschrift oder Kennzahl. Fenster und eigene Seite zeigen denselben Inhalt
+  (ADR 0001).
+  Automatisch: teilweise. Gerüst und Kennzahlen in `tests/unit/content.test.ts`. Anzahl und
+  Lage der Visuals: noch nicht automatisch.
+- **K2 Sprache.** Jede Seite hat genau eine Sprache, und `lang` stimmt mit ihr überein.
+  Gibt es eine zweite Sprache, ist sie vollständig (keine halb übersetzte Seite). Sichtbare
+  Texte schreibt Yannik (`AGENTS.md`), ohne Halbgeviert- und Geviertstriche und ohne Emoji.
+  Automatisch: teilweise. Striche, Emoji, NDA-Projekt in `tests/unit/content.test.ts`;
+  `lang` und Vollständigkeit einer zweiten Sprache: noch nicht automatisch.
+- **K3 Fakten stimmen.** Projekte, Daten und Links kommen aus `src/content/*.ts` und
+  folgen den Projektregeln in `AGENTS.md`; externe Links nur über https.
+  Automatisch: `tests/unit/content.test.ts`, `tests/unit/seo.test.ts`.
+- **K4 Botschaft in fünf Sekunden.** Ohne Klick und ohne Scrollen ist nach fünf Sekunden
+  klar, wer Yannik ist, was er macht und wie man ihn erreicht, auf jedem
+  Referenz-Viewport. Kontakt und Lebenslauf (PDF) sind von der Startseite mit einem Klick
+  erreichbar.
+  Automatisch: teilweise. Name und Positionierungszeile in `tests/e2e/seo.spec.ts` und
+  mobil ohne Scrollen in `tests/e2e/mobile-hero.spec.ts`, Lebenslauf mit einem Klick in
+  `tests/e2e/lebenslauf.spec.ts`. Kontakt im ersten Viewport am Desktop: noch nicht
+  automatisch.
+- **K5 Aktuell.** Alles Sichtbare stimmt am Tag des Besuchs: "baut gerade"
+  (`src/content/werkbank.ts`), Daten und Zeiträume, Lebenslauf-PDFs in
+  `public/lebenslauf/`, Projektliste, Zeitmaschine "heute". Regel: Am ersten Werktag jedes
+  Monats geht Yannik diese Liste durch; was älter als 90 Tage ungeprüft ist, gilt als
+  Befund. Training kommt live aus Strava (B2).
+  Noch nicht automatisch. Kandidat: ein Prüfdatum je zeitgebundener Angabe in
+  `src/content/*.ts` und ein Unit-Test, der nach 90 Tagen fehlschlägt.
+- **K6 Einheitliche Begriffe.** Ein Ding hat überall denselben Namen: in Menüleiste, Dock,
+  "Wohin?", Fenstertiteln, Überschriften, Suche und Meta-Daten (Beispiel: nicht hier
+  "Finder" und dort "Dateien" für dasselbe). Die Wörter wählt Yannik; das Kriterium prüft
+  nur, dass sie einheitlich sind.
+  Noch nicht automatisch.
+
+## Developer
+
+- **X1 Semantik und SEO.** Echte Landmarks, genau eine `h1` pro Seite, Überschriften ohne
+  Sprung, Bilder mit sinnvollem `alt`. Jede öffentliche Seite hat Titel, Beschreibung,
+  Canonical und Open Graph, steht in der Sitemap und liefert JSON-LD, wo passend.
+  Automatisch: `tests/unit/seo.test.ts`, `tests/e2e/seo.spec.ts`; Landmarks und
+  Überschriften teilweise über axe (siehe X3).
+- **X2 Animationen und reduzierte Bewegung.** Jede Animation läuft nur auf `transform`,
+  `opacity`, `clip-path` oder CSS-Variablen per Ref (siehe `AGENTS.md`), ohne Layout pro
+  Frame. Mit reduzierter Bewegung (System oder Bedienungshilfen, ADR 0008) gibt es keine
+  Bewegung über Ein- und Ausblenden hinaus, und der Inhalt ist sofort da.
+  Automatisch: teilweise. `tests/e2e/bedienungshilfen.spec.ts`, `tests/e2e/shade.spec.ts`,
+  `tests/e2e/mobile-glass.spec.ts`, `tests/e2e/boot.spec.ts`,
+  `tests/e2e/not-found.spec.ts`, `tests/e2e/os.spec.ts`. Für neue Animationen gibt es
+  keinen allgemeinen Test: jede bringt ihren eigenen mit.
+- **X3 Accessibility AA in jeder Tagesphase.** WCAG 2.2 AA auf jeder Seite und in jedem
+  Fenster, in allen vier Tagesphasen, auch mit "Kontrast erhöhen" und "Größere Schrift".
+  axe meldet nichts.
+  Automatisch: teilweise. Ganze Startseite in allen Phasen am Desktop
+  (`tests/e2e/tageszeit.spec.ts`) und mobil (`tests/e2e/mobile-glass.spec.ts`), dazu
+  einzelne Fenster in `tests/e2e/bedienungshilfen.spec.ts`, `benutzer.spec.ts`,
+  `belegung.spec.ts`, `blog.spec.ts`, `hallo.spec.ts`, `systembericht.spec.ts`,
+  `werkbank.spec.ts`, `schatten.spec.ts`, `not-found.spec.ts`. Kontrast auf der Tapete
+  sieht axe nicht zuverlässig (Kommentar in `tageszeit.spec.ts`), dort helfen nur
+  Pixelmessungen. Case-Study-Seiten und Rechtliches: noch nicht automatisch.
+- **X4 Performance.** Die Budgets unten gelten. Keine Konsolenfehler, keine Warnungen
+  über ungenutzte Preloads, keine 4xx- oder 5xx-Antwort beim Laden einer verlinkten Seite.
+  Automatisch: teilweise. Konsolenfehler auf `/` in `tests/e2e/os.spec.ts`, Schriftkerne
+  und Lazy Loading in `tests/e2e/loading.spec.ts`, Blur-Budget in
+  `tests/e2e/mobile-glass.spec.ts`. Die Budgets selbst: noch nicht automatisch.
+- **X5 Responsive.** Auf allen Referenz-Viewports und Grenzfällen genau eine Shell, kein
+  horizontaler Scroll, nichts außerhalb des Viewports, was dorthin gehört.
+  Automatisch: `tests/e2e/layout.spec.ts`, `tests/unit/shell-media.test.ts`.
+- **X6 Meta.** Favicon (SVG und PNG-Fallback), Apple-Touch-Icon, Web-App-Manifest,
+  `theme-color` passend zur Tagesphase oder zur Grundfarbe, OG- und Twitter-Bild als PNG
+  in 1200 x 630.
+  Automatisch: teilweise. OG- und Twitter-Bild in `tests/e2e/seo.spec.ts`. Favicon,
+  Manifest, `theme-color`: noch nicht automatisch.
+- **X7 Accessibility über AA hinaus.** Bei 200 % Zoom bleibt alles nutzbar, und bei 320
+  CSS-Pixel Breite (1280 x 1024 mit 400 % Zoom) fließt der Inhalt ohne horizontales
+  Scrollen um (WCAG 1.4.10). Im Windows-Kontrastmodus (`forced-colors: active`) sind alle
+  Bedienelemente, Fokusringe und Zustände sichtbar. Vor größeren Änderungen (neuer
+  Bereich, neue Navigation, neues Fenster) gibt es einen Durchlauf von Hand mit VoiceOver
+  auf macOS und iOS; das Ergebnis steht im PR.
+  Automatisch: teilweise. `mobile-small` (360 x 640) in `tests/e2e/layout.spec.ts` kommt
+  dem Reflow nahe, 320 px und 200 % Zoom fehlen. `forced-colors` und VoiceOver: noch nicht
+  automatisch (VoiceOver bleibt Handarbeit).
+- **X8 Browser.** Die jeweils aktuellen Versionen von Chrome, Safari und Firefox auf
+  Desktop und Mobil zeigen die Seite gleich und ohne Fehler.
+  Automatisch: teilweise. Playwright deckt Chromium (Desktop und Pixel 7 samt
+  Grenzfällen) und mobiles WebKit (`mobile-webkit`, iPhone 15, nur @layout/@mobile) ab.
+  Firefox und Safari am Desktop: noch nicht automatisch.
+
+## Betrieb
+
+- **B1 Verfügbarkeit.** Die Seite antwortet nie mit 5xx. Ein fehlgeschlagenes Deploy
+  rollt automatisch zurück (`deploy/deploy-remote.sh`), ein Ausfall fällt innerhalb von
+  15 Minuten auf.
+  Automatisch: Uptime-Monitor `.github/workflows/uptime.yml` (`scripts/uptime.sh`) fragt
+  alle 15 Minuten `/` und `/api/health` ab und hält dann ein Issue mit Label "uptime"
+  offen; `/api/health` in `tests/e2e/health.spec.ts` und `tests/unit/health.test.ts`.
+  Gelegentliche einzelne 5xx zwischen zwei Abfragen sieht der Monitor nicht.
+- **B2 Robust bei fehlenden Daten.** Fällt Strava aus, ist der Cache alt oder leer oder
+  fehlen die Keys, sieht die Seite trotzdem fertig aus: keine leeren Kästen, keine
+  Fehlermeldung, kein Layout Shift (ADR 0006). Ohne JavaScript ist aller Inhalt lesbar und
+  jeder Bereich erreichbar (Server-Rendering).
+  Automatisch: Rückfall auf Demo-Daten und unlesbarer Cache in
+  `tests/unit/training-strava.test.ts`, alter Cache als "degraded" in
+  `tests/unit/health.test.ts` (der Uptime-Monitor öffnet dann täglich ein Issue mit Label
+  "strava"), Platzhalter während des Ladens in `tests/e2e/tageszeit.spec.ts`. Ohne
+  JavaScript: `tests/e2e/mobile-nav.spec.ts`, `tests/e2e/mobile-files.spec.ts`,
+  `tests/e2e/zeitmaschine.spec.ts`, `tests/e2e/boot.spec.ts`. Kein Layout Shift durch
+  alte oder fehlende Daten und der Desktop ohne JavaScript: noch nicht automatisch.
+- **B3 Datenschutz und Recht.** Kein Tracking mit Cookies oder Gerätekennungen ohne
+  Einwilligung; die Statistik (Umami, eigene Subdomain) kommt ohne Cookies aus. Keine
+  Inhalte von Drittanbietern (Schriften, Skripte, Einbettungen) ohne Grund, der in der
+  Datenschutzerklärung steht. Impressum und Datenschutz sind von jeder Seite und jedem
+  Zustand aus mit einem Klick erreichbar. Strava-Daten verraten keinen genauen Ort, keine
+  Route und keine genaue Uhrzeit (nur Tag und grobe Tageszeit).
+  Automatisch: teilweise. Strava ohne Name, Puls, Startzeit und mit grobem Tag in
+  `tests/unit/training-strava.test.ts`, Umami nur mit vollständiger Konfiguration in
+  `tests/unit/analytics.test.tsx`, Cloudflare in der Datenschutzerklärung in
+  `tests/unit/content.test.ts`, Erreichbarkeit der Seiten in `tests/e2e/os.spec.ts`.
+  Keine Cookies, keine fremden Hosts und "ein Klick von jeder Seite": noch nicht
+  automatisch.
+- **B4 Sicherheits-Header und https.** Jede Antwort trägt die vorgeschriebenen Header,
+  und http leitet dauerhaft (301) auf https um. Das Soll steht in
+  `deploy/security-headers.json` (mit PR #40); hier werden keine eigenen Sollwerte
+  gepflegt. Die App setzt ihre Header in `next.config.ts`, HSTS setzt nginx.
+  Automatisch (mit PR #40): `scripts/uptime.sh headers` prüft das Soll nach jedem Deploy
+  (`.github/workflows/deploy.yml`) und täglich (`.github/workflows/uptime.yml`),
+  `tests/unit/security-headers.test.ts` hält `next.config.ts` und die nginx-Vorlagen
+  daran (`docs/DEPLOY.md`, Abschnitt 14).
+
+| Header                    | Ist live 01.12.2026                        |
+| ------------------------- | ------------------------------------------ |
+| Strict-Transport-Security | fehlt (auch auf der Beta)                  |
+| Content-Security-Policy   | `frame-ancestors 'self'`                   |
+| X-Content-Type-Options    | `nosniff`                                  |
+| Referrer-Policy           | `strict-origin-when-cross-origin`          |
+| X-Frame-Options           | `SAMEORIGIN`                               |
+| Permissions-Policy        | `camera=(), microphone=(), geolocation=()` |
+| http auf https            | 301                                        |
+
+Das Soll für jeden dieser Header steht nur in `deploy/security-headers.json`. Ziele über
+das heutige Soll hinaus: HSTS bekommt `includeSubDomains` und `preload` erst, wenn alle
+Subdomains https können. Eine vollständige CSP (`default-src`, `script-src`, ...) ist ein
+Ziel (Plane HOME-79), kein heutiges Soll.
+
+## Performance-Budgets
+
+Ausgangswerte sind die Ist-Werte der Live-Seite vom 01.12.2026. Ein Budget darf nur
+strenger werden, nie lockerer; wer es lockern will, begründet das in einem ADR.
+
+| Messgröße                            | Budget           | Ist 01.12.2026 |
+| ------------------------------------ | ---------------- | -------------- |
+| LCP `/`, kalt, Slow 4G, CPU 4x       | höchstens 2,0 s  | 1,97 s         |
+| CLS `/`                              | höchstens 0,01   | 0,01           |
+| JavaScript beim Laden von `/` (gzip) | höchstens 186 KB | 186 KB         |
+| Lighthouse Accessibility             | 100              | 100            |
+| Lighthouse SEO                       | 100              | 100            |
+| Lighthouse Best Practices            | 100              | 100            |
+| OG- und Twitter-Bild                 | höchstens 300 KB | 723 KB         |
+| INP (Klick, Tippen, Taste)           | höchstens 200 ms | nicht gemessen |
+| TTFB `/`, Median aus 9 Anfragen      | höchstens 0,2 s  | 0,18 s         |
+| Webfonts beim Laden von `/`          | höchstens 140 KB | 140 KB         |
+| CSS beim Laden von `/` (gzip)        | höchstens 34 KB  | 33,5 KB        |
+| Bilder beim Laden von `/`            | höchstens 45 KB  | 43 KB          |
+| Einzelnes Bild (übertragen)          | höchstens 100 KB | 15 KB          |
+| Ziehen und Animationen               | 60 fps           | nicht gemessen |
+
+- **Messung:** Chrome DevTools bzw. Lighthouse gegen den Produktions-Build (`pnpm build`,
+  dann `pnpm start`) oder die Beta, Cache deaktiviert, Netzwerk "Slow 4G", CPU 4x
+  verlangsamt. LCP ist der Median aus drei Läufen. JavaScript, Webfonts, CSS und Bilder
+  zählen, was bis zum Ende des Ladens übertragen wird (Spalte "Transferred" im
+  Netzwerk-Tab), auf 1440 x 900 und 390 x 844; es gilt der größere Wert. KB sind 1.000
+  Byte.
+- **Ist-Werte vom 01.12.2026, selbst gemessen** (Playwright-Chromium, ungedrosselt, gegen
+  die Live-Seite): TTFB mit `curl -w %{time_starttransfer}` vom Entwicklungs-Mac über
+  Cloudflare Düsseldorf, das HTML kommt ungecacht vom Origin. Webfonts sind die zwei Kernschnitte (Bricolage
+  Grotesque 94,7 KB, Instrument Sans 45,2 KB). CSS sind die zwei Stylesheets des ersten
+  Ladens (28,0 und 5,5 KB). Bilder auf `/` sind 43 KB am Desktop und 35 KB mobil, das
+  größte einzelne Bild 15 KB. JavaScript lag bei dieser ungedrosselten Messung bei 187 KB
+  ohne die Statistik (2,7 KB) und das von Cloudflare eingefügte Skript (1,0 KB), also
+  1 KB über dem Budget aus dem Review; ob das Messweg oder Zuwachs ist, klärt die nächste
+  Messung nach der Anleitung oben.
+- **INP** und **60 fps** sind die Grenzen, ab denen Interaktion als flüssig gilt, keine
+  gemessenen Ist-Werte. Messen: INP mit der Web-Vitals-Erweiterung oder dem
+  Performance-Panel, fps im Performance-Panel beim Ziehen eines Fensters und bei jeder
+  Animation, mit CPU 4x verlangsamt; kein Frame über 16,7 ms.
+- **Einzelnes Bild:** Das Budget liegt bewusst über dem Ist-Wert, damit Case Studies
+  größere Visuals bekommen können (K1). Bilder unterhalb des ersten Viewports laden lazy
+  (`tests/e2e/loading.spec.ts`).
+- **LCP** hat 0,03 s Spielraum für Messrauschen; ein Lauf darüber ist ein Befund, keine
+  Toleranz.
+- **OG-Bild:** WhatsApp und andere Messenger zeigen größere Vorschaubilder nicht an. Das
+  Budget ist heute verfehlt; der Befund steht in Plane.
+- Noch nicht automatisch. Kandidaten: Lighthouse CI im Gate, ein Größencheck auf
+  `.next/static` nach `pnpm build`.

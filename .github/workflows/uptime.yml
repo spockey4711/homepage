@@ -1,8 +1,11 @@
 # Uptime monitor for https://yannikwuenker.de (docs/DEPLOY.md, "Health-Check
 # und Uptime"). Every 15 minutes the site check requests / and /api/health and
 # keeps one open issue labelled "uptime" while they fail; once a day the
-# Strava check opens one labelled "strava" while /api/health is "degraded".
-# A passing check closes its issue. The logic lives in scripts/uptime.sh,
+# Strava check opens one labelled "strava" while /api/health is "degraded",
+# and the headers check one labelled "headers" while the response headers
+# differ from deploy/security-headers.json (deploy.yml runs the same check
+# after every deploy; this one catches changes to nginx or Cloudflare made by
+# hand). A passing check closes its issue. The logic lives in scripts/uptime.sh,
 # which also runs locally without touching issues.
 #
 # GitHub runs schedules on the default branch only, may start them late, and
@@ -54,3 +57,19 @@ jobs:
         with:
           sparse-checkout: scripts
       - run: bash scripts/uptime.sh strava
+
+  headers:
+    name: Security headers
+    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '17 6 * * *'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    concurrency:
+      group: uptime-headers
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            scripts
+            deploy
+      - run: bash scripts/uptime.sh headers

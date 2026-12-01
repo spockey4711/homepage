@@ -326,6 +326,32 @@
   }
 }
 
+/* Short desktops (a 1280 x 720 laptop, 1366 x 630): seven icons at full size need about
+   900 px, so the column reaches down to the dock's baseline, packs tighter and the clay
+   icons shrink with the height. Seven slots of icon + 32 px (padding, gap, label), six
+   gaps of 6 px and the 66 px above and below the column add up to 326 px; 328 px leaves
+   some slack. The height follows the screen, not the start space, which grows taller
+   than the screen when the welcome window wraps (1024 x 600). */
+@media (width >= 1024px) and (height >= 600px) and (height < 900px) {
+  .icons {
+    top: calc(var(--bar-h) + var(--sp-3));
+    bottom: auto;
+    height: calc(100svh - var(--bar-h) - var(--sp-3) - var(--sp-4));
+    gap: 6px;
+  }
+  .icons .icon {
+    gap: var(--sp-1);
+  }
+  .icons .ico {
+    width: clamp(38px, (100svh - 328px) / 7, 60px);
+    height: clamp(38px, (100svh - 328px) / 7, 60px);
+  }
+  .icons .ico svg {
+    width: 50%;
+    height: 50%;
+  }
+}
+
 /* The 404 page: centred between the menu bar and the dock. */
 @media (width >= 1024px) and (height >= 600px) {
   .nf-page {
