@@ -1939,6 +1939,20 @@ html:not([data-js]) .icon[aria-haspopup="dialog"],
 html:not([data-js]) .icon-trash-li {
   display: none;
 }
+/* "Impressum · Datenschutz" where the footer does not reach (LegalLine): the footer's
+   small, quiet links, tall enough to tap. */
+.legal-line {
+  font-size: 0.875rem;
+  color: var(--ink-2);
+  text-align: center;
+}
+.legal-line a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--sp-2);
+  color: var(--ink-2);
+}
 /* Section links for the mobile shell (shown in mobile/shell.css). */
 .foot-nav {
   display: none;

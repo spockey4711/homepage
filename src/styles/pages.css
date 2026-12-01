@@ -170,10 +170,12 @@
  * straight on the wallpaper; the shells' chrome is hidden by the page's RouteStyle. */
 .hallo-page {
   display: grid;
+  grid-template-rows: 1fr auto;
   place-items: center;
+  row-gap: var(--sp-4);
   min-height: 100svh;
   padding: calc(var(--safe-t) + var(--sp-8)) var(--gutter)
-    calc(var(--safe-b) + var(--sp-8));
+    calc(var(--safe-b) + var(--sp-2));
 }
 .hallo-card {
   /* Whole CSS pixels per module keep every module the same size on screen. The page
@@ -189,7 +191,7 @@
 @media (height < 720px), (width < 340px) {
   .hallo-page {
     padding-block: calc(var(--safe-t) + var(--sp-5))
-      calc(var(--safe-b) + var(--sp-5));
+      calc(var(--safe-b) + var(--sp-1));
   }
   .hallo-card {
     --qr-px: 8px;
