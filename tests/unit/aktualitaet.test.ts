@@ -2,33 +2,30 @@ import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 
-import { cvPdfChecked } from "@/config/site";
 import { proseFacts } from "@/content/aktualitaet";
-import { imprint, privacy } from "@/content/legal";
-import { chips, cv, job, university } from "@/content/profile";
-import {
-  featuredProjects,
-  finderEntries,
-  finderEntriesChecked,
-} from "@/content/projects";
+import { job, university } from "@/content/profile";
+import { featuredProjects, finderEntries } from "@/content/projects";
 import { werkbank } from "@/content/werkbank";
-import { zeitVersions } from "@/content/zeitmaschine";
 import {
   type CheckedOn,
   compareMonths,
   daysSince,
   formatMonthYear,
-  isOverdue,
+  isDue,
+  isInFuture,
   MAX_UNCHECKED_DAYS,
   monthOf,
   parseCheckedOn,
 } from "@/lib/content/freshness";
 import { parseCaseStudy } from "@/lib/content/mdx";
 
-// K5 (docs/QUALITAET.md): every time-bound fact carries the day it was last checked, and
-// this test fails once a check is older than MAX_UNCHECKED_DAYS. A failure here is a
-// finding, not a flake: check the fact, fix it (or have Yannik fix the text), then set
-// its `checked` day to today.
+import { checks } from "../aktualitaet/checks";
+
+// K5 (docs/QUALITAET.md), the consistency half that runs on every push: every
+// time-bound fact carries a check day that is not in the future, every quoted statement
+// is still in its text, and computed facts match today. Whether a check is older than
+// MAX_UNCHECKED_DAYS is the weekly due check's business (tests/aktualitaet), so a due
+// date never blocks a pull request.
 
 const ROOT = process.cwd();
 const today = new Date();
@@ -43,40 +40,6 @@ function caseStudy(slug: string) {
   return parseCaseStudy(read(file), file);
 }
 
-/** Every time-bound fact with its check day, labelled for the failure message. */
-const checks: [label: string, checked: CheckedOn | undefined][] = [
-  ...chips
-    .filter((c) => !c.live)
-    .map((c): [string, CheckedOn | undefined] => [
-      `chip "${c.text}"`,
-      c.checked,
-    ]),
-  ...cv
-    .filter((e) => e.when.startsWith("seit"))
-    .map((e): [string, CheckedOn | undefined] => [`cv "${e.what}"`, e.checked]),
-  ["job", job.checked],
-  ["university", university.checked],
-  [`werkbank "${werkbank.name}"`, werkbank.checked],
-  ...featuredProjects.map((p): [string, CheckedOn] => [
-    `project tags "${p.slug}"`,
-    p.checked,
-  ]),
-  ["finder entries", finderEntriesChecked],
-  ...zeitVersions
-    .filter((v) => v.here)
-    .map((v): [string, CheckedOn | undefined] => [
-      `zeitmaschine "${v.id}"`,
-      v.checked,
-    ]),
-  ["imprint", imprint.checked],
-  ["privacy", privacy.checked],
-  ["CV PDFs", cvPdfChecked],
-  ...proseFacts.map((f): [string, CheckedOn] => [
-    `${f.file}: "${f.quote}"`,
-    f.checked,
-  ]),
-];
-
 describe("freshness helpers", () => {
   it("counts whole days from the check to today", () => {
     expect(daysSince("2026-12-01", new Date("2026-12-01T23:30:00Z"))).toBe(0);
@@ -84,17 +47,21 @@ describe("freshness helpers", () => {
     expect(daysSince("2026-03-01", new Date("2026-03-31T12:00:00Z"))).toBe(30);
   });
 
-  it("is overdue after MAX_UNCHECKED_DAYS and for days in the future", () => {
+  it("is due after MAX_UNCHECKED_DAYS", () => {
     const checked: CheckedOn = "2026-09-01";
     const limit = new Date(
       parseCheckedOn(checked) + MAX_UNCHECKED_DAYS * 86_400_000,
     );
-    expect(isOverdue(checked, limit)).toBe(false);
-    expect(isOverdue(checked, new Date(limit.getTime() + 86_400_000))).toBe(
+    expect(isDue(checked, limit)).toBe(false);
+    expect(isDue(checked, new Date(limit.getTime() + 86_400_000))).toBe(true);
+  });
+
+  it("tells days in the future", () => {
+    expect(isInFuture("2026-09-02", new Date("2026-09-01T12:00:00Z"))).toBe(
       true,
     );
-    expect(isOverdue("2026-09-02", new Date("2026-09-01T12:00:00Z"))).toBe(
-      true,
+    expect(isInFuture("2026-09-01", new Date("2026-09-01T23:30:00Z"))).toBe(
+      false,
     );
   });
 
@@ -114,20 +81,17 @@ describe("freshness helpers", () => {
   });
 });
 
-describe("K5: time-bound facts are checked", () => {
+describe("K5: time-bound facts are consistent", () => {
   it("every time-bound fact has a check day", () => {
     const missing = checks.filter(([, c]) => c === undefined).map(([l]) => l);
     expect(missing).toEqual([]);
   });
 
-  it(`no check is older than ${MAX_UNCHECKED_DAYS} days or in the future`, () => {
-    const overdue = checks
-      .filter(([, c]) => c !== undefined && isOverdue(c, today))
-      .map(
-        ([label, c]) =>
-          `${label}: checked ${c}, ${daysSince(c!, today)} days ago`,
-      );
-    expect(overdue).toEqual([]);
+  it("no check day lies in the future", () => {
+    const future = checks
+      .filter(([, c]) => c !== undefined && isInFuture(c, today))
+      .map(([label, c]) => `${label}: checked ${c}`);
+    expect(future).toEqual([]);
   });
 
   it("every quoted statement is still in its text", () => {

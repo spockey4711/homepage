@@ -48,6 +48,7 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "nice -n 10 vitest run --coverage",
     "test:watch": "vitest",
+    "test:aktualitaet": "vitest run --config vitest.aktualitaet.config.ts",
     "test:e2e": "sh scripts/heavy.sh e2e playwright test",
     "check:env": "sh scripts/check-env.sh",
     "check:budgets": "node scripts/check-budgets.mts",
