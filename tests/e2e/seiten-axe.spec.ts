@@ -1,7 +1,8 @@
 import { expect, test } from "@playwright/test";
 
-import { axe, PHASES, settled, violations, zeitIn } from "../support/axe";
+import { axe, settled, violations } from "../support/axe";
 import { CASE_STUDIES, PAGES } from "../support/pages";
+import { PHASES, zeitIn } from "../support/phases";
 
 // docs/QUALITAET.md, X3: axe on every page and in every phase, the whole document with
 // the shell's chrome. The home page in every phase is in tageszeit.spec.ts (desktop) and

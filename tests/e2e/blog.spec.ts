@@ -1,9 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
 
 import { homeTitle, osLabel } from "@/config/site";
-import { cologneClock, type Phase } from "@/lib/time/cologne-clock";
 
 import { axe, violations } from "../support/axe";
+import { PHASES, zeitIn } from "../support/phases";
 
 // The blog (docs/adr/0009): a window over the desktop when opened from the OS, its own
 // server-rendered pages at /blog and /blog/<slug>, an Atom feed, side notes, drafts
@@ -15,17 +15,6 @@ const FIXTURE = "/blog/typografie";
 const blogTitle = `Blog · ${osLabel}`;
 
 const isDesktop = () => test.info().project.metadata.shell === "desktop";
-
-function minuteIn(phase: Phase): string {
-  const sun = cologneClock.sunTimes(cologneClock.cologneDay(new Date()));
-  const min = {
-    dawn: sun.rise + 10,
-    day: 12 * 60,
-    dusk: sun.set,
-    night: 23 * 60,
-  }[phase];
-  return `${String(Math.floor(min / 60)).padStart(2, "0")}:${String(min % 60).padStart(2, "0")}`;
-}
 
 async function openBlog(page: Page) {
   if (isDesktop()) {
@@ -182,8 +171,8 @@ test.describe("blog pages", () => {
     test.slow();
     await page.goto(FIXTURE);
     expect(await violations(axe(page).include("#main"))).toEqual([]);
-    for (const phase of ["dawn", "dusk", "night"] as const) {
-      await page.goto(`${FIXTURE}?zeit=${minuteIn(phase)}`);
+    for (const phase of PHASES.filter((p) => p !== "day")) {
+      await page.goto(`${FIXTURE}?zeit=${zeitIn(phase)}`);
       await expect(page.locator("html")).toHaveAttribute("data-phase", phase);
       // The page itself; the shell's chrome has its own contrast tests.
       const result = await axe(page)

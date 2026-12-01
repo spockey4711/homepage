@@ -3,6 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { stationStates, werkbank, werkbankChip } from "@/content/werkbank";
 
 import { axe } from "../support/axe";
+import { PHASES } from "../support/phases";
 
 // The workbench (src/content/werkbank.ts): the live chip "baut gerade: ..." opens a window
 // on the desktop and a bottom sheet on the phone, with the project's stations and its
@@ -124,7 +125,7 @@ test.describe("Werkbank", { tag: "@mobile" }, () => {
 });
 
 test.describe("Werkbank contrast", () => {
-  for (const phase of ["day", "dawn", "dusk", "night"] as const) {
+  for (const phase of PHASES) {
     test(`AA and no axe findings at ${phase}`, async ({ page }) => {
       await page.emulateMedia({ reducedMotion: "reduce" });
       await open(page, phase === "night" ? "/?zeit=22:30" : "/?zeit=12:00");
