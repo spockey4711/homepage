@@ -35,6 +35,29 @@ export function RouteStyle({
   );
 }
 
+/**
+ * An invisible touch area of at least 44 x 44 on ::after of `selector`, on the phone
+ * only (docs/QUALITAET.md, U2). For controls outside the start page, so their rule
+ * ships with them; the start page's own are in src/shells/mobile/shell.css.
+ */
+export function TouchArea({ selector }: { selector: string }) {
+  return (
+    <RouteStyle
+      shell="mobile"
+      css={`
+        :is(${selector}) {
+          position: relative;
+        }
+        :is(${selector})::after {
+          content: "";
+          position: absolute;
+          inset: min(0px, 50% - 22px);
+        }
+      `}
+    />
+  );
+}
+
 /** The back pill of a case study or page takes the place of the ywOS pill on mobile. */
 export function HidePill() {
   return <RouteStyle shell="mobile" css=".pill-nav { display: none; }" />;

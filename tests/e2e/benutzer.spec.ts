@@ -1,7 +1,8 @@
-import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
 import { getRole, roles } from "@/content/rollen";
+
+import { axe } from "../support/axe";
 
 // "Benutzer wechseln" (docs/adr/0007): a role in `?als=` arranges the desktops. Every
 // role is a prerendered page behind a rewrite, so the order is in the HTML itself.
@@ -201,7 +202,7 @@ test.describe("login screen", () => {
             .map((a) => a.finished),
         ),
       );
-      const result = await new AxeBuilder({ page }).include(".login").analyze();
+      const result = await axe(page).include(".login").analyze();
       const found = result.violations.flatMap((v) =>
         v.nodes.map(
           (n) => `${v.id} ${n.target.join(" ")}: ${n.failureSummary}`,

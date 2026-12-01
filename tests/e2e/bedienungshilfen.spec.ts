@@ -1,8 +1,8 @@
-import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
 import { cologneClock, type Phase } from "@/lib/time/cologne-clock";
 
+import { axe } from "../support/axe";
 import { showLoadPlaceholder } from "../support/menu-load";
 
 // "Bedienungshilfen" (docs/adr/0008): display settings for this visit, as attributes on
@@ -77,9 +77,7 @@ async function transitionsDone(page: Page) {
 }
 
 async function contrastViolations(page: Page) {
-  const result = await new AxeBuilder({ page })
-    .withRules(["color-contrast"])
-    .analyze();
+  const result = await axe(page).withRules(["color-contrast"]).analyze();
   return result.violations.flatMap((v) =>
     v.nodes.map((n) => `${n.target.join(" ")}: ${n.failureSummary}`),
   );
@@ -301,9 +299,7 @@ test.describe("Bedienungshilfen", { tag: "@mobile" }, () => {
       await page.goto(`/?zeit=${zeit}`);
       await openPanel(page);
       await transitionsDone(page);
-      const result = await new AxeBuilder({ page })
-        .include(".fwin-a11y")
-        .analyze();
+      const result = await axe(page).include(".fwin-a11y").analyze();
       const found = result.violations.flatMap((v) =>
         v.nodes.map(
           (n) => `${v.id} ${n.target.join(" ")}: ${n.failureSummary}`,

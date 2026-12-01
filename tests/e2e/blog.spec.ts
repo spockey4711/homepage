@@ -1,7 +1,8 @@
-import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
 import { cologneClock, type Phase } from "@/lib/time/cologne-clock";
+
+import { axe, violations } from "../support/axe";
 
 // The blog (docs/adr/0009): a window over the desktop when opened from the OS, its own
 // server-rendered pages at /blog and /blog/<slug>, an Atom feed, side notes, drafts
@@ -40,15 +41,6 @@ async function openBlog(page: Page) {
   return win;
 }
 
-async function axe(page: Page, include?: string) {
-  const builder = new AxeBuilder({ page });
-  if (include) builder.include(include);
-  const result = await builder.analyze();
-  return result.violations.flatMap((v) =>
-    v.nodes.map((n) => `${v.id} ${n.target.join(" ")}: ${n.failureSummary}`),
-  );
-}
-
 test.describe("blog window", () => {
   // Nothing is published yet, so the list is empty. Once the first post is out, test
   // here again that a click on it opens the post in the window.
@@ -75,7 +67,7 @@ test.describe("blog window", () => {
   test("passes axe", async ({ page }) => {
     await page.goto("/");
     await openBlog(page);
-    expect(await axe(page, ".fwin-blog")).toEqual([]);
+    expect(await violations(axe(page).include(".fwin-blog"))).toEqual([]);
   });
 });
 
@@ -90,7 +82,7 @@ test.describe("blog pages", () => {
     await expect(
       page.locator('link[rel="alternate"][type="application/atom+xml"]'),
     ).toHaveAttribute("href", /\/blog\/feed\.xml$/);
-    expect(await axe(page, "#main")).toEqual([]);
+    expect(await violations(axe(page).include("#main"))).toEqual([]);
   });
 
   test("a draft post page is server-rendered with its metadata, not indexed", async ({
@@ -165,12 +157,12 @@ test.describe("blog pages", () => {
   }) => {
     test.slow();
     await page.goto(FIXTURE);
-    expect(await axe(page, "#main")).toEqual([]);
+    expect(await violations(axe(page).include("#main"))).toEqual([]);
     for (const phase of ["dawn", "dusk", "night"] as const) {
       await page.goto(`${FIXTURE}?zeit=${minuteIn(phase)}`);
       await expect(page.locator("html")).toHaveAttribute("data-phase", phase);
       // The page itself; the shell's chrome has its own contrast tests.
-      const result = await new AxeBuilder({ page })
+      const result = await axe(page)
         .include("#main")
         .withRules(["color-contrast"])
         .analyze();
