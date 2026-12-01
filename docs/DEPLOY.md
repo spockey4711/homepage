@@ -24,10 +24,11 @@ Seit 30.11.2026 geht ein Merge nicht mehr direkt live, sondern erst auf die Beta
 | `deploy/deploy-remote.sh`                 | pull, `up -d`, bis 90 s auf healthy warten, sonst automatischer Rollback auf `.deployed-tag`      |
 | `deploy/deploy-from-mac.sh`               | Deploy ohne Actions: `git archive` per SSH auf den Server, dort bauen, dann `deploy-remote.sh`    |
 | `deploy/nginx/yannikwuenker.de.conf`      | Apex und www, Proxy auf 3002, Cloudflare-Real-IP, HSTS, Cache-Regeln                              |
-| `deploy/nginx/beta.yannikwuenker.de.conf` | Beta, Proxy auf 3014, noindex, kein HTML-Cache                                                    |
+| `deploy/nginx/beta.yannikwuenker.de.conf` | Beta, Proxy auf 3014, HSTS, noindex, kein HTML-Cache                                              |
+| `deploy/security-headers.json`            | Soll der Antwort-Header für Produktion und Beta, gelesen vom Header-Check (Abschnitt 14)          |
 | `.github/workflows/ci.yml`                | Gate, Image, Deploy auf die Beta (nur `main` und `workflow_dispatch`)                             |
 | `.github/workflows/release.yml`           | Produktion: wartet auf Freigabe, deployt dann das Beta-Image; per Hand auch für Rollbacks         |
-| `.github/workflows/deploy.yml`            | Gemeinsamer Deploy-Job für Beta und Produktion                                                    |
+| `.github/workflows/deploy.yml`            | Gemeinsamer Deploy-Job für Beta und Produktion, prüft danach die Header (Abschnitt 14)            |
 | `.github/workflows/uptime.yml`            | Uptime-Monitor alle 15 Minuten, Strava-Cache täglich, Issues `uptime` und `strava` (Abschnitt 12) |
 
 Konventionen in diesem Runbook: `ssh contabo` ist dein SSH-Alias für den VPS. Befehle mit
@@ -263,6 +264,9 @@ Fällt Schritt 3 durch (kein healthy innerhalb von 90 s), sofort Abschnitt 7 aus
 
 ## 6. nginx-Vorlage einspielen (nach dem Umschalten)
 
+Kein Deploy spielt nginx-Dateien ein, das geht nur von Hand mit `sudo`. Ob der Server die
+Vorlage hat, zeigt der Header-Check (Abschnitt 14).
+
 Die heutige Datei funktioniert mit 3002 weiter. Die Vorlage bringt Cloudflare-Real-IP, HSTS,
 einen kurzen HTML-Cache (Next schickt sonst `s-maxage=31536000`) und den langen Cache für
 `/_next/static`. Vorher die Zertifikatspfade abgleichen:
@@ -491,10 +495,11 @@ kennt, und `/` prüft zusätzlich, dass die Seite rendert.
 
 Der Uptime-Monitor ist `.github/workflows/uptime.yml`, die Logik `scripts/uptime.sh`:
 
-| Check    | Wann              | Prüft                                                                       | Issue-Label |
-| -------- | ----------------- | --------------------------------------------------------------------------- | ----------- |
-| `site`   | alle 15 Minuten   | `/` mit 200 und "Yannik Wünker" im HTML, `/api/health` mit 200 und `status` | `uptime`    |
-| `strava` | täglich 06:17 UTC | `/api/health` ist nicht `degraded`                                          | `strava`    |
+| Check     | Wann              | Prüft                                                                       | Issue-Label |
+| --------- | ----------------- | --------------------------------------------------------------------------- | ----------- |
+| `site`    | alle 15 Minuten   | `/` mit 200 und "Yannik Wünker" im HTML, `/api/health` mit 200 und `status` | `uptime`    |
+| `strava`  | täglich 06:17 UTC | `/api/health` ist nicht `degraded`                                          | `strava`    |
+| `headers` | täglich 06:17 UTC | Antwort-Header wie in `deploy/security-headers.json` (Abschnitt 14)         | `headers`   |
 
 Jeder Request bekommt einen Browser-User-Agent und zwei Wiederholungen (10 s, 30 s). Schlägt
 ein Check fehl, öffnet der Workflow ein Issue mit dem Label (das Label legt er bei Bedarf an)
@@ -576,3 +581,69 @@ Was die Beta anders macht:
    die ganze Zone). Die Erneuerung läuft wie beim Apex über den Port-80-Block.
 5. Den ersten Beta-Deploy macht der nächste Merge; das Stack-Verzeichnis legt `deploy.yml`
    selbst an.
+
+## 14. Sicherheits-Header
+
+Das Soll steht an genau einer Stelle: `deploy/security-headers.json`. Darin stehen die Header
+für alle Antworten (`all`) und je Umgebung (`production`, `beta`); ein Wert muss exakt
+stimmen, `null` heißt "darf nicht da sein" (etwa `X-Robots-Tag` auf der Produktion). Gesetzt
+werden sie an zwei Stellen: die App in `next.config.ts`, alles andere nginx
+(`deploy/nginx/*.conf`, heute HSTS und auf der Beta `X-Robots-Tag`).
+`tests/unit/security-headers.test.ts` prüft, dass beide Stellen zum Soll passen, auch die
+nginx-Falle: Ein `add_header` in einem `location`-Block hebt alle `add_header` des
+`server`-Blocks auf, daher muss jeder `location`-Block den vollen Satz tragen.
+
+Der Check gegen die echte Seite ist `scripts/uptime.sh headers`. Er holt die Pfade aus der
+Datei (`/`, `/api/health`, `/2001`) und das erste Asset unter `/_next/static/`, das `/`
+einbindet, vergleicht die Header der Antwort mit dem Soll und prüft, dass
+`http://<host>/` mit 301 auf `https://<host>/` umleitet. Er läuft
+
+- nach jedem Deploy als letzter Schritt von `deploy.yml` (Beta und Produktion): weicht ein
+  Header ab, wird der Lauf rot. Auf der Beta heißt das auch: Der Release-Lauf startet nicht,
+  weil er nur auf einen grünen CI-Lauf folgt. Ein Rollback per `workflow_dispatch` geht
+  weiter.
+- nach `deploy/deploy-from-mac.sh` auf Port 3002 oder 3014 (Abschnitt 11).
+- täglich im Uptime-Workflow gegen die Produktion, mit dem Issue-Label `headers`. Damit fällt
+  auch auf, wenn sich nginx oder Cloudflare ohne Deploy ändern.
+
+Lokal:
+
+```bash
+scripts/uptime.sh headers
+BASE_URL=https://beta.yannikwuenker.de ENVIRONMENT=beta scripts/uptime.sh headers
+```
+
+Einen Header ändern: zuerst `deploy/security-headers.json`, dann `next.config.ts` oder die
+nginx-Vorlage, `pnpm test` zeigt Abweichungen. Eine geänderte nginx-Vorlage muss danach von
+Hand auf den Server (14.1), sonst schlägt der nächste Deploy fehl.
+
+HSTS steht ohne `includeSubDomains` und ohne `preload`: Nicht für jede Subdomain der Zone ist
+klar, dass sie https kann. Erst wenn das für alle geprüft ist, beide ergänzen (in der Datei und
+in beiden Vorlagen), `preload` nur zusammen mit einem Eintrag in hstspreload.org.
+
+### 14.1 Vorlagen einspielen
+
+Beta (die Datei auf dem Server hat dieselben Zertifikatspfade wie die Vorlage, 13.1):
+
+```bash
+cd ~/ProgrammierProjekte/aktiv/homepage
+scp deploy/nginx/beta.yannikwuenker.de.conf contabo:/tmp/beta.yannikwuenker.de.conf
+ssh -t contabo 'diff /etc/nginx/sites-available/beta.yannikwuenker.de /tmp/beta.yannikwuenker.de.conf;
+  sudo cp -a /etc/nginx/sites-available/beta.yannikwuenker.de ~/beta.yannikwuenker.de.nginx.bak &&
+  sudo install -m 644 /tmp/beta.yannikwuenker.de.conf /etc/nginx/sites-available/beta.yannikwuenker.de &&
+  sudo nginx -t && sudo systemctl reload nginx'
+```
+
+Produktion: Abschnitt 6, mit dem dortigen Abgleich von Zertifikat und Real-IP vor dem Ersetzen.
+
+Danach beide prüfen, erst direkt am Origin (ohne Cloudflare), dann öffentlich:
+
+```bash
+ssh contabo 'for h in yannikwuenker.de beta.yannikwuenker.de; do
+  curl -skI --resolve $h:443:127.0.0.1 https://$h/ | grep -i "^strict-transport"; done'
+scripts/uptime.sh headers
+BASE_URL=https://beta.yannikwuenker.de ENVIRONMENT=beta scripts/uptime.sh headers
+```
+
+Kommt der Header am Origin an, aber nicht öffentlich, entfernt ihn Cloudflare (Rules >
+Transform Rules > "Modify Response Header" oder SSL/TLS > Edge Certificates > HSTS prüfen).
