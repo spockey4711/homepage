@@ -18,6 +18,12 @@
   display: grid;
   gap: var(--sp-5);
 }
+/* The window body is a focusable scroll region (FloatingWindow scrollRegion): the ring
+   sits inside, the window would clip it outside. */
+.cs-scroll:focus-visible {
+  outline-offset: -3px;
+  box-shadow: none;
+}
 .cs-scroll .cs {
   padding: var(--sp-6) clamp(var(--sp-5), 4vw, var(--sp-8)) var(--sp-8);
 }

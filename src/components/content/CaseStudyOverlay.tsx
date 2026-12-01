@@ -78,6 +78,7 @@ export function CaseStudyOverlay({
       width={860}
       className="fwin-case"
       bodyClassName="cs-scroll"
+      scrollRegion
       style={{ "--dot": `var(--clay-${color})` } as CSSProperties}
       modal
       returnFocusTo={`${card} .case-link`}
