@@ -704,6 +704,69 @@ bewusst getrennt: die Dateien des NFC-Sounds löschen. Erledigt am 01.12.2026,
 ssh -t contabo 'ls -la /var/www/john-pork && sudo rm -rf /var/www/john-pork && echo removed'
 ```
 
+### 14.3 Cloudflare-Cache nach Header-Änderungen
+
+Cloudflare speichert cachebare Antworten am Edge, und zwar samt ihren Headern. Eine
+Header-Änderung am Origin kommt auf einer gecachten Antwort erst an, wenn die Kopie abläuft
+oder der Cache geleert wird. Am 01.12.2026 lieferte der Origin nach dem Einspielen der
+Vorlagen HSTS auch auf `/_next/static/`, öffentlich kamen aber die alten Kopien ohne HSTS
+(`cf-cache-status: HIT`), und der Header-Check blieb rot.
+
+Was Cloudflare wie lange hält:
+
+| Pfad                     | Cache-Control                           | Folge                                                                                                                     |
+| ------------------------ | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `/_next/static/`         | `public, max-age=31536000, immutable`   | bis zu einem Jahr. Ein Deploy ändert nur die Namen geänderter Dateien; unveränderte Chunks behalten Namen und alte Header |
+| `/lebenslauf/*.pdf`      | `public, max-age=3600, must-revalidate` | bis zu einer Stunde                                                                                                       |
+| HTML ohne `no-store`     | `public, max-age=60, must-revalidate`   | bis zu einer Minute, auf der Beta gar nicht                                                                               |
+| sonst (`public/`, Icons) | Nexts Wert, meist `max-age=0`           | praktisch nicht                                                                                                           |
+
+**Wann leeren:** nach jeder Änderung an Antwort-Headern, die cachebare Pfade betrifft, also
+nach dem Einspielen einer geänderten nginx-Vorlage (14.2) und nach einem Deploy, der Header in
+`next.config.ts` oder `deploy/security-headers.json` ändert. Erkennbar ist der Fall am
+Header-Check: Er meldet einen fehlenden oder alten Header auf dem Asset unter `/_next/static/`,
+während derselbe Pfad am Origin stimmt (Befehl in 14.2, Schritt 3). Nicht nötig bei reinen
+Inhalts- oder Code-Änderungen: Geänderte Dateien bekommen neue Namen, HTML läuft nach 60 s ab.
+
+**So leeren (Dashboard):** dash.cloudflare.com, Zone `yannikwuenker.de`, Caching >
+Configuration > "Purge Cache".
+
+- "Purge Everything" ist der einfache Weg und für diese Seite unkritisch: Die Assets tragen
+  einen Hash, Cloudflare holt sie einmal neu vom Origin. Er leert die ganze Zone, also auch die
+  Beta und die anderen Subdomains.
+- Gezielter: "Custom Purge" mit "Prefix" `yannikwuenker.de/_next/static/` (und
+  `beta.yannikwuenker.de/_next/static/`, wenn die Beta-Vorlage geändert wurde). Bietet das
+  Dashboard die Option nicht an, "Purge Everything" nehmen.
+
+Danach prüfen, erwartet `cf-cache-status` `MISS` oder `EXPIRED` und der neue Header, beim
+zweiten Aufruf `HIT` mit neuem Header:
+
+```bash
+asset=$(curl -s https://yannikwuenker.de/ | grep -oE '/_next/static/[^"]+[.]css' | head -1)
+curl -sSI "https://yannikwuenker.de$asset" | grep -iE '^(cf-cache-status|strict-transport)'
+scripts/uptime.sh headers
+```
+
+**Per API (optional):** Ein API-Token nur mit der Berechtigung "Zone > Cache Purge > Purge",
+beschränkt auf die Zone `yannikwuenker.de` (My Profile > API Tokens > Create Token > Custom
+token). Die Zone-ID steht in der Übersicht der Zone rechts unten. Den Token nie ins Repo und
+nie in die Shell-History schreiben, sondern aus dem Passwort-Manager lesen:
+
+```bash
+read -rs CF_API_TOKEN && export CF_API_TOKEN
+curl -fsS -X POST "https://api.cloudflare.com/client/v4/zones/<zone-id>/purge_cache" \
+  -H "Authorization: Bearer $CF_API_TOKEN" -H "Content-Type: application/json" \
+  --data '{"purge_everything":true}' | jq .success
+```
+
+Automatisierung: bewusst noch nicht eingebaut. Header ändern sich selten, und die häufigste
+Ursache, eine geänderte nginx-Vorlage, spielt ohnehin kein Deploy ein. Ein Purge bei jedem
+Deploy würde die ganze Zone (auch die Beta und andere Subdomains) bei jedem Merge leeren. Wird
+es doch nötig, wäre der Vorschlag: in `deploy.yml` den Schritt "Check the security headers"
+bei einem Fehler einmal wiederholen, nachdem ein Purge gelaufen ist, und das nur, wenn das
+Secret `CLOUDFLARE_PURGE_TOKEN` (plus Variable `CLOUDFLARE_ZONE_ID`) gesetzt ist. Beides ist
+heute nicht gesetzt; ohne Secret bliebe der Ablauf wie jetzt.
+
 ## 15. Deploys ohne 502
 
 Am 01.12.2026 brach ein Lighthouse-Lauf gegen den Apex mit HTTP 502 ab. Ursache:
