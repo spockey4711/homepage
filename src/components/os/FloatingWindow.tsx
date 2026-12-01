@@ -172,6 +172,10 @@ export function FloatingWindow({
       <section
         ref={ref}
         role="dialog"
+        // Safari does not focus a clicked button: focus would fall to <body>, out of
+        // reach of the Escape handler below. As the nearest focusable ancestor, the
+        // window takes it instead (and so does a click on its empty areas elsewhere).
+        tabIndex={-1}
         aria-modal={isModal || undefined}
         aria-labelledby={labelledBy ?? titleId}
         data-win={id}
