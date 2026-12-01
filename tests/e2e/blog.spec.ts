@@ -211,6 +211,6 @@ test.describe("feed and sitemap", () => {
   test("every post has a share image", async ({ request }) => {
     const res = await request.get(`${SAMPLE}/opengraph-image`);
     expect(res.status()).toBe(200);
-    expect(res.headers()["content-type"]).toBe("image/png");
+    expect(res.headers()["content-type"]).toBe("image/jpeg");
   });
 });
