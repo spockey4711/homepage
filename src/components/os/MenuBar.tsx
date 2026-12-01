@@ -12,6 +12,7 @@ import {
 
 import { legalLinks } from "@/config/navigation";
 import { site } from "@/config/site";
+import { canArrange } from "@/lib/os/windows";
 import { cologneClock } from "@/lib/time/cologne-clock";
 
 import { ClockPopover } from "./ClockPopover";
@@ -68,7 +69,8 @@ function menuItems(menu: HTMLElement | null): HTMLElement[] {
 export function MenuBar({ load }: { load: ReactNode }) {
   const [open, setOpen] = useState<Open>("none");
   const { spaceLabel, openApp } = useShell();
-  const { reset } = useWm();
+  const { reset, state: wmState } = useWm();
+  const arrangeable = canArrange(wmState);
   const time = useOsTime();
   const sysId = useId();
   const clockId = useId();
@@ -224,7 +226,11 @@ export function MenuBar({ load }: { load: ReactNode }) {
               role="menuitem"
               tabIndex={-1}
               className="sm-item"
+              // Greyed out while nothing is moved or folded, like macOS: it stays in
+              // the menu and focusable, it only does nothing.
+              aria-disabled={arrangeable ? undefined : true}
               onClick={() => {
+                if (!arrangeable) return;
                 reset();
                 closeTo(sysBtn);
               }}

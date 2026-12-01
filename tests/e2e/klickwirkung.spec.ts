@@ -190,17 +190,36 @@ test.describe("desktop menu bar", () => {
     });
   });
 
-  test("system menu: Fenster anordnen with nothing to arrange", async ({
+  test("system menu: Fenster anordnen is greyed out with nothing to arrange", async ({
     page,
   }) => {
-    test.fixme(true, "HOME-135: the entry does nothing visible then");
+    // HOME-135: like macOS, the entry stays in the menu, greyed out, until a window
+    // has moved; a click on it then does nothing and leaves the menu open.
     await home(page);
-    await expectVisibleEffect(page, async () => {
-      await systemMenu(page).click();
-      await shell(page)
-        .getByRole("menuitem", { name: "Fenster anordnen" })
-        .click();
+    await systemMenu(page).click();
+    const entry = shell(page).getByRole("menuitem", {
+      name: "Fenster anordnen",
     });
+    await expect(entry).toHaveAttribute("aria-disabled", "true");
+    expect(
+      Number(await entry.evaluate((el) => getComputedStyle(el).opacity)),
+    ).toBeLessThan(0.6);
+    // Playwright waits for an aria-disabled item to become enabled: click regardless.
+    await entry.click({ force: true });
+    await expect(entry).toBeVisible();
+
+    await page.keyboard.press("Escape");
+    const bar = page.locator('[data-win="monitor"] .win-bar');
+    const box = (await bar.boundingBox())!;
+    await page.mouse.move(box.x + box.width - 60, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width - 160, box.y + 120, { steps: 8 });
+    await page.mouse.up();
+    await systemMenu(page).click();
+    await expect(entry).not.toHaveAttribute("aria-disabled");
+    await entry.click();
+    await systemMenu(page).click();
+    await expect(entry).toHaveAttribute("aria-disabled", "true");
   });
 
   test("training load and clock", async ({ page }) => {

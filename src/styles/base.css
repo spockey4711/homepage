@@ -574,6 +574,15 @@ button {
   background: var(--bar-track);
   text-decoration: none;
 }
+/* Nothing to do right now ("Fenster anordnen" with every window in place): greyed out
+   like a macOS menu item, still in the menu and reachable by keyboard. */
+.sm-item[aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: default;
+}
+.sm-item[aria-disabled="true"]:hover {
+  background: transparent;
+}
 
 /* ---------------------------------------------------------------- Buttons, Chips */
 .btn {
@@ -618,7 +627,7 @@ button {
   color: var(--ink);
   border: 1px solid var(--line);
 }
-.btn-ghost:hover {
+.btn-ghost:not([aria-disabled="true"]):hover {
   background: var(--card);
   text-decoration: none;
   transform: translateY(-1px);
@@ -626,7 +635,7 @@ button {
 .btn-ghost:active {
   transform: translateY(1px);
 }
-.btn-ghost:disabled {
+.btn-ghost:is(:disabled, [aria-disabled="true"]) {
   opacity: 0.45;
   cursor: default;
   transform: none;
