@@ -879,11 +879,14 @@
     margin-top: 3px;
     rotate: 225deg;
   }
-  /* Name and note wrap instead of trailing off: at 200 % zoom the card is too narrow
-     for either line (WCAG 1.4.10). */
   .mon-mini-k {
     display: grid;
     min-width: 0;
+    white-space: nowrap;
+  }
+  .mon-mini-k > * {
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .mon-mini-name {
     font-weight: 650;
