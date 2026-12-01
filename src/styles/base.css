@@ -62,7 +62,9 @@ button {
   font: inherit;
   color: inherit;
 }
-:focus-visible {
+/* Not a window: it takes focus only as the target of a click (FloatingWindow), never as
+   a stop of its own, and the ring would replace its shadow. */
+:focus-visible:where(:not(.fwin)) {
   outline: 3px solid var(--focus);
   outline-offset: 3px;
   box-shadow: 0 0 0 6px var(--focus-halo);
@@ -878,7 +880,9 @@ span.ph {
   outline: none;
 }
 .win-title:focus-visible,
-.cs-title:focus-visible {
+.cs-title/* Not a window: it takes focus only as the target of a click (FloatingWindow), never as
+   a stop of its own, and the ring would replace its shadow. */
+:focus-visible:where(:not(.fwin)) {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
 }

@@ -9,8 +9,12 @@ import {
 
 // Core flows of the OS. Runs against the production build (playwright.config.ts).
 
+// The desktop projects at 1440 x 900: Chromium, and Firefox and WebKit for @browsers.
 const desktopOnly = () =>
-  test.skip(test.info().project.name !== "desktop", "desktop shell only");
+  test.skip(
+    !/^desktop(-|$)/.test(test.info().project.name),
+    "desktop shell only",
+  );
 const isDesktop = () => test.info().project.metadata.shell === "desktop";
 
 /** The visible copy of the chrome (each shell renders its own, CSS hides the other). */
@@ -64,7 +68,7 @@ async function inViewport(loc: Locator, page: Page) {
   return box.y >= 0 && box.y < vh;
 }
 
-test.describe("loading", () => {
+test.describe("loading", { tag: "@browsers" }, () => {
   test("renders the OS with name, clock and no console errors", async ({
     page,
   }) => {
@@ -101,6 +105,9 @@ test.describe("loading", () => {
   }) => {
     const messages: string[] = [];
     page.on("console", (m) => {
+      // Firefox reports a preload whose media query does not match as ignored: the
+      // first project shot is preloaded for the mobile shell only (ProjectShot).
+      if (/Preload of .* non-matching .media. attribute/.test(m.text())) return;
       if (m.type() === "error" || m.type() === "warning") {
         messages.push(`${m.type()}: ${m.text()}`);
       }
@@ -143,7 +150,7 @@ test.describe("loading", () => {
   });
 });
 
-test.describe("dock", () => {
+test.describe("dock", { tag: "@browsers" }, () => {
   test("shows how many windows a group has", async ({ page }) => {
     desktopOnly();
     await page.goto("/");
@@ -159,9 +166,17 @@ test.describe("dock", () => {
     page,
   }) => {
     desktopOnly();
+    // Reduced motion: the jumps are instant. WebKit under parallel load
+    // sometimes had not finished a smooth scroll within the 5 s poll.
+    await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/?zeit=12:00");
     const hockey = page.locator('[data-win="hockey-videoanalyse"]');
     await hockey.scrollIntoViewIfNeeded();
+    // Room above the title bar: the drag stays inside the viewport. Firefox in
+    // Playwright reports a move above it as (0, -85) without a pressed button.
+    await page.evaluate(() =>
+      window.scrollBy({ top: -300, behavior: "instant" }),
+    );
     await dragBy(page, hockey.locator(".win-bar"), 420, -260);
     const dragged = await hockey.evaluate((el) =>
       el.style.getPropertyValue("--dx"),
@@ -328,7 +343,7 @@ test.describe("menu bar", { tag: "@layout" }, () => {
 
 // The system menu follows the APG menu button pattern, the clock is a disclosure that
 // shows a non-modal dialog. Both close on Escape and give focus back to their button.
-test.describe("menu bar keyboard", () => {
+test.describe("menu bar keyboard", { tag: "@browsers" }, () => {
   const trigger = (page: Page) =>
     shell(page).getByRole("button", { name: "ywOS Systemmenü" });
   const menu = (page: Page) =>
@@ -451,7 +466,7 @@ test.describe("menu bar keyboard", () => {
   });
 });
 
-test.describe("case studies", () => {
+test.describe("case studies", { tag: "@browsers" }, () => {
   test("open as a window over the running OS and close back to it", async ({
     page,
   }) => {
@@ -507,25 +522,29 @@ test.describe("case studies", () => {
 });
 
 test.describe("easter eggs", () => {
-  test("trash holds the old sites and refuses to be emptied", async ({
-    page,
-  }) => {
-    await page.goto("/");
-    const btn = await openProgram(
-      page,
-      `Papierkorb, ${trashItems.length} Objekte`,
-      "Papierkorb",
-    );
-    const trash = page.getByRole("dialog", { name: "Papierkorb" });
-    await expect(trash).toContainText("portfolio-garage");
-    await trash.getByRole("button", { name: "Papierkorb leeren" }).click();
-    await expect(trash.getByRole("status")).toHaveText(
-      "Geht nicht: portfolio-garage ist noch geöffnet.",
-    );
-    await page.keyboard.press("Escape");
-    await expect(trash).toHaveCount(0);
-    await expect(btn).toBeFocused();
-  });
+  test(
+    "trash holds the old sites and refuses to be emptied",
+    {
+      tag: "@browsers",
+    },
+    async ({ page }) => {
+      await page.goto("/");
+      const btn = await openProgram(
+        page,
+        `Papierkorb, ${trashItems.length} Objekte`,
+        "Papierkorb",
+      );
+      const trash = page.getByRole("dialog", { name: "Papierkorb" });
+      await expect(trash).toContainText("portfolio-garage");
+      await trash.getByRole("button", { name: "Papierkorb leeren" }).click();
+      await expect(trash.getByRole("status")).toHaveText(
+        "Geht nicht: portfolio-garage ist noch geöffnet.",
+      );
+      await page.keyboard.press("Escape");
+      await expect(trash).toHaveCount(0);
+      await expect(btn).toBeFocused();
+    },
+  );
 
   test("the cat says miau and jumps onto another window", async ({ page }) => {
     desktopOnly();

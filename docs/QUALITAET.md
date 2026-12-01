@@ -30,13 +30,13 @@ die schon an anderer Stelle festgelegt sind, werden nur verlinkt: `AGENTS.md`, d
 Auf diesen Größen muss die Seite pixelgenau stimmen. Die Shell-Grenze (ab 1024 x 600
 Desktop) legt ADR 0005 fest.
 
-| Viewport    | Shell   | Steht für               | Playwright-Projekt                               |
-| ----------- | ------- | ----------------------- | ------------------------------------------------ |
-| 390 x 844   | Mobil   | aktuelles Telefon       | `mobile` (dazu `mobile-webkit`)                  |
-| 1280 x 720  | Desktop | kleiner Laptop          | `laptop-small` (nur @layout/@mobile, mit PR #42) |
-| 1366 x 630  | Desktop | flacher Laptop, Browser | `laptop-short` (nur @layout/@mobile)             |
-| 1440 x 900  | Desktop | Standard-Laptop         | `desktop`                                        |
-| 1920 x 1080 | Desktop | externer Monitor        | `monitor-fhd` (nur @layout/@mobile, mit PR #42)  |
+| Viewport    | Shell   | Steht für               | Playwright-Projekt                                   |
+| ----------- | ------- | ----------------------- | ---------------------------------------------------- |
+| 390 x 844   | Mobil   | aktuelles Telefon       | `mobile` (dazu `mobile-webkit`)                      |
+| 1280 x 720  | Desktop | kleiner Laptop          | `laptop-small` (nur @layout/@mobile, mit PR #42)     |
+| 1366 x 630  | Desktop | flacher Laptop, Browser | `laptop-short` (nur @layout/@mobile)                 |
+| 1440 x 900  | Desktop | Standard-Laptop         | `desktop` (dazu `desktop-firefox`, `desktop-webkit`) |
+| 1920 x 1080 | Desktop | externer Monitor        | `monitor-fhd` (nur @layout/@mobile, mit PR #42)      |
 
 Die Grenzfälle `mobile-small` (360 x 640), `phone-landscape`, `tablet-portrait` und
 `tablet-landscape` laufen zusätzlich in Playwright mit; dort gilt "nichts kaputt", nicht
@@ -297,8 +297,14 @@ Die Grenzfälle `mobile-small` (360 x 640), `phone-landscape`, `tablet-portrait`
   Desktop und Mobil zeigen die Seite gleich und ohne Fehler. Untergrenze des Builds ist
   die Browserliste in `package.json` (Chrome und Edge 111, Firefox 113, Safari 16.4).
   Automatisch: teilweise. Playwright deckt Chromium (Desktop und Pixel 7 samt
-  Grenzfällen) und mobiles WebKit (`mobile-webkit`, iPhone 15, nur @layout/@mobile) ab.
-  Firefox und Safari am Desktop: noch nicht automatisch.
+  Grenzfällen), mobiles WebKit (`mobile-webkit`, iPhone 15, nur @layout/@mobile) und
+  seit HOME-83 Firefox und Safari am Desktop ab (`desktop-firefox`, `desktop-webkit`,
+  1440 x 900): die @layout-Tests und ein Rauchtest mit dem Tag @browsers (Startseite in
+  jeder Tagesphase mit axe, Fenster öffnen und schließen, Dock, Case Study als Fenster
+  und Seite, Tastatur in Menüleiste und Werkbank, Tapete beim geteilten ersten Laden).
+  Der Rest der Suite läuft nur in Chromium. Safari springt mit Tab nicht auf Links
+  (Systemeinstellung); Tests, die Links per Tab erreichen, nehmen dort Option-Tab
+  (`tests/support/keyboard.ts`).
 
 ## Betrieb
 
@@ -471,14 +477,20 @@ Zahlen für die automatischen Prüfungen stehen in [`budgets.json`](../budgets.j
   und die Blobs der Tapete stehen bei Prozentwerten der Seitenhöhe (`.wall` füllt den
   `body`). Kam der Rest, sprangen sie: nachgestellt mit einer Pause vor `#arbeit` CLS
   0,97 auf dem Desktop und 1,0 mobil, die gemessenen 0,93 und 0,31 (Quelle in Lighthouse:
-  `div.blob.b4`) passen dazu. Jetzt hält `<link rel="expect" href="#shell-end"
-blocking="render">` den ersten Paint, bis die statische Hülle geparst ist; die
-  Trainingslöcher kommen danach und halten ihre Boxen. Lighthouse lokal danach: mobil
-  FCP 1,20 s, LCP 3,34 bis 3,61 s, Desktop 0,32 s, CLS 0. Automatisch:
-  `tests/e2e/layout-shift.spec.ts` startet einen eigenen, kalten `next start` hinter
-  einem Proxy, der das HTML vor `#arbeit` 1,5 s anhält. Safari und Firefox kennen
-  `rel="expect"` noch nicht; dort können die Blobs bei geteiltem HTML weiter springen
-  (CLS messen beide nicht, HOME-151).
+  `div.blob.b4`) passen dazu. PR #59 hielt den ersten Paint mit `<link rel="expect"
+blocking="render">` an, was Firefox nicht kennt. Seit HOME-151 steht die seitenlange
+  Ebene der Tapete (`.wall`) als letztes Element der statischen Hülle im DOM: Ihre
+  Blobs gibt es erst, wenn die Seite ihre Höhe hat; auf einer halb angekommenen Seite
+  fehlen sie kurz und erscheinen dann an ihrem Platz, statt zu springen. Die fixierte
+  Ebene (`.wall-fx`) hängt nicht an der Seitenhöhe und bleibt vorn. `rel="expect"` ist
+  wieder weg: Es verhinderte nur noch dieses kurze Bild ohne Blobs und hielt dafür den
+  ersten Paint bis zum Ende der Hülle auf. Fertige Seite unverändert (Screenshots
+  1440 x 900, 1280 x 720, 390 x 844, Viewport und ganze Seite, Tag und Nacht, Start und
+  Case Study, in Chromium, Firefox und WebKit pixelgleich bis auf Kantenglättung
+  einzelner Schriftzüge). Automatisch: `tests/e2e/layout-shift.spec.ts` startet einen
+  eigenen, kalten `next start` hinter einem Proxy, der das HTML vor `#arbeit` 1,5 s
+  anhält, verfolgt die Blobs Bild für Bild (in jedem Browser) und misst in Chromium
+  zusätzlich CLS; läuft in `desktop`, `mobile`, `desktop-firefox` und `desktop-webkit`.
 - **LCP** hat 0,03 s Spielraum für Messrauschen; ein Lauf darüber ist ein Befund, keine
   Toleranz.
 - **OG-Bild:** WhatsApp und andere Messenger zeigen größere Vorschaubilder nicht an. Das
