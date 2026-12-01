@@ -954,6 +954,8 @@
     padding: 0;
   }
   .contact a {
+    /* For the touch area (see "Touch targets"). */
+    position: relative;
     display: flex;
     align-items: center;
     min-height: 52px;
@@ -1659,6 +1661,8 @@
   }
   .w-chip {
     --c: var(--clay-sand);
+    /* For the touch area (see "Touch targets"). */
+    position: relative;
     display: inline-flex;
     align-items: center;
     min-height: 40px;
@@ -1860,9 +1864,6 @@
    * taken of the control's own box, so 50% - 22px centres a 44 px area on it and leaves
    * anything larger alone. Controls off the start page bring the same rule with them
    * (TouchArea in src/components/os/RouteStyle.tsx). */
-  :is(.w-chip, .contact a) {
-    position: relative;
-  }
   :is(.here, .cat, .chip-werkbank, .explode, .w-chip, .contact a)::after {
     content: "";
     position: absolute;
