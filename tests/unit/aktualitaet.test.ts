@@ -198,7 +198,7 @@ describe("K5: computed facts match today", () => {
     expect(teaser).toContain("bestellt ist es noch nicht");
   });
 
-  it('"über 30 Browser-Tests" holds', () => {
+  it('"über 200 Browser-Tests" holds', () => {
     const dir = path.join(ROOT, "tests/e2e");
     const count = fs
       .readdirSync(dir)
@@ -210,6 +210,6 @@ describe("K5: computed facts match today", () => {
             ?.length ?? 0),
         0,
       );
-    expect(count).toBeGreaterThan(30);
+    expect(count).toBeGreaterThan(200);
   });
 });

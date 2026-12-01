@@ -29,7 +29,7 @@ export const proseFacts: readonly ProseFact[] = [
   {
     // The count is also checked against tests/e2e on every run.
     file: "seiten/ueber-mich.mdx",
-    quote: "Bei dieser Seite laufen bei jedem Push über 30 Browser-Tests auf Desktop und Handy.",
+    quote: "Bei dieser Seite laufen bei jedem Push über 200 Browser-Tests auf Desktop und Handy.",
     checked: "2026-12-01",
   },
   {

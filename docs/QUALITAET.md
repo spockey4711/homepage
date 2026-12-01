@@ -214,7 +214,7 @@ Die Grenzfälle `mobile-small` (360 x 640), `phone-landscape`, `tablet-portrait`
   älter als 90 Tage; zitierte Aussagen stehen noch im Text; ausgerechnete Angaben passen
   zu heute (kein "seit" in der Zukunft, voraussichtliches Studienende nicht vorbei, kein
   Projektjahr und kein Case-Study-Zeitraum in der Zukunft, "seit" der IW-Case-Study gleich
-  dem Lebenslauf, "bestellt ist es noch nicht" passt zur Werkbank, "über 30 Browser-Tests"
+  dem Lebenslauf, "bestellt ist es noch nicht" passt zur Werkbank, "über 200 Browser-Tests"
   stimmt). Ob eine Angabe inhaltlich stimmt, prüft weiter ein Mensch.
 - **K6 Einheitliche Begriffe.** Ein Ding hat überall denselben Namen: in Menüleiste, Dock,
   "Wohin?", Fenstertiteln, Überschriften, Suche und Meta-Daten (Beispiel: nicht hier
