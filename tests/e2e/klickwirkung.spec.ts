@@ -132,15 +132,21 @@ const MIN_PULSE = 0.01;
 /** The frame pulse's peak (frame-pulse in base.css, 25 % of 900 ms). */
 const PULSE_PEAK_MS = 225;
 
-/** The window's box plus the outline around it. */
-async function frameClip(win: Locator) {
+/**
+ * The window's box plus the outline around it, cut to the viewport: a tall window
+ * (Über mich) reaches past its lower edge.
+ */
+async function frameClip(page: Page, win: Locator) {
   const b = (await win.boundingBox())!;
+  const view = page.viewportSize()!;
   const pad = 8;
+  const x = Math.max(0, b.x - pad);
+  const y = Math.max(0, b.y - pad);
   return {
-    x: Math.max(0, b.x - pad),
-    y: Math.max(0, b.y - pad),
-    width: b.width + 2 * pad,
-    height: b.height + 2 * pad,
+    x,
+    y,
+    width: Math.min(view.width, b.x + b.width + pad) - x,
+    height: Math.min(view.height, b.y + b.height + pad) - y,
   };
 }
 
@@ -154,12 +160,15 @@ async function expectFramePulse(
   win: Locator,
   act: () => Promise<unknown>,
 ) {
+  // The first click's smooth scroll may start late on a busy machine: wait until it
+  // has brought the window into view, then until it has come to rest.
+  await expect(win).toBeInViewport();
   await settle(page);
   // The first click's ping (a scale bounce) has finished.
   await expect
     .poll(() => win.evaluate((el) => el.getAnimations().length))
     .toBe(0);
-  const clip = await frameClip(win);
+  const clip = await frameClip(page, win);
   const before = await page.screenshot({ clip, scale: "css" });
   await act();
   await expect(win).toHaveClass(/\bis-pulsed\b/);
