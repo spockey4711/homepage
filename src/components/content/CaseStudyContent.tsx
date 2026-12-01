@@ -37,7 +37,7 @@ function nextProject(project: FeaturedProject): FeaturedProject {
 }
 
 /**
- * Mobile slot at the end: "Nächstes Projekt". In the window it replaces the current
+ * The way on at the end: "Nächstes Projekt". In the window it replaces the current
  * history entry, so Back always leads to the page underneath. The full page links plainly:
  * a client-side link would open the next one as a window over this page.
  */
@@ -55,7 +55,7 @@ function NextProject({
     </>
   );
   return (
-    <p className="cs-next only-mobile">
+    <p className="cs-next">
       {inWindow ? (
         <Link href={`/projekte/${next.slug}`} replace scroll={false}>
           {content}

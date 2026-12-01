@@ -1279,41 +1279,6 @@
   }
   .cs-next {
     order: 7;
-    margin-top: var(--sp-8);
-  }
-  .cs-next a {
-    display: grid;
-    gap: 2px;
-    padding: var(--sp-5);
-    border: 1px solid var(--line);
-    border-radius: var(--r-l);
-    background: var(--card);
-    color: var(--ink);
-    text-decoration: none;
-  }
-  .cs-next span {
-    font-size: 0.8125rem;
-    font-weight: 600;
-    color: var(--ink-2);
-  }
-  .cs-next b {
-    font-family: var(--font-display);
-    font-size: 1.5rem;
-    letter-spacing: -0.02em;
-  }
-  .cs-next b::after {
-    content: "";
-    display: inline-block;
-    width: 9px;
-    height: 9px;
-    margin-left: 10px;
-    border: solid currentColor;
-    border-width: 2.5px 2.5px 0 0;
-    rotate: 45deg;
-    vertical-align: 3px;
-  }
-  .cs-next a:active {
-    scale: 0.985;
   }
 
   /* Impressum and Datenschutz at the end of a modal window (LegalLine): the footer under
