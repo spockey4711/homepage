@@ -290,7 +290,9 @@ Die Grenzfälle `mobile-small` (360 x 640), `phone-landscape`, `tablet-portrait`
 - **B2 Robust bei fehlenden Daten.** Fällt Strava aus, ist der Cache alt oder leer oder
   fehlen die Keys, sieht die Seite trotzdem fertig aus: keine leeren Kästen, keine
   Fehlermeldung, kein Layout Shift (ADR 0006). Ohne JavaScript ist aller Inhalt lesbar und
-  jeder Bereich erreichbar (Server-Rendering).
+  jeder Bereich erreichbar (Server-Rendering); was ohne Skript nicht funktioniert, ist
+  ausgeblendet oder ein Link, auch die Trainingskästen
+  ([ADR 0010](adr/0010-ohne-javascript.md)).
   Automatisch: Rückfall auf Demo-Daten und unlesbarer Cache in
   `tests/unit/training-strava.test.ts`, alter Cache als "degraded" in
   `tests/unit/health.test.ts` (der Uptime-Monitor öffnet dann täglich ein Issue mit Label
@@ -298,11 +300,11 @@ Die Grenzfälle `mobile-small` (360 x 640), `phone-landscape`, `tablet-portrait`
   JavaScript: `tests/e2e/mobile-nav.spec.ts`, `tests/e2e/mobile-files.spec.ts`,
   `tests/e2e/zeitmaschine.spec.ts`, `tests/e2e/boot.spec.ts`, für den Desktop
   `tests/e2e/desktop-no-js.spec.ts` (derselbe sichtbare Text wie mit Skript, nur
-  Bedienelemente, die ohne Skript funktionieren, Navigation über Links). Kein Layout
+  Bedienelemente, die ohne Skript funktionieren, Navigation über Links), für beide Shells
+  `tests/e2e/desktop-no-js.spec.ts` und `tests/e2e/mobile-no-js.spec.ts` (kein toter
+  Knopf auf irgendeiner Seite, Trainingskästen nur mit Skript). Kein Layout
   Shift durch die Trainingsdaten: `tests/e2e/layout-shift.spec.ts` vergleicht die Boxen
   von Platzhalter, Demo-Daten und einem eigenen Strava-Cache (voll, alt, leer, wenig).
-  Offen: Ohne JavaScript bleiben die Trainingszahlen beim Platzhalter "--", weil React
-  das gestreamte Loch per Inline-Skript einsetzt (ADR 0006, Nachtrag vom 01.12.2026).
 - **B3 Datenschutz und Recht.** Kein Tracking mit Cookies oder Gerätekennungen ohne
   Einwilligung; die Statistik (Umami, eigene Subdomain) kommt ohne Cookies aus. Keine
   Inhalte von Drittanbietern (Schriften, Skripte, Einbettungen) ohne Grund, der in der

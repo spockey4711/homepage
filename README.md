@@ -51,6 +51,7 @@ Die wichtigsten Entscheidungen stehen als ADR in [`docs/adr/`](docs/adr/):
 | [0007](docs/adr/0007-benutzer-wechseln.md)                    | Benutzer wechseln: Rollen in der URL, pro Rolle vorgerendert |
 | [0008](docs/adr/0008-bedienungshilfen.md)                     | Bedienungshilfen: Anzeige-Einstellungen für diesen Besuch    |
 | [0009](docs/adr/0009-blog.md)                                 | Blog: Fenster und eigene Seiten, Randnotizen, Feed           |
+| [0010](docs/adr/0010-ohne-javascript.md)                      | Ohne JavaScript: was nicht geht, weicht oder wird ein Link   |
 
 ## Lokal starten
 
