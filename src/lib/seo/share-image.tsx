@@ -67,12 +67,16 @@ const grain = `data:image/svg+xml,${encodeURIComponent(
 
 type Lch = readonly [number, number, number];
 
-/** --blob-1 to --blob-4: centre and radius in picture coordinates. */
+/**
+ * --blob-1 to --blob-4: centre and radius in picture coordinates, placed as the top
+ * of the desktop shows them at this size (.b2 to .b4, .b9 in base.css): coral top
+ * left, blue top right, yellow low in the middle, mint on the right.
+ */
 const blobs: readonly { lch: Lch; x: number; y: number; r: number }[] = [
-  { lch: day.blobs[0], x: 120, y: 540, r: 470 },
-  { lch: day.blobs[1], x: 1100, y: 620, r: 500 },
-  { lch: day.blobs[2], x: 960, y: 40, r: 440 },
-  { lch: day.blobs[3], x: 240, y: 20, r: 380 },
+  { lch: day.blobs[0], x: 40, y: 140, r: 560 },
+  { lch: day.blobs[1], x: 1260, y: 160, r: 560 },
+  { lch: day.blobs[2], x: 520, y: 700, r: 420 },
+  { lch: day.blobs[3], x: 1060, y: 520, r: 300 },
 ];
 
 /**
@@ -212,7 +216,7 @@ export function renderShareImage({
             top: 0,
             width: W,
             height: menuBarHeight,
-            background: day.glass,
+            background: day.glassStrong,
           }}
         />
         <LogoBlob color={clay.coral} size={38} />
@@ -248,7 +252,7 @@ export function renderShareImage({
             top: 0,
             width: win.width,
             height: win.height,
-            background: day.glass,
+            background: day.glassStrong,
           }}
         />
         <div
