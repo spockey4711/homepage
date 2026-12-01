@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 
 import type { DockGroup } from "@/lib/os/windows";
@@ -7,6 +8,7 @@ import { useShellCapabilities } from "@/shells/active-shell";
 
 import { CatSeat } from "./Cat";
 import { focusOrigin } from "./focus-origin";
+import { LegalLine } from "./LegalLine";
 import { useShell } from "./os-context";
 import { useWindow } from "./use-window";
 
@@ -99,7 +101,8 @@ export function FloatingWindow({
   const ref = useRef<HTMLElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const win = useWindow({ id, group, order, initialZ: 30 }, ref);
-  const { catOn } = useShell();
+  const { catOn, openApps, closeApp } = useShell();
+  const router = useRouter();
   const { modalWindows } = useShellCapabilities();
   const isModal = modal && modalWindows;
   const { raise } = win;
@@ -224,6 +227,22 @@ export function FloatingWindow({
             : {})}
         >
           {children}
+          {/* On the phone the footer is inert under a modal window: its legal links
+              come along to the end of the window (QUALITAET.md, B3). */}
+          {isModal ? (
+            <LegalLine
+              className="fwin-legal"
+              onFollow={(href, e) => {
+                // An app's sheet hands its history entry to the page, like a link out
+                // of the trash; a route's window (case study) goes with the route.
+                const app = openApps.find((a) => a === id);
+                if (!app) return;
+                e.preventDefault();
+                closeApp(app, { release: true });
+                router.replace(href);
+              }}
+            />
+          ) : null}
         </div>
       </section>
     </>

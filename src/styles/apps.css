@@ -661,11 +661,16 @@
       calc(var(--pill-h) + var(--safe-b) + var(--sp-8));
   }
   /* The picker wraps into rows: every version label stays whole and readable, none is
-     cut at the screen edge. */
+     cut at the screen edge. 12 px between rows: each 36 px chip answers on 44 px
+     (TouchArea in ZeitPage) without reaching into the next row. */
   .zm-paged .zm-marks ol {
     flex-wrap: wrap;
-    row-gap: var(--sp-1);
+    row-gap: var(--sp-3);
     overflow-x: visible;
+  }
+  /* The back pill closes the page, as on the case study and demo pages. */
+  .zm-page .shade-x {
+    display: none;
   }
   /* Mobile shots are 390 px wide: on wider mobile screens they stay phone-sized. */
   .zm-paged .zm-view:has(.zm-shot) {

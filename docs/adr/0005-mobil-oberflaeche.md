@@ -304,3 +304,17 @@ kurze Seite, Navigation im Daumenbereich, Zurück ohne Gesten.
   Seite 4.630 px, bei 820 x 1180 3.611 px. Die Karten bleiben, wie sie sind; das Budget
   wächst mit der Zahl der Case Studies. "Wohin?" zeigt alle fünf Projekte ohne Scrollen,
   dafür sind die Zeilen 46 statt 48 px hoch.
+- **Versionswahl der Zeitmaschine mit 12 px Zeilenabstand** (HOME-130, Entscheidung
+  Yannik 01.12.2026). Die 36 px hohen Versions-Chips antworten per `TouchArea` auf 44 px;
+  mit 4 px zwischen den Zeilen hätten sich die Trefferflächen überlappt, mit 12 px nicht.
+- **Zeitmaschine-Seite mobil ohne Schließen-Knopf** (HOME-131, Entscheidung Yannik
+  01.12.2026). Wie bei Case Study und Demo-Seite schließt die Zurück-Pille die Seite; der
+  24 x 24 px kleine rote Knopf in der Fensterleiste entfällt mobil.
+- **Impressum und Datenschutz am Ende jedes mobilen Overlays** (HOME-144, Entscheidung
+  Yannik 01.12.2026). Unter einem modalen Fenster (Case Study, Papierkorb und die übrigen
+  Sheets) ist der Fuß inert. Die kleine Zeile "Impressum · Datenschutz" (`LegalLine`, im
+  Stil der Fußlinks) steht deshalb am Ende jedes modalen `FloatingWindow`. Aus einem
+  Sheet ersetzt der Link dessen Verlaufseintrag wie ein Eintrag im Papierkorb.
+- **Rechtszeile unter dem Demo-Rahmen** (HOME-142, Entscheidung Yannik 01.12.2026).
+  `/demos/<id>` blendet mobil den Fuß aus; dieselbe `LegalLine` steht unter dem Rahmen,
+  die Zurück-Pille liegt knapp darüber auf dem Rahmen.

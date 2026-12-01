@@ -48,11 +48,15 @@ test.describe("Zimmer 3D demo", () => {
       ).toBeAttached();
       const frame = page.locator("iframe");
       await expect(frame).toHaveAttribute("src", DEMO);
-      // Edge to edge: the frame fills the screen.
+      // Edge to edge: the frame fills the screen down to the legal line (HOME-142),
+      // which ends at the bottom edge.
       const box = (await frame.boundingBox())!;
+      const legal = (await page.locator(".demo-legal").boundingBox())!;
       const vp = page.viewportSize()!;
       expect(Math.round(box.width)).toBe(vp.width);
-      expect(Math.round(box.height)).toBe(vp.height);
+      expect(Math.round(box.y)).toBe(0);
+      expect(Math.round(box.y + box.height)).toBe(Math.round(legal.y));
+      expect(Math.round(legal.y + legal.height)).toBe(vp.height);
       await expect(
         page.frameLocator("iframe").getByRole("img", { name: /Mein Zimmer/ }),
       ).toBeVisible();

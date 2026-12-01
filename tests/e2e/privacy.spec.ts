@@ -1,4 +1,10 @@
-import { expect, test, type BrowserContext, type Page } from "@playwright/test";
+import {
+  expect,
+  test,
+  type BrowserContext,
+  type Locator,
+  type Page,
+} from "@playwright/test";
 import { readdirSync } from "node:fs";
 
 import { site } from "@/config/site";
@@ -81,13 +87,16 @@ async function expectClean(
     expect(storage, `undeclared localStorage key "${key}"`).toContain(key);
 }
 
-/** Both legal links are visible, uncovered and lead to their pages with one click. */
-async function expectLegalInOneClick(page: Page) {
+/**
+ * Both legal links are visible, uncovered and lead to their pages with one click.
+ * `scope` is where they have to be: an open modal overlay makes the rest inert.
+ */
+async function expectLegalInOneClick(page: Page, scope: Page | Locator = page) {
   for (const [name, href] of [
     ["Impressum", "/impressum"],
     ["Datenschutz", "/datenschutz"],
   ] as const) {
-    const link = page
+    const link = scope
       .getByRole("link", { name, exact: true })
       .filter({ visible: true })
       .first();
@@ -112,22 +121,9 @@ async function block3d(page: Page) {
   await page.route("**/demos/*/assets/mount-*.js", (r) => r.abort());
 }
 
-// Known gaps, each a Plane item with a design decision to make. Their legal tests are
-// fixme until it is made; the privacy checks run regardless.
-const GAP_HALLO =
-  "HOME-141: /hallo hides footer, menu bar and pill, so no legal link is shown";
-const GAP_MOBILE_DEMO =
-  "HOME-142: the demo page on the phone hides the footer, no legal link is shown";
-const GAP_MOBILE_OVERLAY =
-  "HOME-144: modal overlays on the phone make the footer inert and link neither page";
-
-const isMobile = () => test.info().project.name === "mobile";
-
 interface Route {
   path: string;
   storage?: readonly string[];
-  /** Why Impressum and Datenschutz are not one click away here, if they are not. */
-  gap?: () => string | undefined;
 }
 
 const routes: Route[] = [
@@ -136,14 +132,13 @@ const routes: Route[] = [
   { path: "/blog" },
   { path: "/blog/erster-text" },
   ...ZEIT_IDS.map((id) => ({ path: zeitHref(id) })),
-  ...DEMO_IDS.map((id) => ({
-    path: demoPage(id),
-    gap: () => (isMobile() ? GAP_MOBILE_DEMO : undefined),
-  })),
+  // On the phone the footer steps aside; the line under the frame links both (HOME-142).
+  ...DEMO_IDS.map((id) => ({ path: demoPage(id) })),
   { path: "/impressum" },
   { path: "/datenschutz" },
   { path: "/2001", storage: STORAGE_2001 },
-  { path: "/hallo", gap: () => GAP_HALLO },
+  // Only Impressum and Datenschutz in its footer (HOME-141).
+  { path: "/hallo" },
   { path: "/gibt-es-nicht" },
 ];
 
@@ -153,7 +148,7 @@ test.describe("privacy on every page", () => {
     "desktop and mobile only",
   );
 
-  for (const { path, storage, gap } of routes) {
+  for (const { path, storage } of routes) {
     test(`${path}: no cookies, no undeclared storage, no other hosts`, async ({
       page,
       context,
@@ -169,8 +164,6 @@ test.describe("privacy on every page", () => {
     test(`${path}: Impressum and Datenschutz one click away`, async ({
       page,
     }) => {
-      const known = gap?.();
-      test.fixme(!!known, known);
       await block3d(page);
       await page.goto(path);
       await expectLegalInOneClick(page);
@@ -215,7 +208,11 @@ interface State {
   name: string;
   shell: "desktop" | "mobile";
   open: (page: Page) => Promise<void>;
-  gap?: string;
+  /**
+   * A modal overlay on the phone: the footer under it is inert, the line at its end
+   * links both pages (HOME-144). The dialog's name.
+   */
+  modal?: string;
 }
 
 /** Taps the picture of a work card (it lies under the stretched case study link). */
@@ -290,7 +287,7 @@ const states: State[] = [
   {
     name: "case study over the home page",
     shell: "mobile",
-    gap: GAP_MOBILE_OVERLAY,
+    modal: "Fuelivo",
     open: async (page) => {
       await tapCard(page, "fuelivo");
       await expect(page.getByRole("dialog", { name: "Fuelivo" })).toBeVisible();
@@ -307,7 +304,7 @@ const states: State[] = [
   {
     name: "trash sheet",
     shell: "mobile",
-    gap: GAP_MOBILE_OVERLAY,
+    modal: "Papierkorb",
     open: async (page) => {
       await page.getByRole("button", { name: /^Papierkorb, / }).tap();
       await expect(
@@ -318,7 +315,7 @@ const states: State[] = [
 ];
 
 test.describe("privacy in every window and overlay", () => {
-  for (const { name, shell, open, gap } of states) {
+  for (const { name, shell, open, modal } of states) {
     test.describe(name, () => {
       test.beforeEach(async ({ page }) => {
         test.skip(test.info().project.name !== shell, `${shell} only`);
@@ -338,11 +335,29 @@ test.describe("privacy in every window and overlay", () => {
       });
 
       test("Impressum and Datenschutz one click away", async ({ page }) => {
-        test.fixme(!!gap, gap);
         await page.goto("/");
         await open(page);
-        await expectLegalInOneClick(page);
+        await expectLegalInOneClick(
+          page,
+          modal ? page.getByRole("dialog", { name: modal }) : page,
+        );
       });
+
+      if (modal)
+        test("Impressum leaves the overlay behind", async ({ page }) => {
+          await page.goto("/");
+          await open(page);
+          const dialog = page.getByRole("dialog", { name: modal });
+          await dialog
+            .getByRole("link", { name: "Impressum", exact: true })
+            .tap();
+          await expect(
+            page.getByRole("heading", { level: 1, name: "Impressum" }),
+          ).toBeVisible();
+          await expect(dialog).toBeHidden();
+          // The page is unlocked again.
+          await expect(page.locator("html")).not.toHaveClass(/has-modal/);
+        });
     });
   }
 

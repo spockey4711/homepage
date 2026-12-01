@@ -331,8 +331,8 @@ Die Grenzfälle `mobile-small` (360 x 640), `phone-landscape`, `tablet-portrait`
   Keine Cookies, kein Web Storage außer den erklärten Schlüsseln von /2001, keine
   fremden Hosts (Ausnahme: Umami, wenn konfiguriert), keine Request-Schleifen und
   Impressum und Datenschutz mit einem Klick auf jeder Route und in jedem Fenster, Desktop
-  und mobil, in `tests/e2e/privacy.spec.ts`. Bekannte Lücken stehen dort als `fixme`
-  mit ihrem Plane-Item (HOME-141, HOME-142, HOME-144).
+  und mobil, in `tests/e2e/privacy.spec.ts`. Wo der Fuß fehlt oder inert ist (modale
+  Overlays mobil, Demo-Seite mobil, /hallo), verlinkt die Zeile `LegalLine` beide Seiten.
 - **B4 Sicherheits-Header und https.** Jede Antwort trägt die vorgeschriebenen Header,
   und http leitet dauerhaft (301) auf https um. Das Soll steht in
   `deploy/security-headers.json` (mit PR #40); hier werden keine eigenen Sollwerte
