@@ -203,48 +203,49 @@ function Correction({
           data-mood={mood}
           data-testid="nf-cat"
         >
+          <svg viewBox="0 0 180 250" aria-hidden="true">
+            <g className="nf-breathe">
+              <ellipse className="nf-body" cx="92" cy="142" rx="62" ry="86" />
+              <path
+                className="nf-tail"
+                d="M150 196 C 168 236, 92 258, 52 236 C 36 228, 30 214, 40 204"
+              />
+              <g className="nf-head">
+                <path
+                  className="nf-fill"
+                  d="M44 70 c-6 -10 -8 -26 -4 -42 l16 14 h26 l16 -14 c4 16 2 32 -4 42 c-8 12 -42 12 -50 0z"
+                />
+                <path
+                  className="nf-eye shut"
+                  d="M52 52 q5 5 10 0 M78 52 q5 5 10 0"
+                />
+                <path className="nf-eye open" d="M57 52h.01 M83 52h.01" />
+                <ellipse className="nf-mouth" cx="70" cy="64" rx="7" ry="8" />
+              </g>
+              <ellipse
+                className="nf-fill nf-paw"
+                cx="70"
+                cy="226"
+                rx="13"
+                ry="8"
+              />
+              <ellipse
+                className="nf-fill nf-paw nf-paw-r"
+                cx="98"
+                cy="229"
+                rx="13"
+                ry="8"
+              />
+            </g>
+          </svg>
+          {/* Over the drawing, not around it: without script the button steps aside
+              (docs/adr/0010) and the zero stays. */}
           <button
             type="button"
             className="nf-cat-btn"
             aria-label="Die Null, eine Katze. Antippen weckt sie und sie korrigiert die Adresse nochmal."
             onClick={run}
-          >
-            <svg viewBox="0 0 180 250" aria-hidden="true">
-              <g className="nf-breathe">
-                <ellipse className="nf-body" cx="92" cy="142" rx="62" ry="86" />
-                <path
-                  className="nf-tail"
-                  d="M150 196 C 168 236, 92 258, 52 236 C 36 228, 30 214, 40 204"
-                />
-                <g className="nf-head">
-                  <path
-                    className="nf-fill"
-                    d="M44 70 c-6 -10 -8 -26 -4 -42 l16 14 h26 l16 -14 c4 16 2 32 -4 42 c-8 12 -42 12 -50 0z"
-                  />
-                  <path
-                    className="nf-eye shut"
-                    d="M52 52 q5 5 10 0 M78 52 q5 5 10 0"
-                  />
-                  <path className="nf-eye open" d="M57 52h.01 M83 52h.01" />
-                  <ellipse className="nf-mouth" cx="70" cy="64" rx="7" ry="8" />
-                </g>
-                <ellipse
-                  className="nf-fill nf-paw"
-                  cx="70"
-                  cy="226"
-                  rx="13"
-                  ry="8"
-                />
-                <ellipse
-                  className="nf-fill nf-paw nf-paw-r"
-                  cx="98"
-                  cy="229"
-                  rx="13"
-                  ry="8"
-                />
-              </g>
-            </svg>
-          </button>
+          />
           {/* Beside the button, so its name is only its label. */}
           <span className="nf-z" aria-hidden="true">
             <i>z</i>
