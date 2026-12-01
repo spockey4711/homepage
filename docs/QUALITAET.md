@@ -70,13 +70,16 @@ Die Grenzfälle `mobile-small` (360 x 640), `phone-landscape`, `tablet-portrait`
   Strichstärke oder gleicher Clay-Stil, gleiches Raster, gleiche optische Größe auf
   derselben Ebene. Badges (Zähler, Tags, Chips) haben je Typ eine Form, eine Größe und
   eine Position.
-  Noch nicht automatisch.
+  Automatisch: teilweise. Block "finder table" in `tests/e2e/layout.spec.ts`: In der
+  Dateien-Tabelle steht jeder Chip einer Art in jeder Zeile an derselben Stelle. Icons
+  und übrige Badges: noch nicht automatisch.
 - **D5 Pixel-Perfektion.** Auf jedem Referenz-Viewport und in jeder Tagesphase: keine
   halben Pixel an Kanten, keine verschwommenen Rastergrafiken, keine abgeschnittenen
   Elemente, Tabellenspalten bündig, Bilder im richtigen Seitenverhältnis.
   Automatisch: teilweise. Block "start screen" in `tests/e2e/layout.spec.ts` (mit PR #42):
-  Desktop-Icons vollständig im Viewport und nicht unter dem Dock. Alles andere: noch nicht
-  automatisch (kein visueller Regressionstest).
+  Desktop-Icons vollständig im Viewport und nicht unter dem Dock. Block "finder table"
+  ebenda: jede Spalte der Dateien-Tabelle bündig mit ihrem Kopf (1 px). Alles andere: noch
+  nicht automatisch (kein visueller Regressionstest).
 - **D6 Tagesphasen.** Jede Tagesphase ist ein fertiges Design, keine Variante zweiter
   Klasse: Kontrast (siehe X3), Glas, Schatten und Bilder stimmen in allen vier.
   Automatisch: teilweise. Kontrast über `tests/e2e/tageszeit.spec.ts` und
@@ -243,7 +246,8 @@ Die Grenzfälle `mobile-small` (360 x 640), `phone-landscape`, `tablet-portrait`
   dem Reflow nahe, 320 px und 200 % Zoom fehlen. `forced-colors` und VoiceOver: noch nicht
   automatisch (VoiceOver bleibt Handarbeit).
 - **X8 Browser.** Die jeweils aktuellen Versionen von Chrome, Safari und Firefox auf
-  Desktop und Mobil zeigen die Seite gleich und ohne Fehler.
+  Desktop und Mobil zeigen die Seite gleich und ohne Fehler. Untergrenze des Builds ist
+  die Browserliste in `package.json` (Chrome und Edge 111, Firefox 113, Safari 16.4).
   Automatisch: teilweise. Playwright deckt Chromium (Desktop und Pixel 7 samt
   Grenzfällen) und mobiles WebKit (`mobile-webkit`, iPhone 15, nur @layout/@mobile) ab.
   Firefox und Safari am Desktop: noch nicht automatisch.
@@ -372,6 +376,22 @@ Zahlen für die automatischen Prüfungen stehen in [`budgets.json`](../budgets.j
   der LCP. Jetzt lädt es sich nur in der mobilen Shell vor (`preloadMedia` in
   `ProjectShot`, mit `fetchpriority="high"`). Der CSS-Chunk war die Blog-Kursive, siehe
   oben.
+- **Luft unter den Budgets (HOME-123, 01.12.2026):** JavaScript lag bei 185,8 von 186 KB,
+  CSS bei 33,9 von 34 KB, jeder neue PR riss ein Budget. Gemessen ist gegen `main` nach
+  PR #51 (Werkbank schon nachgeladen: JS 184,4, CSS 32,0 KB). Zwei Änderungen, beide
+  ohne sichtbaren Unterschied (Screenshots auf 1440 x 900, 1280 x 720 und 390 x 844 zu
+  Tag, Dämmerung und Nacht, mit und ohne offenes Fenster):
+  - CSS 32,0 -> 28,7 KB: Nexts Standard-Browserliste enthält Firefox 111, der `oklch()`
+    nicht kennt. Lightning CSS schrieb deshalb jede Farbe doppelt, als Hex-Rückfall und
+    als `lab()` in einem `@supports`-Block. Die Browserliste in `package.json` setzt
+    Firefox 113 (Mai 2023, erstes Firefox mit `oklch()`) als Untergrenze, sonst Nexts
+    Standard (Chrome und Edge 111, Safari 16.4). Abweichung der Screenshots: höchstens
+    2 von 255 je Farbkanal (Rundung).
+  - JavaScript 184,4 -> 176,8 KB: Die App-Fenster (Papierkorb, Zeitmaschine, Über dieses
+    System, Systembericht, Tageszeit, Benutzer, Bedienungshilfen, Demo, Werkbank) öffnen
+    nur auf Klick. Ihr Code ist ein eigener Chunk (`AppWindows`), den `Apps` nach dem
+    Load-Event im Leerlauf lädt, oder sofort, wenn vorher eine App aufgeht. Screenshots
+    pixelgleich.
 - **INP und Ziehen, erstmals gemessen am 01.12.2026:** Playwright-Chromium (headless)
   gegen `next start`, CPU 4x verlangsamt, längste Event-Dauer je Interaktion aus
   `PerformanceObserver` (`event`, ab 16 ms). Desktop: Dock-Klick 32 bis 72 ms (der erste

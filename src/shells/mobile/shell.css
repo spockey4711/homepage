@@ -575,8 +575,17 @@
     gap: 0;
   }
   .f-side,
-  .finder .f-gh {
+  .finder .f-gr {
     display: none;
+  }
+  /* The tiles name the columns' content; screen readers still get the head. */
+  .f-head {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
   .f-tiles {
     display: grid;
@@ -680,12 +689,12 @@
     margin-top: 0;
   }
   /* Rows with a page or link are links as a whole; "live" stays its own target. */
-  .f-list li {
+  .f-row {
     position: relative;
     align-items: center;
     min-height: 56px;
   }
-  .f-list li:last-child {
+  .f-row:last-child {
     border-bottom: 0;
   }
   .f-name a {
@@ -701,20 +710,22 @@
     outline: none;
     box-shadow: none;
   }
-  .f-list li:has(.f-name a:focus-visible) {
+  .f-row:has(.f-name a:focus-visible) {
     outline: 3px solid var(--focus);
     outline-offset: 2px;
     border-radius: var(--r-s);
   }
-  .f-list li:has(.f-name a:active) {
+  .f-row:has(.f-name a:active) {
     background: var(--bar-track);
   }
   .f-flag a {
     position: relative;
     z-index: 1;
   }
-  .f-list li:has(.f-name a) .f-year::after {
+  /* Rows without a page keep the chevron's room, so the years line up. */
+  .f-year::after {
     content: "";
+    visibility: hidden;
     display: inline-block;
     width: 6px;
     height: 6px;
@@ -723,6 +734,9 @@
     border-width: 2px 2px 0 0;
     rotate: 45deg;
     vertical-align: 2px;
+  }
+  .f-row:has(.f-name a) .f-year::after {
+    visibility: visible;
   }
 
   /* ---------------------------------------------------------------- Über mich und Kontakt
