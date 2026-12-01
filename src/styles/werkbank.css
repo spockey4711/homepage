@@ -64,7 +64,6 @@
 /* A small arrow says the chip opens something. An element, not ::after: on the phone
    ::after is the chip's touch area (src/shells/mobile/shell.css). */
 .wb-chip-arrow {
-  flex: none;
   width: 6px;
   height: 6px;
   margin-left: 8px;

@@ -9,7 +9,7 @@ import {
 } from "react";
 
 import { FloatingWindow } from "@/components/os/FloatingWindow";
-import { HidePill } from "@/components/os/RouteStyle";
+import { HidePill, RouteStyle } from "@/components/os/RouteStyle";
 import { SpaceLabel } from "@/components/os/ScrollSpy";
 import {
   clearCaseOrigin,
@@ -87,6 +87,9 @@ export function CaseStudyOverlay({
     >
       <SpaceLabel label={`Arbeit / ${name}`} />
       <HidePill />
+      {/* The body is a focusable scroll region: its ring sits inside, the window would
+          clip it outside. Only while a case study is open, so off the start page's CSS. */}
+      <RouteStyle css=".cs-scroll:focus-visible { outline-offset: -3px; box-shadow: none; }" />
       {children}
       {/* Mobile: in place of the ywOS pill while the case study is open. */}
       <button
