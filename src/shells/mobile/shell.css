@@ -1234,6 +1234,7 @@
      a long word ("Datenschutzerklärung") hyphenates instead of breaking anywhere. */
   .legal .cs-title {
     order: 0;
+    -webkit-hyphens: auto;
     hyphens: auto;
   }
   /* Focus lands here on open (like the Wohin title): a start point, not a control. */

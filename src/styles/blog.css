@@ -147,7 +147,9 @@
   row-gap: 1.15em;
   font-size: 1.125rem;
   line-height: 1.65;
+  -webkit-hyphens: auto;
   hyphens: auto;
+  hyphenate-limit-chars: 6 3 3;
   text-wrap: pretty;
   overflow-wrap: break-word;
   font-synthesis: none;
@@ -160,6 +162,7 @@
   margin-bottom: 0;
   font-family: var(--font-display);
   font-weight: 700;
+  -webkit-hyphens: manual;
   hyphens: manual;
   text-wrap: balance;
 }
@@ -253,6 +256,7 @@
   font-weight: 500;
   line-height: 1.4;
   letter-spacing: -0.012em;
+  -webkit-hyphens: manual;
   hyphens: manual;
 }
 .post-prose blockquote p + p {
@@ -277,6 +281,7 @@
 .post-prose code {
   font-family: var(--font-mono);
   font-size: 0.86em;
+  -webkit-hyphens: none;
   hyphens: none;
 }
 .post-prose :not(pre) > code {
@@ -308,6 +313,7 @@
   font-size: 0.875em;
   line-height: 1.6;
   tab-size: 2;
+  -webkit-hyphens: none;
   hyphens: none;
   text-wrap: nowrap;
   white-space: pre;
@@ -376,6 +382,7 @@
   font-size: 0.875rem;
   line-height: 1.5;
   color: var(--ink-2);
+  -webkit-hyphens: manual;
   hyphens: manual;
 }
 
@@ -446,6 +453,7 @@
   font-size: 0.875rem;
   line-height: 1.5;
   color: var(--ink-2);
+  -webkit-hyphens: manual;
   hyphens: manual;
   scroll-margin-block: var(--sp-16);
   transition: background-color var(--dur-3) var(--ease-out);
