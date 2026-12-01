@@ -1,7 +1,8 @@
-import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
 import { layers } from "@/content/micropad";
+
+import { axe } from "../support/axe";
 
 // "Belegung" in the micro-pad case study (content/projekte/micro-pad.mdx, <Belegung />,
 // src/content/micropad.ts): the firmware keymap as an exploded stack of layer plates
@@ -113,7 +114,7 @@ for (const route of routes) {
       test(`axe clean at ${zeit}`, async ({ page }) => {
         const scope = await route.open(page, zeit);
         await keymap(scope).scrollIntoViewIfNeeded();
-        const result = await new AxeBuilder({ page }).include(".bl").analyze();
+        const result = await axe(page).include(".bl").analyze();
         expect(result.violations).toEqual([]);
       });
     }
