@@ -40,8 +40,9 @@ pnpm lint && pnpm typecheck && pnpm test   # then the affected specs (Shared mac
 
 CI is the gate (docs/QUALITAET.md, "CI in zwei Stufen"): a pull request runs every spec on
 `desktop` and `mobile` in one day phase; the full matrix (every viewport and day phase,
-WebKit, deploy tests) runs after the merge and nightly, and a red run opens a `ci-main`
-issue. Push early and read the CI result; the full suite and `pnpm check` run on CI only.
+Firefox, WebKit, deploy tests) runs after the merge and nightly, and a red run opens a
+`ci-main` issue. Push early and read the CI result; the full suite and `pnpm check` run on
+CI only.
 
 Playwright needs a real Chromium; in a sandboxed agent shell run it outside the sandbox.
 

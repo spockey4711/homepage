@@ -1,7 +1,9 @@
 // Freshness of time-bound facts (docs/QUALITAET.md, K5). Every fact that can go stale
 // ("seit", "baut gerade", counts, current job and study) carries the day it was last
-// checked against reality. tests/unit/aktualitaet.test.ts fails once a check is older
-// than MAX_UNCHECKED_DAYS. Nothing here is ever shown on the site.
+// checked against reality. A check older than MAX_UNCHECKED_DAYS is due: the weekly
+// freshness run (tests/aktualitaet, .github/workflows/uptime.yml) lists it in an issue.
+// tests/unit/aktualitaet.test.ts keeps the dates consistent on every push. Nothing here
+// is ever shown on the site.
 
 /** A day as "YYYY-MM-DD": when a time-bound fact was last checked. Never shown. */
 export type CheckedOn = `${number}-${number}-${number}`;
@@ -38,10 +40,14 @@ export function daysSince(checked: CheckedOn, today: Date): number {
   return Math.round((todayUtc - parseCheckedOn(checked)) / DAY_MS);
 }
 
-/** Older than MAX_UNCHECKED_DAYS, or dated in the future (a typo). */
-export function isOverdue(checked: CheckedOn, today: Date): boolean {
-  const days = daysSince(checked, today);
-  return days < 0 || days > MAX_UNCHECKED_DAYS;
+/** Checked more than MAX_UNCHECKED_DAYS ago: time to check the fact again. */
+export function isDue(checked: CheckedOn, today: Date): boolean {
+  return daysSince(checked, today) > MAX_UNCHECKED_DAYS;
+}
+
+/** Dated after `today`: a typo, since nobody checks in advance. */
+export function isInFuture(checked: CheckedOn, today: Date): boolean {
+  return daysSince(checked, today) < 0;
 }
 
 /** "03/2025" */

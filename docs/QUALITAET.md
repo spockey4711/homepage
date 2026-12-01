@@ -31,10 +31,10 @@ die schon an anderer Stelle festgelegt sind, werden nur verlinkt: `AGENTS.md`, d
 `.github/workflows/ci.yml` prüft in zwei Stufen, umgeschaltet über `E2E_TIER`
 (`tests/support/tier.ts`, gelesen von `playwright.config.ts` und `tests/support/phases.ts`):
 
-| Stufe  | Wann                                                     | E2E                                                                                   | Dazu                                                       |
-| ------ | -------------------------------------------------------- | ------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| `pr`   | jeder Pull Request                                       | jede Spec einmal auf `desktop` und `mobile` (Chromium), Phasen-Schleifen nur in `day` | Lint, Typen, Unit, Lighthouse, Image                       |
-| `full` | Push auf `main`, nachts (03:41 UTC), `workflow_dispatch` | alle Playwright-Projekte (alle Viewports, `mobile-webkit`) in allen vier Tagesphasen  | wie `pr`, dazu `pnpm test:deploy` und `pnpm test:training` |
+| Stufe  | Wann                                                     | E2E                                                                                                                                | Dazu                                                       |
+| ------ | -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| `pr`   | jeder Pull Request                                       | jede Spec einmal auf `desktop` und `mobile` (Chromium), Phasen-Schleifen nur in `day`                                              | Lint, Typen, Unit, Lighthouse, Image                       |
+| `full` | Push auf `main`, nachts (03:41 UTC), `workflow_dispatch` | alle Playwright-Projekte (alle Viewports, `mobile-webkit`, Firefox und WebKit am Desktop im eigenen Job) in allen vier Tagesphasen | wie `pr`, dazu `pnpm test:deploy` und `pnpm test:training` |
 
 - Beide Stufen teilen die E2E-Tests auf acht Shards auf. Gemessen (Dezember 2026): PR-Lauf
   vorher rund 10 min, volle Stufe rund 12 min mit Deploy.
@@ -50,13 +50,13 @@ die schon an anderer Stelle festgelegt sind, werden nur verlinkt: `AGENTS.md`, d
 Auf diesen Größen muss die Seite pixelgenau stimmen. Die Shell-Grenze (ab 1024 x 600
 Desktop) legt ADR 0005 fest.
 
-| Viewport    | Shell   | Steht für               | Playwright-Projekt                               |
-| ----------- | ------- | ----------------------- | ------------------------------------------------ |
-| 390 x 844   | Mobil   | aktuelles Telefon       | `mobile` (dazu `mobile-webkit`)                  |
-| 1280 x 720  | Desktop | kleiner Laptop          | `laptop-small` (nur @layout/@mobile, mit PR #42) |
-| 1366 x 630  | Desktop | flacher Laptop, Browser | `laptop-short` (nur @layout/@mobile)             |
-| 1440 x 900  | Desktop | Standard-Laptop         | `desktop`                                        |
-| 1920 x 1080 | Desktop | externer Monitor        | `monitor-fhd` (nur @layout/@mobile, mit PR #42)  |
+| Viewport    | Shell   | Steht für               | Playwright-Projekt                                   |
+| ----------- | ------- | ----------------------- | ---------------------------------------------------- |
+| 390 x 844   | Mobil   | aktuelles Telefon       | `mobile` (dazu `mobile-webkit`)                      |
+| 1280 x 720  | Desktop | kleiner Laptop          | `laptop-small` (nur @layout/@mobile, mit PR #42)     |
+| 1366 x 630  | Desktop | flacher Laptop, Browser | `laptop-short` (nur @layout/@mobile)                 |
+| 1440 x 900  | Desktop | Standard-Laptop         | `desktop` (dazu `desktop-firefox`, `desktop-webkit`) |
+| 1920 x 1080 | Desktop | externer Monitor        | `monitor-fhd` (nur @layout/@mobile, mit PR #42)      |
 
 Die Grenzfälle `mobile-small` (360 x 640), `phone-landscape`, `tablet-portrait` und
 `tablet-landscape` laufen zusätzlich in Playwright mit; dort gilt "nichts kaputt", nicht
@@ -227,15 +227,22 @@ Die Grenzfälle `mobile-small` (360 x 640), `phone-landscape`, `tablet-portrait`
   auffällt. Was sich aus einem Datum ergibt, wird ausgerechnet statt abgeschrieben
   (Chips und Lebenslauf aus `job.since` und `university`).
   Schwelle: 90 Tage (`MAX_UNCHECKED_DAYS` in `src/lib/content/freshness.ts`). Ist ein
-  Prüfdatum älter, schlägt der Test fehl; das ist ein Befund, kein Flake. Dann die Angabe
+  Prüfdatum älter, ist die Angabe fällig; das ist ein Befund, kein Flake. Dann die Angabe
   prüfen, falsche Angaben korrigieren (Texte schreibt Yannik) und das Prüfdatum auf den
   Tag der Prüfung setzen. Ein Prüfdatum nur nach echter Prüfung hochsetzen.
-  Automatisch: teilweise, in `tests/unit/aktualitaet.test.ts`. Prüfdatum je Angabe nicht
-  älter als 90 Tage; zitierte Aussagen stehen noch im Text; ausgerechnete Angaben passen
-  zu heute (kein "seit" in der Zukunft, voraussichtliches Studienende nicht vorbei, kein
-  Projektjahr und kein Case-Study-Zeitraum in der Zukunft, "seit" der IW-Case-Study gleich
-  dem Lebenslauf, "bestellt ist es noch nicht" passt zur Werkbank, "über 30 Browser-Tests"
-  stimmt). Ob eine Angabe inhaltlich stimmt, prüft weiter ein Mensch.
+  Automatisch: teilweise, in zwei Teilen; ob eine Angabe inhaltlich stimmt, prüft weiter
+  ein Mensch. Die Liste aller Prüfdaten steht in `tests/aktualitaet/checks.ts`.
+  - Konsistenz, im Gate bei jedem Push (`tests/unit/aktualitaet.test.ts`): jede Angabe hat
+    ein Prüfdatum, keins liegt in der Zukunft; zitierte Aussagen stehen noch im Text;
+    ausgerechnete Angaben passen zu heute (kein "seit" in der Zukunft, voraussichtliches
+    Studienende nicht vorbei, kein Projektjahr und kein Case-Study-Zeitraum in der Zukunft,
+    "seit" der IW-Case-Study gleich dem Lebenslauf, "bestellt ist es noch nicht" passt zur
+    Werkbank, "über 200 Browser-Tests" stimmt).
+  - Fälligkeit, wöchentlich und nie im Gate, damit ein fälliges Datum keinen PR blockiert:
+    `tests/aktualitaet/faellig.test.ts` (lokal `pnpm test:aktualitaet`). Der Uptime-Workflow
+    (`.github/workflows/uptime.yml`, montags 06:41 UTC, `scripts/uptime.sh aktualitaet`)
+    öffnet ein Issue mit Label `aktualitaet` und der Liste der fälligen Angaben oder
+    kommentiert das offene mit der aktuellen Liste; ist nichts mehr fällig, schließt er es.
 - **K6 Einheitliche Begriffe.** Ein Ding hat überall denselben Namen: in Menüleiste, Dock,
   "Wohin?", Fenstertiteln, Überschriften, Suche und Meta-Daten (Beispiel: nicht hier
   "Finder" und dort "Dateien" für dasselbe). Die Wörter wählt Yannik; das Kriterium prüft
@@ -310,8 +317,14 @@ Die Grenzfälle `mobile-small` (360 x 640), `phone-landscape`, `tablet-portrait`
   Desktop und Mobil zeigen die Seite gleich und ohne Fehler. Untergrenze des Builds ist
   die Browserliste in `package.json` (Chrome und Edge 111, Firefox 113, Safari 16.4).
   Automatisch: teilweise. Playwright deckt Chromium (Desktop und Pixel 7 samt
-  Grenzfällen) und mobiles WebKit (`mobile-webkit`, iPhone 15, nur @layout/@mobile) ab.
-  Firefox und Safari am Desktop: noch nicht automatisch.
+  Grenzfällen), mobiles WebKit (`mobile-webkit`, iPhone 15, nur @layout/@mobile) und
+  seit HOME-83 Firefox und Safari am Desktop ab (`desktop-firefox`, `desktop-webkit`,
+  1440 x 900): die @layout-Tests und ein Rauchtest mit dem Tag @browsers (Startseite in
+  jeder Tagesphase mit axe, Fenster öffnen und schließen, Dock, Case Study als Fenster
+  und Seite, Tastatur in Menüleiste und Werkbank, Tapete beim geteilten ersten Laden).
+  Der Rest der Suite läuft nur in Chromium. Safari springt mit Tab nicht auf Links
+  (Systemeinstellung); Tests, die Links per Tab erreichen, nehmen dort Option-Tab
+  (`tests/support/keyboard.ts`).
 
 ## Betrieb
 
@@ -325,7 +338,9 @@ Die Grenzfälle `mobile-small` (360 x 640), `phone-landscape`, `tablet-portrait`
 - **B2 Robust bei fehlenden Daten.** Fällt Strava aus, ist der Cache alt oder leer oder
   fehlen die Keys, sieht die Seite trotzdem fertig aus: keine leeren Kästen, keine
   Fehlermeldung, kein Layout Shift (ADR 0006). Ohne JavaScript ist aller Inhalt lesbar und
-  jeder Bereich erreichbar (Server-Rendering).
+  jeder Bereich erreichbar (Server-Rendering); was ohne Skript nicht funktioniert, ist
+  ausgeblendet oder ein Link, auch die Trainingskästen
+  ([ADR 0010](adr/0010-ohne-javascript.md)).
   Automatisch: Rückfall auf Demo-Daten und unlesbarer Cache in
   `tests/unit/training-strava.test.ts`, alter Cache als "degraded" in
   `tests/unit/health.test.ts` (der Uptime-Monitor öffnet dann täglich ein Issue mit Label
@@ -333,11 +348,11 @@ Die Grenzfälle `mobile-small` (360 x 640), `phone-landscape`, `tablet-portrait`
   JavaScript: `tests/e2e/mobile-nav.spec.ts`, `tests/e2e/mobile-files.spec.ts`,
   `tests/e2e/zeitmaschine.spec.ts`, `tests/e2e/boot.spec.ts`, für den Desktop
   `tests/e2e/desktop-no-js.spec.ts` (derselbe sichtbare Text wie mit Skript, nur
-  Bedienelemente, die ohne Skript funktionieren, Navigation über Links). Kein Layout
+  Bedienelemente, die ohne Skript funktionieren, Navigation über Links), für beide Shells
+  `tests/e2e/desktop-no-js.spec.ts` und `tests/e2e/mobile-no-js.spec.ts` (kein toter
+  Knopf auf irgendeiner Seite, Trainingskästen nur mit Skript). Kein Layout
   Shift durch die Trainingsdaten: `tests/e2e/layout-shift.spec.ts` vergleicht die Boxen
   von Platzhalter, Demo-Daten und einem eigenen Strava-Cache (voll, alt, leer, wenig).
-  Offen: Ohne JavaScript bleiben die Trainingszahlen beim Platzhalter "--", weil React
-  das gestreamte Loch per Inline-Skript einsetzt (ADR 0006, Nachtrag vom 01.12.2026).
 - **B3 Datenschutz und Recht.** Kein Tracking mit Cookies oder Gerätekennungen ohne
   Einwilligung; die Statistik (Umami, eigene Subdomain) kommt ohne Cookies aus. Keine
   Inhalte von Drittanbietern (Schriften, Skripte, Einbettungen) ohne Grund, der in der
@@ -482,14 +497,20 @@ Zahlen für die automatischen Prüfungen stehen in [`budgets.json`](../budgets.j
   und die Blobs der Tapete stehen bei Prozentwerten der Seitenhöhe (`.wall` füllt den
   `body`). Kam der Rest, sprangen sie: nachgestellt mit einer Pause vor `#arbeit` CLS
   0,97 auf dem Desktop und 1,0 mobil, die gemessenen 0,93 und 0,31 (Quelle in Lighthouse:
-  `div.blob.b4`) passen dazu. Jetzt hält `<link rel="expect" href="#shell-end"
-blocking="render">` den ersten Paint, bis die statische Hülle geparst ist; die
-  Trainingslöcher kommen danach und halten ihre Boxen. Lighthouse lokal danach: mobil
-  FCP 1,20 s, LCP 3,34 bis 3,61 s, Desktop 0,32 s, CLS 0. Automatisch:
-  `tests/e2e/layout-shift.spec.ts` startet einen eigenen, kalten `next start` hinter
-  einem Proxy, der das HTML vor `#arbeit` 1,5 s anhält. Safari und Firefox kennen
-  `rel="expect"` noch nicht; dort können die Blobs bei geteiltem HTML weiter springen
-  (CLS messen beide nicht, HOME-151).
+  `div.blob.b4`) passen dazu. PR #59 hielt den ersten Paint mit `<link rel="expect"
+blocking="render">` an, was Firefox nicht kennt. Seit HOME-151 steht die seitenlange
+  Ebene der Tapete (`.wall`) als letztes Element der statischen Hülle im DOM: Ihre
+  Blobs gibt es erst, wenn die Seite ihre Höhe hat; auf einer halb angekommenen Seite
+  fehlen sie kurz und erscheinen dann an ihrem Platz, statt zu springen. Die fixierte
+  Ebene (`.wall-fx`) hängt nicht an der Seitenhöhe und bleibt vorn. `rel="expect"` ist
+  wieder weg: Es verhinderte nur noch dieses kurze Bild ohne Blobs und hielt dafür den
+  ersten Paint bis zum Ende der Hülle auf. Fertige Seite unverändert (Screenshots
+  1440 x 900, 1280 x 720, 390 x 844, Viewport und ganze Seite, Tag und Nacht, Start und
+  Case Study, in Chromium, Firefox und WebKit pixelgleich bis auf Kantenglättung
+  einzelner Schriftzüge). Automatisch: `tests/e2e/layout-shift.spec.ts` startet einen
+  eigenen, kalten `next start` hinter einem Proxy, der das HTML vor `#arbeit` 1,5 s
+  anhält, verfolgt die Blobs Bild für Bild (in jedem Browser) und misst in Chromium
+  zusätzlich CLS; läuft in `desktop`, `mobile`, `desktop-firefox` und `desktop-webkit`.
 - **LCP** hat 0,03 s Spielraum für Messrauschen; ein Lauf darüber ist ein Befund, keine
   Toleranz.
 - **OG-Bild:** WhatsApp und andere Messenger zeigen größere Vorschaubilder nicht an. Das

@@ -17,19 +17,19 @@ Deploy = scp compose.yaml + deploy-remote.sh, dann
 
 Seit 30.11.2026 geht ein Merge nicht mehr direkt live, sondern erst auf die Beta (Abschnitt 13).
 
-| Datei                                     | Zweck                                                                                                         |
-| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `Dockerfile`                              | Node 26 Alpine, Next standalone, User `homepage`, Healthcheck auf `/`, `/data` für Strava                     |
-| `compose.yaml`                            | `127.0.0.1:${HOST_PORT}:3000`, optionale `.env`, Volume `data:/data`, `restart: unless-stopped`               |
-| `deploy/deploy-remote.sh`                 | pull, Standby starten, `up -d`, je bis 90 s auf healthy warten, sonst Rollback (Abschnitt 15)                 |
-| `deploy/deploy-from-mac.sh`               | Deploy ohne Actions: `git archive` per SSH auf den Server, dort bauen, dann `deploy-remote.sh`                |
-| `deploy/nginx/yannikwuenker.de.conf`      | Apex und www, Proxy auf 3002 (Backup 3022), Cloudflare-Real-IP, HSTS, Cache-Regeln, 503-Seite                 |
-| `deploy/nginx/beta.yannikwuenker.de.conf` | Beta, Proxy auf 3014 (Backup 3024), HSTS, noindex, kein HTML-Cache, 503-Seite                                 |
-| `deploy/security-headers.json`            | Soll der Antwort-Header für Produktion und Beta, gelesen vom Header-Check (Abschnitt 14)                      |
-| `.github/workflows/ci.yml`                | Gate in zwei Stufen (docs/QUALITAET.md), Image, Deploy auf die Beta (Push und `workflow_dispatch` auf `main`) |
-| `.github/workflows/release.yml`           | Produktion: wartet auf Freigabe, deployt dann das Beta-Image; per Hand auch für Rollbacks                     |
-| `.github/workflows/deploy.yml`            | Gemeinsamer Deploy-Job für Beta und Produktion, prüft danach die Header (Abschnitt 14)                        |
-| `.github/workflows/uptime.yml`            | Uptime-Monitor alle 15 Minuten, Strava-Cache täglich, Issues `uptime` und `strava` (Abschnitt 12)             |
+| Datei                                     | Zweck                                                                                                                |
+| ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `Dockerfile`                              | Node 26 Alpine, Next standalone, User `homepage`, Healthcheck auf `/`, `/data` für Strava                            |
+| `compose.yaml`                            | `127.0.0.1:${HOST_PORT}:3000`, optionale `.env`, Volume `data:/data`, `restart: unless-stopped`                      |
+| `deploy/deploy-remote.sh`                 | pull, Standby starten, `up -d`, je bis 90 s auf healthy warten, sonst Rollback (Abschnitt 15)                        |
+| `deploy/deploy-from-mac.sh`               | Deploy ohne Actions: `git archive` per SSH auf den Server, dort bauen, dann `deploy-remote.sh`                       |
+| `deploy/nginx/yannikwuenker.de.conf`      | Apex und www, Proxy auf 3002 (Backup 3022), Cloudflare-Real-IP, HSTS, Cache-Regeln, 503-Seite                        |
+| `deploy/nginx/beta.yannikwuenker.de.conf` | Beta, Proxy auf 3014 (Backup 3024), HSTS, noindex, kein HTML-Cache, 503-Seite                                        |
+| `deploy/security-headers.json`            | Soll der Antwort-Header für Produktion und Beta, gelesen vom Header-Check (Abschnitt 14)                             |
+| `.github/workflows/ci.yml`                | Gate in zwei Stufen (docs/QUALITAET.md), Image, Deploy auf die Beta (Push und `workflow_dispatch` auf `main`)        |
+| `.github/workflows/release.yml`           | Produktion: wartet auf Freigabe, deployt dann das Beta-Image; per Hand auch für Rollbacks                            |
+| `.github/workflows/deploy.yml`            | Gemeinsamer Deploy-Job für Beta und Produktion, prüft danach die Header (Abschnitt 14)                               |
+| `.github/workflows/uptime.yml`            | Uptime-Monitor alle 15 Minuten, Strava-Cache und Header täglich, Aktualität wöchentlich, je ein Issue (Abschnitt 12) |
 
 Konventionen in diesem Runbook: `ssh contabo` ist dein SSH-Alias für den VPS. Befehle mit
 `sudo` brauchen dein Passwort. Werte von Secrets werden nie ausgegeben; wo ein Befehl eine
@@ -475,11 +475,12 @@ kennt, und `/` prüft zusätzlich, dass die Seite rendert.
 
 Der Uptime-Monitor ist `.github/workflows/uptime.yml`, die Logik `scripts/uptime.sh`:
 
-| Check     | Wann              | Prüft                                                                       | Issue-Label |
-| --------- | ----------------- | --------------------------------------------------------------------------- | ----------- |
-| `site`    | alle 15 Minuten   | `/` mit 200 und "Yannik Wünker" im HTML, `/api/health` mit 200 und `status` | `uptime`    |
-| `strava`  | täglich 06:17 UTC | `/api/health` ist nicht `degraded`                                          | `strava`    |
-| `headers` | täglich 06:17 UTC | Antwort-Header wie in `deploy/security-headers.json` (Abschnitt 14)         | `headers`   |
+| Check         | Wann              | Prüft                                                                                                        | Issue-Label   |
+| ------------- | ----------------- | ------------------------------------------------------------------------------------------------------------ | ------------- |
+| `site`        | alle 15 Minuten   | `/` mit 200 und "Yannik Wünker" im HTML, `/api/health` mit 200 und `status`                                  | `uptime`      |
+| `strava`      | täglich 06:17 UTC | `/api/health` ist nicht `degraded`                                                                           | `strava`      |
+| `headers`     | täglich 06:17 UTC | Antwort-Header wie in `deploy/security-headers.json` (Abschnitt 14)                                          | `headers`     |
+| `aktualitaet` | montags 06:41 UTC | kein Prüfdatum zeitgebundener Angaben älter als 90 Tage (`docs/QUALITAET.md`, K5), ohne Request an die Seite | `aktualitaet` |
 
 Jeder Request bekommt einen Browser-User-Agent und zwei Wiederholungen (10 s, 30 s). Schlägt
 ein Check fehl, öffnet der Workflow ein Issue mit dem Label (das Label legt er bei Bedarf an)
@@ -495,6 +496,7 @@ Benachrichtigung: GitHub meldet neue Issues und Kommentare nur, wenn du das Repo
 ```bash
 scripts/uptime.sh site
 BASE_URL=http://127.0.0.1:3000 scripts/uptime.sh strava
+scripts/uptime.sh aktualitaet
 ```
 
 Schedules laufen nur auf `main`, starten oft einige Minuten später und pausieren nach 60 Tagen

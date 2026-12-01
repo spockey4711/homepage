@@ -3,8 +3,8 @@
 #   pr    every pull request runs the E2E core (E2E_TIER=pr: desktop and mobile
 #         on Chromium, one day phase; tests/support/tier.ts), a few minutes.
 #   full  every push to main, the nightly schedule and workflow_dispatch run the
-#         whole matrix (every viewport and day phase, WebKit) plus the deploy
-#         tests. A failing full run on main opens or updates the issue labelled
+#         whole matrix (every viewport and day phase, mobile WebKit, and an E2E
+#         job for desktop Firefox and WebKit) plus the deploy tests. A failing full run on main opens or updates the issue labelled
 #         "ci-main" (scripts/ci-report.sh), the next green one closes it.
 # On a push to main or workflow_dispatch on main the image is pushed to GHCR
 # (one tag per commit) and deployed to beta.yannikwuenker.de once checks, every
@@ -46,7 +46,8 @@ env:
   # pr on pull requests, full otherwise (tests/support/tier.ts).
   E2E_TIER: ${{ github.event_name == 'pull_request' && 'pr' || 'full' }}
   IMAGE: ghcr.io/spockey4711/homepage
-  # Keep in step with ARG PNPM_VERSION in the Dockerfile.
+  # Keep in step with ARG PNPM_VERSION in the Dockerfile and PNPM_VERSION in
+  # uptime.yml.
   PNPM_VERSION: 12.23.0
 
 jobs:
@@ -78,14 +79,16 @@ jobs:
   # it, so no shard waits on apt mirrors or browser downloads. This job reads
   # the version from pnpm-lock.yaml, so a Dependabot bump moves the image
   # along; tests/unit/playwright-version.test.ts keeps the reader honest.
+  # The job also plans the E2E matrix of the tier.
   playwright:
-    name: Playwright version
+    name: E2E plan
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
       contents: read
     outputs:
       version: ${{ steps.version.outputs.version }}
+      matrix: ${{ steps.matrix.outputs.matrix }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -97,11 +100,25 @@ jobs:
       - id: version
         run: echo "version=$(sh scripts/playwright-version.sh)" >> "$GITHUB_OUTPUT"
 
+      # Eight shards in both tiers; the full tier adds desktop Firefox and
+      # WebKit (default: false in CI, playwright.config.ts), a job of their own
+      # that is shorter than the slowest shard.
+      - id: matrix
+        run: |
+          jq -nc --arg tier "$E2E_TIER" --argjson n 8 '
+            [range(1; $n + 1) | tostring
+              | {name: "\(.)/\($n)", id: ., args: "--shard=\(.)/\($n)"}]
+            + if $tier == "full" then [{
+                name: "Firefox, WebKit", id: "browsers",
+                args: "--project=desktop-firefox --project=desktop-webkit"
+              }] else [] end
+            | "matrix=\({include: .})"' -r >> "$GITHUB_OUTPUT"
+
   # The E2E suite is the slow part, so it runs in eight parallel shards in both
   # tiers. Each shard builds on its own: the build takes seconds, less than
   # passing .next between jobs.
   e2e:
-    name: E2E ${{ matrix.shard }}/8
+    name: E2E ${{ matrix.name }}
     needs: playwright
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -116,8 +133,7 @@ jobs:
       options: --user 1001 --ipc=host
     strategy:
       fail-fast: false
-      matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7, 8]
+      matrix: ${{ fromJSON(needs.playwright.outputs.matrix) }}
     steps:
       - uses: actions/checkout@v7
 
@@ -133,20 +149,20 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
-      # The full tier runs Chromium and WebKit (playwright.config.ts);
-      # check:env verifies that the image holds both for this version.
+      # The E2E projects run Chromium, Firefox and WebKit (playwright.config.ts);
+      # check:env verifies that the image holds all three for this version.
       - run: pnpm check:env
       - run: pnpm build
       # Bytes of JS, CSS and fonts on / against budgets.json; reads only the
       # build, so one shard is enough.
-      - if: matrix.shard == 1
+      - if: matrix.id == '1'
         run: pnpm check:budgets
-      - run: pnpm test:e2e --shard=${{ matrix.shard }}/8
+      - run: pnpm test:e2e ${{ matrix.args }}
 
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
-          name: playwright-traces-${{ matrix.shard }}
+          name: playwright-traces-${{ matrix.id }}
           path: test-results/
           retention-days: 7
 
