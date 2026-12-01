@@ -11,7 +11,6 @@ import {
 import { FEED_PATH } from "@/lib/content/feed";
 import { isPlaceholder } from "@/lib/content/placeholder";
 
-import { instrumentItalic } from "./blog-fonts";
 import { blogComponents } from "./blog-mdx";
 import { BlogLink } from "./BlogLink";
 
@@ -93,7 +92,7 @@ export function PostArticle({
   const titleId = `post-title-${post.slug}`;
   return (
     <article
-      className={`post ${instrumentItalic.variable}`}
+      className="post"
       aria-labelledby={titleId}
       style={{ "--dot": `var(--clay-${meta.farbe})` } as CSSProperties}
     >

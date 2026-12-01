@@ -119,6 +119,24 @@ const instrumentRest = localFont({
   ],
 });
 
+// Instrument Sans Italic, only for <em> in blog posts (src/styles/blog.css): emphasis in
+// running text needs a real italic, a slanted roman reads as a mistake. Not preloaded;
+// the browser fetches the file only when a post shows an <em>. Declared here, not in the
+// blog, so its few lines of CSS ship in the global stylesheet: a separate chunk would be
+// preloaded whenever the router prefetches a blog link and then sit unused (HOME-69).
+const instrumentItalic = localFont({
+  src: "../fonts/instrument-sans-italic-latin.woff2",
+  weight: "400 700",
+  style: "italic",
+  variable: "--font-instrument-italic",
+  display: "swap",
+  preload: false,
+  // Until it loads, <em> falls back to the roman body face (blog.css), no metric
+  // adjusted Arial needed.
+  adjustFontFallback: false,
+  declarations: [{ prop: "font-stretch", value: "75% 100%" }],
+});
+
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
@@ -154,7 +172,7 @@ export default function RootLayout({
   return (
     <html
       lang="de"
-      className={`${bricolage.variable} ${bricolageRest.variable} ${instrument.variable} ${instrumentRest.variable}`}
+      className={`${bricolage.variable} ${bricolageRest.variable} ${instrument.variable} ${instrumentRest.variable} ${instrumentItalic.variable}`}
       suppressHydrationWarning
     >
       <head>
