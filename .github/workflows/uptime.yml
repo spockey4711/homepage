@@ -5,8 +5,12 @@
 # and the headers check one labelled "headers" while the response headers
 # differ from deploy/security-headers.json (deploy.yml runs the same check
 # after every deploy; this one catches changes to nginx or Cloudflare made by
-# hand). A passing check closes its issue. The logic lives in scripts/uptime.sh,
-# which also runs locally without touching issues.
+# hand). Once a week the freshness check opens one labelled "aktualitaet" that
+# lists the time-bound facts last checked more than 90 days ago
+# (docs/QUALITAET.md, K5); the pull request gate only checks their
+# consistency, so a due date never blocks a merge. A passing check closes its
+# issue. The logic lives in scripts/uptime.sh, which also runs locally without
+# touching issues.
 #
 # GitHub runs schedules on the default branch only, may start them late, and
 # pauses them after 60 days without activity in the repository.
@@ -16,6 +20,8 @@ on:
   schedule:
     - cron: "*/15 * * * *"
     - cron: "17 6 * * *"
+    # Mondays, so a due fact is on the list at the start of the week.
+    - cron: "41 6 * * 1"
   workflow_dispatch:
 
 permissions:
@@ -23,6 +29,8 @@ permissions:
   issues: write
 
 env:
+  # Keep in step with PNPM_VERSION in .github/workflows/ci.yml.
+  PNPM_VERSION: 12.23.0
   BASE_URL: https://yannikwuenker.de
   REPORT: "1"
   GH_TOKEN: ${{ github.token }}
@@ -73,3 +81,23 @@ jobs:
             scripts
             deploy
       - run: bash scripts/uptime.sh headers
+
+  aktualitaet:
+    name: Freshness (K5)
+    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '41 6 * * 1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: uptime-aktualitaet
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with:
+          version: ${{ env.PNPM_VERSION }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: bash scripts/uptime.sh aktualitaet

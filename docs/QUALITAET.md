@@ -207,15 +207,22 @@ Die Grenzfälle `mobile-small` (360 x 640), `phone-landscape`, `tablet-portrait`
   auffällt. Was sich aus einem Datum ergibt, wird ausgerechnet statt abgeschrieben
   (Chips und Lebenslauf aus `job.since` und `university`).
   Schwelle: 90 Tage (`MAX_UNCHECKED_DAYS` in `src/lib/content/freshness.ts`). Ist ein
-  Prüfdatum älter, schlägt der Test fehl; das ist ein Befund, kein Flake. Dann die Angabe
+  Prüfdatum älter, ist die Angabe fällig; das ist ein Befund, kein Flake. Dann die Angabe
   prüfen, falsche Angaben korrigieren (Texte schreibt Yannik) und das Prüfdatum auf den
   Tag der Prüfung setzen. Ein Prüfdatum nur nach echter Prüfung hochsetzen.
-  Automatisch: teilweise, in `tests/unit/aktualitaet.test.ts`. Prüfdatum je Angabe nicht
-  älter als 90 Tage; zitierte Aussagen stehen noch im Text; ausgerechnete Angaben passen
-  zu heute (kein "seit" in der Zukunft, voraussichtliches Studienende nicht vorbei, kein
-  Projektjahr und kein Case-Study-Zeitraum in der Zukunft, "seit" der IW-Case-Study gleich
-  dem Lebenslauf, "bestellt ist es noch nicht" passt zur Werkbank, "über 30 Browser-Tests"
-  stimmt). Ob eine Angabe inhaltlich stimmt, prüft weiter ein Mensch.
+  Automatisch: teilweise, in zwei Teilen; ob eine Angabe inhaltlich stimmt, prüft weiter
+  ein Mensch. Die Liste aller Prüfdaten steht in `tests/aktualitaet/checks.ts`.
+  - Konsistenz, im Gate bei jedem Push (`tests/unit/aktualitaet.test.ts`): jede Angabe hat
+    ein Prüfdatum, keins liegt in der Zukunft; zitierte Aussagen stehen noch im Text;
+    ausgerechnete Angaben passen zu heute (kein "seit" in der Zukunft, voraussichtliches
+    Studienende nicht vorbei, kein Projektjahr und kein Case-Study-Zeitraum in der Zukunft,
+    "seit" der IW-Case-Study gleich dem Lebenslauf, "bestellt ist es noch nicht" passt zur
+    Werkbank, "über 200 Browser-Tests" stimmt).
+  - Fälligkeit, wöchentlich und nie im Gate, damit ein fälliges Datum keinen PR blockiert:
+    `tests/aktualitaet/faellig.test.ts` (lokal `pnpm test:aktualitaet`). Der Uptime-Workflow
+    (`.github/workflows/uptime.yml`, montags 06:41 UTC, `scripts/uptime.sh aktualitaet`)
+    öffnet ein Issue mit Label `aktualitaet` und der Liste der fälligen Angaben oder
+    kommentiert das offene mit der aktuellen Liste; ist nichts mehr fällig, schließt er es.
 - **K6 Einheitliche Begriffe.** Ein Ding hat überall denselben Namen: in Menüleiste, Dock,
   "Wohin?", Fenstertiteln, Überschriften, Suche und Meta-Daten (Beispiel: nicht hier
   "Finder" und dort "Dateien" für dasselbe). Die Wörter wählt Yannik; das Kriterium prüft
@@ -311,7 +318,9 @@ Die Grenzfälle `mobile-small` (360 x 640), `phone-landscape`, `tablet-portrait`
 - **B2 Robust bei fehlenden Daten.** Fällt Strava aus, ist der Cache alt oder leer oder
   fehlen die Keys, sieht die Seite trotzdem fertig aus: keine leeren Kästen, keine
   Fehlermeldung, kein Layout Shift (ADR 0006). Ohne JavaScript ist aller Inhalt lesbar und
-  jeder Bereich erreichbar (Server-Rendering).
+  jeder Bereich erreichbar (Server-Rendering); was ohne Skript nicht funktioniert, ist
+  ausgeblendet oder ein Link, auch die Trainingskästen
+  ([ADR 0010](adr/0010-ohne-javascript.md)).
   Automatisch: Rückfall auf Demo-Daten und unlesbarer Cache in
   `tests/unit/training-strava.test.ts`, alter Cache als "degraded" in
   `tests/unit/health.test.ts` (der Uptime-Monitor öffnet dann täglich ein Issue mit Label
@@ -319,11 +328,11 @@ Die Grenzfälle `mobile-small` (360 x 640), `phone-landscape`, `tablet-portrait`
   JavaScript: `tests/e2e/mobile-nav.spec.ts`, `tests/e2e/mobile-files.spec.ts`,
   `tests/e2e/zeitmaschine.spec.ts`, `tests/e2e/boot.spec.ts`, für den Desktop
   `tests/e2e/desktop-no-js.spec.ts` (derselbe sichtbare Text wie mit Skript, nur
-  Bedienelemente, die ohne Skript funktionieren, Navigation über Links). Kein Layout
+  Bedienelemente, die ohne Skript funktionieren, Navigation über Links), für beide Shells
+  `tests/e2e/desktop-no-js.spec.ts` und `tests/e2e/mobile-no-js.spec.ts` (kein toter
+  Knopf auf irgendeiner Seite, Trainingskästen nur mit Skript). Kein Layout
   Shift durch die Trainingsdaten: `tests/e2e/layout-shift.spec.ts` vergleicht die Boxen
   von Platzhalter, Demo-Daten und einem eigenen Strava-Cache (voll, alt, leer, wenig).
-  Offen: Ohne JavaScript bleiben die Trainingszahlen beim Platzhalter "--", weil React
-  das gestreamte Loch per Inline-Skript einsetzt (ADR 0006, Nachtrag vom 01.12.2026).
 - **B3 Datenschutz und Recht.** Kein Tracking mit Cookies oder Gerätekennungen ohne
   Einwilligung; die Statistik (Umami, eigene Subdomain) kommt ohne Cookies aus. Keine
   Inhalte von Drittanbietern (Schriften, Skripte, Einbettungen) ohne Grund, der in der
@@ -337,8 +346,8 @@ Die Grenzfälle `mobile-small` (360 x 640), `phone-landscape`, `tablet-portrait`
   Keine Cookies, kein Web Storage außer den erklärten Schlüsseln von /2001, keine
   fremden Hosts (Ausnahme: Umami, wenn konfiguriert), keine Request-Schleifen und
   Impressum und Datenschutz mit einem Klick auf jeder Route und in jedem Fenster, Desktop
-  und mobil, in `tests/e2e/privacy.spec.ts`. Bekannte Lücken stehen dort als `fixme`
-  mit ihrem Plane-Item (HOME-141, HOME-142, HOME-144).
+  und mobil, in `tests/e2e/privacy.spec.ts`. Wo der Fuß fehlt oder inert ist (modale
+  Overlays mobil, Demo-Seite mobil, /hallo), verlinkt die Zeile `LegalLine` beide Seiten.
 - **B4 Sicherheits-Header und https.** Jede Antwort trägt die vorgeschriebenen Header,
   und http leitet dauerhaft (301) auf https um. Das Soll steht in
   `deploy/security-headers.json` (mit PR #40); hier werden keine eigenen Sollwerte

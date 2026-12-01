@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import type { CSSProperties } from "react";
 
 import { mdxComponents } from "@/components/content/mdx-components";
+import { LegalLine } from "@/components/os/LegalLine";
 import { RouteStyle } from "@/components/os/RouteStyle";
 import { site } from "@/config/site";
 import { getPage } from "@/lib/content/mdx";
@@ -20,7 +21,7 @@ const host = new URL(halloQrPayload).host;
 /**
  * The phone as a business card: Yannik opens /hallo, the other person scans the code and
  * lands on the home page. Full screen on the wallpaper of the current day phase; menu
- * bar, pill, dock and footer step aside.
+ * bar, pill, dock and footer step aside, only Impressum and Datenschutz stay.
  */
 export default async function HalloPage() {
   const Greeting = await getPage("hallo");
@@ -51,6 +52,10 @@ export default async function HalloPage() {
           <figcaption className="hallo-host">{host}</figcaption>
         </figure>
       </div>
+      {/* The site's footer steps aside; its legal links stay (QUALITAET.md, B3). */}
+      <footer className="hallo-foot">
+        <LegalLine />
+      </footer>
     </main>
   );
 }

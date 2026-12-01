@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Uptime monitor for the live site (docs/DEPLOY.md, "Health-Check und Uptime"),
 # run by .github/workflows/uptime.yml and, for "headers", by
-# .github/workflows/deploy.yml after every deploy. Three checks:
+# .github/workflows/deploy.yml after every deploy. Four checks:
 #   site    the home page answers 200 with the owner's name, /api/health
 #           answers with a status; a failure opens or updates the issue
 #           labelled "uptime", a pass closes it.
@@ -11,11 +11,15 @@
 #           paths listed there plus one /_next/static asset) and http
 #           redirects to https; a mismatch opens or updates the issue
 #           labelled "headers", a match closes it.
+#   aktualitaet  no time-bound fact on the site was last checked more than
+#           90 days ago (docs/QUALITAET.md, K5; `pnpm test:aktualitaet` in
+#           this checkout, no request to the site); due facts open or update
+#           the issue labelled "aktualitaet" with the list, none closes it.
 # Cloudflare may challenge the runner's IP instead of passing the request on.
 # That says nothing about the site, so it is logged as such and leaves the
 # issues alone.
 #
-# Usage: scripts/uptime.sh site|strava|headers
+# Usage: scripts/uptime.sh site|strava|headers|aktualitaet
 # Env:   BASE_URL  default https://yannikwuenker.de
 #        ENVIRONMENT  production (default) or beta: which header set of
 #                  deploy/security-headers.json applies
@@ -23,7 +27,7 @@
 #                  and GH_REPO); anything else only prints, for a local run.
 set -euo pipefail
 
-MODE=${1:?usage: uptime.sh site|strava|headers}
+MODE=${1:?usage: uptime.sh site|strava|headers|aktualitaet}
 BASE_URL=${BASE_URL:-https://yannikwuenker.de}
 ENVIRONMENT=${ENVIRONMENT:-production}
 HEADERS_FILE=${HEADERS_FILE:-$(dirname "$0")/../deploy/security-headers.json}
@@ -222,6 +226,21 @@ check_headers() {
   fi
 }
 
+check_aktualitaet() {
+  local due="$WORK/due" status=0 line
+  : >"$due"
+  AKTUALITAET_REPORT=$due pnpm --silent test:aktualitaet >&2 || status=$?
+  while IFS= read -r line; do
+    [[ -n $line ]] && fail "$line"
+  done <"$due"
+  # A failure without a due fact is a broken check, not a finding: no issue,
+  # but a red run.
+  if ((status != 0)) && [[ $OUTCOME != fail ]]; then
+    annotate error "pnpm test:aktualitaet failed (exit ${status}) without listing a due fact."
+    exit "$status"
+  fi
+}
+
 # report <label> <title> <description>: opens or comments on the open issue
 # with that label on failure, closes it on a pass, leaves it on unknown.
 report() {
@@ -270,8 +289,13 @@ case $MODE in
     report headers "Security headers off on ${BASE_URL}" \
       "The response headers of ${BASE_URL} differ from deploy/security-headers.json (${ENVIRONMENT}):"
     ;;
+  aktualitaet)
+    check_aktualitaet
+    report aktualitaet "Freshness checks due" \
+      "These time-bound facts were last checked more than 90 days ago (docs/QUALITAET.md, K5). Check each one against reality, have Yannik fix the text where it is wrong, then set its checked day to the day of the check:"
+    ;;
   *)
-    log "usage: uptime.sh site|strava|headers"
+    log "usage: uptime.sh site|strava|headers|aktualitaet"
     exit 64
     ;;
 esac

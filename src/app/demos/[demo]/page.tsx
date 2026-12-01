@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { LegalLine } from "@/components/os/LegalLine";
 import { HidePill, RouteStyle } from "@/components/os/RouteStyle";
 import { SpaceLabel } from "@/components/os/ScrollSpy";
 import { DEMO_IDS, demoPage, demos, isDemoId } from "@/content/demos";
@@ -65,6 +66,8 @@ export default async function DemoPage({
           </div>
         </div>
       </article>
+      {/* The footer is hidden on the phone: its legal links stay one tap away. */}
+      <LegalLine className="demo-legal only-mobile" />
       <Link className="cs-back only-mobile" href="/#dateien">
         Zurück
       </Link>

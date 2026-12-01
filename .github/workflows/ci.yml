@@ -32,7 +32,8 @@ concurrency:
 env:
   NEXT_TELEMETRY_DISABLED: 1
   IMAGE: ghcr.io/spockey4711/homepage
-  # Keep in step with ARG PNPM_VERSION in the Dockerfile.
+  # Keep in step with ARG PNPM_VERSION in the Dockerfile and PNPM_VERSION in
+  # uptime.yml.
   PNPM_VERSION: 12.23.0
 
 jobs:

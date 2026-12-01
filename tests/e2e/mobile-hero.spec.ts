@@ -64,13 +64,19 @@ test.describe("hero", { tag: "@mobile" }, () => {
     browser,
   }) => {
     const use = test.info().project.use;
-    const measure = async (javaScriptEnabled: boolean) => {
-      const context = await browser.newContext({ ...use, javaScriptEnabled });
+    // Before hydration the chip holds "--:--": the <head> script has run (without any
+    // script the chip steps aside, docs/adr/0010), the app code has not.
+    const measure = async (hydrated: boolean) => {
+      const context = await browser.newContext(use);
       const page = await context.newPage();
+      if (!hydrated)
+        await page.route("**/_next/static/chunks/**/*.js", (route) =>
+          route.abort(),
+        );
       await page.goto("/?zeit=12:00");
-      if (javaScriptEnabled)
-        await expect(page.getByTestId("here-clock")).toHaveText("12:00");
-      else await expect(page.getByTestId("here-clock")).toHaveText("--:--");
+      await expect(page.getByTestId("here-clock")).toHaveText(
+        hydrated ? "12:00" : "--:--",
+      );
       const chip = await box(page, ".here");
       const name = await box(page, "#name-h");
       await context.close();

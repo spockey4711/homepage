@@ -62,7 +62,7 @@ export function ZeitPage({ version: v }: { version: ZeitVersion }) {
   return (
     <main id="main" className="case-page zm-page">
       <HidePill />
-      <TouchArea selector=".zm-nav, .zm-act" />
+      <TouchArea selector=".zm-nav, .zm-act, .zm-paged .zm-mark" />
       <SpaceLabel label="Zeitmaschine" />
       <article className="win zm-win" aria-labelledby="zm-title">
         <div className="win-bar">
