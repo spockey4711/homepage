@@ -125,9 +125,7 @@ export function Finder({ entries }: { entries: readonly FinderEntry[] }) {
               </th>
               {/* The chips name themselves, so the head is for screen readers. */}
               <th role="columnheader" scope="col" className="f-flag">
-                <span className="sr-only">
-                  [Spaltenkopf zu live, Case Study, Team, Yannik]
-                </span>
+                <span className="sr-only">Details</span>
               </th>
             </tr>
           </thead>
