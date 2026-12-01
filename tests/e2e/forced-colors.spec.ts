@@ -154,7 +154,8 @@ test.describe("states", () => {
     await open(page);
     const dot = () =>
       page.evaluate(() => {
-        const app = document.querySelector('.d-app[aria-current="true"]')!;
+        const app = document.querySelector('.d-app[aria-current="true"]');
+        if (!app) return 0;
         const s = getComputedStyle(app, "::after");
         return Number(s.opacity) * window.contrastToCanvas(s.backgroundColor);
       });
