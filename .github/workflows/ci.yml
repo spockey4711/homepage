@@ -1,5 +1,5 @@
 # Quality gate in two tiers (docs/QUALITAET.md, "CI in zwei Stufen"): checks,
-# eight E2E shards and Lighthouse in parallel, the image alongside them.
+# the E2E shards and Lighthouse in parallel, the image alongside them.
 #   pr    every pull request runs the E2E core (E2E_TIER=pr: desktop and mobile
 #         on Chromium, one day phase; tests/support/tier.ts), a few minutes.
 #   full  every push to main, the nightly schedule and workflow_dispatch run the
@@ -100,13 +100,15 @@ jobs:
       - id: version
         run: echo "version=$(sh scripts/playwright-version.sh)" >> "$GITHUB_OUTPUT"
 
-      # Eight shards in both tiers; the full tier adds desktop Firefox and
-      # WebKit (default: false in CI, playwright.config.ts), a job of their own
-      # that is shorter than the slowest shard.
+      # Shards per tier, measured on CI (docs/QUALITAET.md, "CI in zwei
+      # Stufen"): 8 for the core, 12 for the full matrix. The full tier adds
+      # desktop Firefox and WebKit (default: false in CI, playwright.config.ts),
+      # a job of their own that is shorter than the slowest shard.
       - id: matrix
         run: |
-          jq -nc --arg tier "$E2E_TIER" --argjson n 8 '
-            [range(1; $n + 1) | tostring
+          jq -nc --arg tier "$E2E_TIER" '
+            (if $tier == "full" then 12 else 8 end) as $n
+            | [range(1; $n + 1) | tostring
               | {name: "\(.)/\($n)", id: ., args: "--shard=\(.)/\($n)"}]
             + if $tier == "full" then [{
                 name: "Firefox, WebKit", id: "browsers",
@@ -114,9 +116,9 @@ jobs:
               }] else [] end
             | "matrix=\({include: .})"' -r >> "$GITHUB_OUTPUT"
 
-  # The E2E suite is the slow part, so it runs in eight parallel shards in both
-  # tiers. Each shard builds on its own: the build takes seconds, less than
-  # passing .next between jobs.
+  # The E2E suite is the slow part, so it runs in parallel shards (8 on a pull
+  # request, 12 in the full tier; job "E2E plan"). Each shard builds on its
+  # own: the build takes seconds, less than passing .next between jobs.
   e2e:
     name: E2E ${{ matrix.name }}
     needs: playwright

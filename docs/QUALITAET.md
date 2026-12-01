@@ -36,8 +36,11 @@ die schon an anderer Stelle festgelegt sind, werden nur verlinkt: `AGENTS.md`, d
 | `pr`   | jeder Pull Request                                       | jede Spec einmal auf `desktop` und `mobile` (Chromium), Phasen-Schleifen nur in `day`                                              | Lint, Typen, Unit, Lighthouse, Image                       |
 | `full` | Push auf `main`, nachts (03:41 UTC), `workflow_dispatch` | alle Playwright-Projekte (alle Viewports, `mobile-webkit`, Firefox und WebKit am Desktop im eigenen Job) in allen vier Tagesphasen | wie `pr`, dazu `pnpm test:deploy` und `pnpm test:training` |
 
-- Beide Stufen teilen die E2E-Tests auf acht Shards auf. Gemessen (Dezember 2026): PR-Lauf
-  vorher rund 10 min, volle Stufe rund 12 min mit Deploy.
+- Shards (Job "E2E plan" in `ci.yml`): 8 im PR-Lauf, 12 in der vollen Stufe. Gemessen am
+  01.12.2026 (Wandzeit des ganzen Laufs): PR vorher rund 10 min mit 4 Shards, jetzt rund
+  4 min; volle Stufe mit 8 Shards gut 8 min (ein Shard mit fast allen Axe-Seiten, einer
+  mit `mobile-webkit` auf einem Worker), mit 12 Shards 5,7 min, dann begrenzt von den
+  Deploy-Tests (5,5 min) und dem `mobile-webkit`-Shard.
 - Tests, die über Tagesphasen laufen, nehmen `PHASES` aus `tests/support/phases.ts`, nie
   eine eigene Liste; dann schrumpfen sie im PR-Lauf von selbst. Ohne `E2E_TIER` läuft
   lokal die volle Matrix.
