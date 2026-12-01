@@ -6,8 +6,8 @@ import { BlogLink } from "@/components/blog/BlogLink";
 import { PostArticle } from "@/components/blog/PostArticle";
 import { HidePill } from "@/components/os/RouteStyle";
 import { SpaceLabel } from "@/components/os/ScrollSpy";
-import { getPost, getPostSummary, POST_SLUGS } from "@/lib/content/blog";
-import { blogMetadata } from "@/lib/seo/blog-metadata";
+import { getPost, POST_SLUGS } from "@/lib/content/blog";
+import { postMetadata } from "@/lib/seo/blog-metadata";
 
 export function generateStaticParams() {
   return POST_SLUGS.map((slug) => ({ slug }));
@@ -16,16 +16,7 @@ export function generateStaticParams() {
 export async function generateMetadata({
   params,
 }: PageProps<"/blog/[slug]">): Promise<Metadata> {
-  const { slug } = await params;
-  const post = getPostSummary(slug);
-  if (!post) return {};
-  return blogMetadata({
-    title: post.meta.titel,
-    description: post.meta.beschreibung,
-    path: `/blog/${slug}`,
-    imageBase: `/blog/${slug}`,
-    post,
-  });
+  return postMetadata((await params).slug);
 }
 
 /** Direct visit: the post as a window on the wallpaper, server-rendered. */

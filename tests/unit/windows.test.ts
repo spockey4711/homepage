@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   clampOffset,
   initialWmState,
+  isDockCycle,
   nextDockTarget,
   windowCount,
   wmReducer,
@@ -64,6 +65,23 @@ describe("dock cycling", () => {
       "micro-pad",
       "fuelivo",
     ]);
+  });
+
+  it("tells a cycling click from the first one", () => {
+    let s = run(...work);
+    expect(isDockCycle(s, "arbeit")).toBe(false);
+    s = wmReducer(s, { type: "dock", group: "arbeit" });
+    expect(isDockCycle(s, "arbeit")).toBe(true);
+    expect(isDockCycle(s, "start")).toBe(false);
+    // A window raised by hand ends the cycle.
+    s = wmReducer(s, { type: "front", id: "welcome" });
+    expect(isDockCycle(s, "arbeit")).toBe(false);
+  });
+
+  it("never cycles a group with one window", () => {
+    const s = run(...work, { type: "dock", group: "start" });
+    expect(s.frontId).toBe("welcome");
+    expect(isDockCycle(s, "start")).toBe(false);
   });
 
   it("starts over from the last active window after the user raised something else", () => {

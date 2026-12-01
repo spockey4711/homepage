@@ -97,7 +97,8 @@ Die Grenzfälle `mobile-small` (360 x 640), `phone-landscape`, `tablet-portrait`
   `tests/e2e/mobile-nav.spec.ts` (Pille, "Wohin?"). "Jeder Klick hat sichtbare Wirkung"
   in `tests/e2e/klickwirkung.spec.ts`: Dock (erster und zweiter Klick), Systemmenü,
   Menüleiste, Desktop-Icons, Einklappen jedes Fensters, jeder Eintrag in "Wohin?". Als
-  `test.fixme` offen: zweiter Dock-Klick (HOME-51, HOME-134), "Fenster anordnen" ohne
+  `test.fixme` offen: zweiter Dock-Klick auf Gruppen mit einem Fenster (HOME-134),
+  "Fenster anordnen" ohne
   verschobene Fenster (HOME-135).
 - **U2 Klickziele.** Mindestens 24 x 24 CSS-Pixel (WCAG 2.2 AA, 2.5.8), auf Touch-Geräten
   mindestens 44 x 44. Was wie ein Link oder Knopf aussieht, ist einer, und was klickbar
