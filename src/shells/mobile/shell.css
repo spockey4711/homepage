@@ -877,7 +877,7 @@
   }
   .mon-mini summary {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 48px auto 12px;
+    grid-template-columns: minmax(0, 1fr) 40px auto 12px;
     align-items: center;
     gap: var(--sp-2);
     min-height: 56px;
@@ -918,7 +918,7 @@
     color: var(--ink-2);
   }
   .mon-mini-graph {
-    width: 48px;
+    width: 40px;
     height: 24px;
     overflow: visible;
   }
@@ -930,10 +930,14 @@
     stroke-linecap: round;
     vector-effect: non-scaling-stroke;
   }
+  /* As wide as "100 %" in every state: whether name and note wrap depends on the
+     card's width, never on the numbers (layout-shift.spec.ts). */
   .mon-mini-v {
+    min-width: 3em;
     font-family: var(--font-display);
     font-size: 1.25rem;
     font-variant-numeric: tabular-nums;
+    text-align: right;
   }
   .mon-mini-list {
     display: grid;
