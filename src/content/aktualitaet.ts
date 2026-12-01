@@ -67,7 +67,7 @@ export const proseFacts: readonly ProseFact[] = [
   },
   {
     file: "projekte/micro-pad.mdx",
-    quote: "Außerdem gibt es das gerade nur als Pre-Order, verschickt wird erst im Januar",
+    quote: "Außerdem gab es das damals nur als Pre-Order, verschickt wurde erst im Januar",
     checked: "2026-12-01",
   },
   {
