@@ -95,9 +95,10 @@ Die Grenzfälle `mobile-small` (360 x 640), `phone-landscape`, `tablet-portrait`
 - **U2 Klickziele.** Mindestens 24 x 24 CSS-Pixel (WCAG 2.2 AA, 2.5.8), auf Touch-Geräten
   mindestens 44 x 44. Was wie ein Link oder Knopf aussieht, ist einer, und was klickbar
   ist, sieht so aus (z. B. Projekt-Screenshots).
-  Noch nicht automatisch. Die axe-Regel `target-size` ist standardmäßig aus und müsste in
-  den Seiten-Scans (siehe X3) eingeschaltet werden; 44 x 44 mobil und "sieht klickbar aus"
-  brauchen eigene Tests.
+  Automatisch: teilweise. Die axe-Regel `target-size` (24 x 24) läuft in jedem axe-Scan
+  (`tests/support/axe.ts`, siehe X3). 44 x 44 auf Touch prüft
+  `tests/e2e/mobile-targets.spec.ts` per Treffertest auf den mobilen Projekten; bekannte
+  Ausnahmen stehen dort mit Plane-Item. "Sieht klickbar aus": noch nicht automatisch.
 - **U3 Keine Sackgassen.** Jede Seite und jedes Fenster hat am Ende einen Weg weiter
   (nächster Inhalt, Übersicht, Start). Zurück (Browser, System, Escape) führt dorthin,
   woher man kam.
@@ -207,11 +208,15 @@ Die Grenzfälle `mobile-small` (360 x 640), `phone-landscape`, `tablet-portrait`
   axe meldet nichts.
   Automatisch: teilweise. Ganze Startseite in allen Phasen am Desktop
   (`tests/e2e/tageszeit.spec.ts`) und mobil (`tests/e2e/mobile-glass.spec.ts`), dazu
-  einzelne Fenster in `tests/e2e/bedienungshilfen.spec.ts`, `benutzer.spec.ts`,
-  `belegung.spec.ts`, `blog.spec.ts`, `hallo.spec.ts`, `systembericht.spec.ts`,
-  `werkbank.spec.ts`, `schatten.spec.ts`, `not-found.spec.ts`. Kontrast auf der Tapete
-  sieht axe nicht zuverlässig (Kommentar in `tageszeit.spec.ts`), dort helfen nur
-  Pixelmessungen. Case-Study-Seiten und Rechtliches: noch nicht automatisch.
+  jede weitere Seite (Case Studies, Impressum, Datenschutz, Blog, Hallo, Zeitmaschine,
+  Demos, Rollen, 404) und jede Case Study als Fenster in allen Phasen auf Desktop und
+  Mobil (`tests/e2e/seiten-axe.spec.ts`), außerdem einzelne Fenster in
+  `tests/e2e/bedienungshilfen.spec.ts`, `benutzer.spec.ts`, `belegung.spec.ts`,
+  `blog.spec.ts`, `hallo.spec.ts`, `systembericht.spec.ts`, `werkbank.spec.ts`,
+  `schatten.spec.ts`, `not-found.spec.ts`. Alle Scans laufen über `tests/support/axe.ts`.
+  Kontrast auf der Tapete sieht axe nicht zuverlässig (Kommentar in `tageszeit.spec.ts`),
+  dort helfen nur Pixelmessungen. "Kontrast erhöhen" und "Größere Schrift" auf allen
+  Seiten: noch nicht automatisch.
 - **X4 Performance.** Die Budgets unten gelten. Keine Konsolenfehler, keine Warnungen
   über ungenutzte Preloads, keine 4xx- oder 5xx-Antwort beim Laden einer verlinkten Seite.
   Automatisch: teilweise. Konsolenfehler und -warnungen auf `/` (Desktop und mobil, bis
