@@ -564,10 +564,15 @@
   .win-finder :is(.shade, .grip) {
     display: none;
   }
+  /* The tab's title wraps instead of trailing off where it does not fit (320 px,
+     fonts hinted wider), after the slash first (docs/adr/0008). */
   .win-finder .win-title {
     font-family: var(--font-body);
     font-size: inherit;
     font-weight: inherit;
+    white-space: normal;
+    overflow: visible;
+    overflow-wrap: break-word;
   }
   .finder-body {
     padding: var(--sp-2);
