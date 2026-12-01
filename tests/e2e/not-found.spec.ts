@@ -1,5 +1,6 @@
-import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+
+import { axe } from "../support/axe";
 
 // The 404 page (src/app/not-found.tsx): the zero of the 404 is a sleeping cat. She wakes
 // up and corrects a mistyped address against the real routes (Enter goes there), or
@@ -9,7 +10,7 @@ const cat = (page: Page) => page.getByTestId("nf-cat");
 const answer = (page: Page) => page.getByTestId("nf-meta");
 
 async function axeViolations(page: Page) {
-  const result = await new AxeBuilder({ page }).include("main").analyze();
+  const result = await axe(page).include("main").analyze();
   return result.violations.flatMap((v) =>
     v.nodes.map((n) => `${v.id} ${n.target.join(" ")}: ${n.failureSummary}`),
   );

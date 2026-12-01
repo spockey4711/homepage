@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { HidePill } from "@/components/os/RouteStyle";
+import { HidePill, TouchArea } from "@/components/os/RouteStyle";
 import { SpaceLabel } from "@/components/os/ScrollSpy";
 import {
   zeitHref,
@@ -62,6 +62,7 @@ export function ZeitPage({ version: v }: { version: ZeitVersion }) {
   return (
     <main id="main" className="case-page zm-page">
       <HidePill />
+      <TouchArea selector=".zm-nav, .zm-act" />
       <SpaceLabel label="Zeitmaschine" />
       <article className="win zm-win" aria-labelledby="zm-title">
         <div className="win-bar">

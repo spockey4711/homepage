@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 
 import { Text } from "@/components/content/Text";
+import { TouchArea } from "@/components/os/RouteStyle";
 import {
   formatPostDate,
   neighbours,
@@ -131,6 +132,7 @@ export function PostArticle({
             Feed
           </a>
         </p>
+        <TouchArea selector=".post-feed" />
       </footer>
     </article>
   );

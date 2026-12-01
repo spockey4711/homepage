@@ -13,6 +13,7 @@ export function WerkbankChip({ text }: { text: string }) {
       onClick={(e) => openApp("werkbank", e.currentTarget)}
     >
       {text}
+      <span className="wb-chip-arrow" aria-hidden="true" />
     </button>
   );
 }
