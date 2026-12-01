@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 
+import { urlCut } from "@/components/zeitmaschine/ZeitParts";
 import { garageUrl, site } from "@/config/site";
 import { trashItems } from "@/content/profile";
 import {
@@ -97,5 +98,32 @@ describe("time machine", () => {
         "portfolio-garage": "garage",
       },
     );
+  });
+});
+
+describe("the address bar (HOME-140)", () => {
+  const split = (url: string): [string, string] => [
+    url.slice(0, urlCut(url)),
+    url.slice(urlCut(url)),
+  ];
+
+  it("shortens an address before its top-level domain or port", () => {
+    expect(split("https://garage.yannikwuenker.de/")).toEqual([
+      "https://garage.yannikwuenker",
+      ".de/",
+    ]);
+    expect(split("http://localhost:4321/")).toEqual([
+      "http://localhost",
+      ":4321/",
+    ]);
+    expect(split("https://example.org")).toEqual(["https://example", ".org"]);
+  });
+
+  it("keeps every version's address in one piece", () => {
+    for (const v of zeitVersions) {
+      const [start, end] = split(v.url);
+      expect(start + end).toBe(v.url);
+      expect(start.length, v.url).toBeGreaterThan("https://".length);
+    }
   });
 });
