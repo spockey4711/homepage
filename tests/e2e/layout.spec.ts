@@ -371,8 +371,8 @@ test.describe("dock jumps", { tag: "@layout" }, () => {
       await page.setViewportSize(size);
       await page.goto("/?zeit=12:00");
       const dock = page.locator('[data-shell="desktop"] .dock');
-      for (const { label, anchor } of dockItems) {
-        await dock.getByRole("link", { name: label, exact: true }).click();
+      for (const { group, label, anchor } of dockItems) {
+        await dock.locator(`[data-group="${group}"]`).click();
         // Smooth scrolling: wait until the page comes to rest.
         await expect
           .poll(async () => {
