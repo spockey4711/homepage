@@ -6,12 +6,14 @@
 import { ImageResponse } from "next/og";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
+import sharp from "sharp";
 
 import type { ClayColor } from "@/config/navigation";
 import { site } from "@/config/site";
+import { oklch } from "@/lib/color/oklch";
 
 export const shareImageSize = { width: 1200, height: 630 } as const;
-export const shareImageType = "image/png";
+export const shareImageType = "image/jpeg";
 
 // Static cuts of the site's own fonts (scripts/og-fonts.py). Read once at module
 // scope: they never change per request (Cache Components, "predictable values").
@@ -21,28 +23,6 @@ const [display, display800, body] = await Promise.all([
   readFile(join(fontDir, "bricolage-800.ttf")),
   readFile(join(fontDir, "instrument-500.ttf")),
 ]);
-
-/** `oklch(L% C h)` from tokens.css as `rgb()`, for the renderer without oklch support. */
-export function oklch(l: number, c: number, h: number, alpha = 1): string {
-  const L = l / 100;
-  const a = c * Math.cos((h * Math.PI) / 180);
-  const b = c * Math.sin((h * Math.PI) / 180);
-  const lc = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3;
-  const mc = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3;
-  const sc = (L - 0.0894841775 * a - 1.291485548 * b) ** 3;
-  const linear = [
-    4.0767416621 * lc - 3.3077115913 * mc + 0.2309699292 * sc,
-    -1.2684380046 * lc + 2.6097574011 * mc - 0.3413193965 * sc,
-    -0.0041960863 * lc - 0.7034186147 * mc + 1.707614701 * sc,
-  ];
-  const [r, g, bl] = linear.map((x) => {
-    const v = x <= 0.0031308 ? 12.92 * x : 1.055 * x ** (1 / 2.4) - 0.055;
-    return Math.round(Math.min(1, Math.max(0, v)) * 255);
-  });
-  return alpha === 1
-    ? `rgb(${r}, ${g}, ${bl})`
-    : `rgba(${r}, ${g}, ${bl}, ${alpha})`;
-}
 
 /** The clay palette (tokens.css), the same in every day phase. */
 const clay: Record<ClayColor, string> = {
@@ -165,6 +145,22 @@ const row = {
   fontSize: 24,
 } as const;
 
+/**
+ * Satori writes a 32-bit PNG: with the grain that is about 720 KB, more than link
+ * previews like to fetch (HOME-71). The grain is noise, which PNG cannot compress and
+ * a 256-colour palette turns into dither blotches on the glass. A JPEG without chroma
+ * subsampling keeps text edges and gradients clean at about a sixth of the size.
+ */
+async function compress(image: ImageResponse): Promise<Response> {
+  const jpeg = await sharp(Buffer.from(await image.arrayBuffer()))
+    .flatten()
+    .jpeg({ quality: 90, mozjpeg: true, chromaSubsampling: "4:4:4" })
+    .toBuffer();
+  const headers = new Headers(image.headers);
+  headers.set("content-type", shareImageType);
+  return new Response(new Uint8Array(jpeg), { status: image.status, headers });
+}
+
 export function renderShareImage({
   windowTitle,
   windowMeta,
@@ -173,7 +169,7 @@ export function renderShareImage({
   color,
 }: ShareImage) {
   const accent = clay[color];
-  return new ImageResponse(
+  const image = new ImageResponse(
     <div
       style={{
         position: "relative",
@@ -341,4 +337,5 @@ export function renderShareImage({
       ],
     },
   );
+  return compress(image);
 }
