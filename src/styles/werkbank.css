@@ -94,3 +94,25 @@
     box-shadow: 0 0 0 4px color-mix(in oklab, var(--live) 22%, transparent);
   }
 }
+
+/* The chip lives on the start page, so its reduced motion and its phone look stay here,
+   not in werkbank-window.css: that only loads once the window opens. */
+:where([data-motion="reduce"]) .chip-werkbank.chip-live::before {
+  animation: none;
+}
+:where([data-motion="reduce"]) .wb-chip-arrow {
+  transition: none;
+}
+
+/* ------------------------------------------------ phone: the hero chip */
+@media (width < 1024px), (height < 600px) {
+  .chip-werkbank {
+    position: relative;
+    min-height: 36px;
+    padding: 6px var(--sp-3) 6px 12px;
+    border: 1px solid var(--glass-edge);
+    /* Dense glass without a backdrop blur: the hero already spends the glass budget. */
+    background: var(--glass-card);
+    touch-action: manipulation;
+  }
+}

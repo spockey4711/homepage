@@ -397,27 +397,16 @@
   font-weight: 700;
 }
 
-:where([data-motion="reduce"]) .chip-werkbank.chip-live::before,
 :where([data-motion="reduce"]) .wb-st[data-state="now"] .wb-spot::before,
 :where([data-motion="reduce"]) .wb-st[data-state="now"] .wb-obj {
   animation: none;
 }
-:where([data-motion="reduce"]) .wb-note,
-:where([data-motion="reduce"]) .wb-chip-arrow {
+:where([data-motion="reduce"]) .wb-note {
   transition: none;
 }
 
-/* ------------------------------------------------ phone: the hero chip and the sheet */
+/* ------------------------------------------------ phone: the sheet */
 @media (width < 1024px), (height < 600px) {
-  .chip-werkbank {
-    position: relative;
-    min-height: 36px;
-    padding: 6px var(--sp-3) 6px 12px;
-    border: 1px solid var(--glass-edge);
-    /* Dense glass without a backdrop blur: the hero already spends the glass budget. */
-    background: var(--glass-card);
-    touch-action: manipulation;
-  }
   .fwin-werkbank.fwin-sheet .fwin-body {
     padding-bottom: var(--sp-4);
   }
