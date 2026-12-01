@@ -1108,8 +1108,8 @@
    * The window (over the page) and the full page (direct visit) look the same: one column
    * of at most 640 px on an opaque glass ground. Bar, body and the content wrapper
    * dissolve into that column (display: contents), so CSS can put the picture first,
-   * then the name, teaser, facts, text and "Nächstes Projekt". The meta becomes a tab at
-   * the top; "Zurück" (window) or "Übersicht" (page) takes the place of the ywOS pill.
+   * then the name, teaser, facts, text and "Nächstes Projekt". The bar's title becomes a
+   * tab at the top; "Zurück" (window) or "Übersicht" (page) takes the place of the ywOS pill.
    */
   .fwin-case,
   .case-win {
@@ -1151,14 +1151,12 @@
   :is(.fwin-case, .case-win) :is(.win-bar, .fwin-body, .win-body, .cs) {
     display: contents;
   }
-  :is(.fwin-case, .case-win) :is(.shade, .grip),
-  .case-win .win-meta {
+  :is(.fwin-case, .case-win) :is(.shade, .grip, .win-meta) {
     display: none;
   }
   /* The tab: project dot and "Case Study". In the window it sticks to the top and only
      gets its blur once the text scrolls under it (glass budget). */
-  .fwin-case .win-meta,
-  .case-win .win-title {
+  :is(.fwin-case, .case-win) .win-title {
     position: sticky;
     z-index: 2;
     top: calc(var(--safe-t) + var(--sp-3));
@@ -1184,14 +1182,13 @@
   .case-win .win-title {
     position: static;
   }
-  .fwin-case.is-scrolled .win-meta {
+  .fwin-case.is-scrolled .win-title {
     background: var(--glass-strong);
     -webkit-backdrop-filter: blur(20px) saturate(1.6);
     backdrop-filter: blur(20px) saturate(1.6);
     box-shadow: 0 8px 20px -10px var(--shadow-c);
   }
-  .fwin-case .win-meta::before,
-  .case-win .win-title::before {
+  :is(.fwin-case, .case-win) .win-title::before {
     --c: var(--dot, var(--clay-coral));
     content: "";
     flex: none;
@@ -1209,9 +1206,8 @@
     border-radius: var(--r-l);
     box-shadow: 0 20px 40px -24px var(--shadow-c);
   }
-  /* The name: the window's title (h2) or the page's h1, big below the picture. */
-  .fwin-case .win-title,
-  .case-win .cs-title {
+  /* The name, big below the picture. */
+  :is(.fwin-case, .case-win) .cs-title {
     order: 2;
     margin-top: var(--sp-2);
     font-family: var(--font-display);
@@ -1228,7 +1224,7 @@
     overflow-wrap: anywhere;
   }
   /* Focus lands here on open (like the Wohin title): a start point, not a control. */
-  .fwin-case .win-title:focus {
+  .fwin-case .cs-title:focus {
     outline: none;
     box-shadow: none;
   }

@@ -12,6 +12,8 @@ import { useShellCapabilities } from "@/shells/active-shell";
 
 import { BenchObject } from "./objects";
 
+import "@/styles/werkbank-window.css";
+
 const STATE_LABEL: Record<StationState, string> = {
   done: "erledigt",
   now: "gerade dran",

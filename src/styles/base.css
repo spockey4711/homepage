@@ -859,10 +859,13 @@ span.ph {
   text-overflow: ellipsis;
   min-width: 0;
 }
-.win-title:focus {
+/* Window titles take focus on open; so does a case study's title in its window. */
+.win-title:focus,
+.cs-title:focus {
   outline: none;
 }
-.win-title:focus-visible {
+.win-title:focus-visible,
+.cs-title:focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
 }

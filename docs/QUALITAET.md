@@ -159,8 +159,9 @@ Die Grenzfälle `mobile-small` (360 x 640), `phone-landscape`, `tablet-portrait`
   des Gerüsts (ADR 0003) ist länger als etwa eine Bildschirmhöhe ohne Visual,
   Zwischenüberschrift oder Kennzahl. Fenster und eigene Seite zeigen denselben Inhalt
   (ADR 0001).
-  Automatisch: teilweise. Gerüst und Kennzahlen in `tests/unit/content.test.ts`. Anzahl und
-  Lage der Visuals: noch nicht automatisch.
+  Automatisch: teilweise. Gerüst und Kennzahlen in `tests/unit/content.test.ts`, Fenster
+  und Seite gleich (Leiste, Titel, Gliederung, Dokumenttitel) in
+  `tests/e2e/case-study.spec.ts`. Anzahl und Lage der Visuals: noch nicht automatisch.
 - **K2 Sprache.** Jede Seite hat genau eine Sprache, und `lang` stimmt mit ihr überein.
   Gibt es eine zweite Sprache, ist sie vollständig (keine halb übersetzte Seite). Sichtbare
   Texte schreibt Yannik (`AGENTS.md`), ohne Halbgeviert- und Geviertstriche und ohne Emoji.
