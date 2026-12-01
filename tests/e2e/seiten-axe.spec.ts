@@ -20,7 +20,7 @@ test.describe("axe on every page", () => {
       for (const phase of PHASES) {
         await page.goto(`${path}?zeit=${zeitIn(phase)}`);
         await expect(page.locator("html")).toHaveAttribute("data-phase", phase);
-        // The 404 reveals its heading once the cat has read the address.
+        // Every page has its h1 at once; on the 404 also while the cat reads.
         await expect(
           page.getByRole("heading", { level: 1 }).first(),
         ).toBeVisible();
