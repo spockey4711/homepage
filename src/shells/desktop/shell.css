@@ -89,9 +89,14 @@
   }
   .win-welcome .win-body {
     padding: var(--sp-10) var(--sp-10) var(--sp-8);
+    container-type: inline-size;
   }
+  /* Scales with the viewport, but never past what the window's text column holds on one
+     line: the name is about 5.45 em wide, 17.8cqi leaves it 3 % of slack. The window does
+     not grow steadily with the viewport (the icon column and gutters are clamped), so the
+     viewport alone wrapped it between 1280 and 1290 px. */
   .name {
-    font-size: clamp(4.5rem, 8.4vw, 8rem);
+    font-size: clamp(4.5rem, min(8.4vw, 17.8cqi), 8rem);
   }
   .positioning {
     font-size: 1.1875rem;
@@ -386,6 +391,26 @@
   .icons .ico svg {
     width: 50%;
     height: 50%;
+  }
+}
+
+/* Low desktops (600 to 679 px high): the start windows sat 14 px in the dock and the
+   monitor a few px under the menu bar. Both windows pack tighter and the pair stands on
+   a line above the dock, 10 px at 600 px high, growing with the height so it meets the
+   centred layout above at 680 px. Centred, a short welcome window would pull the taller
+   monitor under the bar. */
+@media (width >= 1024px) and (height >= 600px) and (height < 680px) {
+  .space-start {
+    grid-template-rows: 1fr auto auto 0;
+    padding-top: calc(var(--bar-h) + var(--sp-6));
+    padding-bottom: calc(108px + (100svh - 600px) / 2);
+  }
+  .win-welcome .win-body {
+    padding: var(--sp-8) var(--sp-10) var(--sp-6);
+  }
+  .win-monitor .graph {
+    height: 48px;
+    margin: var(--sp-2) 0 var(--sp-3);
   }
 }
 

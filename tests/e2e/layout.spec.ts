@@ -285,3 +285,73 @@ test.describe("start screen icon column", { tag: "@layout" }, () => {
     }
   });
 });
+
+test.describe("start windows across desktop sizes", { tag: "@layout" }, () => {
+  test.beforeEach(async ({ page }) => {
+    test.skip(
+      test.info().project.name !== "desktop",
+      "sweeps its own sizes, once",
+    );
+    await page.goto("/?zeit=12:00");
+    await page.evaluate(() => document.fonts.ready);
+  });
+
+  // The window does not grow steadily with the viewport (icon column and gutters are
+  // clamped), so a name sized by the viewport alone wrapped between 1280 and 1290 px.
+  test("the name stays on one line", async ({ page }) => {
+    for (let width = 1024; width <= 1920; width += 8) {
+      await page.setViewportSize({ width, height: 900 });
+      const lines = await page.evaluate(
+        () =>
+          new Set(
+            Array.from(document.querySelectorAll("#start .name-vis .w"), (w) =>
+              Math.round(w.getBoundingClientRect().top),
+            ),
+          ).size,
+      );
+      expect(lines, `${width} px wide`).toBe(1);
+    }
+  });
+
+  // D3: the pair ends clear of the dock and the taller monitor clear of the menu bar,
+  // and the monitor keeps its stagger above the welcome window.
+  test("welcome and monitor fit between menu bar and dock", async ({
+    page,
+  }) => {
+    for (const width of [1024, 1140, 1180, 1280, 1366, 1440, 1920]) {
+      for (const height of [600, 630, 660, 679, 680, 700, 720, 900]) {
+        await page.setViewportSize({ width, height });
+        // Paddings ease to their new size; measure where they come to rest.
+        await page.evaluate(() =>
+          Promise.all(
+            document
+              .getAnimations()
+              .filter((a) => a instanceof CSSTransition)
+              .map((a) => a.finished.catch(() => undefined)),
+          ),
+        );
+        const m = await page.evaluate(() => {
+          const box = (s: string) =>
+            document.querySelector(s)!.getBoundingClientRect();
+          const welcome = box('#start [data-win="welcome"]');
+          const monitor = box('#start [data-win="monitor"]');
+          return {
+            toBar:
+              Math.min(welcome.top, monitor.top) -
+              box('[data-shell="desktop"] .menubar').bottom,
+            toDock:
+              box('[data-shell="desktop"] .dock').top -
+              Math.max(welcome.bottom, monitor.bottom),
+            stagger: welcome.top - monitor.top,
+          };
+        });
+        const label = `${width} x ${height}`;
+        expect(m.toBar, `${label}: gap to the menu bar`).toBeGreaterThanOrEqual(
+          8,
+        );
+        expect(m.toDock, `${label}: gap to the dock`).toBeGreaterThanOrEqual(8);
+        expect(m.stagger, `${label}: monitor above welcome`).toBeGreaterThan(8);
+      }
+    }
+  });
+});
