@@ -631,6 +631,12 @@ button {
   cursor: default;
   transform: none;
 }
+/* Forced colours drop the clay fill: a frame keeps the button a button. */
+@media (forced-colors: active) {
+  .btn {
+    border: 1px solid ButtonText;
+  }
+}
 .btn-s {
   min-height: 36px;
   padding: 0 var(--sp-4);
@@ -712,6 +718,13 @@ span.ph {
 }
 .ico-ink svg {
   stroke: var(--clay-hi);
+}
+/* Forced colours paint every clay tile in Canvas but leave strokes alone: a light glyph
+   (GitHub) vanished on it. */
+@media (forced-colors: active) {
+  .ico svg {
+    stroke: CanvasText;
+  }
 }
 .ico-img {
   overflow: hidden;
@@ -1238,6 +1251,12 @@ span.ph {
   line-height: 1;
   font-variant-numeric: tabular-nums;
 }
+/* Room for "100" and for the placeholder "--", so "%" keeps its place. */
+.mon-v b {
+  display: inline-block;
+  min-width: 3ch;
+  text-align: right;
+}
 .mon-v span {
   font-size: 1rem;
   margin-left: 2px;
@@ -1566,7 +1585,6 @@ span.ph {
   font-size: 0.8125rem;
   font-weight: 600;
   background: var(--bar-track);
-  white-space: nowrap;
 }
 .tag-live {
   --c: var(--st-aktiv);
@@ -1618,6 +1636,14 @@ span.ph {
   background: var(--ink);
   color: var(--wall-base);
   border-color: var(--ink);
+}
+@media (forced-colors: active) {
+  .f-btn[aria-pressed="true"] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+    border-color: Highlight;
+  }
 }
 .f-n {
   font-weight: 500;
@@ -1803,6 +1829,8 @@ span.ph {
 }
 .cv-w {
   font-weight: 600;
+  /* "Wirtschaftsinformatik" is wider than the column at 200 % zoom (WCAG 1.4.10). */
+  overflow-wrap: break-word;
 }
 .cv-d {
   font-size: 0.875rem;
@@ -1904,6 +1932,13 @@ span.ph {
 .foot-os:hover {
   text-decoration-color: currentColor;
 }
+/* Without script an app cannot open its window: its launcher icons step aside instead
+   of sitting there dead. The time machine has a page, its icon links there
+   (DesktopIcons). */
+html:not([data-js]) .icon[aria-haspopup="dialog"],
+html:not([data-js]) .icon-trash-li {
+  display: none;
+}
 /* Section links for the mobile shell (shown in mobile/shell.css). */
 .foot-nav {
   display: none;
@@ -1960,6 +1995,12 @@ span.ph {
 }
 .d-app[aria-current="true"]::after {
   opacity: 1;
+}
+@media (forced-colors: active) {
+  .d-app::after {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
 }
 .d-app:hover {
   text-decoration: none;

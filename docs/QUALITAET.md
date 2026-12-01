@@ -51,7 +51,8 @@ Die Grenzfälle `mobile-small` (360 x 640), `phone-landscape`, `tablet-portrait`
   Container.
   Automatisch: teilweise. `tests/e2e/loading.spec.ts` prüft Schriftkerne und dass die
   Ersatzschriften den Hero nicht verschieben, `tests/e2e/contact.spec.ts` die
-  Kontaktzeilen. Abgeschnittener Text im Allgemeinen: noch nicht automatisch.
+  Kontaktzeilen, `tests/e2e/reflow.spec.ts` abgeschnittenen Text auf jeder Seite bei
+  200 % Zoom und 320 px. Auf den Referenz-Viewports im Allgemeinen: noch nicht automatisch.
 - **D2 Raster und Abstände.** Abstände kommen aus den Custom Properties in `src/styles/`,
   nicht aus Einzelwerten. Gleichrangige Elemente haben gleiche Abstände. Kein Bereich ist
   eine leere Fläche ohne erkennbaren Zweck (kein Loch, das beim Scrollen oder nach dem
@@ -258,9 +259,18 @@ Die Grenzfälle `mobile-small` (360 x 640), `phone-landscape`, `tablet-portrait`
   Bedienelemente, Fokusringe und Zustände sichtbar. Vor größeren Änderungen (neuer
   Bereich, neue Navigation, neues Fenster) gibt es einen Durchlauf von Hand mit VoiceOver
   auf macOS und iOS; das Ergebnis steht im PR.
-  Automatisch: teilweise. `mobile-small` (360 x 640) in `tests/e2e/layout.spec.ts` kommt
-  dem Reflow nahe, 320 px und 200 % Zoom fehlen. `forced-colors` und VoiceOver: noch nicht
-  automatisch (VoiceOver bleibt Handarbeit).
+  Automatisch: teilweise. `tests/e2e/reflow.spec.ts` prüft jede Seite und die 404-Seite
+  bei 200 % Zoom (1280 x 720, also 640 x 360 CSS-Pixel) und bei 320 x 256 (1280 x 1024 mit
+  400 %): kein horizontaler Scroll, kein Kasten über den Viewport, kein Text aus seinem
+  Kasten, jedes Bedienelement per Tab erreichbar und nicht ganz unter der Pille (WCAG
+  2.4.11), jeder Eintrag in "Wohin?" erreichbar. Ausnahmen bis zur Entscheidung: die
+  Adresszeile der Zeitmaschine bei 320 px (HOME-140), die einzeilige Monitorzeile in
+  "Über mich" (HOME-148) und der Titel der Finder-Karte bei 320 px unter Linux (HOME-154).
+  `tests/e2e/forced-colors.spec.ts` prüft mit `forced-colors: active` am Desktop und mobil
+  Fokusringe, Rahmen von Fenstern, Leisten, Knöpfen und Chips, die Glyphen der Icons und
+  am Desktop die Zustände von Dock, Finder, Schaltern und Radios. Geöffnete Fenster und
+  Sheets außer "Wohin?" und den Bedienungshilfen: noch nicht automatisch. VoiceOver bleibt
+  Handarbeit.
 - **X8 Browser.** Die jeweils aktuellen Versionen von Chrome, Safari und Firefox auf
   Desktop und Mobil zeigen die Seite gleich und ohne Fehler. Untergrenze des Builds ist
   die Browserliste in `package.json` (Chrome und Edge 111, Firefox 113, Safari 16.4).
@@ -286,8 +296,13 @@ Die Grenzfälle `mobile-small` (360 x 640), `phone-landscape`, `tablet-portrait`
   `tests/unit/health.test.ts` (der Uptime-Monitor öffnet dann täglich ein Issue mit Label
   "strava"), Platzhalter während des Ladens in `tests/e2e/tageszeit.spec.ts`. Ohne
   JavaScript: `tests/e2e/mobile-nav.spec.ts`, `tests/e2e/mobile-files.spec.ts`,
-  `tests/e2e/zeitmaschine.spec.ts`, `tests/e2e/boot.spec.ts`. Kein Layout Shift durch
-  alte oder fehlende Daten und der Desktop ohne JavaScript: noch nicht automatisch.
+  `tests/e2e/zeitmaschine.spec.ts`, `tests/e2e/boot.spec.ts`, für den Desktop
+  `tests/e2e/desktop-no-js.spec.ts` (derselbe sichtbare Text wie mit Skript, nur
+  Bedienelemente, die ohne Skript funktionieren, Navigation über Links). Kein Layout
+  Shift durch die Trainingsdaten: `tests/e2e/layout-shift.spec.ts` vergleicht die Boxen
+  von Platzhalter, Demo-Daten und einem eigenen Strava-Cache (voll, alt, leer, wenig).
+  Offen: Ohne JavaScript bleiben die Trainingszahlen beim Platzhalter "--", weil React
+  das gestreamte Loch per Inline-Skript einsetzt (ADR 0006, Nachtrag vom 01.12.2026).
 - **B3 Datenschutz und Recht.** Kein Tracking mit Cookies oder Gerätekennungen ohne
   Einwilligung; die Statistik (Umami, eigene Subdomain) kommt ohne Cookies aus. Keine
   Inhalte von Drittanbietern (Schriften, Skripte, Einbettungen) ohne Grund, der in der
@@ -336,7 +351,7 @@ Zahlen für die automatischen Prüfungen stehen in [`budgets.json`](../budgets.j
 | Messgröße                            | Budget           | Ist 01.12.2026 (vorher -> nachher HOME-69/80) | Automatisch               |
 | ------------------------------------ | ---------------- | --------------------------------------------- | ------------------------- |
 | LCP `/`, kalt, Slow 4G, CPU 4x       | höchstens 2,0 s  | Live 1,97 s; lokal 1,86 -> 1,86 s             | nein (Lighthouse-LCP: CI) |
-| CLS `/`                              | höchstens 0,01   | 0,01; lokal 0,0006 -> 0,0006                  | Lighthouse in CI          |
+| CLS `/`                              | höchstens 0,01   | 0,01; lokal 0,0006 -> 0                       | Lighthouse, Playwright    |
 | JavaScript beim Laden von `/` (gzip) | höchstens 186 KB | 187,0 -> 185,3 KB                             | `pnpm check:budgets`      |
 | Lighthouse Accessibility             | 100              | 100                                           | Lighthouse in CI          |
 | Lighthouse SEO                       | 100              | 100                                           | Lighthouse in CI          |
@@ -426,6 +441,20 @@ Zahlen für die automatischen Prüfungen stehen in [`budgets.json`](../budgets.j
 - **Bilder:** Mobil laden bis kurz nach dem Load-Event alle vier Arbeitsbilder (64 KB),
   weil Chrome Lazy Loading großzügig vorzieht; die 35 KB vom 01.12. hingen am Zeitpunkt
   der Messung. Das Budget ist mobil so nicht zu halten; offener Befund aus HOME-80.
+- **CLS beim ersten Aufruf (HOME-124, HOME-145):** Kommt das HTML in Teilen an (langsame
+  Verbindung, ein Server, der gerade seinen ersten Request bearbeitet, ein ausgelasteter
+  CI-Rechner), malt Chromium den ersten Teil schon allein. Die Seite ist dann kürzer,
+  und die Blobs der Tapete stehen bei Prozentwerten der Seitenhöhe (`.wall` füllt den
+  `body`). Kam der Rest, sprangen sie: nachgestellt mit einer Pause vor `#arbeit` CLS
+  0,97 auf dem Desktop und 1,0 mobil, die gemessenen 0,93 und 0,31 (Quelle in Lighthouse:
+  `div.blob.b4`) passen dazu. Jetzt hält `<link rel="expect" href="#shell-end"
+blocking="render">` den ersten Paint, bis die statische Hülle geparst ist; die
+  Trainingslöcher kommen danach und halten ihre Boxen. Lighthouse lokal danach: mobil
+  FCP 1,20 s, LCP 3,34 bis 3,61 s, Desktop 0,32 s, CLS 0. Automatisch:
+  `tests/e2e/layout-shift.spec.ts` startet einen eigenen, kalten `next start` hinter
+  einem Proxy, der das HTML vor `#arbeit` 1,5 s anhält. Safari und Firefox kennen
+  `rel="expect"` noch nicht; dort können die Blobs bei geteiltem HTML weiter springen
+  (CLS messen beide nicht, HOME-151).
 - **LCP** hat 0,03 s Spielraum für Messrauschen; ein Lauf darüber ist ein Befund, keine
   Toleranz.
 - **OG-Bild:** WhatsApp und andere Messenger zeigen größere Vorschaubilder nicht an. Das

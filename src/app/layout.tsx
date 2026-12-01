@@ -40,6 +40,8 @@ import "@/styles/blog.css";
 // Last: the visitor's display settings override the phase and shell styles.
 import "@/styles/a11y.css";
 
+const SHELL_END_ID = "shell-end";
+
 // Each font is split into a preloaded core (ASCII, German letters, the site's punctuation)
 // and a rest that loads only for other characters (scripts/font-subsets.py, HOME-5). Both
 // files form one family through font-family and unicode-range, as Google Fonts does it.
@@ -184,6 +186,12 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <head>
+        {/* No first paint before the static shell is parsed (#shell-end). A slow or
+            cold response arrives in parts, and Chromium paints whatever it has: a
+            short page. The wallpaper's blobs sit at percentages of the page height,
+            so they jumped once the rest arrived (CLS up to 1, HOME-124, HOME-145).
+            The training holes stream in after the marker and do not wait. */}
+        <link rel="expect" href={`#${SHELL_END_ID}`} blocking="render" />
         {/* Sets the time-of-day phase before the first paint. */}
         <script dangerouslySetInnerHTML={{ __html: phaseBootScript }} />
         {/* Motion, transparency and contrast from the system before the first paint. */}
@@ -214,6 +222,8 @@ export default function RootLayout({
           </OsProvider>
         </ActiveShellProvider>
         <A11yFilters />
+        {/* Last element of the static shell, see the expect link in <head>. */}
+        <span id={SHELL_END_ID} hidden />
       </body>
     </html>
   );

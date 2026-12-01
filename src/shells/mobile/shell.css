@@ -27,6 +27,12 @@
       var(--pill-h) + var(--safe-b) + var(--sp-3) + var(--sp-4)
     );
   }
+  /* Keyboard focus scrolls an element clear of the pill, not under it (WCAG 2.4.11). */
+  html {
+    scroll-padding-bottom: calc(
+      var(--pill-h) + var(--safe-b) + var(--sp-3) * 2
+    );
+  }
   html.is-locked {
     overflow: hidden;
   }

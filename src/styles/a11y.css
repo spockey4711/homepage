@@ -196,6 +196,32 @@
   outline-offset: 2px;
   box-shadow: 0 0 0 6px var(--focus-halo);
 }
+/* Forced colours drop fills and box shadows, so track, ring, knob and dot vanished. */
+@media (forced-colors: active) {
+  .switch,
+  .a11y-radio input {
+    border: 2px solid CanvasText;
+  }
+  .switch::before {
+    top: 2px;
+    left: 2px;
+  }
+  .switch::before,
+  .a11y-radio input::before {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+  .switch:checked,
+  .a11y-radio input:checked {
+    forced-color-adjust: none;
+    background: Highlight;
+    border-color: Highlight;
+  }
+  .switch:checked::before,
+  .a11y-radio input:checked::before {
+    background: HighlightText;
+  }
+}
 :where([data-motion="reduce"]) .switch,
 :where([data-motion="reduce"]) .switch::before,
 :where([data-motion="reduce"]) .a11y-radio input::before {
