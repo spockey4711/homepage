@@ -1,6 +1,6 @@
 # Deploy-Runbook
 
-Ziel: ywOS ersetzt die heutige Seite (Portfolio2-public) auf `yannikwuenker.de`. Das Muster
+ywOS hat Portfolio2-public auf `yannikwuenker.de` abgelöst. Das Muster
 ist das der Garage: GitHub Actions baut das Image, schiebt es nach GHCR und deployt per SSH.
 Auf dem Server wird nichts gebaut. Ohne Actions-Minuten gibt es einen zweiten Weg vom Mac aus,
 der das Image auf dem Server baut: Abschnitt 11.
@@ -35,15 +35,16 @@ Konventionen in diesem Runbook: `ssh contabo` ist dein SSH-Alias für den VPS. B
 `sudo` brauchen dein Passwort. Werte von Secrets werden nie ausgegeben; wo ein Befehl eine
 Datei liest, steht der Pfad als Platzhalter in `<...>`.
 
-Port-Plan: Vorschau zuerst auf **3014** (vorher prüfen, siehe 3.1), nach dem Umschalten auf
-**3002**, den Port von Portfolio2-public. Der nginx-Block des Apex zeigt schon heute auf 3002,
-daher braucht das Umschalten keine nginx-Änderung.
+Port-Plan beim Go-live: Vorschau zuerst auf **3014** (vorher prüfen, siehe 3.1), nach dem
+Umschalten auf **3002**, den Port von Portfolio2-public. Der nginx-Block des Apex zeigte schon
+auf 3002, daher brauchte das Umschalten keine nginx-Änderung. Heute: Produktion auf 3002
+(Standby 3022), Beta auf 3014 (Standby 3024), Abschnitte 13 und 15. Die Abschnitte 1 bis 6
+beschreiben die einmalige Einrichtung und das Umschalten; sie sind erledigt und bleiben für
+einen Neuaufbau hier.
 
 ## 0. Voraussetzungen
 
-- Der Stand, der live gehen soll, liegt auf `main`. Heute ist `main` noch der Recherche-Stand;
-  die App liegt auf `feat/mobil-oberflaeche` und diesem Branch `feat/deploy`. Erst mergen, dann
-  pushen, sonst deployt die Pipeline den falschen Stand.
+- Der Stand, der live gehen soll, liegt auf `main`; die Pipeline deployt nur `main`.
 - `pnpm check` ist lokal grün.
 
 ## 1. GitHub-Repo anlegen
@@ -265,12 +266,15 @@ Fällt Schritt 3 durch (kein healthy innerhalb von 90 s), sofort Abschnitt 7 aus
 ## 6. nginx-Vorlage einspielen (nach dem Umschalten)
 
 Kein Deploy spielt nginx-Dateien ein, das geht nur von Hand mit `sudo`. Ob der Server die
-Vorlage hat, zeigt der Header-Check (Abschnitt 14). Stand 01.12.2026: Auf dem Server liegt
-noch die alte Datei, ohne HSTS und ohne die übrigen Regeln der Vorlage.
+Vorlage hat, zeigt der Header-Check (Abschnitt 14). Erledigt: Seit 01.12.2026 liegen die
+Vorlagen aus dem Repo für Apex und Beta auf dem Server (HOME-103), seit HOME-108 mit
+Standby-Upstream (Abschnitt 15).
 
 Die Vorlage bringt Cloudflare-Real-IP, HSTS, einen kurzen HTML-Cache (Next schickt sonst
-`s-maxage=31536000`) und den langen Cache für `/_next/static`. Was sich gegenüber dem
-Server-Stand ändert und welches Risiko jeder Punkt hat, steht in 14.1, die Befehle in 14.2.
+`s-maxage=31536000`) und den langen Cache für `/_next/static`. Was sich beim ersten
+Einspielen gegenüber der alten Server-Datei geändert hat, steht in 14.1, die Befehle für jede
+spätere Änderung der Vorlagen in 14.2. Nach einer Header-Änderung den Cloudflare-Cache leeren
+(14.3).
 
 ## 7. Rollback
 
@@ -598,11 +602,12 @@ in beiden Vorlagen), `preload` nur zusammen mit einem Eintrag in hstspreload.org
 
 ### 14.1 Was sich beim Einspielen der Apex-Vorlage ändert
 
-Abgleich der Server-Datei `/etc/nginx/sites-available/yannikwuenker.de` (Stand 01.12.2026)
-mit `deploy/nginx/yannikwuenker.de.conf`. Was nur der `diff` aus 14.2 zeigen kann, ist so
-markiert; diese Punkte vor dem Ersetzen dort nachsehen.
+Abgleich der alten Server-Datei `/etc/nginx/sites-available/yannikwuenker.de` vor dem
+Einspielen am 01.12.2026 mit `deploy/nginx/yannikwuenker.de.conf`. Die Vorlage ist seitdem
+auf dem Server, die Tabelle bleibt als Protokoll, was sich dabei geändert hat. Was nur der
+`diff` aus 14.2 zeigen konnte, ist so markiert.
 
-| Punkt                         | Heute auf dem Server                                                                                     | Mit der Vorlage                                                                                         | Risiko                                                                                                                                                                                                                                                        |
+| Punkt                         | Vorher auf dem Server                                                                                    | Mit der Vorlage                                                                                         | Risiko                                                                                                                                                                                                                                                        |
 | ----------------------------- | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `/pork/` (NFC-Sound)          | eigener `location`-Block, Dateien in `/var/www/john-pork`                                                | fällt weg, `/pork` und `/pork/` gehen an Next und antworten 404                                         | gewollt (Entscheidung Yannik 01.12.2026). Ein NFC-Tag, das noch darauf zeigt, landet auf der 404-Seite. Die Dateien löscht ein eigener Befehl in 14.2, Schritt 4                                                                                              |
 | Sicherheits-Header            | keiner von nginx auf `/` und `/_next/static/`; die App-Header aus `next.config.ts` kommen an, HSTS fehlt | HSTS `max-age=31536000` auf jeder Antwort, auch auf dem www-Redirect; jede `location` wiederholt ihn    | gering. HSTS ohne `includeSubDomains` gilt nur für den Apex und lässt sich nicht kurzfristig zurücknehmen: Browser merken sich https ein Jahr lang. Der Apex kann https dauerhaft, daher unkritisch                                                           |
@@ -618,6 +623,10 @@ markiert; diese Punkte vor dem Ersetzen dort nachsehen.
 | `listen 443 ssl http2`        | im `diff` nachsehen                                                                                      | alte Schreibweise                                                                                       | keins: ab nginx 1.25.1 nur eine Warnung in `nginx -t`                                                                                                                                                                                                         |
 
 ### 14.2 Vorlagen einspielen
+
+Beide Vorlagen liegen seit 01.12.2026 auf dem Server. Diese Schritte gelten für jede spätere
+Änderung an `deploy/nginx/*.conf`; danach den Cloudflare-Cache leeren, wenn sich Header
+geändert haben (14.3).
 
 Immer aus einem Checkout mit dem Stand, der eingespielt werden soll (`main` nach dem Merge).
 
@@ -687,8 +696,9 @@ Transform Rules > "Modify Response Header" oder SSL/TLS > Edge Certificates > HS
 Zurück auf den alten Stand: `sudo cp -a <backup> /etc/nginx/sites-available/yannikwuenker.de`,
 dann `sudo nginx -t && sudo systemctl reload nginx`.
 
-Schritt 4, erst wenn Schritt 3 stimmt und bewusst getrennt: die Dateien des NFC-Sounds
-löschen. Danach führt nur noch das Backup aus Schritt 2 zurück zu `/pork/`, die Dateien nicht.
+Schritt 4, nur beim ersten Einspielen der Apex-Vorlage, erst wenn Schritt 3 stimmt und
+bewusst getrennt: die Dateien des NFC-Sounds löschen. Erledigt am 01.12.2026,
+`/var/www/john-pork` gibt es nicht mehr; der Befehl steht nur noch als Protokoll hier.
 
 ```bash
 ssh -t contabo 'ls -la /var/www/john-pork && sudo rm -rf /var/www/john-pork && echo removed'
@@ -765,6 +775,10 @@ Seite und Exit 143.
 
 ### Einrichtung (einmalig, Reihenfolge egal)
 
+Erledigt mit HOME-108: Beide nginx-Dateien mit `upstream`, Failover und 503-Seite liegen auf
+dem Server, `STANDBY_PORT` ist im Environment "beta" 3024 und in "production" 3022. Die
+Schritte bleiben für einen Neuaufbau des Servers hier.
+
 1. Ports prüfen, erwartet: keine Zeile.
 
    ```bash
@@ -774,8 +788,8 @@ Seite und Exit 143.
    Ist einer belegt, einen freien nehmen und ihn in der nginx-Datei, der Variable unten und
    diesem Abschnitt ersetzen.
 
-2. nginx-Dateien einspielen. Seit 01.12.2026 liegen auf dem Server die Vorlagen aus Abschnitt
-   14; neu sind nur `upstream`, Failover und 503-Seite. Vorher mit
+2. nginx-Dateien einspielen. Gegenüber den Vorlagen aus Abschnitt 14 waren damals nur
+   `upstream`, Failover und 503-Seite neu. Vorher mit
    `diff /etc/nginx/sites-available/yannikwuenker.de /tmp/yannikwuenker.de.conf` (und dem
    Gegenstück der Beta) prüfen, dass sonst nichts abweicht. Dann für beide Dateien:
 
