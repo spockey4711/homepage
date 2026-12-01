@@ -227,6 +227,45 @@ test.describe("dock", () => {
     });
   }
 
+  test("the front window has the stronger title bar, by click, dock and keyboard", async ({
+    page,
+  }) => {
+    // HOME-155: like active and inactive windows on macOS.
+    desktopOnly();
+    await page.goto("/?zeit=12:00");
+    const look = (id: string) =>
+      page.locator(`[data-win="${id}"] > .win-bar`).evaluate((bar) => ({
+        bar: getComputedStyle(bar).backgroundColor,
+        title: getComputedStyle(bar.querySelector(".win-title")!).color,
+      }));
+    const transparent = /^rgba\(0, 0, 0, 0\)$/;
+    const expectFront = async (front: string, back: string) => {
+      await expect.poll(() => frontWindow(page)).toBe(front);
+      // Past the bar's colour transition.
+      await expect
+        .poll(async () => (await look(front)).bar)
+        .not.toMatch(transparent);
+      await expect
+        .poll(async () => (await look(back)).bar)
+        .toMatch(transparent);
+      const [a, b] = [await look(front), await look(back)];
+      expect(a.title, "a paler title on the window behind").not.toBe(b.title);
+    };
+
+    await page.locator('[data-win="welcome"] .win-title').click();
+    await expectFront("welcome", "monitor");
+
+    await page.locator('[data-win="monitor"] .win-title').click();
+    await expectFront("monitor", "welcome");
+
+    await dockLink(page, "kontakt").click();
+    await expectFront("contact", "monitor");
+
+    // Focus moving into a window by keyboard brings it to the front too.
+    await page.locator('[data-win="welcome"] .shade').focus();
+    await expectFront("welcome", "contact");
+  });
+
   test("stays above every window, even a dragged one", async ({ page }) => {
     desktopOnly();
     await page.goto("/");

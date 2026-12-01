@@ -337,6 +337,29 @@ test.describe("contrast on the desktop", { tag: "@mobile" }, () => {
       expect(found).toEqual([]);
     });
 
+    // HOME-155: the front window's title bar is a shade stronger; the page scan above
+    // has every bar in the paler, inactive look.
+    test(`AA on the front window's title bar in the ${phase} phase`, async ({
+      page,
+    }) => {
+      test.skip(!isDesktop(), "front windows are desktop only");
+      await page.goto(`/?zeit=${zeitIn(phase)}`);
+      await expect(html(page)).toHaveAttribute("data-phase", phase);
+      await page.locator('[data-win="monitor"] .win-title').click();
+      await expect(page.locator('[data-win="monitor"]')).toHaveClass(
+        /\bis-front\b/,
+      );
+      await transitionsDone(page);
+      const result = await axe(page)
+        .include('[data-win="monitor"] > .win-bar')
+        .withRules(["color-contrast"])
+        .analyze();
+      const found = result.violations.flatMap((v) =>
+        v.nodes.map((n) => `${n.target.join(" ")}: ${n.failureSummary}`),
+      );
+      expect(found).toEqual([]);
+    });
+
     // "Last --" while the training load streams in: at half opacity it fell to 3.2:1.
     test(`AA on the training load placeholder in the ${phase} phase`, async ({
       page,
