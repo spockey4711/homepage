@@ -75,7 +75,7 @@
   font-size: 1.5rem;
   font-weight: 700;
   letter-spacing: -0.015em;
-  margin-top: var(--sp-4);
+  margin: var(--sp-4) 0 0;
 }
 /* A subsection (### in the MDX): h3 on the full page, h5 in the window. */
 .cs-body h3,
@@ -83,7 +83,7 @@
   font-family: var(--font-display);
   font-size: 1.125rem;
   font-weight: 700;
-  margin-top: 0;
+  margin: 0;
 }
 .cs-body p,
 .cs-body :is(ul, ol) {
