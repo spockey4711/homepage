@@ -4,6 +4,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
+import { blogComponents } from "@/components/blog/blog-mdx";
 import {
   byDate,
   compilePost,
@@ -138,6 +139,24 @@ describe("compiled posts", () => {
     );
     expect(out).toBe(
       '<figure><img alt="Alt"/><figcaption>Unterschrift</figcaption></figure>',
+    );
+  });
+
+  it("marks a placeholder caption, like a placeholder heading", () => {
+    const render = (caption: string) =>
+      renderToStaticMarkup(
+        createElement(compilePost(`![Alt](bild "${caption}")`), {
+          components: {
+            ...blogComponents(2),
+            img: (p: { alt?: string }) => createElement("img", { alt: p.alt }),
+          },
+        }),
+      );
+    expect(render("[Bildunterschrift, Yannik]")).toContain(
+      '<figcaption><span class="ph">[Bildunterschrift, Yannik]</span></figcaption>',
+    );
+    expect(render("Unterschrift")).toContain(
+      "<figcaption>Unterschrift</figcaption>",
     );
   });
 

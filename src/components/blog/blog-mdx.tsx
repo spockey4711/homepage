@@ -31,6 +31,19 @@ function heading(Tag: "h2" | "h3" | "h4" | "h5") {
   return Heading;
 }
 
+/** A caption that is only "[...]" gets the placeholder marker, like a heading. */
+function Figcaption({ children }: { children?: ReactNode }) {
+  return (
+    <figcaption>
+      {typeof children === "string" && isPlaceholder(children) ? (
+        <span className="ph">{children}</span>
+      ) : (
+        children
+      )}
+    </figcaption>
+  );
+}
+
 /** `![Alt](name "Unterschrift")`: a picture from src/content/blog.ts by its name. */
 function BlogImage({ src, alt }: ComponentProps<"img">) {
   const image = typeof src === "string" ? blogImage(src) : null;
@@ -112,6 +125,7 @@ export function blogComponents(level: 2 | 4): MDXComponents {
     ...mdxComponents,
     h2: heading(level === 2 ? "h2" : "h4"),
     h3: heading(level === 2 ? "h3" : "h5"),
+    figcaption: Figcaption,
     img: BlogImage,
     pre: CodeBlock,
     table: Table,

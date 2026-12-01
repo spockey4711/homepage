@@ -4,6 +4,10 @@ import type { StaticImageData } from "next/image";
 
 import type { ClayColor } from "@/config/navigation";
 
+import zeitAstro from "../../assets/blog/zeit-astro.webp";
+import zeitGarage from "../../assets/blog/zeit-garage.webp";
+import zeitPressroom from "../../assets/blog/zeit-pressroom.webp";
+import zeitWebpage from "../../assets/blog/zeit-webpage.webp";
 import fuelivoDesktop from "../../assets/live/fuelivo.de-desktop.png";
 import micropadHero from "../../assets/projects/micro-pad/case-render-hero.png";
 
@@ -29,6 +33,11 @@ export const BLOG_COLOR: ClayColor = "sand";
 export const blogImages = {
   "fuelivo-desktop": fuelivoDesktop,
   "micro-pad-render": micropadHero,
+  // First screen (1440 x 900) of each earlier homepage, cut from public/zeitmaschine/.
+  "zeit-webpage": zeitWebpage,
+  "zeit-astro": zeitAstro,
+  "zeit-pressroom": zeitPressroom,
+  "zeit-garage": zeitGarage,
 } as const satisfies Record<string, StaticImageData>;
 
 export type BlogImageName = keyof typeof blogImages;
