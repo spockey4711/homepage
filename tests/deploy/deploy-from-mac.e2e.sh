@@ -10,8 +10,10 @@
 #      health, /, /projekte/fuelivo and /zeitmaschine;
 #   3. redeploys while probing the two ports the way Nginx's upstream does
 #      (web first, standby as backup) and expects no request without an
-#      answer: a deploy shows no 502 (docs/DEPLOY.md, section 15);
-#   4. checks that deploy-remote.sh refuses a missing local image without
+#      answer: a deploy shows no 502 (docs/DEPLOY.md, section 15); a standby
+#      left over from an aborted deploy is replaced, not refused;
+#   4. checks that deploy-remote.sh refuses a missing local image and a
+#      standby port that another container or process listens on without
 #      touching the container, keeps web untouched when the new image never
 #      becomes healthy on the standby, and without a standby rolls back from
 #      such an image (each about 90 s);
@@ -27,6 +29,7 @@ PORT=3314
 STANDBY=3324
 SLOW=3334
 PROJECT=homepage-e2e
+FOREIGN=homepage-e2e-foreign
 root=$(git -C "$(dirname "$0")" rev-parse --show-toplevel)
 work=$(mktemp -d "${TMPDIR:-/tmp}/homepage-deploy-e2e.XXXXXX")
 repo=$work/repo
@@ -40,6 +43,8 @@ export NEXT_PUBLIC_UMAMI_SRC="" NEXT_PUBLIC_UMAMI_WEBSITE_ID=""
 # shellcheck disable=SC2086 # ids are word-split on purpose
 cleanup() {
   local ids
+  [[ -z ${listener:-} ]] || kill "$listener" 2>/dev/null || true
+  docker rm -f "$FOREIGN" >/dev/null 2>&1 || true
   ids=$(docker ps -aq --filter "label=com.docker.compose.project=${PROJECT}")
   [[ -z $ids ]] || docker rm -f $ids >/dev/null
   docker volume rm "${PROJECT}_data" >/dev/null 2>&1 || true
@@ -134,6 +139,11 @@ done
 # 3. Redeploy without a gap. The probe asks web first and the standby only
 # when web does not answer, like the upstream in deploy/nginx.
 docker tag "${PROJECT}:${tag}" "${PROJECT}:sha-next"
+# A standby an aborted deploy left behind is this stack's own: the redeploy
+# has to replace it, not refuse the port.
+(cd "$stack" && IMAGE_TAG=$tag docker compose --profile standby up -d --no-deps standby >/dev/null 2>&1) ||
+  fail "could not start a leftover standby"
+[[ -n $(service standby) ]] || fail "leftover standby does not run"
 probe() {
   local misses=0 total=0
   while [[ ! -e $work/deployed ]]; do
@@ -154,7 +164,7 @@ read -r misses total <"$work/probe"
 ((misses == 0)) || fail "${misses} of ${total} requests got no answer during the redeploy"
 [[ $(docker inspect -f '{{.Config.Image}}' "$(web)") == "${PROJECT}:sha-next" ]] || fail "redeploy runs the wrong image"
 [[ -z $(service standby) ]] || fail "standby still runs after the redeploy"
-pass "redeploy answered all ${total} requests"
+pass "redeploy replaced a leftover standby and answered all ${total} requests"
 IMAGE_TAG=$tag bash "$stack/deploy-remote.sh" >/dev/null 2>&1 || fail "deploy back to ${tag} failed"
 
 # 4. Refusal, standby gate and rollback in deploy-remote.sh with local images.
@@ -164,6 +174,38 @@ if IMAGE_TAG=sha-missing bash "$stack/deploy-remote.sh" >/dev/null 2>&1; then
 fi
 [[ $(web) == "$running" ]] || fail "missing image touched the running container"
 pass "missing local image is refused before the container is touched"
+
+# Runs deploy-remote.sh with $1 as image tag and expects exit 1 with $2 in
+# its output and web untouched.
+expect_refusal() {
+  local out rc
+  set +e
+  out=$(IMAGE_TAG=$1 bash "$stack/deploy-remote.sh" 2>&1)
+  rc=$?
+  set -e
+  [[ $rc == 1 ]] || fail "expected exit 1, got ${rc}: ${out}"
+  grep -qF -- "$2" <<<"$out" || fail "expected '$2' in: ${out}"
+  [[ $(web) == "$running" ]] || fail "refused deploy touched web"
+  [[ -z $(service standby) ]] || fail "refused deploy started a standby"
+}
+
+# The standby port taken by another compose project, as 3012 by zimmer-3d.
+docker run -d --name "$FOREIGN" --label com.docker.compose.project=zimmer-3d \
+  -p "127.0.0.1:${STANDBY}:3000" "${PROJECT}:${tag}" >/dev/null
+expect_refusal sha-next "${FOREIGN} (compose project: zimmer-3d)"
+[[ $(docker inspect -f '{{.State.Running}}' "$FOREIGN") == true ]] || fail "deploy stopped the foreign container"
+docker rm -f "$FOREIGN" >/dev/null
+pass "standby port published by another compose project is refused"
+
+# The standby port taken by a process outside Docker.
+node -e "require('node:net').createServer().listen(${STANDBY}, '127.0.0.1')" &
+listener=$!
+for _ in $(seq 1 50); do (: <"/dev/tcp/127.0.0.1/${STANDBY}") 2>/dev/null && break; sleep 0.1; done
+expect_refusal sha-next "Something outside Docker listens on 127.0.0.1:${STANDBY}"
+kill "$listener"
+wait "$listener" 2>/dev/null || true
+listener=""
+pass "standby port taken by a process outside Docker is refused"
 
 docker build -q -t "${PROJECT}:sha-broken" - >/dev/null <<EOF
 FROM ${PROJECT}:${tag}

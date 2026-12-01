@@ -732,6 +732,17 @@ Ohne `STANDBY_PORT` verhält sich das Skript wie vorher (Container wird an Ort u
 einige Sekunden 502 bzw. mit der neuen nginx-Datei 503). Während des Deploys laufen kurz zwei
 Container der Seite, also etwa der doppelte Speicher der App für einige Sekunden.
 
+### Standby-Port gehört nur diesem Stack
+
+nginx schickt Besucher an den Standby-Port, sobald web nicht antwortet, auch außerhalb eines
+Deploys. Lauscht dort etwas Fremdes, landen die Besucher bei einer fremden Seite. So wäre es mit
+3012 gekommen, der schon zimmer-3d gehörte. Deshalb prüft `deploy-remote.sh` vor dem Start des
+Standbys: Ein liegengebliebener eigener Standby (abgebrochener Deploy) wird entfernt, danach darf
+kein Container den Port veröffentlichen und nichts auf `127.0.0.1:<STANDBY_PORT>` lauschen. Sonst
+bricht der Deploy mit Exit 1 ab, nennt den Container samt Compose-Projekt oder den fremden
+Prozess, und web bleibt unberührt. `pnpm test:deploy` prüft beide Fälle und den liegengebliebenen
+Standby.
+
 ### Sauberes Beenden
 
 Beim Stoppen (`docker stop`, Neuerstellen durch `compose up -d`, Entfernen des Standbys) schickt
