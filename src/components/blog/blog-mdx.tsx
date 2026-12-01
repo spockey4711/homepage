@@ -17,9 +17,9 @@ const FIGURE_SIZES = `${SHELL_MEDIA.desktop} 900px, 100vw`;
 
 /** A heading whose whole text is "[...]" gets the placeholder marker inside it. */
 function heading(Tag: "h2" | "h3" | "h4" | "h5") {
-  function Heading({ children }: { children?: ReactNode }) {
+  function Heading({ children, id }: { children?: ReactNode; id?: string }) {
     return (
-      <Tag>
+      <Tag id={id}>
         {typeof children === "string" && isPlaceholder(children) ? (
           <span className="ph">{children}</span>
         ) : (
