@@ -13,9 +13,14 @@ body {
   overflow-x: clip;
 }
 html {
-  scroll-behavior: smooth;
   scroll-padding-top: calc(var(--bar-h) + var(--sp-4));
   -webkit-text-size-adjust: 100%;
+}
+/* Smooth in-page jumps only once the page has loaded (boot-script.ts): Safari lets a
+   smooth jump to the address's #section on load stop at the top (HOME-159). Zero
+   specificity, so "Bewegung reduzieren" below still wins. */
+:where(html[data-loaded]) {
+  scroll-behavior: smooth;
 }
 body {
   position: relative;
@@ -605,6 +610,15 @@ button {
   background: var(--bar-track);
   text-decoration: none;
 }
+/* Nothing to do right now ("Fenster anordnen" with every window in place): greyed out
+   like a macOS menu item, still in the menu and reachable by keyboard. */
+.sm-item[aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: default;
+}
+.sm-item[aria-disabled="true"]:hover {
+  background: transparent;
+}
 
 /* ---------------------------------------------------------------- Buttons, Chips */
 .btn {
@@ -649,7 +663,7 @@ button {
   color: var(--ink);
   border: 1px solid var(--line);
 }
-.btn-ghost:hover {
+.btn-ghost:not([aria-disabled="true"]):hover {
   background: var(--card);
   text-decoration: none;
   transform: translateY(-1px);
@@ -657,7 +671,7 @@ button {
 .btn-ghost:active {
   transform: translateY(1px);
 }
-.btn-ghost:disabled {
+.btn-ghost:is(:disabled, [aria-disabled="true"]) {
   opacity: 0.45;
   cursor: default;
   transform: none;
@@ -885,6 +899,26 @@ span.ph {
 }
 .win.is-pinged {
   animation: ping 700ms var(--ease-out);
+}
+/* A repeated dock click on the window in front (HOME-134): its frame lights up once.
+   With reduced motion the frame holds the highlight for 400 ms instead (use-dock.ts). */
+.win.is-pulsed {
+  outline: 3px solid transparent;
+  outline-offset: 3px;
+  animation: frame-pulse 900ms var(--ease-out);
+}
+:where([data-motion="reduce"]) .win.is-pulsed {
+  outline-color: var(--focus);
+  animation: none;
+}
+@keyframes frame-pulse {
+  0%,
+  100% {
+    outline-color: transparent;
+  }
+  25% {
+    outline-color: var(--focus);
+  }
 }
 @keyframes ping {
   0% {

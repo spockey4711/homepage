@@ -148,7 +148,7 @@ async function crawl(page: Page) {
 
 const FILE = /\.(pdf|xml|txt|json|png|jpe?g|svg|webp|webmanifest)$/;
 
-test.describe("linked pages", () => {
+test.describe("linked pages", { tag: "@browsers" }, () => {
   test("every page and file linked from / is there, has content and leads somewhere", async ({
     page,
     request,
@@ -159,8 +159,10 @@ test.describe("linked pages", () => {
     expect(pages.size).toBeGreaterThan(10);
 
     for (const seen of pages.values()) {
-      // 200, an h1 on top and content (X4, X1).
-      expect.soft(seen.status, `${seen.path}: status`).toBe(200);
+      // 200, an h1 on top and content (X4, X1). Firefox revalidates a file it loaded
+      // before (the demo build, framed on its page) and reports the server's 304:
+      // the file is there all the same.
+      expect.soft([200, 304], `${seen.path}: status`).toContain(seen.status);
       if (isStaticBuild(seen.path)) {
         expect
           .soft(seen.text + seen.media, `${seen.path}: content`)

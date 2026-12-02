@@ -61,6 +61,27 @@
   .win.is-dragging .win-bar {
     cursor: grabbing;
   }
+  /* Front window and the rest, like active and inactive windows on macOS (HOME-155):
+     the window in front has a stronger title bar, the others a paler one. Every change
+     of the front window shows, whether by dock, click or keyboard. */
+  .win > .win-bar {
+    border-radius: calc(var(--r-l) - 1px) calc(var(--r-l) - 1px) 0 0;
+    transition:
+      background-color var(--dur-2) var(--ease-out),
+      color var(--dur-2) var(--ease-out);
+  }
+  .win.is-shaded > .win-bar {
+    border-radius: calc(var(--r-l) - 1px);
+  }
+  .win.is-front > .win-bar {
+    background: var(--win-bar-front);
+  }
+  .win:not(.is-front) > .win-bar .win-title {
+    color: var(--ink-2);
+  }
+  .win:not(.is-front) > .win-bar .grip {
+    opacity: 0.3;
+  }
   .win.is-dragging {
     transition: none;
   }
