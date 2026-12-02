@@ -15,7 +15,7 @@ import { pageMetadata } from "@/lib/seo/metadata";
 import { CurrentMark } from "./CurrentMark";
 import { ZeitAbout, ZeitAction, ZeitAddress, ZeitScreen } from "./ZeitParts";
 
-export function zeitMetadata(v: ZeitVersion): Metadata {
+export function zeitMetadata(v: ZeitVersion): Promise<Metadata> {
   return pageMetadata({
     title: `Zeitmaschine, ${zeitLabel(v)}`,
     description: `Zeitmaschine: alle bisherigen Homepages von Yannik Wünker. ${zeitLabel(v)}: ${v.facts.join(", ")}.`,

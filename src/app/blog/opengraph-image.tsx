@@ -1,22 +1,11 @@
 import { site } from "@/config/site";
-import { BLOG_COLOR } from "@/content/blog";
-import {
-  renderShareImage,
-  shareImageSize,
-  shareImageType,
-} from "@/lib/seo/share-image";
+import { renderShareImage, shareImageMetadata } from "@/lib/seo/share-image";
+import { blogShareImage } from "@/lib/seo/share-images";
 
-export const alt = `Blog · ${site.owner}`;
-export const size = shareImageSize;
-export const contentType = shareImageType;
+export function generateImageMetadata() {
+  return shareImageMetadata(blogShareImage, `Blog · ${site.owner}`);
+}
 
-/** The list of posts: the blog's name and the owner's positioning line. */
 export default function Image() {
-  return renderShareImage({
-    windowTitle: "Blog",
-    windowMeta: site.owner,
-    title: "Blog",
-    text: site.positioning,
-    color: BLOG_COLOR,
-  });
+  return renderShareImage(blogShareImage);
 }

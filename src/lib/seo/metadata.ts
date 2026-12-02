@@ -2,11 +2,15 @@
 // it replaces the layout's whole object, so every page builds it here from the same base.
 // The share images come from the opengraph-image / twitter-image files. Because a page
 // that sets `openGraph` drops the layout's images, every page names its images here:
-// the root ones, or those of its own segment (`imageBase`, case studies).
+// the root ones, or those of its own segment (`imageBase`, case studies). Their URL
+// ends in the hash of the picture (HOME-118), so the page needs the picture's content.
 
 import type { Metadata } from "next";
 
 import { osSignature, site } from "@/config/site";
+
+import { shareImageId, type ShareImage } from "./share-image";
+import { homeShareImage } from "./share-images";
 
 /** Open Graph fields every page shares. */
 export const baseOpenGraph = {
@@ -24,15 +28,19 @@ export interface PageMeta {
   path: string;
   /** Segment whose opengraph-image / twitter-image files belong to the page. */
   imageBase?: string;
+  /** What that segment's share image shows; the root image by default. */
+  image?: ShareImage;
 }
 
 /** Title, description, canonical URL and Open Graph of one page. */
-export function pageMetadata({
+export async function pageMetadata({
   title,
   description,
   path,
   imageBase = "",
-}: PageMeta): Metadata {
+  image = homeShareImage,
+}: PageMeta): Promise<Metadata> {
+  const id = await shareImageId(image);
   return {
     title,
     ...(description && { description }),
@@ -42,11 +50,11 @@ export function pageMetadata({
       title,
       ...(description && { description }),
       url: path,
-      images: [`${imageBase}/opengraph-image`],
+      images: [`${imageBase}/opengraph-image/${id}`],
     },
     twitter: {
       card: "summary_large_image",
-      images: [`${imageBase}/twitter-image`],
+      images: [`${imageBase}/twitter-image/${id}`],
     },
   };
 }
