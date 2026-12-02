@@ -4,7 +4,7 @@
   "headerBytesPerFile": 600,
   "bytes": {
     "js": 186000,
-    "css": 34000,
+    "css": 24000,
     "fonts": 128000
   },
   "lighthouse": {
