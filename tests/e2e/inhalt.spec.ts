@@ -10,6 +10,11 @@ const LANG = "de";
 /** Static builds served as they are (public/), with their own <html>. */
 const STATIC = ["/2001", "/demos/zimmer/index.html"];
 
+/** Pages the server sends without <html lang> today, with the item that tracks them. */
+const KNOWN_NO_LANG: Record<string, string> = {
+  "/projekte/gibt-es-nicht": "HOME-175",
+};
+
 test.describe("language", () => {
   test("every page says it is German, and a part in another language says so", async ({
     page,
@@ -17,9 +22,14 @@ test.describe("language", () => {
     test.setTimeout(120_000);
     const alternates = new Map<string, string[]>();
     for (const path of ["/", ...PAGES, ...STATIC]) {
-      await page.goto(path);
+      const response = await page.goto(path);
+      // From the HTML the server sends, not the DOM: React sets the root layout's
+      // attributes again on hydration, which would hide a page without them.
+      const served =
+        /<html\b[^>]*\blang="([^"]*)"/.exec(
+          (await response?.text()) ?? "",
+        )?.[1] ?? "";
       const seen = await page.evaluate(() => ({
-        lang: document.documentElement.lang,
         // Parts in another language (the English CV link): valid tags only.
         parts: [...document.querySelectorAll("body [lang]")].map((el) =>
           el.getAttribute("lang")!,
@@ -32,7 +42,14 @@ test.describe("language", () => {
           .map((l) => l.hreflang)
           .sort(),
       }));
-      expect.soft(seen.lang, `${path}: <html lang>`).toBe(LANG);
+      if (path in KNOWN_NO_LANG) {
+        test.info().annotations.push({
+          type: "no lang",
+          description: `${path} (${KNOWN_NO_LANG[path]})`,
+        });
+      } else {
+        expect.soft(served, `${path}: <html lang>`).toBe(LANG);
+      }
       for (const tag of seen.parts) {
         expect
           .soft(
@@ -47,6 +64,22 @@ test.describe("language", () => {
     // translations (K2). Today there is none.
     const sets = new Set([...alternates.values()].map((a) => a.join(",")));
     expect([...sets], "the same translations on every page").toHaveLength(1);
+  });
+
+  for (const [path, item] of Object.entries(KNOWN_NO_LANG)) {
+    test(`${path} is served with <html lang> (${item})`, async ({ page }) => {
+      test.fixme(
+        true,
+        `${item}: notFound() in a dynamic route sends Next's error shell`,
+      );
+      const html = (await (await page.goto(path))?.text()) ?? "";
+      expect(/<html\b[^>]*\blang="([^"]*)"/.exec(html)?.[1]).toBe(LANG);
+    });
+  }
+
+  test("every known finding is still a page", () => {
+    for (const path of Object.keys(KNOWN_NO_LANG))
+      expect(PAGES, path).toContain(path);
   });
 });
 
