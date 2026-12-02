@@ -13,9 +13,14 @@ body {
   overflow-x: clip;
 }
 html {
-  scroll-behavior: smooth;
   scroll-padding-top: calc(var(--bar-h) + var(--sp-4));
   -webkit-text-size-adjust: 100%;
+}
+/* Smooth in-page jumps only once the page has loaded (boot-script.ts): Safari lets a
+   smooth jump to the address's #section on load stop at the top (HOME-159). Zero
+   specificity, so "Bewegung reduzieren" below still wins. */
+:where(html[data-loaded]) {
+  scroll-behavior: smooth;
 }
 body {
   position: relative;
