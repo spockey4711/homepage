@@ -4,6 +4,7 @@
 // so the tokens from src/styles/tokens.css are converted here. Only existing text.
 
 import { ImageResponse } from "next/og";
+import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import sharp from "sharp";
@@ -155,25 +156,68 @@ const row = {
  * a 256-colour palette turns into dither blotches on the glass. A JPEG without chroma
  * subsampling keeps text edges and gradients clean at about a sixth of the size.
  */
-async function compress(image: ImageResponse): Promise<Response> {
+async function compress(
+  image: ImageResponse,
+): Promise<Uint8Array<ArrayBuffer>> {
   const jpeg = await sharp(Buffer.from(await image.arrayBuffer()))
     .flatten()
     .jpeg({ quality: 90, mozjpeg: true, chromaSubsampling: "4:4:4" })
     .toBuffer();
-  const headers = new Headers(image.headers);
-  headers.set("content-type", shareImageType);
-  return new Response(new Uint8Array(jpeg), { status: image.status, headers });
+  return new Uint8Array(jpeg);
 }
 
-export function renderShareImage({
+/**
+ * The JPEG of a share image. Cached: the pages' metadata hashes it while they are
+ * prerendered, and an image route renders it outside a request.
+ */
+async function shareImageJpeg(
+  image: ShareImage,
+): Promise<Uint8Array<ArrayBuffer>> {
+  "use cache";
+  return compress(drawShareImage(image));
+}
+
+/** The share image as the response of its image route. */
+export async function renderShareImage(image: ShareImage): Promise<Response> {
+  return new Response(await shareImageJpeg(image), {
+    headers: { "content-type": shareImageType },
+  });
+}
+
+/**
+ * The metadata for generateImageMetadata. Its id, a hash of the rendered JPEG, is part of
+ * the image's URL, so a changed picture gets a new URL and link previews that cache by
+ * URL (LinkedIn, WhatsApp, X) fetch it again (HOME-118). The query Next appends hashes
+ * only the route file, which stays the same when the picture changes here.
+ */
+export async function shareImageMetadata(image: ShareImage, alt: string) {
+  return [
+    {
+      id: await shareImageId(image),
+      alt,
+      size: shareImageSize,
+      contentType: shareImageType,
+    },
+  ];
+}
+
+/** The id of a share image: the first 16 hex digits of the SHA-256 of its JPEG. */
+export async function shareImageId(image: ShareImage): Promise<string> {
+  return createHash("sha256")
+    .update(await shareImageJpeg(image))
+    .digest("hex")
+    .slice(0, 16);
+}
+
+function drawShareImage({
   windowTitle,
   windowMeta,
   title,
   text,
   color,
-}: ShareImage) {
+}: ShareImage): ImageResponse {
   const accent = clay[color];
-  const image = new ImageResponse(
+  return new ImageResponse(
     <div
       style={{
         position: "relative",
@@ -341,5 +385,4 @@ export function renderShareImage({
       ],
     },
   );
-  return compress(image);
 }

@@ -21,6 +21,9 @@ import {
   type Destination,
 } from "@/lib/not-found/correct";
 
+// The 404's stylesheet comes with this chunk (LazyCatCorrection), not with every page.
+import "@/styles/not-found.css";
+
 /** What the cat is doing; also on the button as data-mood (E2E). */
 type Mood = "asleep" | "awake" | "swipe" | "yawn";
 

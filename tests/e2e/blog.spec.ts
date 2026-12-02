@@ -214,7 +214,14 @@ test.describe("feed and sitemap", () => {
   });
 
   test("every post has a share image", async ({ request }) => {
-    const res = await request.get(`${SAMPLE}/opengraph-image`);
+    const html = await (await request.get(SAMPLE)).text();
+    const image = html.match(
+      /<meta property="og:image" content="https:\/\/[^/"]+([^"]*)"/,
+    )?.[1];
+    expect(image).toMatch(
+      new RegExp(`^${SAMPLE}/opengraph-image/[0-9a-f]{16}$`),
+    );
+    const res = await request.get(image ?? "");
     expect(res.status()).toBe(200);
     expect(res.headers()["content-type"]).toBe("image/jpeg");
   });

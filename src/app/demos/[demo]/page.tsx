@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { LegalLine } from "@/components/os/LegalLine";
+import { PagesCss } from "@/components/os/RouteCss";
 import { HidePill, RouteStyle } from "@/components/os/RouteStyle";
 import { SpaceLabel } from "@/components/os/ScrollSpy";
 import { DEMO_IDS, demoPage, demos, isDemoId } from "@/content/demos";
@@ -37,6 +38,7 @@ export default async function DemoPage({
   const demo = demos[id];
   return (
     <main id="main" className="case-page demo-page">
+      <PagesCss />
       <HidePill />
       <RouteStyle shell="mobile" css=".foot { display: none; }" />
       <SpaceLabel label={demo.title} />

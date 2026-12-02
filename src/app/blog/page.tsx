@@ -8,7 +8,9 @@ import { BLOG_COLOR } from "@/content/blog";
 import { listPosts } from "@/lib/content/blog";
 import { blogIndexMetadata } from "@/lib/seo/blog-metadata";
 
-export const metadata: Metadata = blogIndexMetadata();
+export function generateMetadata(): Promise<Metadata> {
+  return blogIndexMetadata();
+}
 
 /** Direct visit: the list of posts as a window on the wallpaper, server-rendered. */
 export default function BlogPage() {

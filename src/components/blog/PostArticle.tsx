@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 
 import { Text } from "@/components/content/Text";
+import { BlogCss } from "@/components/os/RouteCss";
 import { TouchArea } from "@/components/os/RouteStyle";
 import {
   formatPostDate,
@@ -97,6 +98,7 @@ export function PostArticle({
       aria-labelledby={titleId}
       style={{ "--dot": `var(--clay-${meta.farbe})` } as CSSProperties}
     >
+      <BlogCss />
       <header className="post-head">
         <Title className="post-title" id={titleId}>
           <PostTitle title={meta.titel} />

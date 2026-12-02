@@ -3,6 +3,7 @@ import type { CSSProperties } from "react";
 
 import { mdxComponents } from "@/components/content/mdx-components";
 import { LegalLine } from "@/components/os/LegalLine";
+import { PagesCss } from "@/components/os/RouteCss";
 import { RouteStyle } from "@/components/os/RouteStyle";
 import { site } from "@/config/site";
 import { getPage } from "@/lib/content/mdx";
@@ -28,6 +29,7 @@ export default async function HalloPage() {
   const qr = qrSvg(halloQrPayload);
   return (
     <main id="main" className="hallo-page">
+      <PagesCss />
       <RouteStyle css=".shell-desktop, .shell-mobile, .foot { display: none; }" />
       <div
         className="hallo-card"

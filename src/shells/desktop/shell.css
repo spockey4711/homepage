@@ -434,10 +434,3 @@
     margin: var(--sp-2) 0 var(--sp-3);
   }
 }
-
-/* The 404 page: centred between the menu bar and the dock. */
-@media (width >= 1024px) and (height >= 600px) {
-  .nf-page {
-    padding-block: calc(var(--bar-h) + var(--sp-8)) 120px;
-  }
-}
