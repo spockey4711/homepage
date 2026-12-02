@@ -5,7 +5,9 @@ import type { StaticImageData } from "next/image";
 import type { ClayColor } from "@/config/navigation";
 
 import fuelivoDesktop from "../../assets/live/fuelivo.de-desktop.png";
-import micropadHero from "../../assets/projects/micro-pad/case-render-hero.png";
+// The blog shows pictures edge to edge: this copy keeps its light ground, the
+// transparent cut-out (projects.ts) would lose the black case on a dark page.
+import micropadHero from "../../assets/projects/micro-pad/case-render-hero-plate.png";
 
 /** Clay colours a post may carry (dot, list markers, share image). */
 export const POST_COLORS = [

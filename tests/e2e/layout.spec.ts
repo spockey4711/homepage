@@ -1,5 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
+import { dockItems } from "@/config/navigation";
+
 // Which shell a viewport gets (src/shells/config.ts, docs/adr/0005). Runs in every
 // Playwright project; each project names the shell it expects in its metadata.
 
@@ -282,6 +284,117 @@ test.describe("start screen icon column", { tag: "@layout" }, () => {
         overlap <= -8 || overlap >= 24,
         `${label}: welcome and monitor overlap by ${overlap.toFixed(1)} px, want a gap of 8 px or an overlap of 24 px`,
       ).toBe(true);
+    }
+  });
+});
+
+test.describe("start windows across desktop sizes", { tag: "@layout" }, () => {
+  test.beforeEach(async ({ page }) => {
+    test.skip(
+      test.info().project.name !== "desktop",
+      "sweeps its own sizes, once",
+    );
+    await page.goto("/?zeit=12:00");
+    await page.evaluate(() => document.fonts.ready);
+  });
+
+  // The window does not grow steadily with the viewport (icon column and gutters are
+  // clamped), so a name sized by the viewport alone wrapped between 1280 and 1290 px.
+  test("the name stays on one line", async ({ page }) => {
+    for (let width = 1024; width <= 1920; width += 8) {
+      await page.setViewportSize({ width, height: 900 });
+      const lines = await page.evaluate(
+        () =>
+          new Set(
+            Array.from(document.querySelectorAll("#start .name-vis .w"), (w) =>
+              Math.round(w.getBoundingClientRect().top),
+            ),
+          ).size,
+      );
+      expect(lines, `${width} px wide`).toBe(1);
+    }
+  });
+
+  // D3: the pair ends clear of the dock and the taller monitor clear of the menu bar,
+  // and the monitor keeps its stagger above the welcome window.
+  test("welcome and monitor fit between menu bar and dock", async ({
+    page,
+  }) => {
+    for (const width of [1024, 1140, 1180, 1280, 1366, 1440, 1920]) {
+      for (const height of [600, 630, 660, 679, 680, 700, 720, 900]) {
+        await page.setViewportSize({ width, height });
+        // Paddings ease to their new size; measure where they come to rest.
+        await page.evaluate(() =>
+          Promise.all(
+            document
+              .getAnimations()
+              .filter((a) => a instanceof CSSTransition)
+              .map((a) => a.finished.catch(() => undefined)),
+          ),
+        );
+        const m = await page.evaluate(() => {
+          const box = (s: string) =>
+            document.querySelector(s)!.getBoundingClientRect();
+          const welcome = box('#start [data-win="welcome"]');
+          const monitor = box('#start [data-win="monitor"]');
+          return {
+            toBar:
+              Math.min(welcome.top, monitor.top) -
+              box('[data-shell="desktop"] .menubar').bottom,
+            toDock:
+              box('[data-shell="desktop"] .dock').top -
+              Math.max(welcome.bottom, monitor.bottom),
+            stagger: welcome.top - monitor.top,
+          };
+        });
+        const label = `${width} x ${height}`;
+        expect(m.toBar, `${label}: gap to the menu bar`).toBeGreaterThanOrEqual(
+          8,
+        );
+        expect(m.toDock, `${label}: gap to the dock`).toBeGreaterThanOrEqual(8);
+        expect(m.stagger, `${label}: monitor above welcome`).toBeGreaterThan(8);
+      }
+    }
+  });
+});
+
+// D3: a jump never leaves a window title under the menu bar. Low laptops (1366 x 630)
+// once showed the Dateien title under the bar after reaching the space.
+test.describe("dock jumps", { tag: "@layout" }, () => {
+  test("every title bar in view is clear of the menu bar", async ({ page }) => {
+    test.skip(expectedShell() !== "desktop", "desktop shell only");
+    const sizes =
+      test.info().project.name === "desktop"
+        ? [page.viewportSize()!, { width: 1366, height: 630 }]
+        : [page.viewportSize()!];
+    for (const size of sizes) {
+      await page.setViewportSize(size);
+      await page.goto("/?zeit=12:00");
+      const dock = page.locator('[data-shell="desktop"] .dock');
+      for (const { group, label, anchor } of dockItems) {
+        await dock.locator(`[data-group="${group}"]`).click();
+        // Smooth scrolling: wait until the page comes to rest.
+        await expect
+          .poll(async () => {
+            const a = await page.evaluate(() => scrollY);
+            await page.waitForTimeout(150);
+            return a === (await page.evaluate(() => scrollY));
+          })
+          .toBe(true);
+        const covered = await page.evaluate((id) => {
+          const bar = document
+            .querySelector('[data-shell="desktop"] .menubar')!
+            .getBoundingClientRect().bottom;
+          return Array.from(
+            document.querySelectorAll(`#${id} .win-bar`),
+            (el) => el.getBoundingClientRect(),
+          ).filter((r) => r.bottom > 0 && r.top < bar).length;
+        }, anchor);
+        expect(
+          covered,
+          `${size.width} x ${size.height}, ${label}: title bars under the menu bar`,
+        ).toBe(0);
+      }
     }
   });
 });
