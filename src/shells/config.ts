@@ -19,8 +19,13 @@ export const MOBILE_WIDE_MEDIA = "(width >= 600px)";
 
 /** `sizes` for responsive images, derived from the shell breakpoint. */
 export const IMAGE_SIZES = {
-  /** Work window or card: half the desktop, full width on mobile. */
-  work: `${SHELL_MEDIA.desktop} 50vw, 100vw`,
+  /**
+   * Work window or card: half the desktop; on mobile the card's width inside its
+   * padding as measured: 100vw - 52px, two columns from 600px at 50vw - 62px, 450px
+   * on a short screen of desktop width. "100vw" made phones fetch the next larger
+   * width (HOME-122).
+   */
+  work: `${SHELL_MEDIA.desktop} 50vw, (width >= 1024px) 450px, ${MOBILE_WIDE_MEDIA} calc(50vw - 62px), calc(100vw - 52px)`,
   /** Hero shot of a case study: fixed column on the desktop. */
   caseStudy: `${SHELL_MEDIA.desktop} 820px, 100vw`,
 } as const;
