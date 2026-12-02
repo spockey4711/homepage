@@ -1,8 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 
-import { cologneClock, type Phase } from "@/lib/time/cologne-clock";
-
 /**
  * axe for every scan in tests/e2e (docs/QUALITAET.md, X3 and U2). On top of axe's
  * defaults it turns on `target-size` (WCAG 2.2 AA, 2.5.8: 24 x 24 CSS pixels or enough
@@ -10,9 +8,33 @@ import { cologneClock, type Phase } from "@/lib/time/cologne-clock";
  * as on a plain AxeBuilder; `options()` would replace the rule set, so never call it here.
  */
 export function axe(page: Page) {
-  return new AxeBuilder({ page }).options({
+  const builder = new AxeBuilder({ page }).options({
     rules: { "target-size": { enabled: true } },
   });
+  if (page.context().browser()?.browserType().name() === "firefox") {
+    const analyze = builder.analyze.bind(builder);
+    builder.analyze = async () => {
+      await page.evaluate(hideElementReflection);
+      return analyze();
+    };
+  }
+  return builder;
+}
+
+/**
+ * Playwright's Firefox crashes the page ("Page crashed") when a script reads
+ * `ariaLabelledByElements` on a window the client opened (HOME-158, HOME-174); axe
+ * reads it for every dialog name. Without the getters, axe falls back to the
+ * attributes, which say the same here: the site never sets element references by script.
+ */
+function hideElementReflection() {
+  for (const prop of Object.getOwnPropertyNames(Element.prototype)) {
+    if (/^aria\w+Elements?$/.test(prop))
+      Object.defineProperty(Element.prototype, prop, {
+        configurable: true,
+        value: undefined,
+      });
+  }
 }
 
 /** One line per failing node: rule, selector and axe's summary, readable in a diff. */
@@ -21,27 +43,6 @@ export async function violations(builder: AxeBuilder) {
   return result.violations.flatMap((v) =>
     v.nodes.map((n) => `${v.id} ${n.target.join(" ")}: ${n.failureSummary}`),
   );
-}
-
-export const PHASES = [
-  "dawn",
-  "day",
-  "dusk",
-  "night",
-] as const satisfies readonly Phase[];
-
-/** A ?zeit= value that lies in the given day phase in Cologne today. */
-export function zeitIn(phase: Phase): string {
-  const sun = cologneClock.sunTimes(cologneClock.cologneDay(new Date()));
-  const min = {
-    dawn: sun.rise + 10,
-    day: 12 * 60,
-    dusk: sun.set,
-    night: 23 * 60,
-  }[phase];
-  const hh = String(Math.floor(min / 60)).padStart(2, "0");
-  const mm = String(min % 60).padStart(2, "0");
-  return `${hh}:${mm}`;
 }
 
 /**

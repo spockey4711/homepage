@@ -35,25 +35,32 @@ const PAGES = [
 /** Places that are no way on from a page's end: the legal pages and files. */
 const NOT_ONWARD = /^\/(impressum|datenschutz)$|\.(pdf|xml)$/;
 
-/** The heading sits in the viewport, uncovered: nothing (menu bar, pill) lies on it. */
+/**
+ * The heading sits in the viewport, uncovered: nothing (menu bar, pill) lies on it.
+ * Measured by its box, not with toBeInViewport: WebKit's IntersectionObserver can stall
+ * under parallel load while the page has long landed (HOME-159).
+ */
 async function expectInView(page: Page, heading: Locator, what: string) {
-  await expect(heading, what).toBeInViewport({ ratio: 1 });
   // Polled: the loading screen may still fade out (at most 1 s, C3).
   await expect
     .poll(
       () =>
         heading.evaluate((el) => {
           const r = el.getBoundingClientRect();
+          if (r.height === 0) return "no box";
+          if (r.top < 0 || r.bottom > innerHeight)
+            return `out of view: ${Math.round(r.top)} to ${Math.round(r.bottom)} of ${innerHeight}`;
           // Left end and middle of the first line: where the eye lands.
           const y = r.top + Math.min(r.height / 2, 12);
-          return [r.left + 4, r.left + r.width / 2].every((x) => {
+          const covered = [r.left + 4, r.left + r.width / 2].some((x) => {
             const hit = document.elementFromPoint(x, y);
-            return hit !== null && (hit === el || el.contains(hit));
+            return hit === null || !(hit === el || el.contains(hit));
           });
+          return covered ? "covered" : "in view";
         }),
-      { message: `${what}: not covered` },
+      { message: what },
     )
-    .toBe(true);
+    .toBe("in view");
 }
 
 async function scrollToEnd(page: Page) {
@@ -96,7 +103,7 @@ async function waysOn(page: Page, within = "body") {
   }, new URL(page.url()).pathname);
 }
 
-test.describe("deep links", () => {
+test.describe("deep links", { tag: "@browsers" }, () => {
   for (const { anchor, label } of dockItems.filter(
     (d) => d.anchor !== "start",
   )) {
@@ -155,10 +162,6 @@ test.describe("ways on", () => {
   }
 
   test("a case study ends with the next project", async ({ page }) => {
-    test.fixme(
-      isDesktop(),
-      'HOME-56: "Nächstes Projekt" on the desktop needs Yannik\'s design',
-    );
     for (const slug of FEATURED_SLUGS) {
       await page.goto(`/projekte/${slug}`);
       await scrollToEnd(page);
@@ -168,6 +171,37 @@ test.describe("ways on", () => {
         `${slug}: ${ways.join(", ")}`,
       ).toBe(true);
     }
+  });
+
+  test("a case study window ends with the next project", async ({ page }) => {
+    // HOME-56: the same card as on the page, at the end of the window over the desktop.
+    test.skip(!isDesktop(), "case studies are full pages on the phone");
+    const slug = FEATURED_SLUGS[0]!;
+    await page.goto("/");
+    const open = page
+      .locator(`[data-win="${slug}"]`)
+      .getByRole("link", { name: /Case Study/ });
+    await open.evaluate((el) =>
+      el.scrollIntoView({ block: "center", behavior: "instant" }),
+    );
+    await open.click();
+    await expect(page).toHaveURL(new RegExp(`/projekte/${slug}$`));
+    const win = page.locator(".fwin-case");
+    await expect(win).not.toHaveAttribute("data-opening");
+    await win
+      .locator(".fwin-body")
+      .evaluate((el) => (el.scrollTop = el.scrollHeight));
+    const next = win.locator(".cs-next a");
+    await expect(next).toBeInViewport({ ratio: 1 });
+    const href = await next.getAttribute("href");
+    expect(href).toMatch(/^\/projekte\/[^/#]+$/);
+    expect(href).not.toBe(`/projekte/${slug}`);
+    const name = (await next.locator("b").textContent())!;
+    await next.click();
+    await expect(page).toHaveURL(new RegExp(`${href}$`));
+    await expect(
+      page.locator(".fwin-case .cs-title", { hasText: name }),
+    ).toBeVisible();
   });
 
   test("closing a page after a direct visit stays on the site", async ({

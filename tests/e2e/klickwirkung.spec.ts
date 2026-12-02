@@ -6,8 +6,10 @@ import { dockItems } from "@/config/navigation";
 // visible effect (QUALITAET.md, U1): after the click the viewport looks different. A
 // different page or a new tab counts, a scroll of at least MIN_SCROLL counts, and so
 // does a change of at least MIN_CHANGED of the pixels at the old scroll position
-// (window, dialog, menu, moved or folded windows). Not counted: a few pixels of scroll,
-// the shadow that marks the front window, animations (screenshots stop them).
+// (window, dialog, menu, moved or folded windows, the title bars when another window
+// comes to the front). Not counted: a few pixels of scroll, the shadow that marks the
+// front window, animations (screenshots stop them). The one effect that is only an
+// animation, the frame pulse of a window already in front, is checked frozen at its peak.
 
 test.skip(
   () => !["desktop", "mobile"].includes(test.info().project.name),
@@ -124,6 +126,88 @@ async function expectVisibleEffect(
   ).toBeGreaterThanOrEqual(MIN_CHANGED);
 }
 
+/** Width of the window's outline (.win in base.css), which the pulse colours. */
+const OUTLINE_PX = 3;
+
+/**
+ * Share of changed pixels inside the clip that counts as a visible pulse: half of the
+ * outline band around it. A fixed share failed big windows, whose outline is a small
+ * part of their area (the Finder: 0.98 % against 1 %).
+ */
+const minPulse = (clip: { width: number; height: number }) =>
+  (2 * (clip.width + clip.height) * OUTLINE_PX) /
+  (clip.width * clip.height) /
+  2;
+
+/** The frame pulse's peak (frame-pulse in base.css, 25 % of 900 ms). */
+const PULSE_PEAK_MS = 225;
+
+/**
+ * The window's box plus the outline around it, cut to the viewport: a tall window
+ * (Über mich) reaches past its lower edge.
+ */
+async function frameClip(page: Page, win: Locator) {
+  const b = (await win.boundingBox())!;
+  const view = page.viewportSize()!;
+  const pad = 8;
+  const x = Math.max(0, b.x - pad);
+  const y = Math.max(0, b.y - pad);
+  return {
+    x,
+    y,
+    width: Math.min(view.width, b.x + b.width + pad) - x,
+    height: Math.min(view.height, b.y + b.height + pad) - y,
+  };
+}
+
+/**
+ * HOME-134: a dock click on the window already in front lights up its frame. The pulse
+ * is an animation, which screenshots stop: it is frozen at its peak and compared with
+ * the frame before the click.
+ */
+async function expectFramePulse(
+  page: Page,
+  win: Locator,
+  act: () => Promise<unknown>,
+) {
+  // The first click's smooth scroll may start late on a busy machine: wait until it
+  // has brought the window into view, then until it has come to rest.
+  await expect(win).toBeInViewport();
+  await settle(page);
+  // The first click's ping (a scale bounce) has finished.
+  await expect
+    .poll(() => win.evaluate((el) => el.getAnimations().length))
+    .toBe(0);
+  const clip = await frameClip(page, win);
+  const before = await page.screenshot({ clip, scale: "css" });
+  await act();
+  await expect(win).toHaveClass(/\bis-pulsed\b/);
+  const frozen = await win.evaluate((el, peak) => {
+    const pulse = el
+      .getAnimations()
+      .find(
+        (a) => a instanceof CSSAnimation && a.animationName === "frame-pulse",
+      );
+    if (!pulse) return false;
+    pulse.pause();
+    pulse.currentTime = peak;
+    return true;
+  }, PULSE_PEAK_MS);
+  expect(frozen, "the frame pulses").toBe(true);
+  const share = await changed(
+    page,
+    before,
+    await page.screenshot({ clip, scale: "css" }),
+  );
+  expect(
+    share,
+    `frame pulse: ${(share * 100).toFixed(2)} % of the frame's pixels changed`,
+  ).toBeGreaterThanOrEqual(minPulse(clip));
+}
+
+/** Groups with a single window: a further dock click has no other window to go to. */
+const SINGLE = ["dateien", "ueber", "kontakt"];
+
 test.describe("desktop dock", () => {
   test.beforeEach(() => desktopOnly());
 
@@ -137,15 +221,85 @@ test.describe("desktop dock", () => {
     });
 
     test(`second click on ${item.label}`, async ({ page }) => {
-      test.fixme(
-        ["dateien", "ueber", "kontakt"].includes(item.group),
-        "HOME-134: a second click on a group with one window shows nothing",
-      );
       await home(page);
       await link(page).click();
-      await expectVisibleEffect(page, () => link(page).click());
+      if (SINGLE.includes(item.group)) {
+        const win = page.locator(".win.is-front");
+        await expect(win).toHaveCount(1);
+        await expectFramePulse(page, win, () => link(page).click());
+      } else {
+        await expectVisibleEffect(page, () => link(page).click());
+      }
     });
   }
+
+  // HOME-155: cycling on to a window in the same row scrolls nothing; the title bars
+  // show the change of the front window.
+  for (const group of ["start", "arbeit"]) {
+    test(`every click while cycling through ${group}`, async ({ page }) => {
+      await home(page);
+      const link = shell(page).locator(`.dock a[data-group="${group}"]`);
+      const count = Number(
+        await shell(page).getByTestId(`dock-count-${group}`).textContent(),
+      );
+      expect(count).toBeGreaterThan(1);
+      for (let i = 0; i <= count; i++) {
+        await test.step(`click ${i + 1}`, () =>
+          expectVisibleEffect(page, () => link.click()));
+      }
+    });
+  }
+
+  test("a repeated click lights up the frame without motion", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await home(page);
+    const link = shell(page).locator('.dock a[data-group="kontakt"]');
+    await link.click();
+    const win = page.locator(".win.is-front");
+    await expect(win).toHaveCount(1);
+    await settle(page);
+    // Records when the highlight comes and goes, and how the frame looks meanwhile.
+    await win.evaluate((el) => {
+      const w = window as unknown as { pulseLog: unknown[] };
+      w.pulseLog = [];
+      new MutationObserver(() => {
+        const on = el.classList.contains("is-pulsed");
+        const cs = getComputedStyle(el);
+        w.pulseLog.push({
+          on,
+          t: performance.now(),
+          outline: on ? `${cs.outlineStyle} ${cs.outlineWidth}` : "",
+          color: on ? cs.outlineColor : "",
+          moving: el.getAnimations().length,
+        });
+      }).observe(el, { attributes: true, attributeFilter: ["class"] });
+    });
+    await link.click();
+    await expect(win).not.toHaveClass(/\bis-pulsed\b/, { timeout: 2000 });
+    const log = await page.evaluate(
+      () =>
+        (
+          window as unknown as {
+            pulseLog: {
+              on: boolean;
+              t: number;
+              outline: string;
+              color: string;
+              moving: number;
+            }[];
+          }
+        ).pulseLog,
+    );
+    const on = log.findLast((e) => e.on)!;
+    const off = log.findLast((e) => !e.on)!;
+    expect(on.outline).toBe("solid 3px");
+    expect(on.color).not.toMatch(/rgba\(0, 0, 0, 0\)|transparent/);
+    expect(on.moving, "no animation").toBe(0);
+    expect(off.t - on.t).toBeGreaterThanOrEqual(350);
+    expect(off.t - on.t).toBeLessThan(800);
+  });
 });
 
 test.describe("desktop menu bar", () => {
@@ -190,17 +344,36 @@ test.describe("desktop menu bar", () => {
     });
   });
 
-  test("system menu: Fenster anordnen with nothing to arrange", async ({
+  test("system menu: Fenster anordnen is greyed out with nothing to arrange", async ({
     page,
   }) => {
-    test.fixme(true, "HOME-135: the entry does nothing visible then");
+    // HOME-135: like macOS, the entry stays in the menu, greyed out, until a window
+    // has moved; a click on it then does nothing and leaves the menu open.
     await home(page);
-    await expectVisibleEffect(page, async () => {
-      await systemMenu(page).click();
-      await shell(page)
-        .getByRole("menuitem", { name: "Fenster anordnen" })
-        .click();
+    await systemMenu(page).click();
+    const entry = shell(page).getByRole("menuitem", {
+      name: "Fenster anordnen",
     });
+    await expect(entry).toHaveAttribute("aria-disabled", "true");
+    expect(
+      Number(await entry.evaluate((el) => getComputedStyle(el).opacity)),
+    ).toBeLessThan(0.6);
+    // Playwright waits for an aria-disabled item to become enabled: click regardless.
+    await entry.click({ force: true });
+    await expect(entry).toBeVisible();
+
+    await page.keyboard.press("Escape");
+    const bar = page.locator('[data-win="monitor"] .win-bar');
+    const box = (await bar.boundingBox())!;
+    await page.mouse.move(box.x + box.width - 60, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width - 160, box.y + 120, { steps: 8 });
+    await page.mouse.up();
+    await systemMenu(page).click();
+    await expect(entry).not.toHaveAttribute("aria-disabled");
+    await entry.click();
+    await systemMenu(page).click();
+    await expect(entry).toHaveAttribute("aria-disabled", "true");
   });
 
   test("training load and clock", async ({ page }) => {

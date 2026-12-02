@@ -42,6 +42,11 @@ trap 'rm -rf "$WORK"' EXIT
 
 log() { printf '%s\n' "$*" >&2; }
 
+# report(): opens, comments on and closes the issue of a check.
+# shellcheck source=scripts/issue-report.sh
+. "$(dirname "$0")/issue-report.sh"
+UPTIME_LABEL="Opened and closed by the uptime workflow"
+
 # Annotations show up on the run page; locally they are plain lines.
 annotate() {
   local level=$1
@@ -241,58 +246,28 @@ check_aktualitaet() {
   fi
 }
 
-# report <label> <title> <description>: opens or comments on the open issue
-# with that label on failure, closes it on a pass, leaves it on unknown.
-report() {
-  local label=$1 title=$2 description=$3 run_url number body
-  run_url="${GITHUB_SERVER_URL:-https://github.com}/${GH_REPO:-}/actions/runs/${GITHUB_RUN_ID:-}"
-  if [[ $REPORT != 1 ]]; then
-    log "Outcome: ${OUTCOME} (REPORT != 1, issues untouched)"
-    return
-  fi
-  number=$(gh issue list --label "$label" --state open --limit 1 \
-    --json number --jq '.[0].number // empty')
-  case $OUTCOME in
-    fail)
-      body=$(printf '%s\n\n' "$description" "$(printf -- '- %s\n' "${PROBLEMS[@]}")" "Run: ${run_url}")
-      if [[ -n $number ]]; then
-        gh issue comment "$number" --body "$body"
-        log "Commented on #${number}."
-      else
-        gh label create "$label" --color B60205 \
-          --description "Opened and closed by the uptime workflow" --force >/dev/null
-        gh issue create --title "$title" --label "$label" --body "$body"
-      fi
-      ;;
-    pass)
-      if [[ -n $number ]]; then
-        gh issue close "$number" --comment "Recovered: the check passes again. Run: ${run_url}"
-        log "Closed #${number}."
-      fi
-      ;;
-    unknown) log "Outcome unknown, issues untouched." ;;
-  esac
-}
-
 case $MODE in
   site)
     check_site
-    report uptime "Site down: ${BASE_URL}" "The uptime check of ${BASE_URL} failed:"
+    report uptime "Site down: ${BASE_URL}" "The uptime check of ${BASE_URL} failed:" "$UPTIME_LABEL"
     ;;
   strava)
     check_strava
     report strava "Strava cache stale on ${BASE_URL}" \
-      "/api/health on ${BASE_URL} is degraded: the Strava sync has not completed for more than 13 hours (docs/STRAVA.md)."
+      "/api/health on ${BASE_URL} is degraded: the Strava sync has not completed for more than 13 hours (docs/STRAVA.md)." \
+      "$UPTIME_LABEL"
     ;;
   headers)
     check_headers
     report headers "Security headers off on ${BASE_URL}" \
-      "The response headers of ${BASE_URL} differ from deploy/security-headers.json (${ENVIRONMENT}):"
+      "The response headers of ${BASE_URL} differ from deploy/security-headers.json (${ENVIRONMENT}):" \
+      "$UPTIME_LABEL"
     ;;
   aktualitaet)
     check_aktualitaet
     report aktualitaet "Freshness checks due" \
-      "These time-bound facts were last checked more than 90 days ago (docs/QUALITAET.md, K5). Check each one against reality, have Yannik fix the text where it is wrong, then set its checked day to the day of the check:"
+      "These time-bound facts were last checked more than 90 days ago (docs/QUALITAET.md, K5). Check each one against reality, have Yannik fix the text where it is wrong, then set its checked day to the day of the check:" \
+      "$UPTIME_LABEL"
     ;;
   *)
     log "usage: uptime.sh site|strava|headers|aktualitaet"

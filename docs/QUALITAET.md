@@ -18,12 +18,58 @@ die schon an anderer Stelle festgelegt sind, werden nur verlinkt: `AGENTS.md`, d
 - Jedes Kriterium hat eine Kennung (D1, U1, ...), damit Plane-Items und PRs darauf
   verweisen können.
 - **Automatisch:** Ein Test in `tests/unit` oder `tests/e2e` prüft das Kriterium ganz oder
-  teilweise; `pnpm check` lässt ihn laufen. Teilweise geprüfte Kriterien sagen, was fehlt.
+  teilweise; CI lässt ihn laufen (siehe "CI in zwei Stufen"), lokal `pnpm check`.
+  Teilweise geprüfte Kriterien sagen, was fehlt.
 - **Noch nicht automatisch:** Bis es einen Test gibt, wird das Kriterium vor dem PR von Hand
   geprüft, auf allen Referenz-Viewports und in allen vier Tagesphasen (`?zeit=`), wo es
   sichtbar ist. Wer einen Test dafür schreibt, trägt ihn hier ein.
 - Eine Änderung, die ein Kriterium verletzt, ist nicht fertig. Eine bewusste Ausnahme
   steht mit Begründung im PR und als Plane-Item.
+
+## CI in zwei Stufen
+
+`.github/workflows/ci.yml` prüft in zwei Stufen, umgeschaltet über `E2E_TIER`
+(`tests/support/tier.ts`, gelesen von `playwright.config.ts` und `tests/support/phases.ts`):
+
+| Stufe  | Wann                                                     | E2E                                                                                                                                | Dazu                                                       |
+| ------ | -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| `pr`   | jeder Pull Request                                       | jede Spec einmal auf `desktop` und `mobile` (Chromium), Phasen-Schleifen nur in `day`                                              | Lint, Typen, Unit, Lighthouse, Image                       |
+| `full` | Push auf `main`, nachts (03:41 UTC), `workflow_dispatch` | alle Playwright-Projekte (alle Viewports, `mobile-webkit`, Firefox und WebKit am Desktop im eigenen Job) in allen vier Tagesphasen | wie `pr`, dazu `pnpm test:deploy` und `pnpm test:training` |
+
+- Shards (Job "E2E plan" in `ci.yml`): 8 im PR-Lauf, 12 in der vollen Stufe. Gemessen am
+  01.12.2026 (Wandzeit des ganzen Laufs): PR vorher rund 10 min mit 4 Shards, jetzt rund
+  4 min; volle Stufe mit 8 Shards gut 8 min (ein Shard mit fast allen Axe-Seiten, einer
+  mit `mobile-webkit` auf einem Worker), mit 12 Shards 5,7 min, dann begrenzt von den
+  Deploy-Tests (5,5 min) und dem `mobile-webkit`-Shard.
+- Tests, die über Tagesphasen laufen, nehmen `PHASES` aus `tests/support/phases.ts`, nie
+  eine eigene Liste; dann schrumpfen sie im PR-Lauf von selbst. Ohne `E2E_TIER` läuft
+  lokal die volle Matrix.
+- Ein roter Lauf der vollen Stufe auf `main` öffnet das Issue mit dem Label `ci-main` oder
+  kommentiert es (`scripts/ci-report.sh`), der nächste grüne schließt es. Die Beta bekommt
+  nur grüne Push- und `workflow_dispatch`-Läufe; der nächtliche Lauf deployt nichts.
+
+### Visueller Regressionstest
+
+`tests/e2e/visuell.spec.ts` (HOME-85, D5, D6, D1) vergleicht die Startseite auf jedem
+Referenz-Viewport mit Screenshots: den ersten Bildschirm in jeder Tagesphase, die ganze
+Seite bei Tag. Fester Tag (21.06.2026) und feste Uhrzeit je Phase, Demo-Trainingsdaten,
+Animationen aus, Körnung ausgeblendet (`tests/support/screenshot.css`), Toleranz 0,1 %
+der Pixel. Im PR-Lauf `desktop` und `mobile` bei Tag, in der vollen Stufe alle fünf
+Referenz-Viewports in allen Phasen.
+
+Die Vorlagen in `tests/e2e/visuell.spec.ts-snapshots/` sind Linux-Screenshots aus dem
+Playwright-Container der CI; auf dem Mac rendern Schriften anders, dort überspringt
+sich die Spec. Nach einer gewollten Änderung:
+
+1. Die betroffenen Vorlagen löschen und pushen. Für Viewports außerhalb des PR-Kerns
+   zusätzlich die volle Stufe auf dem Branch starten:
+   `gh workflow run ci.yml --ref <branch>`.
+2. Der Lauf schreibt fehlende Vorlagen neu, wird rot und lädt sie als Artefakt
+   `screenshots-<shard>` hoch.
+3. `gh run download <run-id> -p 'screenshots-*' -D "$TMPDIR/shots"`, die PNGs nach
+   `tests/e2e/visuell.spec.ts-snapshots/` kopieren, ansehen, committen.
+
+Ein roter Vergleich legt Ist-, Soll- und Differenzbild in `playwright-traces-<shard>` ab.
 
 ## Referenz-Viewports
 
@@ -66,7 +112,11 @@ Die Grenzfälle `mobile-small` (360 x 640), `phone-landscape`, `tablet-portrait`
   `tests/e2e/os.spec.ts` (Dock über allen Fenstern), `tests/e2e/layout.spec.ts` (kein
   horizontaler Scroll), Block "start screen" in `tests/e2e/layout.spec.ts` (mit PR #42:
   Desktop-Icons nicht unter dem Dock, das Dock verdeckt im ersten Viewport keinen Text).
-  Für die übrige Desktop-Anordnung und die übrigen Bereiche noch nicht automatisch.
+  Die Desktop-Anordnung in `tests/e2e/kollision.spec.ts` (HOME-86, alle Desktop-Viewports):
+  je zwei Fenster oder Icons gewollt und deutlich überlappend (Liste dort) oder mindestens
+  8 px auseinander, nichts über den Seitenrand, der erste Bildschirm frei von Menüleiste
+  und Dock; bekannte Befunde dort mit Plane-Item. Die übrigen Bereiche (Mobil, geöffnete
+  Programme): noch nicht automatisch.
 - **D4 Konsistente Icons und Badges.** Alle Icons stammen aus einem System: gleiche
   Strichstärke oder gleicher Clay-Stil, gleiches Raster, gleiche optische Größe auf
   derselben Ebene. Badges (Zähler, Tags, Chips) haben je Typ eine Form, eine Größe und
@@ -79,13 +129,16 @@ Die Grenzfälle `mobile-small` (360 x 640), `phone-landscape`, `tablet-portrait`
   Elemente, Tabellenspalten bündig, Bilder im richtigen Seitenverhältnis.
   Automatisch: teilweise. Block "start screen" in `tests/e2e/layout.spec.ts` (mit PR #42):
   Desktop-Icons vollständig im Viewport und nicht unter dem Dock. Block "finder table"
-  ebenda: jede Spalte der Dateien-Tabelle bündig mit ihrem Kopf (1 px). Alles andere: noch
-  nicht automatisch (kein visueller Regressionstest).
+  ebenda: jede Spalte der Dateien-Tabelle bündig mit ihrem Kopf (1 px). Dazu der visuelle
+  Regressionstest der Startseite (siehe "Visueller Regressionstest"); er fängt
+  Veränderungen gegenüber der Vorlage, nicht Fehler, die schon in der Vorlage stehen.
+  Andere Seiten und geöffnete Fenster: noch nicht automatisch.
 - **D6 Tagesphasen.** Jede Tagesphase ist ein fertiges Design, keine Variante zweiter
   Klasse: Kontrast (siehe X3), Glas, Schatten und Bilder stimmen in allen vier.
   Automatisch: teilweise. Kontrast über `tests/e2e/tageszeit.spec.ts` und
   `tests/e2e/mobile-glass.spec.ts`, Schatten über `tests/e2e/schatten.spec.ts`. Die
-  Optik insgesamt: noch nicht automatisch.
+  Optik der Startseite je Phase hält der visuelle Regressionstest fest (siehe "Visueller
+  Regressionstest"); ob die Vorlage selbst stimmt, bleibt Handarbeit.
 
 ## Usability
 
@@ -96,10 +149,12 @@ Die Grenzfälle `mobile-small` (360 x 640), `phone-landscape`, `tablet-portrait`
   Automatisch: teilweise. `tests/e2e/os.spec.ts` (Dock, Systemmenü),
   `tests/e2e/mobile-nav.spec.ts` (Pille, "Wohin?"). "Jeder Klick hat sichtbare Wirkung"
   in `tests/e2e/klickwirkung.spec.ts`: Dock (erster und zweiter Klick), Systemmenü,
-  Menüleiste, Desktop-Icons, Einklappen jedes Fensters, jeder Eintrag in "Wohin?". Als
-  `test.fixme` offen: zweiter Dock-Klick auf Gruppen mit einem Fenster (HOME-134),
-  "Fenster anordnen" ohne
-  verschobene Fenster (HOME-135).
+  Menüleiste, Desktop-Icons, Einklappen jedes Fensters, jeder Eintrag in "Wohin?", jeder
+  Klick beim Durchschalten von Home und Arbeit. Das vordere Fenster hat eine kräftigere
+  Titelleiste als die übrigen (HOME-155, `tests/e2e/os.spec.ts`). Ein weiterer Dock-Klick
+  auf ein Fenster, das schon vorn ist, lässt seinen Rahmen aufleuchten (HOME-134), bei
+  reduzierter Bewegung 400 ms ohne Animation. "Fenster anordnen" ist ausgegraut
+  (`aria-disabled`), solange kein Fenster verschoben oder eingeklappt ist (HOME-135).
 - **U2 Klickziele.** Mindestens 24 x 24 CSS-Pixel (WCAG 2.2 AA, 2.5.8), auf Touch-Geräten
   mindestens 44 x 44. Was wie ein Link oder Knopf aussieht, ist einer, und was klickbar
   ist, sieht so aus (z. B. Projekt-Screenshots).
@@ -114,8 +169,10 @@ Die Grenzfälle `mobile-small` (360 x 640), `phone-landscape`, `tablet-portrait`
   `tests/e2e/mobile-sheets.spec.ts`, `tests/e2e/mobile-case.spec.ts`,
   `tests/e2e/os.spec.ts`; die 404-Seite in `tests/e2e/not-found.spec.ts`. "Ein Weg weiter
   am Ende" der Seiten (ohne die Demo) in `tests/e2e/deep-links.spec.ts`, dort auch
-  "Nächstes Projekt" am Ende einer Case Study (am Desktop als `test.fixme`, HOME-56).
-  Fenster über dem Desktop: noch nicht automatisch.
+  "Nächstes Projekt" am Ende einer Case Study, als Seite und als Fenster über dem
+  Desktop (HOME-56). Die Programm-Fenster am Desktop (Papierkorb, Zeitmaschine, Über
+  dieses System, Systembericht, Benutzer, Bedienungshilfen, Werkbank, Tageszeit, Demo) in
+  `tests/e2e/programme.spec.ts` (HOME-139).
 - **U4 Keine leeren Ziele.** Nichts Verlinktes ist leer oder Platzhalter: Ein Bereich ohne
   Inhalt (z. B. ein Blog ohne Einträge, eine Zeitmaschinen-Version ohne Bild) wird nicht
   verlinkt, bis er Inhalt hat. Keine `[...]`-Platzhalter auf öffentlich verlinkten Seiten.
@@ -123,7 +180,7 @@ Die Grenzfälle `mobile-small` (360 x 640), `phone-landscape`, `tablet-portrait`
   und mobil) nach Platzhaltern und leeren Listen (`data-empty`). Bekannte Befunde stehen
   dort mit ihrem Plane-Item, werden bei jedem Lauf gemeldet und haben je ein
   `test.fixme`; ein neuer Befund lässt den Test fehlschlagen. Fenster, die erst ein Klick
-  öffnet (Programme), und Inhalte in Frames: noch nicht automatisch.
+  öffnet (Programme), samt ihren Frames in `tests/e2e/programme.spec.ts` (HOME-139).
 - **U5 Tastatur.** Alles ist mit der Tastatur erreichbar und bedienbar, in sinnvoller
   Reihenfolge, mit sichtbarem Fokus; Menüs und Popover folgen dem passenden ARIA-Muster
   (Pfeiltasten, Escape, Fokus zurück auf den Auslöser). Nichts braucht Ziehen.
@@ -176,12 +233,17 @@ Die Grenzfälle `mobile-small` (360 x 640), `phone-landscape`, `tablet-portrait`
   (ADR 0001).
   Automatisch: teilweise. Gerüst und Kennzahlen in `tests/unit/content.test.ts`, Fenster
   und Seite gleich (Leiste, Titel, Gliederung, Dokumenttitel) in
-  `tests/e2e/case-study.spec.ts`. Anzahl und Lage der Visuals: noch nicht automatisch.
+  `tests/e2e/case-study.spec.ts`. Anzahl und Lage der Visuals in
+  `tests/e2e/inhalt.spec.ts` (HOME-94): ein Visual vor dem ersten Abschnitt, mindestens
+  drei insgesamt; Case Studies mit zu wenigen stehen dort als bekannter Befund (HOME-55).
 - **K2 Sprache.** Jede Seite hat genau eine Sprache, und `lang` stimmt mit ihr überein.
   Gibt es eine zweite Sprache, ist sie vollständig (keine halb übersetzte Seite). Sichtbare
   Texte schreibt Yannik (`AGENTS.md`), ohne Halbgeviert- und Geviertstriche und ohne Emoji.
   Automatisch: teilweise. Striche, Emoji, NDA-Projekt in `tests/unit/content.test.ts`;
-  `lang` und Vollständigkeit einer zweiten Sprache: noch nicht automatisch.
+  `lang="de"` auf jeder Seite und den statischen Builds, gültige `lang` an fremdsprachigen
+  Teilen und gleiche Übersetzungen (`hreflang`) auf jeder Seite in
+  `tests/e2e/inhalt.spec.ts` (HOME-94). Ob der Text wirklich in der Sprache von `lang`
+  steht: noch nicht automatisch.
 - **K3 Fakten stimmen.** Projekte, Daten und Links kommen aus `src/content/*.ts` und
   folgen den Projektregeln in `AGENTS.md`; externe Links nur über https.
   Automatisch: `tests/unit/content.test.ts`, `tests/unit/seo.test.ts`.
@@ -285,12 +347,14 @@ Die Grenzfälle `mobile-small` (360 x 640), `phone-landscape`, `tablet-portrait`
   bei 200 % Zoom (1280 x 720, also 640 x 360 CSS-Pixel) und bei 320 x 256 (1280 x 1024 mit
   400 %): kein horizontaler Scroll, kein Kasten über den Viewport, kein Text aus seinem
   Kasten, jedes Bedienelement per Tab erreichbar und nicht ganz unter der Pille (WCAG
-  2.4.11), jeder Eintrag in "Wohin?" erreichbar. Ausnahmen bis zur Entscheidung: die
-  Adresszeile der Zeitmaschine bei 320 px (HOME-140), die einzeilige Monitorzeile in
-  "Über mich" (HOME-148) und der Titel der Finder-Karte bei 320 px unter Linux (HOME-154).
+  2.4.11), jeder Eintrag in "Wohin?" erreichbar. Text bricht um statt abgeschnitten zu
+  werden; einzige Ausnahme ist die Adresszeile der Zeitmaschine, die in der Mitte kürzt
+  und die volle Adresse als Tooltip und für Screenreader trägt (ADR 0008, Nachtrag).
+  Dazu: Fließtext trennt Silben, Überschriften, Links und Beschriftungen nicht.
   `tests/e2e/forced-colors.spec.ts` prüft mit `forced-colors: active` am Desktop und mobil
-  Fokusringe, Rahmen von Fenstern, Leisten, Knöpfen und Chips, die Glyphen der Icons und
-  am Desktop die Zustände von Dock, Finder, Schaltern und Radios. Geöffnete Fenster und
+  Fokusringe, Rahmen von Fenstern, Leisten, Knöpfen und Chips, die Glyphen der Icons,
+  Lastbalken, Phasen- und Live-Punkte und Ordner-Icons in Systemfarben und am Desktop
+  die Zustände von Dock, Finder, Schaltern und Radios. Geöffnete Fenster und
   Sheets außer "Wohin?" und den Bedienungshilfen: noch nicht automatisch. VoiceOver bleibt
   Handarbeit.
 - **X8 Browser.** Die jeweils aktuellen Versionen von Chrome, Safari und Firefox auf
@@ -301,8 +365,11 @@ Die Grenzfälle `mobile-small` (360 x 640), `phone-landscape`, `tablet-portrait`
   seit HOME-83 Firefox und Safari am Desktop ab (`desktop-firefox`, `desktop-webkit`,
   1440 x 900): die @layout-Tests und ein Rauchtest mit dem Tag @browsers (Startseite in
   jeder Tagesphase mit axe, Fenster öffnen und schließen, Dock, Case Study als Fenster
-  und Seite, Tastatur in Menüleiste und Werkbank, Tapete beim geteilten ersten Laden).
-  Der Rest der Suite läuft nur in Chromium. Safari springt mit Tab nicht auf Links
+  und Seite, Tastatur in Menüleiste und Werkbank, Tapete beim geteilten ersten Laden,
+  Deep-Links auf Abschnitte und der Link-Crawl, HOME-159).
+  Der Rest der Suite läuft nur in Chromium; die axe-Scans der Fenster laufen auch in
+  Firefox, seit `tests/support/axe.ts` den Absturz von Playwrights Firefox umgeht
+  (HOME-158). Safari springt mit Tab nicht auf Links
   (Systemeinstellung); Tests, die Links per Tab erreichen, nehmen dort Option-Tab
   (`tests/support/keyboard.ts`).
 

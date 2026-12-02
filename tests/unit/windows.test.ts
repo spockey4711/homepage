@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  canArrange,
   clampOffset,
   initialWmState,
   isDockCycle,
@@ -147,6 +148,22 @@ describe("reset", () => {
     expect(s.windows.hockey).toMatchObject({ dx: 0, dy: 0, z: 2 });
     expect(s.windows.fuelivo?.shaded).toBe(false);
     expect(s.frontId).toBeNull();
+  });
+
+  it("has something to arrange only once a window was moved or folded", () => {
+    const fresh = run(...work, { type: "front", id: "hockey" });
+    expect(canArrange(fresh)).toBe(false);
+    const moved = wmReducer(fresh, {
+      type: "move",
+      id: "hockey",
+      dx: 0,
+      dy: 30,
+    });
+    expect(canArrange(moved)).toBe(true);
+    expect(canArrange(wmReducer(moved, { type: "reset" }))).toBe(false);
+    expect(canArrange(wmReducer(fresh, { type: "shade", id: "fuelivo" }))).toBe(
+      true,
+    );
   });
 });
 

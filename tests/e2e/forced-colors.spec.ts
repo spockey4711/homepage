@@ -233,3 +233,71 @@ test.describe("states", () => {
     expect(look.radioOff.fill).toBe(1);
   });
 });
+
+// HOME-146: what a fill alone drew (load bars, phase and live dots, folders) draws
+// itself in system colours (docs/adr/0008, Nachtrag).
+test("bars, dots and folders keep their shape", async ({ page }) => {
+  await open(page);
+  // The load streams in after the shell.
+  if (isDesktop()) {
+    await expect(page.locator(".mb-load:not(.mb-load-wait)")).toBeVisible();
+  }
+  const look = await page.evaluate((desktop) => {
+    const system = (name: string) => {
+      const probe = document.createElement("i");
+      probe.style.color = name;
+      document.body.append(probe);
+      const rgb = getComputedStyle(probe).color;
+      probe.remove();
+      return rgb;
+    };
+    const canvasText = system("CanvasText");
+    const shown = (s: string) =>
+      Array.from(document.querySelectorAll(s)).filter((el) =>
+        el.checkVisibility(),
+      );
+    const one = (s: string) => {
+      const el = shown(s)[0];
+      if (!el) throw new Error(`no ${s} in view`);
+      return el;
+    };
+    const fill = (s: string, pseudo?: string) =>
+      window.contrastToCanvas(getComputedStyle(one(s), pseudo).backgroundColor);
+    const frame = (s: string, pseudo?: string) =>
+      window.contrastToCanvas(getComputedStyle(one(s), pseudo).borderTopColor);
+    const drawsIn = (s: string, color: string) =>
+      shown(s).every((el) =>
+        getComputedStyle(el).backgroundImage.includes(color),
+      );
+    if (!desktop) {
+      return {
+        "phase dot": fill(".here .phase-dot"),
+        folder: frame(".fold-ico"),
+        "folder tab": frame(".fold-ico", "::before"),
+      };
+    }
+    return {
+      "load bars": drawsIn(".procs .bar", canvasText) ? 21 : 1,
+      "load bar track": frame(".procs .bar"),
+      "menu bar load": drawsIn(
+        ".mb-load:not(.mb-load-wait) .mini-bars i",
+        canvasText,
+      )
+        ? 21
+        : 1,
+      "phase dot": fill(".menubar .phase-dot"),
+      "live dot in the chip": fill(".chip-live", "::before"),
+      "live dot in the Finder": fill(".f-live", "::before"),
+      folder: frame(".f-gh .fold"),
+      "folder tab": frame(".f-gh .fold", "::before"),
+      "chosen folder":
+        getComputedStyle(one('.f-btn[aria-pressed="true"] .fold'))
+          .borderTopColor === system("HighlightText")
+          ? 21
+          : 1,
+    };
+  }, isDesktop());
+  for (const [part, contrast] of Object.entries(look)) {
+    expect(contrast, part).toBeGreaterThanOrEqual(3);
+  }
+});

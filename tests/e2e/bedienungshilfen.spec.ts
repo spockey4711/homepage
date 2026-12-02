@@ -1,9 +1,8 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
-import { cologneClock, type Phase } from "@/lib/time/cologne-clock";
-
 import { axe } from "../support/axe";
 import { showLoadPlaceholder } from "../support/menu-load";
+import { PHASES, zeitIn } from "../support/phases";
 
 // "Bedienungshilfen" (docs/adr/0008): display settings for this visit, as attributes on
 // <html>. Motion, transparency and contrast start from the system's media queries.
@@ -16,22 +15,6 @@ const toggle = (page: Page, name: string) =>
   panel(page).getByRole("switch", { name });
 const filter = (page: Page, name: RegExp) =>
   panel(page).getByRole("radio", { name });
-
-const PHASES = ["dawn", "day", "dusk", "night"] as const satisfies Phase[];
-
-/** A ?zeit= value that lies in the given day phase in Cologne today. */
-function zeitIn(phase: Phase): string {
-  const sun = cologneClock.sunTimes(cologneClock.cologneDay(new Date()));
-  const min = {
-    dawn: sun.rise + 10,
-    day: 12 * 60,
-    dusk: sun.set,
-    night: 23 * 60,
-  }[phase];
-  const hh = String(Math.floor(min / 60)).padStart(2, "0");
-  const mm = String(min % 60).padStart(2, "0");
-  return `${hh}:${mm}`;
-}
 
 /** Opens the panel: system menu on the desktop, "Wohin?" on the phone. */
 async function openPanel(page: Page): Promise<Locator> {

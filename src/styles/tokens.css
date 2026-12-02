@@ -47,6 +47,8 @@
   --glass-card: oklch(98% 0.012 80 / 0.82);
   --glass-edge: oklch(100% 0 0 / 0.75);
   --glass-hi: oklch(100% 0 0 / 0.9);
+  /* Title bar of the window in front (desktop): a shade stronger than the glass. */
+  --win-bar-front: oklch(30% 0.03 275 / 0.08);
   /* Opaque glass for prefers-reduced-transparency: --glass-strong as it looks over this
      phase's wallpaper, so the tint stays the same without anything showing through. */
   --glass-solid: oklch(97.8% 0.012 80);
@@ -145,6 +147,7 @@
   --glass-card: oklch(25% 0.03 272 / 0.84);
   --glass-edge: oklch(100% 0 0 / 0.13);
   --glass-hi: oklch(100% 0 0 / 0.16);
+  --win-bar-front: oklch(100% 0 0 / 0.08);
   --glass-solid: oklch(23.5% 0.03 272);
   --card: oklch(28% 0.03 272 / 0.7);
   --card-solid: oklch(26.6% 0.03 272);

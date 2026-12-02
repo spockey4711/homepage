@@ -81,3 +81,43 @@ auseinander; Startwerte, Überstimmen, System folgen, Zurücksetzen),
 Systemwerte vor React, jeder Schalter in beide Richtungen, Filter mit fixierter
 Menüleiste, nichts gespeichert, Zurück, axe Tag und Nacht, Kontrast und große Schrift AA
 in allen vier Tageszeiten).
+
+## Nachtrag 2026-12-01: Silbentrennung, Kontrastmodus, Umbruch statt Abschneiden
+
+Aus dem Zoom- und Kontrastmodus-Durchgang (QUALITAET.md, X7), entschieden von Yannik.
+
+- **Silbentrennung nur im Fließtext** (HOME-147). `hyphens: auto` mit `-webkit-hyphens`
+  für Safari 16 und `hyphenate-limit-chars: 6 3 3` (erst ab sechs Buchstaben, mindestens
+  drei vor und nach dem Trennstrich) gilt für Absätze und Listenpunkte in "Über mich"
+  samt Werdegang, in den Case Studies, auf den Rechtsseiten und im Blog (`.post-prose`,
+  dort wie bisher ohne Zitate, Bildunterschriften und Randnotizen). Nie getrennt werden
+  Überschriften, Namen, Links, URLs, Code und Beschriftungen der Oberfläche (Dock,
+  Chips, Knöpfe, Menüs); Links im Fließtext stehen auf `manual`, Code auf `none`.
+  Voraussetzung ist `lang="de"` auf `<html>`. Einzige Ausnahme bei Überschriften bleibt
+  der Titel der Rechtsseiten auf dem Telefon: "Datenschutzerklärung" ist breiter als
+  320 px und wird lieber getrennt als mitten im Wort gebrochen. Trennt der Browser ein
+  zusammengesetztes Wort schlecht, bekommt es im Text ein weiches Trennzeichen
+  (`&shy;`), einzeln, nicht vorsorglich.
+- **Systemfarben im Kontrastmodus** (HOME-146). Was nur aus Füllung bestand, zeichnet
+  sich mit `forced-color-adjust: none` selbst: die Lastbalken im Systemmonitor als
+  Spur mit 1 px Rahmen, gefüllt in `CanvasText`, die Balken neben "Last" in der
+  Menüleiste in `CanvasText`, der Phasenpunkt (Sonne als Scheibe, Mond als Sichel) in
+  `CanvasText`, die Live-Punkte in der Farbe ihrer Beschriftung (`CanvasText`,
+  `ButtonText` im Chip, `LinkText` im Link), die Ordner-Icons als Umriss in
+  `CanvasText`, im gewählten Ordner in `HighlightText`. Die Systemfarbe steht dabei
+  ausgeschrieben: Mit `forced-color-adjust: none` wäre `currentColor` wieder die
+  Farbe des Designs.
+- **Umbruch statt Abschneiden** (HOME-148, HOME-154, HOME-140). Text, der nicht passt,
+  bricht um und wird nicht mit Ellipse gekürzt: die Trainingskarte in "Über mich" wird
+  bei schmaler Karte oder Zoom zweizeilig (Name und Hinweis je höchstens zwei Zeilen),
+  der Titel der Finder-Karte bricht um, zuerst nach dem Schrägstrich (`<wbr>` nach
+  jedem "/" in Fenstertiteln). Ausnahme ist die Adresszeile der Zeitmaschine, sie
+  bleibt wie eine Browserleiste einzeilig und kürzt in der Mitte: vor der
+  Top-Level-Domain bzw. dem Port, das Ende bleibt stehen ("https://garage.yann….de/"). Die volle
+  Adresse steht im `title` und für Screenreader im Text.
+
+Test: `tests/e2e/reflow.spec.ts` (kein abgeschnittener Text außer dem Anfang der
+Adresse, Mitte-Kürzung der Adresse, Silbentrennung per berechnetem Stil),
+`tests/e2e/mobile-about.spec.ts` (Trainingskarte), `tests/e2e/forced-colors.spec.ts`
+("bars, dots and folders keep their shape"), `tests/unit/zeitmaschine.test.ts`
+(Schnittstelle der Adresse).
