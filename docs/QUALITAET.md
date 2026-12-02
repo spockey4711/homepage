@@ -48,6 +48,29 @@ die schon an anderer Stelle festgelegt sind, werden nur verlinkt: `AGENTS.md`, d
   kommentiert es (`scripts/ci-report.sh`), der nächste grüne schließt es. Die Beta bekommt
   nur grüne Push- und `workflow_dispatch`-Läufe; der nächtliche Lauf deployt nichts.
 
+### Visueller Regressionstest
+
+`tests/e2e/visuell.spec.ts` (HOME-85, D5, D6, D1) vergleicht die Startseite auf jedem
+Referenz-Viewport mit Screenshots: den ersten Bildschirm in jeder Tagesphase, die ganze
+Seite bei Tag. Fester Tag (21.06.2026) und feste Uhrzeit je Phase, Demo-Trainingsdaten,
+Animationen aus, Körnung ausgeblendet (`tests/support/screenshot.css`), Toleranz 0,1 %
+der Pixel. Im PR-Lauf `desktop` und `mobile` bei Tag, in der vollen Stufe alle fünf
+Referenz-Viewports in allen Phasen.
+
+Die Vorlagen in `tests/e2e/visuell.spec.ts-snapshots/` sind Linux-Screenshots aus dem
+Playwright-Container der CI; auf dem Mac rendern Schriften anders, dort überspringt
+sich die Spec. Nach einer gewollten Änderung:
+
+1. Die betroffenen Vorlagen löschen und pushen. Für Viewports außerhalb des PR-Kerns
+   zusätzlich die volle Stufe auf dem Branch starten:
+   `gh workflow run ci.yml --ref <branch>`.
+2. Der Lauf schreibt fehlende Vorlagen neu, wird rot und lädt sie als Artefakt
+   `screenshots-<shard>` hoch.
+3. `gh run download <run-id> -p 'screenshots-*' -D "$TMPDIR/shots"`, die PNGs nach
+   `tests/e2e/visuell.spec.ts-snapshots/` kopieren, ansehen, committen.
+
+Ein roter Vergleich legt Ist-, Soll- und Differenzbild in `playwright-traces-<shard>` ab.
+
 ## Referenz-Viewports
 
 Auf diesen Größen muss die Seite pixelgenau stimmen. Die Shell-Grenze (ab 1024 x 600
@@ -89,7 +112,11 @@ Die Grenzfälle `mobile-small` (360 x 640), `phone-landscape`, `tablet-portrait`
   `tests/e2e/os.spec.ts` (Dock über allen Fenstern), `tests/e2e/layout.spec.ts` (kein
   horizontaler Scroll), Block "start screen" in `tests/e2e/layout.spec.ts` (mit PR #42:
   Desktop-Icons nicht unter dem Dock, das Dock verdeckt im ersten Viewport keinen Text).
-  Für die übrige Desktop-Anordnung und die übrigen Bereiche noch nicht automatisch.
+  Die Desktop-Anordnung in `tests/e2e/kollision.spec.ts` (HOME-86, alle Desktop-Viewports):
+  je zwei Fenster oder Icons gewollt und deutlich überlappend (Liste dort) oder mindestens
+  8 px auseinander, nichts über den Seitenrand, der erste Bildschirm frei von Menüleiste
+  und Dock; bekannte Befunde dort mit Plane-Item. Die übrigen Bereiche (Mobil, geöffnete
+  Programme): noch nicht automatisch.
 - **D4 Konsistente Icons und Badges.** Alle Icons stammen aus einem System: gleiche
   Strichstärke oder gleicher Clay-Stil, gleiches Raster, gleiche optische Größe auf
   derselben Ebene. Badges (Zähler, Tags, Chips) haben je Typ eine Form, eine Größe und
@@ -102,13 +129,16 @@ Die Grenzfälle `mobile-small` (360 x 640), `phone-landscape`, `tablet-portrait`
   Elemente, Tabellenspalten bündig, Bilder im richtigen Seitenverhältnis.
   Automatisch: teilweise. Block "start screen" in `tests/e2e/layout.spec.ts` (mit PR #42):
   Desktop-Icons vollständig im Viewport und nicht unter dem Dock. Block "finder table"
-  ebenda: jede Spalte der Dateien-Tabelle bündig mit ihrem Kopf (1 px). Alles andere: noch
-  nicht automatisch (kein visueller Regressionstest).
+  ebenda: jede Spalte der Dateien-Tabelle bündig mit ihrem Kopf (1 px). Dazu der visuelle
+  Regressionstest der Startseite (siehe "Visueller Regressionstest"); er fängt
+  Veränderungen gegenüber der Vorlage, nicht Fehler, die schon in der Vorlage stehen.
+  Andere Seiten und geöffnete Fenster: noch nicht automatisch.
 - **D6 Tagesphasen.** Jede Tagesphase ist ein fertiges Design, keine Variante zweiter
   Klasse: Kontrast (siehe X3), Glas, Schatten und Bilder stimmen in allen vier.
   Automatisch: teilweise. Kontrast über `tests/e2e/tageszeit.spec.ts` und
   `tests/e2e/mobile-glass.spec.ts`, Schatten über `tests/e2e/schatten.spec.ts`. Die
-  Optik insgesamt: noch nicht automatisch.
+  Optik der Startseite je Phase hält der visuelle Regressionstest fest (siehe "Visueller
+  Regressionstest"); ob die Vorlage selbst stimmt, bleibt Handarbeit.
 
 ## Usability
 
@@ -140,7 +170,9 @@ Die Grenzfälle `mobile-small` (360 x 640), `phone-landscape`, `tablet-portrait`
   `tests/e2e/os.spec.ts`; die 404-Seite in `tests/e2e/not-found.spec.ts`. "Ein Weg weiter
   am Ende" der Seiten (ohne die Demo) in `tests/e2e/deep-links.spec.ts`, dort auch
   "Nächstes Projekt" am Ende einer Case Study, als Seite und als Fenster über dem
-  Desktop (HOME-56). Andere Fenster über dem Desktop: noch nicht automatisch.
+  Desktop (HOME-56). Die Programm-Fenster am Desktop (Papierkorb, Zeitmaschine, Über
+  dieses System, Systembericht, Benutzer, Bedienungshilfen, Werkbank, Tageszeit, Demo) in
+  `tests/e2e/programme.spec.ts` (HOME-139).
 - **U4 Keine leeren Ziele.** Nichts Verlinktes ist leer oder Platzhalter: Ein Bereich ohne
   Inhalt (z. B. ein Blog ohne Einträge, eine Zeitmaschinen-Version ohne Bild) wird nicht
   verlinkt, bis er Inhalt hat. Keine `[...]`-Platzhalter auf öffentlich verlinkten Seiten.
@@ -148,7 +180,7 @@ Die Grenzfälle `mobile-small` (360 x 640), `phone-landscape`, `tablet-portrait`
   und mobil) nach Platzhaltern und leeren Listen (`data-empty`). Bekannte Befunde stehen
   dort mit ihrem Plane-Item, werden bei jedem Lauf gemeldet und haben je ein
   `test.fixme`; ein neuer Befund lässt den Test fehlschlagen. Fenster, die erst ein Klick
-  öffnet (Programme), und Inhalte in Frames: noch nicht automatisch.
+  öffnet (Programme), samt ihren Frames in `tests/e2e/programme.spec.ts` (HOME-139).
 - **U5 Tastatur.** Alles ist mit der Tastatur erreichbar und bedienbar, in sinnvoller
   Reihenfolge, mit sichtbarem Fokus; Menüs und Popover folgen dem passenden ARIA-Muster
   (Pfeiltasten, Escape, Fokus zurück auf den Auslöser). Nichts braucht Ziehen.
@@ -201,12 +233,17 @@ Die Grenzfälle `mobile-small` (360 x 640), `phone-landscape`, `tablet-portrait`
   (ADR 0001).
   Automatisch: teilweise. Gerüst und Kennzahlen in `tests/unit/content.test.ts`, Fenster
   und Seite gleich (Leiste, Titel, Gliederung, Dokumenttitel) in
-  `tests/e2e/case-study.spec.ts`. Anzahl und Lage der Visuals: noch nicht automatisch.
+  `tests/e2e/case-study.spec.ts`. Anzahl und Lage der Visuals in
+  `tests/e2e/inhalt.spec.ts` (HOME-94): ein Visual vor dem ersten Abschnitt, mindestens
+  drei insgesamt; Case Studies mit zu wenigen stehen dort als bekannter Befund (HOME-55).
 - **K2 Sprache.** Jede Seite hat genau eine Sprache, und `lang` stimmt mit ihr überein.
   Gibt es eine zweite Sprache, ist sie vollständig (keine halb übersetzte Seite). Sichtbare
   Texte schreibt Yannik (`AGENTS.md`), ohne Halbgeviert- und Geviertstriche und ohne Emoji.
   Automatisch: teilweise. Striche, Emoji, NDA-Projekt in `tests/unit/content.test.ts`;
-  `lang` und Vollständigkeit einer zweiten Sprache: noch nicht automatisch.
+  `lang="de"` auf jeder Seite und den statischen Builds, gültige `lang` an fremdsprachigen
+  Teilen und gleiche Übersetzungen (`hreflang`) auf jeder Seite in
+  `tests/e2e/inhalt.spec.ts` (HOME-94). Ob der Text wirklich in der Sprache von `lang`
+  steht: noch nicht automatisch.
 - **K3 Fakten stimmen.** Projekte, Daten und Links kommen aus `src/content/*.ts` und
   folgen den Projektregeln in `AGENTS.md`; externe Links nur über https.
   Automatisch: `tests/unit/content.test.ts`, `tests/unit/seo.test.ts`.
@@ -328,8 +365,11 @@ Die Grenzfälle `mobile-small` (360 x 640), `phone-landscape`, `tablet-portrait`
   seit HOME-83 Firefox und Safari am Desktop ab (`desktop-firefox`, `desktop-webkit`,
   1440 x 900): die @layout-Tests und ein Rauchtest mit dem Tag @browsers (Startseite in
   jeder Tagesphase mit axe, Fenster öffnen und schließen, Dock, Case Study als Fenster
-  und Seite, Tastatur in Menüleiste und Werkbank, Tapete beim geteilten ersten Laden).
-  Der Rest der Suite läuft nur in Chromium. Safari springt mit Tab nicht auf Links
+  und Seite, Tastatur in Menüleiste und Werkbank, Tapete beim geteilten ersten Laden,
+  Deep-Links auf Abschnitte und der Link-Crawl, HOME-159).
+  Der Rest der Suite läuft nur in Chromium; die axe-Scans der Fenster laufen auch in
+  Firefox, seit `tests/support/axe.ts` den Absturz von Playwrights Firefox umgeht
+  (HOME-158). Safari springt mit Tab nicht auf Links
   (Systemeinstellung); Tests, die Links per Tab erreichen, nehmen dort Option-Tab
   (`tests/support/keyboard.ts`).
 
