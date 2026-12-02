@@ -1,5 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
+import { PAGES } from "../support/pages";
+
 // First load on slow connections: the LCP shot is requested at once, and the layout
 // stays put while the web fonts swap in (src/styles/fonts.css).
 
@@ -77,4 +79,20 @@ test("the start page loads only the core of each web font", async ({
   // Both cores together, measured as served (HOME-5: 186 KB before the split).
   const bytes = [...fonts.values()].reduce((a, b) => a + b, 0);
   expect(bytes, "font bytes on the start page").toBeLessThan(150 * 1024);
+});
+
+// The same for every other page (HOME-125): Bricolage leaves the code symbols (@, +, #
+// and the like) to its 45 KB rest, so a heading with one of them waits for a second
+// download. Desktop and mobile render different text, so both projects run it.
+test("no page loads the rest of a web font", async ({ page }) => {
+  test.setTimeout(PAGES.length * 6_000);
+  const rest: string[] = [];
+  page.on("request", (request) => {
+    if (request.url().includes("_rest")) rest.push(page.url());
+  });
+  for (const path of PAGES) {
+    await page.goto(path);
+    await page.evaluate(() => document.fonts.ready);
+  }
+  expect(rest, "pages that loaded a rest file").toEqual([]);
 });
