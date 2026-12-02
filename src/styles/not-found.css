@@ -1,6 +1,6 @@
 /* The 404 page (src/app/not-found.tsx): the big 404 whose zero is the sleeping cat, the
- * mistyped address she corrects below it, then the answer. Shell paddings live in
- * src/shells/<shell>/shell.css. */
+ * mistyped address she corrects below it, then the answer. Shell paddings live at
+ * the end of this file. */
 
 .nf-page {
   min-height: 100svh;
@@ -380,4 +380,26 @@
 :where([data-motion="reduce"]) .nf-head,
 :where([data-motion="reduce"]) .nf-mouth {
   transition: none;
+}
+
+/* ---------------------------------------------------------------- Shells */
+/* Here, not in src/shells: this stylesheet comes after the global one (RouteCss), so a
+   shell's override has to follow the rule it overrides. */
+
+/* Desktop: centred between the menu bar and the dock. */
+@media (width >= 1024px) and (height >= 600px) {
+  .nf-page {
+    padding-block: calc(var(--bar-h) + var(--sp-8)) 120px;
+  }
+}
+
+/* Mobile: centred above the ywOS pill. */
+@media (width < 1024px), (height < 600px) {
+  .nf-page {
+    padding-block: calc(var(--safe-t) + var(--sp-10))
+      calc(var(--pill-h) + var(--safe-b) + var(--sp-10));
+  }
+  .nf-stage {
+    margin-top: var(--sp-6);
+  }
 }

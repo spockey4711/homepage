@@ -28,15 +28,10 @@ import "@/styles/tokens.css";
 import "@/styles/schatten.css";
 import "@/styles/base.css";
 import "@/styles/apps.css";
-import "@/styles/belegung.css";
-import "@/styles/pages.css";
-import "@/styles/not-found.css";
 import "@/styles/boot.css";
 import "@/styles/werkbank.css";
 import "@/shells/desktop/shell.css";
 import "@/shells/mobile/shell.css";
-// After the shells: the blog's window and page restyle their generic window rules.
-import "@/styles/blog.css";
 // Last: the visitor's display settings override the phase and shell styles.
 import "@/styles/a11y.css";
 

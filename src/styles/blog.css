@@ -7,9 +7,6 @@
  */
 
 :root {
-  --font-mono:
-    ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono",
-    monospace;
   /* Code on the reading surface: a faint ink wash, tokens dark by day, light at night.
      Each token keeps AA contrast on the wash in every phase. */
   --code-bg: oklch(30% 0.03 275 / 0.055);

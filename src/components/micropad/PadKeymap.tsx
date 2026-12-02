@@ -12,6 +12,7 @@ import {
   type KeyboardEvent,
 } from "react";
 
+import { KeymapCss } from "@/components/os/RouteCss";
 import { CONTROL_NAME, layers, type ControlId } from "@/content/micropad";
 import { reducedMotion } from "@/lib/a11y/settings";
 import { arrangeCallouts } from "@/lib/micropad/geometry";
@@ -177,6 +178,7 @@ export function PadKeymap() {
 
   return (
     <div className="bl cs-wide">
+      <KeymapCss />
       <div className="bl-tabs" role="tablist" aria-label="Layer">
         {layers.map((l, i) => (
           <button

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { PagesCss } from "@/components/os/RouteCss";
 import { HidePill, TouchArea } from "@/components/os/RouteStyle";
 import { SpaceLabel } from "@/components/os/ScrollSpy";
 import {
@@ -61,6 +62,7 @@ export function ZeitPage({ version: v }: { version: ZeitVersion }) {
   const at = zeitVersions.indexOf(v);
   return (
     <main id="main" className="case-page zm-page">
+      <PagesCss />
       <HidePill />
       <TouchArea selector=".zm-nav, .zm-act, .zm-paged .zm-mark" />
       <SpaceLabel label="Zeitmaschine" />

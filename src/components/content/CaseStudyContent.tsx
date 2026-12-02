@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 
 import { ProjectShot } from "@/components/desktop/ProjectShot";
 import { PadKeymap } from "@/components/micropad/PadKeymap";
+import { PagesCss } from "@/components/os/RouteCss";
 import { featuredProjects, type FeaturedProject } from "@/content/projects";
 import type { CaseStudy } from "@/lib/content/mdx";
 import { IMAGE_SIZES } from "@/shells/config";
@@ -88,6 +89,7 @@ export function CaseStudyContent({
   const Title = inWindow ? "h3" : "h1";
   return (
     <div className="cs">
+      <PagesCss />
       {/* Focus lands on the window's title on open: a start point, not a control. */}
       <Title
         className="cs-title"

@@ -2,6 +2,7 @@ import type { CSSProperties, ReactNode } from "react";
 
 import { mdxComponents } from "@/components/content/mdx-components";
 import { Text } from "@/components/content/Text";
+import { BlogCss } from "@/components/os/RouteCss";
 import { listPosts, postHref } from "@/lib/content/blog";
 import { FEED_PATH } from "@/lib/content/feed";
 import { getPage } from "@/lib/content/mdx";
@@ -27,6 +28,7 @@ export async function BlogIndex({
   const Item = inWindow ? "h3" : "h2";
   return (
     <div className="blog">
+      <BlogCss />
       <div className="blog-head">
         {title}
         <div className="blog-intro">

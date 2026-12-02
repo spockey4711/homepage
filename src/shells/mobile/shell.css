@@ -1922,14 +1922,3 @@
     inset: min(0px, 50% - 22px);
   }
 }
-
-/* The 404 page: centred above the ywOS pill. */
-@media (width < 1024px), (height < 600px) {
-  .nf-page {
-    padding-block: calc(var(--safe-t) + var(--sp-10))
-      calc(var(--pill-h) + var(--safe-b) + var(--sp-10));
-  }
-  .nf-stage {
-    margin-top: var(--sp-6);
-  }
-}
