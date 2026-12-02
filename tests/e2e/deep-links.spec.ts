@@ -35,25 +35,32 @@ const PAGES = [
 /** Places that are no way on from a page's end: the legal pages and files. */
 const NOT_ONWARD = /^\/(impressum|datenschutz)$|\.(pdf|xml)$/;
 
-/** The heading sits in the viewport, uncovered: nothing (menu bar, pill) lies on it. */
+/**
+ * The heading sits in the viewport, uncovered: nothing (menu bar, pill) lies on it.
+ * Measured by its box, not with toBeInViewport: WebKit's IntersectionObserver can stall
+ * under parallel load while the page has long landed (HOME-159).
+ */
 async function expectInView(page: Page, heading: Locator, what: string) {
-  await expect(heading, what).toBeInViewport({ ratio: 1 });
   // Polled: the loading screen may still fade out (at most 1 s, C3).
   await expect
     .poll(
       () =>
         heading.evaluate((el) => {
           const r = el.getBoundingClientRect();
+          if (r.height === 0) return "no box";
+          if (r.top < 0 || r.bottom > innerHeight)
+            return `out of view: ${Math.round(r.top)} to ${Math.round(r.bottom)} of ${innerHeight}`;
           // Left end and middle of the first line: where the eye lands.
           const y = r.top + Math.min(r.height / 2, 12);
-          return [r.left + 4, r.left + r.width / 2].every((x) => {
+          const covered = [r.left + 4, r.left + r.width / 2].some((x) => {
             const hit = document.elementFromPoint(x, y);
-            return hit !== null && (hit === el || el.contains(hit));
+            return hit === null || !(hit === el || el.contains(hit));
           });
+          return covered ? "covered" : "in view";
         }),
-      { message: `${what}: not covered` },
+      { message: what },
     )
-    .toBe(true);
+    .toBe("in view");
 }
 
 async function scrollToEnd(page: Page) {
@@ -96,7 +103,7 @@ async function waysOn(page: Page, within = "body") {
   }, new URL(page.url()).pathname);
 }
 
-test.describe("deep links", () => {
+test.describe("deep links", { tag: "@browsers" }, () => {
   for (const { anchor, label } of dockItems.filter(
     (d) => d.anchor !== "start",
   )) {

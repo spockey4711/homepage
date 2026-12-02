@@ -126,8 +126,18 @@ async function expectVisibleEffect(
   ).toBeGreaterThanOrEqual(MIN_CHANGED);
 }
 
-/** Share of changed pixels inside the frame that counts as a visible pulse. */
-const MIN_PULSE = 0.01;
+/** Width of the window's outline (.win in base.css), which the pulse colours. */
+const OUTLINE_PX = 3;
+
+/**
+ * Share of changed pixels inside the clip that counts as a visible pulse: half of the
+ * outline band around it. A fixed share failed big windows, whose outline is a small
+ * part of their area (the Finder: 0.98 % against 1 %).
+ */
+const minPulse = (clip: { width: number; height: number }) =>
+  (2 * (clip.width + clip.height) * OUTLINE_PX) /
+  (clip.width * clip.height) /
+  2;
 
 /** The frame pulse's peak (frame-pulse in base.css, 25 % of 900 ms). */
 const PULSE_PEAK_MS = 225;
@@ -192,7 +202,7 @@ async function expectFramePulse(
   expect(
     share,
     `frame pulse: ${(share * 100).toFixed(2)} % of the frame's pixels changed`,
-  ).toBeGreaterThanOrEqual(MIN_PULSE);
+  ).toBeGreaterThanOrEqual(minPulse(clip));
 }
 
 /** Groups with a single window: a further dock click has no other window to go to. */

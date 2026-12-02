@@ -168,6 +168,18 @@ jobs:
           path: test-results/
           retention-days: 7
 
+      # Screenshot baselines (tests/e2e/visuell.spec.ts) come from this
+      # container: a missing one is written here and fails the run, so the
+      # shard hands it over to be committed (docs/QUALITAET.md, "Visueller
+      # Regressionstest").
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: screenshots-${{ matrix.id }}
+          path: tests/e2e/visuell.spec.ts-snapshots/
+          if-no-files-found: ignore
+          retention-days: 7
+
   # Lighthouse on the start page, mobile and desktop, three runs each against
   # `next start` (lighthouserc.mjs): Accessibility, SEO and Best Practices at
   # 100, CLS and Lighthouse's simulated LCP within budgets.json. Uses the
