@@ -1842,13 +1842,14 @@ span.ph {
   font-size: 0.75rem;
   font-weight: 700;
 }
-/* Drawn like the other chips (.chip): the window's own glass as ground left the pill
-   invisible in every phase, and "live" seemed to stop short of the row's edge. */
+/* A hairline like the other chips (.chip): on the window's own glass alone the pill
+   vanished in every phase, and "live" seemed to stop short of the row's edge. The
+   denser glass stays as ground, it keeps the green "live" at AA in the evening light. */
 .f-row .f-flag > * {
   justify-self: start;
   padding: 0 7px;
   border-radius: 99px;
-  background: var(--card);
+  background: var(--glass-strong);
   border: 1px solid var(--line);
   white-space: nowrap;
 }
