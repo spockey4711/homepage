@@ -457,8 +457,8 @@ Zahlen für die automatischen Prüfungen stehen in [`budgets.json`](../budgets.j
 | INP (Klick, Tippen, Taste)           | höchstens 200 ms | 80 ms (erstmals gemessen, siehe unten)        | nein                      |
 | TTFB `/`, Median aus 9 Anfragen      | höchstens 0,2 s  | 0,18 s                                        | nein                      |
 | Webfonts beim Laden von `/`          | höchstens 128 KB | 140,3 -> 127,1 KB                             | `pnpm check:budgets`      |
-| CSS beim Laden von `/` (gzip)        | höchstens 34 KB  | 33,8 -> 33,9 KB                               | `pnpm check:budgets`      |
-| Bilder beim Laden von `/`            | höchstens 45 KB  | Desktop 44 KB, mobil 64 KB                    | nein                      |
+| CSS beim Laden von `/` (gzip)        | höchstens 24 KB  | 33,8 -> 33,9 KB; 29,5 -> 21,7 KB (HOME-133)   | `pnpm check:budgets`      |
+| Bilder beim Laden von `/`            | höchstens 45 KB  | Desktop 44 KB; mobil 3x 72,8 -> 64,0 KB       | nein                      |
 | Einzelnes Bild (übertragen)          | höchstens 100 KB | 21 KB                                         | nein                      |
 | Ziehen und Animationen               | 60 fps           | Ziehen 60 fps, kein Frame über 16,7 ms        | nein                      |
 
@@ -532,6 +532,32 @@ Zahlen für die automatischen Prüfungen stehen in [`budgets.json`](../budgets.j
   mit CPU 6x. Ein echtes Telefon kann langsamer sein; nachmessen mit der
   Web-Vitals-Erweiterung oder dem Performance-Panel, wenn sich Dock, Fenster oder
   "Wohin?" ändern.
+- **Routen-CSS und mobiles LCP (HOME-122, HOME-133, 02.12.2026):** Gemessen gegen
+  `main` nach PR #63, lokal mit `next start`, Lighthouse 13.6 je drei Läufe (Median).
+  - CSS 29,5 -> 21,7 KB: `blog.css`, `pages.css`, `belegung.css` und `not-found.css`
+    stehen nicht mehr im globalen Stylesheet. Jede liegt in einem eigenen Chunk hinter
+    `next/dynamic` (`src/components/os/RouteCss.tsx`) und kommt mit der Komponente,
+    die sie braucht: direkt aufgerufen steht der Link im `<head>`, bei einer
+    Client-Navigation wartet die Route auf den Chunk samt CSS, und das Prefetching der
+    Links auf `/` lädt nur den kleinen Loader, also kein ungenutzter Preload (HOME-69).
+    Die Chunks stehen in der Kaskade nach dem globalen Stylesheet; Shell-Regeln für
+    Klassen einer Route gehören deshalb in deren Stylesheet (die Polster der 404).
+    Budget auf 24 KB verschärft.
+  - Bilder mobil: `sizes` der Arbeitsbilder nennt jetzt die gerenderte Breite (100vw
+    minus 52 px, zweispaltig 50vw minus 62 px) statt 100vw. Bei 390 x 844 mit 3x
+    72,8 -> 64,0 KB, mit 2x 48,4 -> 42,5 KB, Desktop unverändert 43,8 KB (DevTools
+    "Slow 4G", bis Load-Event plus 4 s, mit Headern). Mit 3x bleibt das Budget
+    gerissen, solange alle vier Bilder vor dem Load-Event laden (HOME-172).
+  - Lighthouse: mobil LCP 3,55 -> 3,48 s (FCP 1,20 -> 1,05 s), Desktop 0,32 -> 0,29 s.
+    Das LCP-Element mobil ist das Fuelivo-Bild (12,5 KB, vorgeladen mit hoher
+    Priorität, im ersten Dokument auffindbar). Lighthouse simuliert das LCP aus allen
+    Anfragen, die im echten Lauf vor dem LCP fertig sind, und das ist lokal fast alles:
+    HTML 53 KB, CSS, beide Schriften 127 KB und das ganze JavaScript 178 KB, weil die
+    Skripte laufen, bevor der erste Frame gezeichnet ist. Das Bild selbst kostet in der
+    Simulation 0,6 s; die übrigen Bytes setzen die Grenze. Mit gesperrtem JavaScript
+    rechnet Lighthouse 2,9 s, ohne Webfonts 3,2 s. 2,5 s aus `MOBIL-FEINPLANUNG.md`
+    sind ohne Verzicht auf Schriften oder JavaScript im kritischen Pfad nicht
+    erreichbar; Entscheidung in Plane (HOME-170).
 - **Einzelnes Bild:** Das Budget liegt bewusst über dem Ist-Wert, damit Case Studies
   größere Visuals bekommen können (K1). Bilder unterhalb des ersten Viewports laden lazy
   (`tests/e2e/loading.spec.ts`).

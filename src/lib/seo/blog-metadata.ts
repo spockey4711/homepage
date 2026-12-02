@@ -5,6 +5,7 @@ import { getPostSummary, type PostSummary } from "@/lib/content/blog";
 import { FEED_PATH, FEED_TYPE } from "@/lib/content/feed";
 
 import { pageMetadata, type PageMeta } from "./metadata";
+import { blogShareImage, postShareImage } from "./share-images";
 
 /** The feed, for readers that find it through the page (autodiscovery). */
 export const feedAlternate = {
@@ -15,11 +16,11 @@ export const feedAlternate = {
  * Metadata of a blog page: the shared page metadata plus the feed link, and for a
  * post the article fields. Drafts are reachable by their address but not indexed.
  */
-export function blogMetadata({
+export async function blogMetadata({
   post,
   ...page
-}: PageMeta & { post?: PostSummary }): Metadata {
-  const base = pageMetadata(page);
+}: PageMeta & { post?: PostSummary }): Promise<Metadata> {
+  const base = await pageMetadata(page);
   if (!post) {
     return {
       ...base,
@@ -44,12 +45,17 @@ export function blogMetadata({
  * Metadata of the blog list, shared by the page and the window over the OS: both live
  * at /blog, so the window sets the same document title as the page.
  */
-export function blogIndexMetadata(): Metadata {
-  return blogMetadata({ title: "Blog", path: "/blog", imageBase: "/blog" });
+export function blogIndexMetadata(): Promise<Metadata> {
+  return blogMetadata({
+    title: "Blog",
+    path: "/blog",
+    imageBase: "/blog",
+    image: blogShareImage,
+  });
 }
 
 /** Metadata of a post, shared by its page and its window, like the list's. */
-export function postMetadata(slug: string): Metadata {
+export async function postMetadata(slug: string): Promise<Metadata> {
   const post = getPostSummary(slug);
   if (!post) return {};
   return blogMetadata({
@@ -57,6 +63,7 @@ export function postMetadata(slug: string): Metadata {
     description: post.meta.beschreibung,
     path: `/blog/${slug}`,
     imageBase: `/blog/${slug}`,
+    image: postShareImage(slug),
     post,
   });
 }

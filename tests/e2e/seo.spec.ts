@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type APIRequestContext } from "@playwright/test";
 import { readdirSync } from "node:fs";
 
 import { site } from "@/config/site";
@@ -39,27 +39,54 @@ test("the sitemap lists every case study", async ({ request }) => {
   }
 });
 
-const images = [
-  "/opengraph-image",
-  "/twitter-image",
-  "/blog/opengraph-image",
-  ...featuredProjects.flatMap((p) => [
-    `/projekte/${p.slug}/opengraph-image`,
-    `/projekte/${p.slug}/twitter-image`,
-  ]),
+// The pages with a share image of their own; every other page uses the home page's.
+const imagePages = [
+  "/",
+  "/blog",
+  ...readdirSync("content/blog")
+    .filter((f) => f.endsWith(".mdx"))
+    .map((f) => `/blog/${f.replace(/\.mdx$/, "")}`),
+  ...featuredProjects.map((p) => `/projekte/${p.slug}`),
 ];
 
-for (const path of images) {
-  test(`${path} is a JPEG of at most 300 KB`, async ({ request }) => {
-    const res = await request.get(path);
-    expect(res.status()).toBe(200);
-    expect(res.headers()["content-type"]).toBe("image/jpeg");
-    const body = await res.body();
-    expect([...body.subarray(0, 3)]).toEqual([0xff, 0xd8, 0xff]);
-    // Link previews skip or time out on large images (HOME-71).
-    expect(body.length).toBeLessThanOrEqual(300 * 1024);
+/** The page's og:image and twitter:image, as paths on this server. */
+async function shareImages(request: APIRequestContext, path: string) {
+  const html = await (await request.get(path)).text();
+  return ['property="og:image"', 'name="twitter:image"'].map((key) => {
+    const url = html.match(new RegExp(`<meta ${key} content="([^"]*)"`))?.[1];
+    expect(url, `${path} ${key}`).toBeTruthy();
+    return (url ?? "").replace(site.url, "").replaceAll("&amp;", "&");
   });
 }
+
+for (const path of imagePages) {
+  test(`${path} links share images: JPEGs of at most 300 KB`, async ({
+    request,
+  }) => {
+    for (const image of await shareImages(request, path)) {
+      const res = await request.get(image);
+      expect(res.status(), image).toBe(200);
+      expect(res.headers()["content-type"]).toBe("image/jpeg");
+      const body = await res.body();
+      expect([...body.subarray(0, 3)]).toEqual([0xff, 0xd8, 0xff]);
+      // Link previews skip or time out on large images (HOME-71).
+      expect(body.length).toBeLessThanOrEqual(300 * 1024);
+    }
+  });
+}
+
+// Link previews cache by URL (HOME-118): the address carries a hash of the picture, so
+// a changed picture gets a new address. Different pictures, different addresses.
+test("each share image address names its picture", async ({ request }) => {
+  const seen = new Map<string, string>();
+  for (const path of imagePages) {
+    const [og] = await shareImages(request, path);
+    const id = og?.match(/\/opengraph-image\/([0-9a-f]{16})(\?|$)/)?.[1];
+    expect(id, `${path}: ${og}`).toBeTruthy();
+    expect(seen.get(id ?? ""), `${path} shares its id`).toBeUndefined();
+    seen.set(id ?? "", path);
+  }
+});
 
 // Icons and manifest (HOME-71, HOME-100): the addresses browsers and crawlers ask for
 // without reading the page, each with its own type.

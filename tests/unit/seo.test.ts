@@ -1,6 +1,7 @@
+import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import manifest from "@/app/manifest";
 import robots from "@/app/robots";
@@ -13,7 +14,18 @@ import { ZEIT_IDS, zeitHref } from "@/content/zeitmaschine";
 import { oklchHex } from "@/lib/color/oklch";
 import { homeJsonLd, jsonLdHtml } from "@/lib/seo/json-ld";
 import { absoluteUrl, pageMetadata } from "@/lib/seo/metadata";
+import { blogShareImage } from "@/lib/seo/share-images";
 import { PHASE_THEME_COLOR, WALL_BASE } from "@/lib/time/theme-color";
+
+// Rendering a share image needs Next's image runtime; here its id only has to follow
+// the picture. tests/e2e/seo.spec.ts checks the real hashes against the build.
+vi.mock("@/lib/seo/share-image", () => ({
+  shareImageId: async (image: object) =>
+    createHash("sha256")
+      .update(JSON.stringify(image))
+      .digest("hex")
+      .slice(0, 16),
+}));
 
 describe("sitemap", () => {
   const urls = sitemap().map((entry) => entry.url);
@@ -50,8 +62,8 @@ describe("robots", () => {
 });
 
 describe("page metadata", () => {
-  it("sets canonical URL and the full Open Graph block", () => {
-    const m = pageMetadata({
+  it("sets canonical URL and the full Open Graph block", async () => {
+    const m = await pageMetadata({
       title: "Impressum",
       description: "x",
       path: "/impressum",
@@ -66,10 +78,35 @@ describe("page metadata", () => {
     });
   });
 
-  it("leaves the description out when the page has none", () => {
-    const m = pageMetadata({ title: "Zimmer 3D", path: "/demos/zimmer" });
+  it("leaves the description out when the page has none", async () => {
+    const m = await pageMetadata({ title: "Zimmer 3D", path: "/demos/zimmer" });
     expect(m).not.toHaveProperty("description");
     expect(m.openGraph).not.toHaveProperty("description");
+  });
+
+  // Link previews cache by URL (HOME-118): the image address names the picture.
+  it("names the share images by a hash of their picture", async () => {
+    const home = await pageMetadata({ title: "Impressum", path: "/impressum" });
+    const blog = await pageMetadata({
+      title: "Blog",
+      path: "/blog",
+      imageBase: "/blog",
+      image: blogShareImage,
+    });
+    expect(home.openGraph?.images).toEqual([
+      expect.stringMatching(/^\/opengraph-image\/[0-9a-f]{16}$/),
+    ]);
+    expect(blog.openGraph?.images).toEqual([
+      expect.stringMatching(/^\/blog\/opengraph-image\/[0-9a-f]{16}$/),
+    ]);
+    const id = (m: typeof home) => String(m.openGraph?.images).split("/").pop();
+    expect(id(home)).not.toBe(id(blog));
+    expect(home.twitter?.images).toEqual([`/twitter-image/${id(home)}`]);
+    const again = await pageMetadata({
+      title: "Datenschutz",
+      path: "/datenschutz",
+    });
+    expect(id(again)).toBe(id(home));
   });
 });
 

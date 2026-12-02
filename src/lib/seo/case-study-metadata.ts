@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { getCaseStudy } from "@/lib/content/mdx";
 
 import { pageMetadata } from "./metadata";
+import { caseShareImage } from "./share-images";
 
 /**
  * Metadata of a case study, shared by the full page and the window over the OS: both
@@ -16,5 +17,6 @@ export async function caseStudyMetadata(slug: string): Promise<Metadata> {
     description: study.meta.beschreibung,
     path: `/projekte/${slug}`,
     imageBase: `/projekte/${slug}`,
+    image: await caseShareImage(slug),
   });
 }

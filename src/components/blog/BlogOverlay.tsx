@@ -9,6 +9,7 @@ import {
 } from "react";
 
 import { FloatingWindow } from "@/components/os/FloatingWindow";
+import { BlogCss } from "@/components/os/RouteCss";
 import { HidePill } from "@/components/os/RouteStyle";
 import { SpaceLabel } from "@/components/os/ScrollSpy";
 import type { ClayColor } from "@/config/navigation";
@@ -73,6 +74,7 @@ export function BlogOverlay({
     >
       <SpaceLabel label={label} />
       <HidePill />
+      <BlogCss />
       {children}
       {/* Mobile: in place of the ywOS pill while the blog is open. */}
       <button

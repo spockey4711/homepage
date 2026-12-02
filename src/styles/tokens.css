@@ -7,6 +7,10 @@
   --font-body:
     var(--font-instrument), "Instrument Sans", ui-sans-serif, system-ui,
     sans-serif;
+  /* Code: the blog's code blocks and the 404's mistyped address. */
+  --font-mono:
+    ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono",
+    monospace;
 
   /* Clay-Palette: bleibt über alle Tageszeiten gleich (Material, nicht Licht) */
   --clay-coral: oklch(76% 0.13 40);
