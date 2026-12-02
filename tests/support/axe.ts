@@ -8,9 +8,33 @@ import type { Page } from "@playwright/test";
  * as on a plain AxeBuilder; `options()` would replace the rule set, so never call it here.
  */
 export function axe(page: Page) {
-  return new AxeBuilder({ page }).options({
+  const builder = new AxeBuilder({ page }).options({
     rules: { "target-size": { enabled: true } },
   });
+  if (page.context().browser()?.browserType().name() === "firefox") {
+    const analyze = builder.analyze.bind(builder);
+    builder.analyze = async () => {
+      await page.evaluate(hideElementReflection);
+      return analyze();
+    };
+  }
+  return builder;
+}
+
+/**
+ * Playwright's Firefox crashes the page ("Page crashed") when a script reads
+ * `ariaLabelledByElements` on a window the client opened (HOME-158, HOME-174); axe
+ * reads it for every dialog name. Without the getters, axe falls back to the
+ * attributes, which say the same here: the site never sets element references by script.
+ */
+function hideElementReflection() {
+  for (const prop of Object.getOwnPropertyNames(Element.prototype)) {
+    if (/^aria\w+Elements?$/.test(prop))
+      Object.defineProperty(Element.prototype, prop, {
+        configurable: true,
+        value: undefined,
+      });
+  }
 }
 
 /** One line per failing node: rule, selector and axe's summary, readable in a diff. */
