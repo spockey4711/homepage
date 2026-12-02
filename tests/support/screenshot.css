@@ -1,0 +1,4 @@
+/* Hidden in the screenshots of tests/e2e/visuell.spec.ts: the grain is noise. */
+.grain {
+  display: none !important;
+}
