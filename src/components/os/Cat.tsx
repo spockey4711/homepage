@@ -11,6 +11,7 @@ import {
   type PerchCandidate,
   type PerchViewport,
 } from "@/lib/os/cat";
+import { playSound } from "@/lib/os/sounds";
 import { useActiveShell, useShellCapabilities } from "@/shells/active-shell";
 import type { ShellId } from "@/shells/types";
 
@@ -165,6 +166,7 @@ export function Cat() {
   function onClick() {
     const el = ref.current;
     if (!el) return;
+    playSound("katze");
     if (asleep) {
       restart("stirring");
       return;

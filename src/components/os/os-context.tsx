@@ -16,6 +16,7 @@ import {
 
 import { ZEIT_IDS, type ZeitId } from "@/content/zeitmaschine";
 import { reducedMotion } from "@/lib/a11y/settings";
+import { playSound } from "@/lib/os/sounds";
 import {
   initialWmState,
   isDockCycle,
@@ -329,11 +330,14 @@ export function OsProvider({ children }: { children: ReactNode }) {
         leaveTimers.current.delete(id);
         setLeavingApps((apps) => apps.filter((a) => a !== id));
       }
+      if (!openApps.includes(id)) {
+        playSound(id === "trash" ? "papierkorb" : "fenster");
+      }
       setOpenApps((apps) => (apps.includes(id) ? apps : [...apps, id]));
       // Already open: bring it forward instead of opening a second one.
       if (stateRef.current.windows[id]) front(id);
     },
-    [front, historyLayers],
+    [front, historyLayers, openApps],
   );
 
   /** Removes the app; a mobile sheet first plays its closing animation. */
