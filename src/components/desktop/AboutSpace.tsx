@@ -1,11 +1,14 @@
+import Image from "next/image";
 import type { CSSProperties } from "react";
 
 import { mdxComponents } from "@/components/content/mdx-components";
 import { ReadMore } from "@/components/content/ReadMore";
 import { Window } from "@/components/os/Window";
 import { contact, type ContactLink } from "@/config/site";
+import { avatar } from "@/content/avatar";
 import { cv, sports } from "@/content/profile";
 import { getPage } from "@/lib/content/mdx";
+import { SHELL_MEDIA } from "@/shells/config";
 
 import { MonitorCompact } from "./MonitorCompact";
 
@@ -64,6 +67,12 @@ export async function AboutSpace() {
       <h2 className="space-h" id="ueber-h">
         Über mich
       </h2>
+      <Image
+        className="about-ava"
+        src={avatar.image}
+        alt={avatar.alt}
+        sizes={`${SHELL_MEDIA.desktop} 112px, 72px`}
+      />
       <Window
         id="about"
         group="ueber"
