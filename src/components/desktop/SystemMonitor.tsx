@@ -104,12 +104,15 @@ function MonitorReadout({ summary }: { summary: TrainingSummary | null }) {
           })}
         </tbody>
       </table>
-      {/* Always one line, also without a session, so the height never depends on it. */}
+      {/* Two lines of one line each, also without a session, so the height never
+          depends on it: when on the label's line, what below. Together on one line,
+          the longest ("..., gestern Nachmittag") filled the width and wrapped. */}
       <p className="last-run">
-        <span className="lr-k">Letztes Training</span>{" "}
-        {last
-          ? `${SPORT_LABEL[last.sport]}, ${last.summary}, ${last.when}`
-          : "--"}
+        <span className="lr-k">
+          Letztes Training
+          {last ? <span className="lr-when"> {last.when}</span> : null}
+        </span>{" "}
+        {last ? `${SPORT_LABEL[last.sport]}, ${last.summary}` : "--"}
       </p>
       <p className="mon-note">{note}</p>
     </div>

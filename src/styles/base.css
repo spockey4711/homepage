@@ -1453,10 +1453,15 @@ span.ph {
   font-size: 0.875rem;
 }
 .lr-k {
-  display: block;
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sp-3);
   font-size: 0.75rem;
   font-weight: 600;
   color: var(--ink-2);
+}
+.lr-when {
+  font-weight: 500;
 }
 .mon-note {
   margin-top: var(--sp-2);
