@@ -2008,6 +2008,21 @@ span.ph {
 .win-contact p.ph {
   margin-top: var(--sp-4);
 }
+/* The clay avatar: a round cut of the generated figure, level with the space heading
+   at its right edge, where the row is empty. Out of the flow, so it adds no height. */
+.about-ava {
+  --c: var(--clay-coral);
+  position: absolute;
+  z-index: 1;
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--c);
+  box-shadow:
+    inset 3px 3px 5px color-mix(in oklab, var(--c) 42%, var(--clay-hi)),
+    0 10px 18px -10px var(--shadow-c);
+}
 .about-text {
   display: grid;
   gap: var(--sp-3);

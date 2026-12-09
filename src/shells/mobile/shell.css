@@ -280,6 +280,13 @@
     font-stretch: 88%;
     outline-offset: 6px;
   }
+  /* The avatar at the right end of the heading row, its foot on the window's edge. */
+  .about-ava {
+    top: calc(var(--sp-10) - var(--sp-2));
+    right: var(--gutter);
+    width: 72px;
+    height: 72px;
+  }
   .space-h:focus:not(:focus-visible) {
     outline: none;
     box-shadow: none;

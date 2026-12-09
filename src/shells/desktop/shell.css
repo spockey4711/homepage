@@ -269,7 +269,15 @@
     padding: 7px 0;
   }
 
-  /* Über mich */
+  /* Über mich; the avatar level with the heading, its right edge on the contact
+     window's: the space's padding plus the last grid column and its gap. */
+  .about-ava {
+    --pad: clamp(var(--sp-8), 5vw, 96px);
+    top: var(--sp-16);
+    right: calc(
+      var(--pad) + (100% - 2 * var(--pad) - 11 * var(--sp-5)) / 12 + var(--sp-5)
+    );
+  }
   .win-about {
     grid-column: 1 / span 7;
     grid-row: 2;
