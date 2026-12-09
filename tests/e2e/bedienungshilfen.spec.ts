@@ -84,7 +84,8 @@ test.describe("Bedienungshilfen", { tag: "@mobile" }, () => {
     await expect(
       panel(page).getByRole("heading", { name: "Bedienungshilfen" }),
     ).toBeFocused();
-    await expect(panel(page).getByRole("switch")).toHaveCount(4);
+    // Four for the display, one for the system sounds.
+    await expect(panel(page).getByRole("switch")).toHaveCount(5);
     await expect(panel(page).getByRole("radio")).toHaveCount(5);
     await expect(filter(page, /^Aus/)).toBeChecked();
 
@@ -266,6 +267,32 @@ test.describe("Bedienungshilfen", { tag: "@mobile" }, () => {
     await page.reload();
     await expect(html(page)).not.toHaveAttribute("data-filter", /./);
     await expect(html(page)).not.toHaveAttribute("data-text", /./);
+  });
+
+  test("system sounds start off and load only once switched on", async ({
+    page,
+  }) => {
+    const loaded: string[] = [];
+    page.on("request", (r) => {
+      if (r.url().includes("/sounds/")) loaded.push(new URL(r.url()).pathname);
+    });
+    await page.goto("/?zeit=12:00");
+    await openPanel(page);
+    const sound = toggle(page, "Systemklänge");
+    await expect(sound).not.toBeChecked();
+    expect(loaded).toEqual([]);
+    await sound.click();
+    await expect(sound).toBeChecked();
+    await expect
+      .poll(() => [...new Set(loaded)].sort())
+      .toEqual([
+        "/sounds/fenster.mp3",
+        "/sounds/katze.mp3",
+        "/sounds/papierkorb.mp3",
+        "/sounds/start.mp3",
+      ]);
+    await sound.click();
+    await expect(sound).not.toBeChecked();
   });
 
   test("Back closes it on the phone", async ({ page }) => {

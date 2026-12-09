@@ -14,6 +14,7 @@ import {
   type A11yToggle,
   type ColorFilter,
 } from "@/lib/a11y/settings";
+import { setSounds, soundsOn, subscribeSounds } from "@/lib/os/sounds";
 
 import { FloatingWindow } from "./FloatingWindow";
 
@@ -49,7 +50,9 @@ export function Bedienungshilfen({
   const root = document.documentElement;
   const settings = readSettings(root);
   const customised = isCustomised(root);
+  const sound = useSyncExternalStore(subscribeSounds, soundsOn, () => false);
   const viewId = useId();
+  const soundId = useId();
   const filterId = useId();
   const filterName = useId();
 
@@ -86,6 +89,25 @@ export function Bedienungshilfen({
             </label>
           </li>
         ))}
+      </ul>
+
+      <h3 className="a11y-group" id={soundId}>
+        Ton
+      </h3>
+      <ul className="a11y-list" aria-labelledby={soundId}>
+        <li>
+          <label className="a11y-row">
+            <span>Systemklänge</span>
+            <input
+              type="checkbox"
+              role="switch"
+              className="switch"
+              data-setting="sound"
+              checked={sound}
+              onChange={(e) => setSounds(e.currentTarget.checked)}
+            />
+          </label>
+        </li>
       </ul>
 
       <fieldset className="a11y-filters" aria-labelledby={filterId}>
