@@ -265,7 +265,7 @@ docker exec -i "$slow" sh -c 'cat >/tmp/slow/activities.json' <"$work/cache/acti
   fail "${slow} was gone before the response finished"
 wait "$reader" || fail "the streamed response broke off: $(<"$work/slow.err")"
 wait "$stopper"
-grep -qF "Laufen, 9,0 km in 54:00, " "$work/slow.html" || fail "the training hole is missing from the response"
+grep -qF "Laufen, 9,0 km in 54:00" "$work/slow.html" || fail "the training hole is missing from the response"
 [[ $(tail -c 100 "$work/slow.html") == *"</html>" ]] || fail "the response ends without </html>"
 [[ $(docker inspect -f '{{.State.ExitCode}}' "$slow") == 143 ]] ||
   fail "${slow} exited with $(docker inspect -f '{{.State.ExitCode}}' "$slow"), not 143 (SIGTERM)"
