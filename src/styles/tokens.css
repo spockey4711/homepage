@@ -24,6 +24,17 @@
   --clay-hi: oklch(100% 0 0);
   --clay-lo: oklch(22% 0.03 275);
   --clay-glyph: oklch(26% 0.03 275);
+  /* Deep tones: the same clay in the shade of a pressed glyph (docs/ICONS.md). Hue
+     kept, lightness 38 %: at least 4.5:1 against their clay, like text. */
+  --clay-coral-deep: oklch(38% 0.117 40);
+  --clay-yellow-deep: oklch(38% 0.078 92);
+  --clay-mint-deep: oklch(38% 0.081 165);
+  --clay-blue-deep: oklch(38% 0.072 255);
+  --clay-rose-deep: oklch(38% 0.081 10);
+  --clay-sand-deep: oklch(38% 0.045 75);
+  --clay-lilac-deep: oklch(38% 0.072 305);
+  /* Ring around a badge: the ground it sits on (glass in the dock, the wall elsewhere). */
+  --badge-ring: var(--glass-solid);
   --cat: oklch(25% 0.02 275);
   --cat-eye: oklch(86% 0.15 95);
 
@@ -70,8 +81,6 @@
   --light-chip-ink: oklch(23% 0.025 275);
   --light-chip-edge: oklch(30% 0.03 275 / 0.15);
   --light-chip-on: oklch(98% 0 0);
-  --gloss: oklch(100% 0 0 / 0.5);
-  --gloss-lo: oklch(20% 0.03 275 / 0.3);
   --sky-night: oklch(30% 0.08 275);
   --sky-dawn: oklch(80% 0.1 15);
   --sky-day: oklch(88% 0.11 92);

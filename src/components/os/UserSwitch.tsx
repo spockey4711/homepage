@@ -1,12 +1,14 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { osLabel, site } from "@/config/site";
 import { roleFromSearch, roleHref, roles, type RoleId } from "@/content/rollen";
 import { isPlaceholder } from "@/lib/content/placeholder";
+import { clayStyle } from "@/lib/os/clay";
 
 import { focusOrigin } from "./focus-origin";
+import { Glyph } from "./icons";
 
 /** Fallback for focus on close: the system menu button or the mobile pill. */
 const RETURN_FOCUS = ".mb-logo, .pill";
@@ -98,10 +100,10 @@ export function UserSwitch({
                 >
                   <span
                     className="ico login-ava"
-                    style={{ "--c": `var(--clay-${r.color})` } as CSSProperties}
+                    style={clayStyle(r.color)}
                     aria-hidden="true"
                   >
-                    {r.label.slice(0, 1)}
+                    <Glyph name={r.glyph} />
                   </span>
                   <span className="login-name">{r.label}</span>
                   <span className="login-hint">{r.hint}</span>

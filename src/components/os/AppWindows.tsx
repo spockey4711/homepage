@@ -20,6 +20,7 @@ import {
   zeitVersions,
   type ZeitId,
 } from "@/content/zeitmaschine";
+import { clayStyle } from "@/lib/os/clay";
 import { canArrange } from "@/lib/os/windows";
 import { PHASE_NAME } from "@/lib/time/cologne-clock";
 import { useShellCapabilities } from "@/shells/active-shell";
@@ -27,6 +28,7 @@ import { useShellCapabilities } from "@/shells/active-shell";
 import { Bedienungshilfen } from "./Bedienungshilfen";
 import { DemoWindow } from "./DemoWindow";
 import { FloatingWindow } from "./FloatingWindow";
+import { Glyph } from "./icons";
 import { useOsTime, useShell, useWm, type AppId } from "./os-context";
 import { Systembericht } from "./Systembericht";
 import { TimeControls } from "./TimeControls";
@@ -76,7 +78,13 @@ function Trash({ onClose, leaving }: AppProps) {
         <ul className="trash-list">
           {trashItems.map((item) => (
             <li key={item.name}>
-              <span className="t-ico" aria-hidden="true" />
+              <span
+                className="ico t-ico"
+                style={clayStyle("sand")}
+                aria-hidden="true"
+              >
+                <Glyph name="seite" />
+              </span>
               <span className="t-name">{item.name}</span>
               <span className="t-meta">{item.meta}</span>
               {/* The desktop opens the time machine window, mobile its page, which

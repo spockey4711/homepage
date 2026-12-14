@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import type { CSSProperties } from "react";
 
 import { dockItems } from "@/config/navigation";
+import { clayStyle } from "@/lib/os/clay";
 import { windowCount } from "@/lib/os/windows";
 
 import { Glyph } from "./icons";
@@ -47,18 +47,13 @@ export function Dock() {
                     e.preventDefault();
                 }}
               >
-                <span
-                  className="ico ico-s"
-                  style={
-                    { "--c": `var(--clay-${item.color})` } as CSSProperties
-                  }
-                >
+                <span className="ico ico-s" style={clayStyle(item.color)}>
                   <Glyph name={item.group} />
                 </span>
                 <span className="d-l">{item.label}</span>
                 {count > 1 ? (
                   <span
-                    className="d-count"
+                    className="badge d-count"
                     data-testid={`dock-count-${item.group}`}
                   >
                     <span aria-hidden="true">{count}</span>

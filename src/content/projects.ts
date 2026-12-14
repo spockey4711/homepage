@@ -7,6 +7,7 @@
 
 import type { StaticImageData } from "next/image";
 
+import type { IconName } from "@/components/os/icons";
 import type { ClayColor } from "@/config/navigation";
 import type { DemoId } from "@/content/demos";
 import { job } from "@/content/profile";
@@ -14,7 +15,6 @@ import type { CheckedOn } from "@/lib/content/freshness";
 
 import fuelivoDesktop from "../../assets/live/fuelivo.de-desktop.png";
 import devblueprintLanding from "../../assets/projects/devblueprint/landing-desktop.png";
-import fuelivoIcon from "../../assets/projects/fuelivo/icon-ios-appicon.png";
 import micropadExploded from "../../assets/projects/micro-pad/case-render-exploded.png";
 import micropadHero from "../../assets/projects/micro-pad/case-render-hero.png";
 
@@ -42,6 +42,8 @@ export interface FeaturedProject {
   windowMeta: string;
   /** Clay colour of the project (card tab on mobile, "Wohin?" row). */
   color: ClayColor;
+  /** Its glyph from the family (docs/ICONS.md): "Wohin?" row, desktop icon. */
+  glyph: IconName;
   tags: string[];
   stack: string;
   links: ProjectLink[];
@@ -59,6 +61,7 @@ export const featuredProjects: readonly FeaturedProject[] = [
     name: "Fuelivo",
     windowMeta: "fuelivo.de",
     color: "coral",
+    glyph: "fuelivo",
     tags: ["live", "Web + iOS", "2026", "48 Rechenszenarien im Test"],
     stack: "FastAPI, PostgreSQL, React, SwiftUI, Stripe",
     links: [{ label: "fuelivo.de", href: "https://fuelivo.de" }],
@@ -74,6 +77,7 @@ export const featuredProjects: readonly FeaturedProject[] = [
     name: "DevBlueprint",
     windowMeta: "Kit",
     color: "blue",
+    glyph: "devblueprint",
     tags: ["CLI + Templates", "2026", "18 Stack-Varianten"],
     stack: "Bash, Make, Markdown, Homebrew-Tap",
     links: [{ label: "GitHub", href: "https://github.com/spockey4711/DevBlueprint" }],
@@ -89,6 +93,7 @@ export const featuredProjects: readonly FeaturedProject[] = [
     name: "Hockey-Videoanalyse",
     windowMeta: "Web + Mac",
     color: "mint",
+    glyph: "hockey",
     tags: ["Web + macOS + Pipeline", "2026", "30 bis 60 GB Video pro Spiel"],
     stack: "Next.js, Postgres, ffmpeg, Swift, Python (Doppelpfiff-Erkennung)",
     links: [{ label: "GitHub", href: "https://github.com/spockey4711/hockey-video-analysis" }],
@@ -100,6 +105,7 @@ export const featuredProjects: readonly FeaturedProject[] = [
     name: "micro-pad",
     windowMeta: "Hardware",
     color: "yellow",
+    glyph: "micropad",
     tags: ["Platine, Gehäuse, Firmware", "2026"],
     stack: "Python (KiCad-API), Freerouting, QMK/Vial, Gehäuse aus Code",
     links: [],
@@ -118,6 +124,7 @@ export const featuredProjects: readonly FeaturedProject[] = [
     name: "Patentdaten am IW",
     windowMeta: "IW Köln",
     color: "lilac",
+    glyph: "patente",
     tags: ["Werkstudent", `seit ${job.since.year}`, "50.000 bis 300.000 Datensätze je Datei"],
     stack: "Python",
     links: [],
@@ -173,6 +180,3 @@ export const finderEntries: readonly FinderEntry[] = [
   { name: "trainingbuilder", stack: "Next.js, Neon", year: 2025, folder: "archiv", repo: "https://github.com/spockey4711/trainingbuilder" },
   { name: "firstapp", stack: "SwiftUI, SwiftData", year: 2025, folder: "archiv" },
 ];
-
-/** App icon on the desktop. */
-export const fuelivoAppIcon = fuelivoIcon;

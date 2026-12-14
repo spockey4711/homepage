@@ -6,7 +6,6 @@ import {
   useMemo,
   useRef,
   useState,
-  type CSSProperties,
   type KeyboardEvent,
   type MouseEvent,
   type ReactNode,
@@ -19,6 +18,7 @@ import { useHistoryLayer } from "@/components/os/use-history-layer";
 import { windowName } from "@/components/os/window-name";
 import { site } from "@/config/site";
 import { reducedMotion } from "@/lib/a11y/settings";
+import { clayStyle } from "@/lib/os/clay";
 import { openFolder } from "@/lib/os/finder";
 import { searchWohin } from "@/lib/search/match";
 import type { WohinEntry, WohinHit } from "@/lib/search/types";
@@ -110,33 +110,19 @@ export function hrefOf(entry: WohinEntry): string {
   }
 }
 
-function clay(color: WohinEntry["color"]): CSSProperties {
-  return { "--c": `var(--clay-${color ?? "sand"})` } as CSSProperties;
-}
-
-/** The leading clay tile of a row. */
+/** The leading clay tile of a row: the entry's glyph, or the logo's "yw" for the OS. */
 function RowIcon({ entry }: { entry: WohinEntry }) {
-  const a = entry.action;
-  let glyph: ReactNode;
-  if (a.type === "app") {
-    glyph =
-      a.app === "system" ? (
-        <span className="w-mono">{site.monogram}</span>
-      ) : (
-        <Glyph name={a.app} />
-      );
-  } else if (entry.glyph) {
-    glyph = <Glyph name={entry.glyph} />;
-  } else if (a.type === "section") {
-    glyph = <Glyph name={a.anchor as "start"} />;
-  } else if (a.type === "finder") {
-    glyph = <Glyph name="dateien" />;
-  } else {
-    glyph = <span className="w-mono">{entry.label.slice(0, 1)}</span>;
-  }
   return (
-    <span className="ico w-ico" style={clay(entry.color)} aria-hidden="true">
-      {glyph}
+    <span
+      className="ico w-ico"
+      style={clayStyle(entry.color ?? "sand")}
+      aria-hidden="true"
+    >
+      {entry.glyph ? (
+        <Glyph name={entry.glyph} />
+      ) : (
+        <span className="w-mono">{site.monogram}</span>
+      )}
     </span>
   );
 }
@@ -383,6 +369,7 @@ export function MobileNav({ index, finderCount }: MobileNavProps) {
     label: `Alle ${finderCount} im Finder`,
     keywords: [],
     color: "mint",
+    glyph: "dateien",
     action: { type: "finder", folder: "fertig" },
   };
 
@@ -491,7 +478,7 @@ export function MobileNav({ index, finderCount }: MobileNavProps) {
                         <a
                           className="w-chip"
                           href={hrefOf(s)}
-                          style={clay(s.color)}
+                          style={clayStyle(s.color ?? "sand")}
                           aria-current={
                             currentGroup === anchor ? "location" : undefined
                           }
@@ -507,7 +494,7 @@ export function MobileNav({ index, finderCount }: MobileNavProps) {
                       <a
                         className="w-chip"
                         href={hrefOf(blog)}
-                        style={clay(blog.color)}
+                        style={clayStyle(blog.color ?? "sand")}
                         onClick={(e) => go(blog, e)}
                       >
                         {blog.label}
@@ -558,10 +545,7 @@ export function MobileNav({ index, finderCount }: MobileNavProps) {
           </p>
           <search className="wohin-search">
             <label className="w-field">
-              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                <circle cx="11" cy="11" r="6" />
-                <path d="M15.5 15.5L20 20" />
-              </svg>
+              <Glyph name="suche" />
               <span className="sr-only">Projekte und Bereiche durchsuchen</span>
               <input
                 ref={searchRef}

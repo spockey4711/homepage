@@ -328,7 +328,7 @@
     height: 50px;
     transition: transform var(--dur-2) var(--ease-out);
   }
-  .d-app .ico-s svg {
+  .d-app .ico-s .glyph {
     width: 25px;
     height: 25px;
   }
@@ -416,10 +416,6 @@
   .icons .ico {
     width: clamp(38px, (100svh - 328px) / 7, 60px);
     height: clamp(38px, (100svh - 328px) / 7, 60px);
-  }
-  .icons .ico svg {
-    width: 50%;
-    height: 50%;
   }
 }
 
