@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+  <title>Kochen</title>
+  <path class="coil" stroke-width="2.25" d="M5 11h14v5.25a3.5 3.5 0 0 1-3.5 3.5h-7A3.5 3.5 0 0 1 5 16.25ZM2.75 12.5H5M19 12.5h2.25"/>
+  <path class="pebble" fill="currentColor" stroke-width="1" d="M5 9L19 9A1 1 0 0 0 19 7L5 7A1 1 0 0 0 5 9ZM10.65 5.6a1.35 1.35 0 1 0 2.7 0a1.35 1.35 0 1 0 -2.7 0Z"/>
+</svg>

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+  <title>Radfahren</title>
+  <path class="coil" stroke-width="2.25" d="M2.25 15.5a3.75 3.75 0 1 0 7.5 0a3.75 3.75 0 1 0 -7.5 0ZM14.25 15.5a3.75 3.75 0 1 0 7.5 0a3.75 3.75 0 1 0 -7.5 0ZM6 15.5l4-7h5.5L18 15.5M10 8.5l2.5 7 3-7"/>
+  <path class="pebble" fill="currentColor" stroke-width="1" d="M8.25 7.25L11.25 7.25A1 1 0 0 0 11.25 5.25L8.25 5.25A1 1 0 0 0 8.25 7.25Z"/>
+</svg>

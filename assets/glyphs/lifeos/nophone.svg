@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+  <title>Handyfrei</title>
+  <path class="coil" stroke-width="2.25" d="M9.5 3.25H14.5A2.75 2.75 0 0 1 17.25 6V18A2.75 2.75 0 0 1 14.5 20.75H9.5A2.75 2.75 0 0 1 6.75 18V6A2.75 2.75 0 0 1 9.5 3.25ZM10.75 17.75h2.5"/>
+  <path class="pebble" fill="currentColor" stroke-width="1" d="M15.64 10.52A3.4 3.4 0 1 1 11.98 6.86A2.6 2.6 0 0 0 15.64 10.52Z"/>
+</svg>

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+  <title>Vitamine</title>
+  <path class="coil" stroke-width="2.25" d="M9.53 9.53L5.99 13.06A3.5 3.5 0 0 0 10.94 18.01L14.47 14.47Z"/>
+  <path class="pebble" fill="currentColor" stroke-width="1" d="M9.53 9.53L13.06 5.99A3.5 3.5 0 0 1 18.01 10.94L14.47 14.47Z"/>
+</svg>

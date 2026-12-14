@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+  <title>Heute</title>
+  <path class="coil" stroke-width="2.25" d="M3.25 16.25h17.5M8.25 20h7.5M5.24 14.44L3.55 13.99M7.74 10.7L6.67 9.31M12 9.25L12 7.5M16.26 10.7L17.33 9.31M18.76 14.44L20.45 13.99"/>
+  <path class="pebble" fill="currentColor" stroke-width="1" d="M7.5 16.25a4.5 4.5 0 0 1 9 0Z"/>
+</svg>

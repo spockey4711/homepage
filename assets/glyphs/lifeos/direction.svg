@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+  <title>Richtung</title>
+  <path class="coil" stroke-width="2.25" d="M3.5 12a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0 -17 0Z"/>
+  <path class="pebble" fill="currentColor" stroke-width="1" d="M15.86 7.85Q16.4 7.6 16.15 8.14L13.85 13.06Q13.6 13.6 13.06 13.85L8.14 16.15Q7.6 16.4 7.85 15.86L10.15 10.94Q10.4 10.4 10.94 10.15Z"/>
+</svg>
