@@ -21,22 +21,28 @@
   --wb-stamp: oklch(50% 0.16 32);
   --wb-tape: oklch(86% 0.13 92);
 
-  --o-pcb: oklch(56% 0.09 165);
-  --o-trace: oklch(70% 0.1 160);
-  --o-pad: oklch(84% 0.11 85);
-  --o-metal: oklch(80% 0.012 260);
-  --o-case: oklch(29% 0.02 275);
-  --o-case-in: oklch(39% 0.022 275);
-  --o-tray: oklch(66% 0.035 255);
-  --o-tray-in: oklch(58% 0.035 255);
-  --o-rim: oklch(33% 0.03 275);
-  --o-lens: oklch(88% 0.05 215);
-  --o-box: oklch(70% 0.08 62);
-  --o-tape: oklch(80% 0.06 75);
-  --o-coil: oklch(58% 0.14 36);
+  /* The objects are the family's large tier (docs/ICONS.md): bodies in clay, details in
+     the deep tones the glyphs are pressed in. */
+  --o-pcb: var(--clay-mint);
+  --o-trace: var(--clay-mint-deep);
+  --o-pad: var(--clay-yellow);
+  --o-metal: color-mix(in oklab, var(--clay-sand) 55%, var(--clay-hi));
+  --o-case: var(--clay-lilac-deep);
+  --o-case-in: color-mix(
+    in oklab,
+    var(--clay-lilac-deep) 78%,
+    var(--clay-lilac)
+  );
+  --o-tray: var(--clay-blue);
+  --o-tray-in: color-mix(in oklab, var(--clay-blue) 80%, var(--clay-blue-deep));
+  --o-rim: var(--clay-blue-deep);
+  --o-lens: color-mix(in oklab, var(--clay-blue) 45%, var(--clay-hi));
+  --o-box: var(--clay-sand);
+  --o-tape: color-mix(in oklab, var(--clay-sand) 70%, var(--clay-yellow));
+  --o-coil: var(--clay-coral-deep);
   --o-hub: var(--clay-sand);
-  --o-hole: oklch(30% 0.02 275);
-  --o-tip: oklch(46% 0.03 60);
+  --o-hole: var(--clay-sand-deep);
+  --o-tip: var(--clay-sand-deep);
 }
 :root[data-phase="night"] {
   /* The desk lamp is off: the same wood, a little darker, still AA for its labels. */

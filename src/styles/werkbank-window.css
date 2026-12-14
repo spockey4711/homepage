@@ -164,6 +164,8 @@
 .wb-st[data-state="done"] .wb-obj {
   filter: drop-shadow(1px 4px 2.5px oklch(32% 0.06 55 / 0.38));
 }
+/* The badge language (docs/ICONS.md): a mint bead with the tick pressed in, ringed in
+   the colour of the wood. */
 .wb-st[data-state="done"] .wb-spot::after {
   content: "";
   position: absolute;
@@ -173,15 +175,18 @@
   height: 18px;
   border-radius: 50%;
   background:
-    linear-gradient(var(--clay-glyph), var(--clay-glyph)) 5.5px 9px / 2px 5px
-      no-repeat,
-    linear-gradient(var(--clay-glyph), var(--clay-glyph)) 7px 12px / 6.5px 2px
-      no-repeat,
+    linear-gradient(var(--clay-mint-deep), var(--clay-mint-deep)) 5.5px 9px /
+      2px 5px no-repeat,
+    linear-gradient(var(--clay-mint-deep), var(--clay-mint-deep)) 7px 12px /
+      6.5px 2px no-repeat,
     var(--clay-mint);
   rotate: -45deg;
   box-shadow:
-    inset 1px 1px 2px oklch(100% 0 0 / 0.5),
-    0 2px 3px oklch(30% 0.05 60 / 0.3);
+    0 0 0 2px var(--wb-wood),
+    inset 1px 1px 2px color-mix(in oklab, var(--clay-mint) 40%, var(--clay-hi)),
+    inset -1px -1.5px 2px
+      color-mix(in oklab, var(--clay-mint) 70%, var(--clay-lo)),
+    0 3px 4px -1px oklch(30% 0.05 60 / 0.3);
 }
 
 /* Current: the one under the lamp. */
@@ -206,19 +211,26 @@
 .wb-st[data-state="now"] .wb-label {
   font-weight: 750;
 }
-/* Where done ones have their tick, the current one has its tag. */
+/* Where done ones have their tick, the current one has its tag: the coral badge bead. */
 .wb-st[data-state="now"] .wb-spot::after {
   content: "jetzt" / "";
   position: absolute;
   top: -4px;
   right: -6px;
-  padding: 1px 7px;
+  padding: 2px 7px;
   border-radius: 99px;
-  background: var(--clay-glyph);
-  color: var(--wb-glow);
+  background: var(--clay-coral);
+  color: var(--clay-coral-deep);
   font-size: 0.6875rem;
   font-weight: 700;
+  line-height: 1.2;
   letter-spacing: 0.04em;
+  box-shadow:
+    0 0 0 2px var(--wb-wood),
+    inset 1px 1px 2px color-mix(in oklab, var(--clay-coral) 40%, var(--clay-hi)),
+    inset -1px -1.5px 2px
+      color-mix(in oklab, var(--clay-coral) 70%, var(--clay-lo)),
+    0 3px 4px -1px oklch(30% 0.05 60 / 0.3);
 }
 @keyframes wb-glow {
   50% {
