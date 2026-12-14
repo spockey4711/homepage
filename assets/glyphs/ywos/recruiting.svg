@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+  <title>Recruiting</title>
+  <path class="coil" stroke-width="2.25" d="M8 4.25L12 7l4-2.75"/>
+  <path class="pebble" fill="currentColor" stroke-width="1" d="M10.25 7.25h3.5l-.75 2.5h-2ZM10.75 11h2.5l2.5 6.75L12 20.75l-3.75-3Z"/>
+</svg>

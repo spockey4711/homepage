@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+  <title>Benutzer wechseln</title>
+  <path class="coil" stroke-width="2.25" d="M3.5 20c.6-3.1 2.75-5 5.5-5s4.9 1.9 5.5 5M15.25 5.5A3.25 3.25 0 0 1 15.25 12M17.5 15.1c1.8.6 3 2.2 3.25 4.9"/>
+  <path class="pebble" fill="currentColor" stroke-width="1" d="M5.75 8.75a3.25 3.25 0 1 0 6.5 0a3.25 3.25 0 1 0 -6.5 0Z"/>
+</svg>

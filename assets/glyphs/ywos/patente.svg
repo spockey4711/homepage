@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+  <title>Patentdaten</title>
+  <path class="coil" stroke-width="2.25" d="M9.25 15.5v-.6c0-.95-.45-1.6-1.15-2.35A6.25 6.25 0 1 1 15.9 12.55c-.7.75-1.15 1.4-1.15 2.35v.6Z"/>
+  <path class="pebble" fill="currentColor" stroke-width="1" d="M9.25 15.5H14.75L14.75 15.5V18.25A2 2 0 0 1 12.75 20.25H11.25A2 2 0 0 1 9.25 18.25V15.5L9.25 15.5Z"/>
+</svg>

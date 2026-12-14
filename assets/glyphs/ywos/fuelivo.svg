@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+  <title>Fuelivo</title>
+  <path class="coil" stroke-width="2.25" d="M19.37 6.84A9 5.5 -35 1 0 4.63 17.16A9 5.5 -35 1 0 19.37 6.84Z"/>
+  <path class="pebble" fill="currentColor" stroke-width="1" d="M9.4 12a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0 -5.2 0Z"/>
+</svg>
