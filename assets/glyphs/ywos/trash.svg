@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+  <title>Papierkorb</title>
+  <path class="coil" stroke-width="2.25" d="M6.25 11.5l.85 7.15a2 2 0 0 0 2 1.75h5.8a2 2 0 0 0 2-1.75l.85-7.15M10.5 13.75v3.5M13.5 13.75v3.5"/>
+  <path class="pebble" fill="currentColor" stroke-width="1" d="M5.38 6H18.63A1.38 1.38 0 0 1 20 7.38V7.38A1.38 1.38 0 0 1 18.63 8.75H5.38A1.38 1.38 0 0 1 4 7.38V7.38A1.38 1.38 0 0 1 5.38 6ZM10.5 3.5H13.5A1.25 1.25 0 0 1 14.75 4.75V5.75A1.25 1.25 0 0 1 13.5 7H10.5A1.25 1.25 0 0 1 9.25 5.75V4.75A1.25 1.25 0 0 1 10.5 3.5Z"/>
+</svg>

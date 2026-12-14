@@ -1,3 +1,4 @@
+import type { IconName } from "@/components/os/icons";
 import type { AppId } from "@/components/os/os-context";
 import type { ClayColor, LegalLink } from "@/config/navigation";
 import type { DemoId } from "@/content/demos";
@@ -53,8 +54,9 @@ export interface WohinEntry {
   detail?: string;
   /** Clay colour of the row's icon. */
   color?: ClayColor;
-  /** Glyph of the row's icon; without one it shows the first letter of the label. */
-  glyph?: "browser" | "blog" | "bedienung";
+  /** Glyph of the row's icon (docs/ICONS.md). Only the OS row has none: it shows the
+      "yw" of the logo blob. */
+  glyph?: IconName;
   /** Listed in the panel's small footer row instead of under its kind; search finds it. */
   quiet?: true;
   action: WohinAction;

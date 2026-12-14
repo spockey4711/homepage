@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+  <title>Schreiben</title>
+  <path class="coil" stroke-width="2.25" d="M7.05 12.71L13.41 6.34M11.29 16.95L17.66 10.59M7.05 12.71L6.17 17.83L11.29 16.95Z"/>
+  <path class="pebble" fill="currentColor" stroke-width="1" d="M13.41 6.34L14.65 5.11A2 2 0 0 1 17.48 5.11L18.89 6.52A2 2 0 0 1 18.89 9.35L17.66 10.59Z"/>
+</svg>

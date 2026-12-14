@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+  <title>Suchen</title>
+  <path class="coil" stroke-width="2.25" d="M4.5 10.5a6 6 0 1 0 12 0a6 6 0 1 0 -12 0Z"/>
+  <path class="pebble" fill="currentColor" stroke-width="1" d="M13.97 16.23L18.47 20.73A1.6 1.6 0 0 0 20.73 18.47L16.23 13.97A1.6 1.6 0 0 0 13.97 16.23Z"/>
+</svg>

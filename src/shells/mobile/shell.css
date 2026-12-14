@@ -689,6 +689,7 @@
   }
   .f-web {
     --c: var(--clay-lilac);
+    --d: var(--clay-lilac-deep);
     width: 47px;
     height: 47px;
     border-radius: 30%;
@@ -697,9 +698,9 @@
       inset -4px -5px 8px color-mix(in oklab, var(--c) 70%, var(--clay-lo)),
       0 8px 14px -8px var(--shadow-c);
   }
-  .f-web svg {
-    width: 28px;
-    height: 28px;
+  .f-web .glyph {
+    width: 26px;
+    height: 26px;
   }
   .finder:not([data-open]) .f-main {
     display: none;
@@ -1771,10 +1772,11 @@
       inset 2px 2px 4px color-mix(in oklab, var(--c) 42%, var(--clay-hi)),
       inset -2px -3px 5px color-mix(in oklab, var(--c) 70%, var(--clay-lo));
   }
-  .w-ico svg {
+  .w-ico .glyph {
     width: 20px;
     height: 20px;
   }
+  /* The OS row keeps the "yw" of the logo blob: a mark, not a glyph. */
   .w-mono {
     font-family: var(--font-display);
     font-size: 0.9375rem;
@@ -1863,14 +1865,11 @@
     outline: 3px solid var(--focus);
     outline-offset: 2px;
   }
-  .w-field svg {
+  .w-field .glyph {
     flex: none;
     width: 20px;
     height: 20px;
-    fill: none;
-    stroke: var(--ink-2);
-    stroke-width: 2;
-    stroke-linecap: round;
+    color: var(--ink-2);
   }
   .w-field input {
     flex: 1;

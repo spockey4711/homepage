@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+  <title>Gewohnheiten</title>
+  <path class="coil" stroke-width="2.25" d="M6.5 6v12M10 6v12M13.5 6v12M17 6v12"/>
+  <path class="pebble" fill="currentColor" stroke-width="1" d="M4.3 16.65L20.8 10.15A1.5 1.5 0 0 0 19.7 7.35L3.2 13.85A1.5 1.5 0 0 0 4.3 16.65Z"/>
+</svg>

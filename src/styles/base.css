@@ -752,9 +752,13 @@ span.ph {
   }
 }
 
-/* ---------------------------------------------------------------- Clay-Icons */
+/* ---------------------------------------------------------------- Clay-Icons
+ * One family (docs/ICONS.md): a clay tile with its glyph pressed into it. The glyph takes
+ * the tile's deep tone (--d, set with --c by clayStyle()) and a light lip on its lower
+ * right edge, where the light from the upper left catches the far wall of the groove. */
 .ico {
   --c: var(--clay-sand);
+  --d: var(--clay-sand-deep);
   position: relative;
   display: grid;
   place-items: center;
@@ -768,66 +772,55 @@ span.ph {
     0 10px 16px -8px var(--shadow-c);
   transition: transform var(--dur-2) var(--ease-out);
 }
-.ico svg {
-  width: 30px;
-  height: 30px;
-  fill: none;
-  stroke: var(--clay-glyph);
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+.ico .glyph {
+  width: 50%;
+  height: 50%;
+  color: var(--d);
+  filter: drop-shadow(
+    0.7px 0.8px 0 color-mix(in oklab, var(--c) 30%, var(--clay-hi))
+  );
 }
-.ico-ink svg {
-  stroke: var(--clay-hi);
-}
-/* Forced colours paint every clay tile in Canvas but leave strokes alone: a light glyph
-   (GitHub) vanished on it. */
+/* Forced colours paint every clay tile in Canvas: the glyph takes the text colour. */
 @media (forced-colors: active) {
-  .ico svg {
-    stroke: CanvasText;
+  .ico .glyph {
+    color: CanvasText;
+    filter: none;
   }
-}
-.ico-img {
-  overflow: hidden;
-  background: var(--clay-hi);
-}
-.ico-img img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.ico-img::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  box-shadow:
-    inset 3px 3px 6px var(--gloss),
-    inset -4px -5px 8px var(--gloss-lo);
 }
 .ico-s {
   width: 46px;
   height: 46px;
 }
-.ico-s svg {
-  width: 24px;
-  height: 24px;
-}
+/* Badges (docs/ICONS.md): one clay bead for every count, on the desktop, in the dock and
+   on the phone. Coral with the number pressed in, and a ring in the colour of the
+   ground that keeps it apart from a coral tile. */
 .badge {
+  --c: var(--clay-coral);
   position: absolute;
-  top: -5px;
-  right: -5px;
+  top: -6px;
+  right: -6px;
   min-width: 20px;
   height: 20px;
-  padding: 0 5px;
+  padding: 0 6px;
   border-radius: 99px;
   display: grid;
   place-items: center;
   font-size: 0.6875rem;
   font-weight: 700;
-  color: var(--clay-glyph);
-  background: var(--clay-coral);
-  box-shadow: 0 2px 4px var(--shadow-c);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  color: var(--clay-coral-deep);
+  background: var(--c);
+  box-shadow:
+    0 0 0 2px var(--badge-ring),
+    inset 1px 1px 2px color-mix(in oklab, var(--c) 40%, var(--clay-hi)),
+    inset -1px -1.5px 2px color-mix(in oklab, var(--c) 70%, var(--clay-lo)),
+    0 3px 5px -1px var(--shadow-c);
+}
+@media (forced-colors: active) {
+  .badge {
+    border: 1px solid CanvasText;
+  }
 }
 .squish {
   animation: squish 520ms var(--ease-out);
@@ -2169,9 +2162,9 @@ html:not([data-js])
   height: 40px;
   border-radius: 32%;
 }
-.d-app .ico-s svg {
-  width: 21px;
-  height: 21px;
+.d-app .ico-s .glyph {
+  width: 22px;
+  height: 22px;
 }
 .d-l {
   font-size: 0.75rem;
@@ -2203,23 +2196,13 @@ html:not([data-js])
 .d-app:hover {
   text-decoration: none;
 }
-/* Anzahl offener Fenster */
+/* Number of open windows: the badge, a size smaller on the smaller tile. */
 .d-count {
-  position: absolute;
   top: -4px;
   right: -6px;
   min-width: 18px;
   height: 18px;
   padding: 0 5px;
-  border-radius: 99px;
-  display: grid;
-  place-items: center;
-  font-size: 0.6875rem;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  color: var(--wall-base);
-  background: var(--ink);
-  box-shadow: 0 2px 4px var(--shadow-c);
 }
 
 /* ---------------------------------------------------------------- Papierkorb */
@@ -2235,17 +2218,18 @@ html:not([data-js])
   padding: var(--sp-3) 0;
   border-bottom: 1px solid var(--line);
 }
+/* An old homepage in the trash: a small clay tile with the page glyph. */
 .t-ico {
-  --c: var(--clay-sand);
   grid-area: ico;
-  width: 28px;
+  width: 34px;
   height: 34px;
-  border-radius: 4px 10px 4px 4px;
-  background: var(--c);
   box-shadow:
-    inset 2px 2px 3px color-mix(in oklab, var(--c) 40%, var(--clay-hi)),
-    inset -2px -3px 4px color-mix(in oklab, var(--c) 72%, var(--clay-lo));
-  opacity: 0.75;
+    inset 2px 2px 4px color-mix(in oklab, var(--c) 42%, var(--clay-hi)),
+    inset -2px -3px 5px color-mix(in oklab, var(--c) 70%, var(--clay-lo));
+}
+.t-ico .glyph {
+  width: 19px;
+  height: 19px;
 }
 .t-name {
   grid-area: name;

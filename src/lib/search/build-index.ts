@@ -44,6 +44,7 @@ export function buildWohinIndex(): WohinEntry[] {
     label: d.label,
     keywords: sectionKeywords[d.anchor] ?? [],
     color: d.color,
+    glyph: d.group,
     action: { type: "section", anchor: d.anchor },
   }));
 
@@ -55,6 +56,7 @@ export function buildWohinIndex(): WohinEntry[] {
       keywords: ["CV", "Resume", "PDF"],
       detail: "PDF",
       color: "rose",
+      glyph: "cv",
       action: { type: "document", href: cvPdf.de },
     },
   ];
@@ -74,6 +76,7 @@ export function buildWohinIndex(): WohinEntry[] {
       ],
       detail: p.windowMeta,
       color: p.color,
+      glyph: p.glyph,
       action: { type: "caseStudy", slug: p.slug },
     };
   });
@@ -94,6 +97,7 @@ export function buildWohinIndex(): WohinEntry[] {
         ],
         detail: e.folder,
         color: e.folder === "fertig" ? "mint" : "sand",
+        glyph: "datei",
         action: e.demo
           ? { type: "page", href: demoPage(e.demo) }
           : href
@@ -109,6 +113,7 @@ export function buildWohinIndex(): WohinEntry[] {
       label: "Papierkorb",
       keywords: trashItems.map((t) => t.name),
       color: "sand",
+      glyph: "trash",
       action: { type: "app", app: "trash" },
     },
     {
@@ -157,6 +162,7 @@ export function buildWohinIndex(): WohinEntry[] {
       // Not the role names: "Hockey" or "Studium" should find the projects first.
       keywords: ["Rolle", "Ansicht", "Anmelden", "Login"],
       color: "blue",
+      glyph: "benutzer",
       action: { type: "app", app: "benutzer" },
     },
     {
@@ -188,6 +194,7 @@ export function buildWohinIndex(): WohinEntry[] {
     kind: "legal",
     label: l.label,
     keywords: [],
+    glyph: l.href === "/impressum" ? "impressum" : "datenschutz",
     action: { type: "page", href: l.href },
   }));
 

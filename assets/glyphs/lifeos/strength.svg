@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+  <title>Kraft</title>
+  <path class="coil" stroke-width="2.25" d="M8.5 10V7.75a3.5 3.5 0 0 1 7 0V10"/>
+  <path class="pebble" fill="currentColor" stroke-width="1" d="M5.75 15a6.25 6.25 0 0 1 12.5 0c0 2.1-.7 3.6-1.6 4.75H7.35c-.9-1.15-1.6-2.65-1.6-4.75Z"/>
+</svg>

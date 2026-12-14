@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+  <title>Datenschutz</title>
+  <path class="coil" stroke-width="2.25" d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>
+  <path class="pebble" fill="currentColor" stroke-width="1" fill-rule="evenodd" d="M8 10.5H16A3 3 0 0 1 19 13.5V17.5A3 3 0 0 1 16 20.5H8A3 3 0 0 1 5 17.5V13.5A3 3 0 0 1 8 10.5ZM10.5 14.75a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0ZM11.75 15H12.25A0.5 0.5 0 0 1 12.75 15.5V17.25A0.5 0.5 0 0 1 12.25 17.75H11.75A0.5 0.5 0 0 1 11.25 17.25V15.5A0.5 0.5 0 0 1 11.75 15Z"/>
+</svg>

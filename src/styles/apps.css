@@ -860,11 +860,6 @@
   height: var(--ava);
   margin-bottom: var(--sp-3);
   border-radius: 50%;
-  color: var(--clay-glyph);
-  font-family: var(--font-display);
-  font-size: 2.25rem;
-  font-weight: 800;
-  letter-spacing: -0.04em;
 }
 .login-role:hover .login-ava {
   transform: translateY(-3px);
@@ -907,9 +902,6 @@
     margin: var(--sp-6) 0 var(--sp-5);
   }
   .login-h {
-    font-size: 1.75rem;
-  }
-  .login-ava {
     font-size: 1.75rem;
   }
   .login-role {

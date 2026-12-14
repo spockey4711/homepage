@@ -2,6 +2,7 @@
 // The role lives only in the URL (`/?als=<id>`), never in a cookie or web storage.
 // next.config.ts imports this file for its rewrite, so it has type imports only.
 
+import type { IconName } from "@/components/os/icons";
 import type { ClayColor } from "@/config/navigation";
 import type { FeaturedSlug } from "@/content/projects";
 
@@ -27,6 +28,8 @@ export interface Role {
   description: string;
   /** Clay colour of the avatar. */
   color: ClayColor;
+  /** Glyph on the avatar (docs/ICONS.md). */
+  glyph: IconName;
   /** Order of the desktops after "Home". */
   spaces: readonly [SpaceId, SpaceId, SpaceId];
   /** Order of the project windows on "Arbeit"; the first one gets the big slot. */
@@ -42,6 +45,7 @@ export const roles: readonly Role[] = [
     hint: "Alles",
     description: "Für alle, die einfach mal reinschauen wollen.",
     color: "coral",
+    glyph: "neugierig",
     spaces: ["arbeit", "dateien", "ueber"],
     projects: ["fuelivo", "devblueprint", "hockey-videoanalyse", "micro-pad", "iw-patentdaten"],
     finderFirst: [],
@@ -52,6 +56,7 @@ export const roles: readonly Role[] = [
     hint: "Werdegang, Case Studies",
     description: "Für alle, die mich vielleicht ins Team holen wollen.",
     color: "blue",
+    glyph: "recruiting",
     spaces: ["ueber", "arbeit", "dateien"],
     projects: ["iw-patentdaten", "fuelivo", "devblueprint", "hockey-videoanalyse", "micro-pad"],
     finderFirst: ["Patentdaten am IW"],
@@ -63,6 +68,7 @@ export const roles: readonly Role[] = [
     description:
       "Für alle aus der Uni, die sehen wollen, was ich neben dem Studium baue.",
     color: "yellow",
+    glyph: "studium",
     spaces: ["dateien", "arbeit", "ueber"],
     projects: ["hockey-videoanalyse", "devblueprint", "micro-pad", "fuelivo", "iw-patentdaten"],
     finderFirst: [],
@@ -74,6 +80,7 @@ export const roles: readonly Role[] = [
     description:
       "Für alle aus dem Verein, die sehen wollen, wie wir unsere Spiele analysieren.",
     color: "mint",
+    glyph: "hockey",
     spaces: ["arbeit", "ueber", "dateien"],
     projects: ["hockey-videoanalyse", "fuelivo", "devblueprint", "micro-pad", "iw-patentdaten"],
     finderFirst: ["Hockey-Videoanalyse"],

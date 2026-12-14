@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+  <title>Bedienungshilfen</title>
+  <path class="coil" stroke-width="2.25" d="M4.75 9c2.4.8 4.8 1.15 7.25 1.15S16.85 9.8 19.25 9M12 10.15v4.35M12 14.5l-3 5.75M12 14.5l3 5.75"/>
+  <path class="pebble" fill="currentColor" stroke-width="1" d="M9.9 4.85a2.1 2.1 0 1 0 4.2 0a2.1 2.1 0 1 0 -4.2 0Z"/>
+</svg>
