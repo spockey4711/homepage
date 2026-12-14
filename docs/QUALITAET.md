@@ -121,9 +121,12 @@ Die Grenzfälle `mobile-small` (360 x 640), `phone-landscape`, `tablet-portrait`
   Strichstärke oder gleicher Clay-Stil, gleiches Raster, gleiche optische Größe auf
   derselben Ebene. Badges (Zähler, Tags, Chips) haben je Typ eine Form, eine Größe und
   eine Position.
-  Automatisch: teilweise. Block "finder table" in `tests/e2e/layout.spec.ts`: In der
-  Dateien-Tabelle steht jeder Chip einer Art in jeder Zeile an derselben Stelle. Icons
-  und übrige Badges: noch nicht automatisch.
+  Regeln der Familie: `docs/ICONS.md`.
+  Automatisch: teilweise. `tests/unit/glyphs.test.ts`: Jedes Zeichen folgt dem Raster und
+  der einen Strichstärke, die Seite rendert genau die Quellen, und jeder tiefe Ton hat
+  4,5:1 auf seiner Tonfarbe. Block "finder table" in `tests/e2e/layout.spec.ts`: In der
+  Dateien-Tabelle steht jeder Chip einer Art in jeder Zeile an derselben Stelle. Optische
+  Größe auf einer Ebene und Lage der Badges: noch nicht automatisch.
 - **D5 Pixel-Perfektion.** Auf jedem Referenz-Viewport und in jeder Tagesphase: keine
   halben Pixel an Kanten, keine verschwommenen Rastergrafiken, keine abgeschnittenen
   Elemente, Tabellenspalten bündig, Bilder im richtigen Seitenverhältnis.
