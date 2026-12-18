@@ -53,10 +53,11 @@ Several agents often work in parallel worktrees on one Mac that must stay usable
   `pnpm test:e2e tests/e2e/monitor.spec.ts --project=desktop`. `E2E_TIER=pr` gives the
   pull request's scope (one day phase).
 - After failures, rerun with `--last-failed` at most once, `--repeat-each` at most 2.
-- `pnpm build` and `pnpm test:e2e` wait for a machine-wide lock (`scripts/heavy.sh`,
-  needs `brew install flock`). A "waiting for the ... lock" line means another worktree
-  is running; wait, do not work around it.
-- Local Playwright uses 3 workers (`PW_WORKERS`), stops after 15 failures or 20 minutes.
+- Tests, builds and E2E runs share the Mac's cores through `testgate` (dotfiles; Claude
+  Code adds it by hook, other agents prefix `testgate run --`). A `testgate: waiting for`
+  line means the CPU is full; wait, do not work around it. `testgate status` shows who runs.
+- Local Playwright uses at most 3 workers (`PW_WORKERS`, which testgate may lower), stops
+  after 15 failures or 20 minutes.
 - Timeouts while `uptime` shows a load above 24 are the machine, not the code: stop and
   report instead of retrying. A test run past 15 minutes is hanging: stop it and report.
 - Use your own `E2E_PORT` per worktree; Playwright reuses a server already on that port.
